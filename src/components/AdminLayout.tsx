@@ -26,7 +26,8 @@ import {
   Tag,
   BookOpen,
   Database,
-  FileCheck
+  FileCheck,
+  Menu
 } from 'lucide-react';
 import { BrandMark } from './Header';
 import { User as FirebaseUser } from 'firebase/auth';
@@ -63,7 +64,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   setActiveTab,
   metrics
 }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const getRoleBadge = (r: AdminRole) => {
     switch (r) {
@@ -100,158 +101,171 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   // Sidebar navigation items with role gating
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, minRole: 'editor' },
-    { id: 'vacancies', label: 'Vacancies CMS', icon: Briefcase, minRole: 'editor' },
+    { id: 'vacancies', label: 'Vacancies', icon: Briefcase, minRole: 'editor' },
     { id: 'announcements', label: 'Announcements', icon: Megaphone, minRole: 'editor', badge: 'CMS' },
-    { id: 'quizzes', label: 'Quizzes & Questions', icon: Award, minRole: 'editor' },
+    { id: 'quizzes', label: 'Quizzes', icon: Award, minRole: 'editor' },
     // Subscriptions and coupons return in Phase 2 (payments).
     ...(PAYMENTS_ENABLED
       ? [
           { id: 'subscriptions', label: 'Subscriptions', icon: CreditCard, minRole: 'admin', badge: 'Freemium' },
-          { id: 'coupons', label: 'Coupons & Vouchers', icon: Tag, minRole: 'admin' }
+          { id: 'coupons', label: 'Coupons', icon: Tag, minRole: 'admin' }
         ]
       : []),
-    { id: 'ai_knowledge', label: 'AI Knowledge Layer', icon: BookOpen, minRole: 'editor', badge: 'Verified' },
-    { id: 'notifications', label: 'Notifications CMS', icon: Bell, minRole: 'editor' },
-    { id: 'users', label: 'Users & Candidates', icon: Users, minRole: 'admin', badge: role === 'editor' ? 'Restricted' : undefined },
-    { id: 'team', label: 'Admin Team & Roles', icon: ShieldCheck, minRole: 'admin' },
-    { id: 'audit_logs', label: 'Audit Trail', icon: History, minRole: 'admin' },
-    { id: 'maintenance', label: 'Production Maintenance', icon: Database, minRole: 'super_admin', badge: 'Data Clean' },
-    { id: 'beta_observability', label: 'Observability & Telemetry', icon: Activity, minRole: 'editor' },
-    { id: 'settings', label: 'System Settings', icon: Settings, minRole: 'admin' }
+    { id: 'ai_knowledge', label: 'AI knowledge', icon: BookOpen, minRole: 'editor', badge: 'Verified' },
+    { id: 'notifications', label: 'Notifications', icon: Bell, minRole: 'editor' },
+    { id: 'users', label: 'Users', icon: Users, minRole: 'admin', badge: role === 'editor' ? 'Restricted' : undefined },
+    { id: 'team', label: 'Team & roles', icon: ShieldCheck, minRole: 'admin' },
+    { id: 'audit_logs', label: 'Audit log', icon: History, minRole: 'admin' },
+    { id: 'maintenance', label: 'Maintenance', icon: Database, minRole: 'super_admin', badge: 'Data Clean' },
+    { id: 'beta_observability', label: 'Health & errors', icon: Activity, minRole: 'editor' },
+    { id: 'settings', label: 'Settings', icon: Settings, minRole: 'admin' }
   ];
 
   const handleNavClick = (itemId: string, itemMinRole: string) => {
     if (role === 'editor' && (itemMinRole === 'admin' || itemMinRole === 'super_admin')) {
-      alert(`Access Restricted: The '${itemId}' section requires Administrator or Super Admin permissions.`);
       return;
     }
     setActiveTab(itemId);
+    setMobileNavOpen(false);
   };
 
+  // Group the flat list into a few quiet sections.
+  const groups: { title: string; ids: string[] }[] = [
+    { title: 'Overview', ids: ['dashboard', 'beta_observability'] },
+    { title: 'Content', ids: ['vacancies', 'announcements', 'quizzes', 'ai_knowledge', 'notifications'] },
+    { title: 'People', ids: ['users', 'team', 'subscriptions', 'coupons'] },
+    { title: 'System', ids: ['audit_logs', 'maintenance', 'settings'] }
+  ];
+  const activeItem = navItems.find((n) => n.id === activeTab);
+  const pageTitle = activeItem?.label || 'Dashboard';
+  const initial = (user?.displayName?.[0] || user?.email?.[0] || 'A').toUpperCase();
+
+  const sidebar = (
+    <div className="flex h-full flex-col">
+      <button
+        type="button"
+        onClick={onExitAdmin}
+        className="flex items-center gap-2.5 px-5 h-14 border-b border-slate-200 text-left"
+      >
+        <span className="w-7 h-7 rounded-full bg-sky-100 flex items-center justify-center shrink-0">
+          <BrandMark className="w-3/5 h-3/5" />
+        </span>
+        <span className="text-sm font-semibold text-slate-900">SarkariSajha</span>
+        <span className="ml-auto text-[11px] text-slate-500">Admin</span>
+      </button>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        {groups.map((g) => {
+          const items = navItems.filter((n) => g.ids.includes(n.id));
+          if (items.length === 0) return null;
+          return (
+            <div key={g.title}>
+              <p className="px-3 mb-1.5 text-[11px] font-medium text-slate-400">{g.title}</p>
+              <div className="space-y-0.5">
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  const isRestricted = role === 'editor' && (item.minRole === 'admin' || item.minRole === 'super_admin');
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavClick(item.id, item.minRole)}
+                      disabled={isRestricted}
+                      title={isRestricted ? 'Needs admin access' : undefined}
+                      className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-colors ${
+                        isActive
+                          ? 'bg-sky-50 text-slate-900 font-semibold'
+                          : isRestricted
+                          ? 'text-slate-300 cursor-not-allowed'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-600' : 'text-slate-400'}`} />
+                      <span className="truncate">{item.label}</span>
+                      {isRestricted && <Lock className="w-3.5 h-3.5 ml-auto text-slate-300" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-slate-200 p-3 space-y-1">
+        <button
+          type="button"
+          onClick={onExitAdmin}
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+        >
+          <ArrowLeft className="w-4 h-4 text-slate-400" />
+          Back to site
+        </button>
+        <button
+          type="button"
+          onClick={() => auth.signOut()}
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] text-slate-600 hover:bg-slate-50 hover:text-rose-600"
+        >
+          <LogOut className="w-4 h-4 text-slate-400" />
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex font-sans antialiased">
-      {/* SIDEBAR */}
-      <aside className="w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0">
-        <div>
-          {/* Brand Header */}
-          <div className="p-5 border-b border-slate-800 flex items-center justify-between">
-            <div className="flex items-center space-x-3 cursor-pointer" onClick={onExitAdmin}>
-              <div className="w-9 h-9 rounded-full bg-sky-100 dark:bg-white/10 flex items-center justify-center shrink-0"><BrandMark className="w-3/5 h-3/5" /></div>
-              <div>
-                <h1 className="text-sm font-black tracking-wider text-white">SarkariSajha</h1>
-                <p className="text-[10px] text-rose-400 font-mono font-bold tracking-tight">ADMIN CONTROL PANEL</p>
-              </div>
-            </div>
-          </div>
-
-          {/* User Role Card */}
-          <div className="p-4 mx-3 my-4 bg-slate-900/80 rounded-xl border border-slate-800 space-y-2">
-            <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-rose-400">
-                {user?.email?.[0]?.toUpperCase() || user?.displayName?.[0]?.toUpperCase() || 'A'}
-              </div>
-              <div className="truncate">
-                <p className="text-xs font-bold text-slate-200 truncate">
-                  {user?.displayName || user?.email?.split('@')[0] || 'Administrator'}
-                </p>
-                <p className="text-[10px] text-slate-400 truncate">{user?.email}</p>
-              </div>
-            </div>
-
-            <div className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[10px] font-bold ${badgeInfo.color}`}>
-              <BadgeIcon className="w-3 h-3" />
-              <span>{badgeInfo.label}</span>
-            </div>
-          </div>
-
-          {/* Navigation Links */}
-          <nav className="px-3 space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              const isRestricted = role === 'editor' && (item.minRole === 'admin' || item.minRole === 'super_admin');
-
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavClick(item.id, item.minRole)}
-                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-full text-xs font-bold transition-all ${
-                    isActive
-                      ? 'bg-rose-600 text-white'
-                      : isRestricted
-                      ? 'text-slate-600 hover:text-slate-500 cursor-not-allowed opacity-60'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                  }`}
-                >
-                  <div className="flex items-center space-x-3">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                    <span>{item.label}</span>
-                  </div>
-                  {isRestricted && (
-                    <Lock className="w-3.5 h-3.5 text-slate-600" />
-                  )}
-                  {item.badge && !isRestricted && (
-                    <span className="text-[9px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Footer Return to Public Site */}
-        <div className="p-4 border-t border-slate-800 space-y-2">
-          <button
-            onClick={onExitAdmin}
-            className="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white font-bold text-xs rounded-full border border-slate-800 transition flex items-center justify-center gap-2"
-          >
-            <ArrowLeft className="w-4 h-4 text-rose-500" />
-            <span>Public Directory</span>
-          </button>
-
-          <button
-            onClick={() => auth.signOut()}
-            className="w-full py-2 px-3 text-slate-500 hover:text-rose-400 text-xs font-semibold transition flex items-center justify-center gap-2"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
+    <div className="admin-shell min-h-screen flex font-sans antialiased">
+      {/* Sidebar: fixed on desktop, drawer on mobile */}
+      <aside className="hidden lg:block w-60 shrink-0 bg-white border-r border-slate-200 sticky top-0 h-screen">
+        {sidebar}
       </aside>
+      {mobileNavOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div className="w-64 bg-white border-r border-slate-200 h-full">{sidebar}</div>
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="flex-1 bg-black/30"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        </div>
+      )}
 
-      {/* MAIN CONTENT AREA */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Header */}
-        <header className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-6 py-3.5 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <span className="text-xs text-slate-400 font-mono">
-              SarkariSajha / <span className="text-rose-400 font-bold capitalize">{activeTab}</span>
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="sticky top-0 z-30 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center gap-3">
+          <button
+            type="button"
+            className="lg:hidden p-1.5 -ml-1.5 rounded-md text-slate-500 hover:bg-slate-100"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <h1 className="text-[15px] font-semibold text-slate-900 truncate" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+            {pageTitle}
+          </h1>
+
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-slate-200 text-[11px] text-slate-600">
+              <BadgeIcon className="w-3 h-3 text-slate-400" />
+              {badgeInfo.label}
             </span>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            <div className="hidden sm:flex items-center space-x-2 px-3 py-1 bg-slate-900 border border-slate-800 rounded-lg text-[11px] font-mono text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Firestore Sync: Active</span>
-            </div>
-
-            <div className="flex items-center space-x-2 text-xs">
-              <span className="text-slate-300 font-bold">{user?.displayName || 'Admin'}</span>
-              <button
-                onClick={() => auth.signOut()}
-                className="p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-full border border-rose-500/20 transition"
-                title="Log Out"
+            <div className="flex items-center gap-2">
+              <span
+                className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold flex items-center justify-center"
+                title={user?.email || undefined}
               >
-                <LogOut className="w-4 h-4" />
-              </button>
+                {initial}
+              </span>
+              <span className="hidden md:block text-[13px] text-slate-700 max-w-[160px] truncate">
+                {user?.displayName || user?.email?.split('@')[0] || 'Admin'}
+              </span>
             </div>
           </div>
         </header>
 
-        {/* BODY */}
-        <main className="p-6 space-y-6 flex-1">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1400px] w-full mx-auto">
           {children}
         </main>
       </div>

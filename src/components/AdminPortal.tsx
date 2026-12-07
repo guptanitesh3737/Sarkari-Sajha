@@ -265,18 +265,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     }
 
     setUpdatingRoleUid(targetUid);
-    const success = await updateUserRoleInFirestore(
+    const roleResult = await updateUserRoleInFirestore(
       targetUid,
       newRole,
       user?.uid || 'admin',
       user?.displayName || user?.email || 'Admin'
     );
 
-    if (success) {
+    if (roleResult.success) {
       alert(`User role updated to ${newRole} successfully.`);
       loadUsersData();
     } else {
-      alert('Failed to update user role in Firestore.');
+      alert(roleResult.message || 'Failed to update user role.');
     }
     setUpdatingRoleUid(null);
   };
@@ -478,7 +478,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-mono">Total Candidates</p>
-                <p className="text-xl font-black text-white">{metrics?.totalUsers || userRole === 'super_admin' ? 128 : 24}</p>
+                <p className="text-xl font-black text-white">{metrics ? metrics.totalUsers : '—'}</p>
               </div>
             </div>
 
@@ -498,7 +498,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 className="p-2 bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-800/80 rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Export CSV</span>
+                <span className="hidden xl:inline">Export CSV</span>
               </button>
             </div>
 
@@ -508,7 +508,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-mono">Quiz Attempts</p>
-                <p className="text-xl font-black text-white">{metrics?.quizAttemptsCount || 42}</p>
+                <p className="text-xl font-black text-white">{metrics ? metrics.quizAttemptsCount : '—'}</p>
               </div>
             </div>
 
@@ -518,7 +518,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-mono">Current Admin Role</p>
-                <p className="text-sm font-black text-rose-400 uppercase">{userRole}</p>
+                <p className="text-sm font-semibold text-slate-200">{userRole.replace('_', ' ')}</p>
               </div>
             </div>
           </div>

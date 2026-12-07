@@ -1,0 +1,33 @@
+{
+  // Single Worker: serves the Vite SPA (./dist) as static assets + the /api/* backend.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sarkari-sanjha",
+  "main": "worker/src/index.ts",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Only these paths hit the Worker first; everything else is served from assets.
+    "run_worker_first": ["/api/*", "/sitemap.xml", "/robots.txt"]
+  },
+  "kv_namespaces": [
+    // TODO: run `npx wrangler kv namespace create CACHE` and paste the returned id here.
+    { "binding": "CACHE", "id": "6a189a0c5a4948dc9c28e590e2da9e26" }
+  ],
+  "vars": {
+    "FIREBASE_PROJECT_ID": "sarkari-sanjha",
+    "AI_DAILY_LIMIT": "50"
+  },
+  // Daily maintenance (01:00 UTC) -> worker/src/cron.ts
+  "triggers": { "crons": ["0 1 * * *"] }
+  // Secrets (set with `wrangler secret put`, never in this file):
+  //   FIREBASE_SERVICE_ACCOUNT  (full service-account JSON)
+  //   GEMINI_API_KEY            (optional)
+  //   TURNSTILE_SECRET          (optional)
+  // Local dev: put them in .dev.vars (gitignored), plus optionally
+  //   FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
+  //   FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+}

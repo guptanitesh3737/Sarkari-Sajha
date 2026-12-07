@@ -150,8 +150,10 @@ export default function App() {
   // Fetch initial unread in-app notification count
   useEffect(() => {
     let isMounted = true;
-    fetch('/api/notifications/in-app')
-      .then(res => (res.ok ? res.json() : null))
+    // Guests have no in-app feed: skip the call instead of collecting a 401.
+    auth.authStateReady()
+      .then(() => (auth.currentUser ? fetch('/api/notifications/in-app') : null))
+      .then(res => (res && res.ok ? res.json() : null))
       .then(data => {
         if (isMounted && data && Array.isArray(data.notifications)) {
           const unread = data.notifications.filter((n: any) => !n.isRead).length;
@@ -464,9 +466,8 @@ export default function App() {
 
         // Fetch user's private quiz attempts from Firestore
         const userAttempts = await fetchUserQuizAttemptsFromFirestore(user.uid);
-        if (userAttempts && userAttempts.length > 0) {
-          setQuizAttempts(userAttempts);
-        }
+        // Signed-in users see only their own attempts (never the demo set).
+        setQuizAttempts(userAttempts || []);
       } else {
         setUserRole('candidate');
         setUserProfile(INITIAL_USER_PROFILE);
@@ -498,11 +499,13 @@ export default function App() {
   const loadInitialData = async () => {
     try {
       setLoading(true);
+      await auth.authStateReady();
+      const signedIn = !!auth.currentUser; // user-only endpoints are skipped for guests
       const [vacRes, quizRes, notifRes, subRes] = await Promise.all([
         fetch('/api/vacancies').catch(() => null),
         fetch('/api/quizzes').catch(() => null),
-        fetch('/api/notifications').catch(() => null),
-        fetch('/api/user/subscription').catch(() => null)
+        signedIn ? fetch('/api/notifications').catch(() => null) : null,
+        signedIn ? fetch('/api/user/subscription').catch(() => null) : null
       ]);
 
       const [vacData, quizData, notifData] = await Promise.all([
@@ -672,8 +675,8 @@ export default function App() {
       {/* Dynamic Offline / Connection Status Banner */}
       <OfflineStatusBar lang={lang} />
 
-      {/* Header */}
-      <Header
+      {/* Header (the admin panel has its own) */}
+      {activeTab !== 'admin' && <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         lang={lang}
@@ -694,7 +697,7 @@ export default function App() {
         onOpenBetaFeedback={() => setShowBetaFeedbackModal(true)}
         unreadInAppCount={inAppUnreadCount}
         subscription={effectiveSubscription}
-      />
+      />}
 
       {/* Non-dismissible Global Email Verification Banner */}
       {isUnverifiedEmail && (
@@ -719,7 +722,7 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:pb-12">
+      <main className={activeTab === 'admin' ? '' : 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:pb-12'}>
         {loading ? (
           <div className="py-32 text-center space-y-3">
             <div className="w-7 h-7 border-2 border-ink/80 dark:border-white/80 border-t-transparent rounded-full animate-spin mx-auto" />
@@ -1094,20 +1097,24 @@ export default function App() {
       />
 
       {/* PWA Install Prompt Banner & Modal */}
-      <PwaInstallPrompt
-        lang={lang}
-        isOpenModal={showInstallModal}
-        onCloseModal={() => setShowInstallModal(false)}
-      />
+      {activeTab !== 'admin' && (
+        <PwaInstallPrompt
+          lang={lang}
+          isOpenModal={showInstallModal}
+          onCloseModal={() => setShowInstallModal(false)}
+        />
+      )}
 
       {/* Mobile Bottom Navigation Bar */}
-      <MobileNavigationBar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        lang={lang}
-        onOpenMoreDrawer={() => setShowMobileMoreDrawer(true)}
-        unreadCount={inAppUnreadCount}
-      />
+      {activeTab !== 'admin' && (
+        <MobileNavigationBar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          lang={lang}
+          onOpenMoreDrawer={() => setShowMobileMoreDrawer(true)}
+          unreadCount={inAppUnreadCount}
+        />
+      )}
 
       {/* Mobile More Features Drawer */}
       <MobileMoreDrawer

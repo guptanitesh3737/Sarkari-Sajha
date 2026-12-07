@@ -2,6 +2,7 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
 import './index.css';
+import './admin-theme.css';
 import { registerServiceWorker } from './lib/pwa';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { installAuthFetch } from './lib/authFetch';

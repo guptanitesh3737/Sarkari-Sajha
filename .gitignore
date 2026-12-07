@@ -9,3 +9,8 @@ coverage/
 
 # Local MCP servers (machine-specific paths)
 .mcp.json
+.dev.vars
+.wrangler/
+
+# emulator logs
+*-debug.log

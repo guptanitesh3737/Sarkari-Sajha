@@ -139,16 +139,16 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto bg-ink/30 backdrop-blur-sm">
-      <div className="bg-white rounded-[2rem] w-full max-w-2xl text-slate-900 overflow-hidden flex flex-col max-h-[90vh] shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
+      <div className="bg-white rounded-2xl w-full max-w-2xl text-slate-900 overflow-hidden flex flex-col max-h-[90vh] shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b flex items-center justify-between bg-slate-50/50">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold overflow-hidden">
               {photoUrl ? (
                 <img
                   src={photoUrl}
                   alt={name}
-                  className="w-full h-full object-cover rounded-2xl"
+                  className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
                 />
               ) : (
@@ -158,17 +158,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-slate-900 font-sans">
-                  {lang === 'np' ? 'उम्मेदवार प्रोफाइल तथा विवरण' : 'Candidate Profile & Preferences'}
+                  {lang === 'np' ? 'उम्मेदवार प्रोफाइल तथा विवरण' : 'Your profile'}
                 </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold flex items-center gap-1">
-                  <Shield className="w-2.5 h-2.5" />
-                  Firebase Sync
-                </span>
               </div>
               <p className="text-xs text-slate-500">
                 {lang === 'np'
                   ? 'सरकारी तथा बैंकिङ परीक्षा तयारी, योग्यता मिलान र सूचनाका लागि'
-                  : 'Voluntary profile information stored in Firebase for exam matching and updates'}
+                  : 'Used to show vacancies you are eligible for. Only you and our team can see it.'}
               </p>
             </div>
           </div>
@@ -188,12 +184,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             onClick={() => setActiveSection('personal')}
             className={`pb-2.5 px-3 border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
               activeSection === 'personal'
-                ? 'border-rose-600 text-rose-600 font-bold'
+                ? 'border-slate-900 text-slate-900 font-semibold'
                 : 'border-transparent hover:text-slate-900'
             }`}
           >
             <User className="w-3.5 h-3.5" />
-            <span>{lang === 'np' ? 'व्यक्तिगत विवरण' : '1. Personal'}</span>
+            <span>{lang === 'np' ? 'व्यक्तिगत विवरण' : 'Personal'}</span>
           </button>
 
           <button
@@ -201,12 +197,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             onClick={() => setActiveSection('location')}
             className={`pb-2.5 px-3 border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
               activeSection === 'location'
-                ? 'border-rose-600 text-rose-600 font-bold'
+                ? 'border-slate-900 text-slate-900 font-semibold'
                 : 'border-transparent hover:text-slate-900'
             }`}
           >
             <MapPin className="w-3.5 h-3.5" />
-            <span>{lang === 'np' ? 'ठेगाना तथा स्थान' : '2. Location'}</span>
+            <span>{lang === 'np' ? 'ठेगाना तथा स्थान' : 'Address'}</span>
           </button>
 
           <button
@@ -214,12 +210,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             onClick={() => setActiveSection('education')}
             className={`pb-2.5 px-3 border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
               activeSection === 'education'
-                ? 'border-rose-600 text-rose-600 font-bold'
+                ? 'border-slate-900 text-slate-900 font-semibold'
                 : 'border-transparent hover:text-slate-900'
             }`}
           >
             <Award className="w-3.5 h-3.5" />
-            <span>{lang === 'np' ? 'शैक्षिक योग्यता' : '3. Education'}</span>
+            <span>{lang === 'np' ? 'शैक्षिक योग्यता' : 'Education'}</span>
           </button>
 
           <button
@@ -227,12 +223,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             onClick={() => setActiveSection('career')}
             className={`pb-2.5 px-3 border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
               activeSection === 'career'
-                ? 'border-rose-600 text-rose-600 font-bold'
+                ? 'border-slate-900 text-slate-900 font-semibold'
                 : 'border-transparent hover:text-slate-900'
             }`}
           >
             <Briefcase className="w-3.5 h-3.5" />
-            <span>{lang === 'np' ? 'परीक्षा प्राथमिकता' : '4. Exam & Career'}</span>
+            <span>{lang === 'np' ? 'परीक्षा प्राथमिकता' : 'Exam goals'}</span>
           </button>
         </div>
 
@@ -241,15 +237,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {/* 1. PERSONAL INFORMATION */}
           {activeSection === 'personal' && (
             <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="p-3 bg-sky-50/70 rounded-2xl flex items-center justify-between">
-                <div>
-                  <div className="text-slate-800 font-bold text-xs">Firebase Account Identification</div>
-                  <div className="text-[11px] text-slate-500 font-mono">UID: {userProfile.id}</div>
+              {userProfile.status === 'suspended' && (
+                <div className="p-3 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs">
+                  {lang === 'np' ? 'तपाईंको खाता निलम्बित छ।' : 'Your account is suspended. Contact support to restore it.'}
                 </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">
-                  {userProfile.status === 'suspended' ? 'SUSPENDED' : 'ACTIVE CANDIDATE'}
-                </span>
-              </div>
+              )}
 
               <div>
                 <label className="block text-slate-700 mb-1 font-semibold">
@@ -596,9 +588,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           {/* Modal Footer */}
           <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-            <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Real-time sync to Firebase Firestore collection</span>
+            <div className="text-[11px] text-slate-400">
+              {lang === 'np' ? '* अनिवार्य' : '* Required'}
             </div>
 
             <div className="flex items-center gap-2">

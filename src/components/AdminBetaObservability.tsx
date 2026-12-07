@@ -190,18 +190,15 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner / Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-rose-900/40 via-purple-900/40 to-blue-900/40 border border-rose-500/30 dark:border-rose-700/40 p-5 sm:p-6 rounded-3xl backdrop-blur-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 p-5 rounded-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-500 text-white shadow-xs">
-              PHASE 18
-            </span>
             <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-              Private Beta Launch & Observability Console
+              Health & errors
             </h2>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-            Real-time candidate telemetry, telemetry error monitoring, candidate surveys, and gazette integrity audits.
+            Feedback, notice reports, app errors and survey responses from users.
           </p>
         </div>
 
@@ -211,7 +208,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           className="px-4 py-2 rounded-full text-xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center gap-2 shrink-0 self-start sm:self-auto shadow-xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>{lang === 'np' ? 'डाटा ताजा गर्नुहोस्' : 'Refresh Telemetry'}</span>
+          <span>{lang === 'np' ? 'डाटा ताजा गर्नुहोस्' : 'Refresh'}</span>
         </button>
       </div>
 
@@ -293,7 +290,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <Activity className="w-4 h-4" />
-          <span>Telemetrics & Health</span>
+          <span>Overview</span>
         </button>
 
         <button
@@ -305,7 +302,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <MessageSquare className="w-4 h-4" />
-          <span>Beta User Feedback ({feedbackList.filter(f => f.status === 'new').length} New)</span>
+          <span>Feedback ({feedbackList.filter(f => f.status === 'new').length} new)</span>
         </button>
 
         <button
@@ -317,7 +314,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <FileWarning className="w-4 h-4" />
-          <span>Notice Audit Reports ({vacancyReports.filter(r => r.status === 'pending').length} Pending)</span>
+          <span>Notice reports ({vacancyReports.filter(r => r.status === 'pending').length} pending)</span>
         </button>
 
         <button
@@ -329,7 +326,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <Bot className="w-4 h-4" />
-          <span>AI Quality & Ratings ({aiFeedbackList.length})</span>
+          <span>AI ratings ({aiFeedbackList.length})</span>
         </button>
 
         <button
@@ -341,7 +338,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <Award className="w-4 h-4" />
-          <span>10-Question Surveys ({surveys.length})</span>
+          <span>Surveys ({surveys.length})</span>
         </button>
 
         <button
@@ -353,7 +350,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <Terminal className="w-4 h-4" />
-          <span>Error Log Stream ({errorLogs.filter(e => !e.resolved).length} Unresolved)</span>
+          <span>Errors ({errorLogs.filter(e => !e.resolved).length} open)</span>
         </button>
       </div>
 
@@ -362,107 +359,25 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
       {/* ---------------------------------------------------- */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Candidate Journey Funnel */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] space-y-4 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-rose-600" />
-                Candidate Conversion & Engagement Funnel
-              </h3>
-
-              <div className="space-y-3 pt-2">
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">1. Total Visitors</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">3,890</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-500 rounded-full w-full"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">2. Profile Setup & Target Goal Selection</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">984 (25.3%)</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-500 rounded-full w-[25.3%]"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">3. Vacancy Detail & Gazette Verification</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">1,840 (47.3%)</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-indigo-500 rounded-full w-[47.3%]"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">4. Timed Mock Exam Started</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">955 (24.5%)</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-amber-500 rounded-full w-[24.5%]"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">5. AI Assistant Career Grounding Plan</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">1,450 (37.2%)</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-purple-500 rounded-full w-[37.2%]"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Performance, Latency & AI Cost Controls */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] space-y-4 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-purple-600" />
-                Backend Health & AI Cost Protections
-              </h3>
-
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="p-3 bg-sky-50/70 dark:bg-white/5 rounded-2xl space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500">API Response Latency</span>
-                  <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">~35 ms</p>
-                  <p className="text-[10px] text-slate-400">Zero bottle-necks</p>
-                </div>
-
-                <div className="p-3 bg-sky-50/70 dark:bg-white/5 rounded-2xl space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500">AI Prompt In-Memory Cache</span>
-                  <p className="text-lg font-black text-blue-600 dark:text-blue-400">92.4% Hit Rate</p>
-                  <p className="text-[10px] text-slate-400">15m sliding TTL</p>
-                </div>
-
-                <div className="p-3 bg-sky-50/70 dark:bg-white/5 rounded-2xl space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500">Gemini Token Consumption</span>
-                  <p className="text-lg font-black text-purple-600 dark:text-purple-400">462k Tokens</p>
-                  <p className="text-[10px] text-slate-400">Under daily free budget</p>
-                </div>
-
-                <div className="p-3 bg-sky-50/70 dark:bg-white/5 rounded-2xl space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500">Android / PWA Parity</span>
-                  <p className="text-lg font-black text-indigo-600 dark:text-indigo-400">100% Verified</p>
-                  <p className="text-[10px] text-slate-400">Safe crash reporting active</p>
-                </div>
-              </div>
-
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>
-                  <strong>Private Beta Status:</strong> All endpoints protected with sliding-window rate limiting and official source citations.
-                </span>
-              </div>
-            </div>
+          {/* Open items: real counts only (the old funnel and latency tiles were placeholder numbers). */}
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+            {[
+              { label: 'New feedback', value: feedbackList.filter(f => f.status === 'new').length, tab: 'feedback' },
+              { label: 'Notice reports to check', value: vacancyReports.filter(r => r.status === 'pending').length, tab: 'vacancy_reports' },
+              { label: 'Unresolved app errors', value: errorLogs.filter(e => !e.resolved).length, tab: 'errors' },
+              { label: 'AI answer ratings', value: aiFeedbackList.length, tab: 'ai_feedback' },
+              { label: 'Survey responses', value: surveys.length, tab: 'surveys' }
+            ].map((row) => (
+              <button
+                key={row.tab}
+                type="button"
+                onClick={() => setActiveTab(row.tab as any)}
+                className="w-full flex items-center justify-between px-5 py-3.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-white/5"
+              >
+                <span className="text-slate-700 dark:text-slate-300">{row.label}</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{row.value}</span>
+              </button>
+            ))}
           </div>
         </div>
       )}

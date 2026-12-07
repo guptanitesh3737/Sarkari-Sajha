@@ -1,0 +1,21 @@
+import type { App } from '../env';
+import { registerHealth } from './health';
+import { registerPublic } from './public';
+import { registerQuiz } from './quiz';
+import { registerUser } from './user';
+import { registerAi } from './ai';
+import { registerAdmin } from './admin';
+
+/**
+ * Route registry. Each module exports `register<Name>(api, root)`.
+ *  - `api` is mounted at /api (use paths like '/vacancies').
+ *  - `root` is for non-API paths the Worker serves first (/sitemap.xml, /robots.txt).
+ */
+export function registerRoutes(api: App, root: App) {
+  registerHealth(api);
+  registerPublic(api, root);
+  registerQuiz(api, root);
+  registerUser(api, root);
+  registerAi(api, root);
+  registerAdmin(api, root);
+}

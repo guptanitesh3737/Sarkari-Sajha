@@ -311,7 +311,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             </div>
             <div>
               <h2 className="text-base font-black text-white">
-                {lang === 'np' ? 'प्रशासनिक एनालिटिक्स ड्यासबोर्ड' : 'Admin Analytics & Operational Intelligence'}
+                {lang === 'np' ? 'प्रशासनिक एनालिटिक्स ड्यासबोर्ड' : 'Analytics'}
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Real-time tracking of users, vacancy views, applications, quiz attempts, AI usage & notifications.
@@ -365,10 +365,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             <span className="text-[11px] font-bold text-slate-400">Total Users</span>
             <Users className="w-4 h-4 text-blue-400" />
           </div>
-          <p className="text-2xl font-black text-white">{analytics?.totalUsers.toLocaleString() || '1,248'}</p>
-          <div className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-            <TrendingUp className="w-3 h-3" /> +14.2% this month
-          </div>
+          <p className="text-2xl font-black text-white">{analytics?.totalUsers.toLocaleString() ?? '—'}</p>
         </div>
 
         {/* 2. Active Users */}
@@ -377,9 +374,9 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             <span className="text-[11px] font-bold text-slate-400">Active Users</span>
             <Zap className="w-4 h-4 text-amber-400" />
           </div>
-          <p className="text-2xl font-black text-white">{analytics?.activeUsers.daily.toLocaleString() || '342'}</p>
+          <p className="text-2xl font-black text-white">{analytics?.activeUsers.daily.toLocaleString() ?? '0'}</p>
           <p className="text-[10px] text-slate-400 font-mono">
-            WAU: {analytics?.activeUsers.weekly || 890} | MAU: {analytics?.activeUsers.monthly || 1180}
+            WAU: {analytics?.activeUsers.weekly ?? 0} | MAU: {analytics?.activeUsers.monthly ?? 0}
           </p>
         </div>
 
@@ -389,7 +386,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             <span className="text-[11px] font-bold text-slate-400">Vacancy Views</span>
             <Briefcase className="w-4 h-4 text-emerald-400" />
           </div>
-          <p className="text-2xl font-black text-white">{analytics?.vacancyViews.total.toLocaleString() || '32,490'}</p>
+          <p className="text-2xl font-black text-white">{analytics?.vacancyViews.total.toLocaleString() ?? '0'}</p>
           <p className="text-[10px] text-slate-400">Across {vacancies.length} active notices</p>
         </div>
 
@@ -399,8 +396,8 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             <span className="text-[11px] font-bold text-slate-400">Vacancy Saves</span>
             <Bookmark className="w-4 h-4 text-purple-400" />
           </div>
-          <p className="text-2xl font-black text-white">{analytics?.vacancySaves.total.toLocaleString() || '8,420'}</p>
-          <p className="text-[10px] text-purple-300 font-semibold">{analytics?.vacancySaves.conversionRate || 25.9}% save rate</p>
+          <p className="text-2xl font-black text-white">{analytics?.vacancySaves.total.toLocaleString() ?? '0'}</p>
+          <p className="text-[10px] text-purple-300 font-semibold">{analytics?.vacancySaves.conversionRate ?? 0}% save rate</p>
         </div>
 
         {/* 5. Official Apply Clicks */}
@@ -409,8 +406,8 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             <span className="text-[11px] font-bold text-slate-400">Apply Clicks</span>
             <ExternalLink className="w-4 h-4 text-cyan-400" />
           </div>
-          <p className="text-2xl font-black text-white">{analytics?.officialApplicationClicks.total.toLocaleString() || '8,310'}</p>
-          <p className="text-[10px] text-cyan-300 font-semibold">{analytics?.officialApplicationClicks.clickThroughRate || 25.6}% CTR</p>
+          <p className="text-2xl font-black text-white">{analytics?.officialApplicationClicks.total.toLocaleString() ?? '0'}</p>
+          <p className="text-[10px] text-cyan-300 font-semibold">{analytics?.officialApplicationClicks.clickThroughRate ?? 0}% CTR</p>
         </div>
 
         {/* 6. Quiz Attempts & Completion */}
@@ -419,15 +416,15 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             <span className="text-[11px] font-bold text-slate-400">Quiz Attempts</span>
             <Target className="w-4 h-4 text-rose-400" />
           </div>
-          <p className="text-2xl font-black text-white">{analytics?.quizAttempts.total.toLocaleString() || '843'}</p>
-          <p className="text-[10px] text-rose-300 font-semibold">{analytics?.quizCompletionRate.completionRate || 88.4}% completed</p>
+          <p className="text-2xl font-black text-white">{analytics?.quizAttempts.total.toLocaleString() ?? '0'}</p>
+          <p className="text-[10px] text-rose-300 font-semibold">{analytics?.quizCompletionRate.completionRate ?? 0}% completed</p>
         </div>
       </div>
 
       {/* Sub-Metric Views Switcher */}
       <div className="flex items-center gap-2 border-b border-slate-800 pb-3 flex-wrap">
         {[
-          { id: 'overview', label: 'Views & Category Intelligence', icon: TrendingUp },
+          { id: 'overview', label: 'Views & categories', icon: TrendingUp },
           { id: 'vacancies', label: 'Top Vacancies & Clicks', icon: Briefcase },
           { id: 'quizzes', label: 'Popular Subjects & Tests', icon: Target },
           { id: 'ai_assistant', label: 'AI Assistant Usage', icon: BrainCircuit },
@@ -469,11 +466,8 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-blue-400" />
-                <h3 className="text-sm font-bold text-white">Vacancy View Trend (14-Day D3 Curve)</h3>
+                <h3 className="text-sm font-bold text-white">Vacancy views</h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-400 bg-slate-950 px-2 py-0.5 rounded-full border border-slate-800">
-                Monotone X Interpolation
-              </span>
             </div>
 
             <div ref={viewsContainerRef} className="w-full min-h-[240px] flex items-center justify-center">
@@ -495,9 +489,6 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 <PieChartIcon className="w-4 h-4 text-rose-400" />
                 <h3 className="text-sm font-bold text-white">Vacancies by Category</h3>
               </div>
-              <span className="text-[10px] font-mono text-slate-400 bg-slate-950 px-2 py-0.5 rounded-full border border-slate-800">
-                D3 Donut
-              </span>
             </div>
 
             <div ref={categoryDonutContainerRef} className="w-full min-h-[240px] flex items-center justify-center">
@@ -634,19 +625,19 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
               <p className="text-[11px] text-slate-400">Total Career Queries Answered</p>
-              <p className="text-2xl font-black text-purple-400">{analytics?.aiAssistantUsage.totalQueries.toLocaleString() || '1,450'}</p>
+              <p className="text-2xl font-black text-purple-400">{analytics?.aiAssistantUsage.totalQueries.toLocaleString() ?? '0'}</p>
               <p className="text-[10px] text-slate-500">100% database-anchored</p>
             </div>
 
             <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
               <p className="text-[11px] text-slate-400">Average Response Latency</p>
-              <p className="text-2xl font-black text-emerald-400">{analytics?.aiAssistantUsage.avgResponseTimeMs || 480} ms</p>
+              <p className="text-2xl font-black text-emerald-400">{analytics?.aiAssistantUsage.avgResponseTimeMs ?? 0} ms</p>
               <p className="text-[10px] text-emerald-500 font-semibold">Sub-second streaming speed</p>
             </div>
 
             <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
               <p className="text-[11px] text-slate-400">Estimated Tokens Processed</p>
-              <p className="text-2xl font-black text-cyan-400">{(analytics?.aiAssistantUsage.tokenEstimate || 462000).toLocaleString()}</p>
+              <p className="text-2xl font-black text-cyan-400">{(analytics?.aiAssistantUsage.tokenEstimate ?? 0).toLocaleString()}</p>
               <p className="text-[10px] text-slate-500">Optimized context windows</p>
             </div>
           </div>
@@ -690,19 +681,19 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
               <p className="text-[11px] text-slate-400">Total Dispatches Sent</p>
-              <p className="text-2xl font-black text-white">{analytics?.notificationEngagement.sent.toLocaleString() || '2,480'}</p>
+              <p className="text-2xl font-black text-white">{analytics?.notificationEngagement.sent.toLocaleString() ?? '0'}</p>
               <p className="text-[10px] text-slate-500">Delivered: {analytics?.notificationEngagement.delivered.toLocaleString()}</p>
             </div>
 
             <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
               <p className="text-[11px] text-slate-400">Open & Click Rate</p>
-              <p className="text-2xl font-black text-amber-400">{analytics?.notificationEngagement.openRate || 68.5}%</p>
-              <p className="text-[10px] text-amber-300">In-App Read Rate: {analytics?.notificationEngagement.readRate || 74.2}%</p>
+              <p className="text-2xl font-black text-amber-400">{analytics?.notificationEngagement.openRate ?? 0}%</p>
+              <p className="text-[10px] text-amber-300">In-App Read Rate: {analytics?.notificationEngagement.readRate ?? 0}%</p>
             </div>
 
             <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
               <p className="text-[11px] text-slate-400">Duplicates Prevented</p>
-              <p className="text-2xl font-black text-emerald-400">{analytics?.notificationEngagement.duplicatesPrevented.toLocaleString() || '182'}</p>
+              <p className="text-2xl font-black text-emerald-400">{analytics?.notificationEngagement.duplicatesPrevented.toLocaleString() ?? '0'}</p>
               <p className="text-[10px] text-emerald-500 font-semibold">Zero duplicate alert guarantee</p>
             </div>
 

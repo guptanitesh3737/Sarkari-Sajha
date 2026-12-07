@@ -114,3 +114,27 @@ Main har hissa review karunga, aur `npm run lint` + emulator tests chala kar hi 
 5. **Domain:** abhi free `*.pages.dev`. Custom domain product poora banne ke baad.
 
 **2FA ka ek trade-off:** TOTP MFA ke liye Firebase Auth ko "Identity Platform" par upgrade karna padta hai. Spark (free) plan par Identity Platform ki limit **3,000 daily active users** hai. Usse zyada users hue to Blaze lena hoga.
+
+## Status — 2026-12-08 (overnight build)
+- **Live:** https://sarkari-sanjha.sarkari-sanjha.workers.dev (Cloudflare Worker + static assets, free plan). Daily cron `0 1 * * *` sends deadline reminders.
+- **Backend:** all `/api` routes run on the Worker (`worker/src/routes/{public,quiz,user,ai,admin}.ts`), Firestore via REST, KV cache 60 s. `server.ts` (Express) is still there for local dev only.
+- **Tests:** 106/106 e2e on emulator, 106/106 on the live deployment (temp users auto-deleted), 25/25 rules tests.
+- **Firestore:** rules + 2 composite indexes (`quiz_attempts` by `quizSetId` + `percentage`/`score`) deployed.
+- **Auth:** workers.dev host added to authorized domains (`scripts/add-auth-domain.ts`).
+- **New admin APIs:** `POST /api/admin/users/:uid/role` (super_admin) and `/status` (suspend/reactivate) — set custom claims and revoke tokens.
+- **Analytics:** real counters only (`analytics_daily`, `vacancy_stats`, `search_terms`); fake/placeholder numbers removed from admin UI.
+- **UI:** admin panel is a light minimal layout (grouped sidebar, `src/admin-theme.css` remaps the old dark tokens inside `.admin-shell`); profile modal simplified.
+
+### Open items
+- Two-factor auth: off (needs Identity Platform upgrade).
+- `GET /api/quizzes/:id` still returns `correctOption` (client scores locally); move scoring display to server response before exams matter.
+- Seed vacancies have past deadlines, so the site shows them as "Closed" — add real current notices.
+- Cold cache paths (`/api/quiz-bank`, quiz lists) may approach the 10 ms CPU limit once the question bank grows large.
+- Gemini key not set: AI features use fallback answers.
+
+### Local dev against the Worker
+```
+cd worker && npx firebase-tools emulators:start --only firestore,auth --project sarkari-sanjha --config firebase.emulators.json
+npx wrangler dev --port 8790 --var FIRESTORE_EMULATOR_HOST:127.0.0.1:8180 --var FIREBASE_AUTH_EMULATOR_HOST:127.0.0.1:9199
+VITE_USE_EMULATORS=true VITE_AUTH_EMULATOR_PORT=9199 VITE_FIRESTORE_EMULATOR_PORT=8180 API_PROXY=http://127.0.0.1:8790 npx vite --port 5174
+```

@@ -989,98 +989,57 @@ export async function fetchCompleteUserDetailsFromFirestore(
 }
 
 /**
- * Suspend a user account (Strictly Super Admin operation)
+ * Calls POST /api/admin/users/:uid/{role|status}. The ID token is attached by installAuthFetch.
+ * Returns the server's error message on failure.
  */
-export async function suspendUserAccountInFirestore(
-  targetUid: string,
-  reason: string,
-  adminUid: string,
-  adminName: string,
-  adminRole: AdminRole
-): Promise<{ success: boolean; message: string }> {
-  if (adminRole !== 'super_admin' && !isBootstrappedSuperAdminEmail(auth.currentUser?.email)) {
-    return {
-      success: false,
-      message: '403 Forbidden: Only Super Administrators can suspend accounts.'
-    };
-  }
-
+async function postAdminUserEndpoint(
+  uid: string,
+  kind: 'role' | 'status',
+  payload: Record<string, unknown>
+): Promise<{ ok: boolean; error?: string }> {
   try {
-    const userRef = doc(db, 'users', targetUid);
-    await setDoc(
-      userRef,
-      {
-        status: 'suspended',
-        suspensionReason: reason || 'Violation of platform usage policy or administrative hold.',
-        suspendedAt: new Date().toISOString(),
-        suspendedBy: adminUid,
-        updatedAt: new Date().toISOString()
-      },
-      { merge: true }
-    );
-
-    await logAdminActivity(
-      adminUid,
-      adminName,
-      'USER_SUSPENDED',
-      `Account suspended. Reason: ${reason}`,
-      'USER_SUSPEND',
-      'warning',
-      { targetId: targetUid }
-    );
-
-    return { success: true, message: 'User account successfully suspended.' };
+    const res = await fetch(`/api/admin/users/${encodeURIComponent(uid)}/${kind}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data?.error || data?.message || `Request failed (${res.status}).` };
+    return { ok: true };
   } catch (err: any) {
-    console.error('Error suspending user:', err);
-    return { success: false, message: err.message || 'Failed to suspend account.' };
+    return { ok: false, error: err?.message || 'Network error.' };
   }
 }
 
 /**
- * Reactivate a suspended user account (Strictly Super Admin operation)
+ * Suspend a user account (server-enforced: super_admin / admin only)
+ */
+export async function suspendUserAccountInFirestore(
+  targetUid: string,
+  reason: string,
+  _adminUid: string,
+  _adminName: string,
+  _adminRole: AdminRole
+): Promise<{ success: boolean; message: string }> {
+  const r = await postAdminUserEndpoint(targetUid, 'status', { status: 'suspended', reason });
+  return r.ok
+    ? { success: true, message: 'User account successfully suspended.' }
+    : { success: false, message: r.error || 'Failed to suspend account.' };
+}
+
+/**
+ * Reactivate a suspended user account (server-enforced: super_admin / admin only)
  */
 export async function reactivateUserAccountInFirestore(
   targetUid: string,
-  adminUid: string,
-  adminName: string,
-  adminRole: AdminRole
+  _adminUid: string,
+  _adminName: string,
+  _adminRole: AdminRole
 ): Promise<{ success: boolean; message: string }> {
-  if (adminRole !== 'super_admin' && !isBootstrappedSuperAdminEmail(auth.currentUser?.email)) {
-    return {
-      success: false,
-      message: '403 Forbidden: Only Super Administrators can reactivate accounts.'
-    };
-  }
-
-  try {
-    const userRef = doc(db, 'users', targetUid);
-    await setDoc(
-      userRef,
-      {
-        status: 'active',
-        suspensionReason: null,
-        reactivatedAt: new Date().toISOString(),
-        reactivatedBy: adminUid,
-        updatedAt: new Date().toISOString()
-      },
-      { merge: true }
-    );
-
-    await logAdminActivity(
-      adminUid,
-      adminName,
-      'USER_REACTIVATED',
-      `Suspended account restored to active standing.`,
-      'USER_REACTIVATE',
-      'info',
-      { targetId: targetUid }
-    );
-
-    return { success: true, message: 'User account successfully reactivated.' };
-  } catch (err: any) {
-    console.error('Error reactivating user:', err);
-    return { success: false, message: err.message || 'Failed to reactivate account.' };
-  }
+  const r = await postAdminUserEndpoint(targetUid, 'status', { status: 'active' });
+  return r.ok
+    ? { success: true, message: 'User account successfully reactivated.' }
+    : { success: false, message: r.error || 'Failed to reactivate account.' };
 }
 
 /**
@@ -1193,37 +1152,17 @@ export async function sendAuthorizedUserNotification(
 }
 
 /**
- * Updates a user's role in Firestore (Requires admin permissions)
+ * Updates a user's role through the server (super_admin only)
  */
 export async function updateUserRoleInFirestore(
   targetUid: string,
   newRole: AdminRole,
-  executorUid: string,
-  executorName: string
-): Promise<boolean> {
-  try {
-    const userRef = doc(db, 'users', targetUid);
-    await updateDoc(userRef, {
-      role: newRole,
-      updatedAt: new Date().toISOString()
-    });
-
-    // Log this admin action
-    await logAdminActivity(
-      executorUid,
-      executorName,
-      'UPDATE_USER_ROLE',
-      `Promoted/changed user ${targetUid} role to ${newRole}`,
-      'USER_ROLE_CHANGE',
-      'info',
-      { targetId: targetUid }
-    );
-
-    return true;
-  } catch (err) {
-    console.error('Error updating user role in Firestore:', err);
-    return false;
-  }
+  _executorUid: string,
+  _executorName: string
+): Promise<{ success: boolean; message?: string }> {
+  // Server sets the custom claim, users/{uid}.role, revokes tokens and writes the audit log.
+  const r = await postAdminUserEndpoint(targetUid, 'role', { role: newRole });
+  return { success: r.ok, message: r.error };
 }
 
 /**

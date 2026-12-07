@@ -206,11 +206,11 @@ export const AdminReviewQueue: React.FC<AdminReviewQueueProps> = ({ lang, publis
   const shortOf = (d: ExtractedVacancyDocument) => [d.shortOrg?.value || d.organization?.value, d.position?.value].filter(Boolean).join(' · ');
 
   return (
-    <div className="rounded-[28px] sky-canvas p-4 sm:p-6 text-ink flex flex-col gap-5">
+    <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-6 text-ink flex flex-col gap-5">
       <div className="flex flex-wrap justify-between items-end gap-3">
         <div className="flex flex-col gap-1.5">
           <div className="text-[13px] text-ink-soft">{tr('Admin portal', 'प्रशासक प्यानल')}</div>
-          <h1 className="font-display text-[30px] sm:text-[44px] font-semibold tracking-[-0.025em] leading-[1.05]">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.01em] leading-tight">
             {view === 'overview' ? tr('Overview', 'सारांश') : tr('Review AI-extracted notice', 'एआईले निकालेको सूचना जाँच')}
           </h1>
         </div>
