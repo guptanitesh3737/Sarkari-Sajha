@@ -11,12 +11,14 @@ service firebase.storage {
 
     function isBootstrappedAdmin() {
       return isAuthenticated() && 
-        request.auth.token.email != null &&
-        request.auth.token.email_verified == true && (
-          request.auth.token.email == 'guptanitesh3737@gmail.com' ||
-          request.auth.token.email == 'admin@sarkarisajha.gov.np' ||
-          request.auth.token.email == 'admin@sarkarisajha.com'
+        request.auth.token.get('email', null) != null &&
+        request.auth.token.get('email_verified', false) == true && (
+          request.auth.token.get('email', '') == 'vlamdirp97@gmail.com'
         );
+    }
+
+    function isAdminToken() {
+      return isAuthenticated() && request.auth.token.get('role', '') in ['super_admin', 'admin', 'editor'];
     }
 
     function isValidResumeContentType() {
@@ -29,7 +31,7 @@ service firebase.storage {
 
     // User resumes & attachments: Private to the authenticated owner
     match /users/{userId}/resumes/{allPaths=**} {
-      allow read: if isOwner(userId) || isBootstrappedAdmin();
+      allow read: if isOwner(userId) || (isBootstrappedAdmin() || isAdminToken());
       allow write: if isOwner(userId) && 
         request.resource.size < 10 * 1024 * 1024 && // 10MB limit
         isValidResumeContentType();
@@ -38,14 +40,14 @@ service firebase.storage {
     // Official Gazette Notices & Vacancy PDFs: Public read; write restricted to verified admins
     match /notices/{allPaths=**} {
       allow read: if true;
-      allow write: if isBootstrappedAdmin() && 
+      allow write: if (isBootstrappedAdmin() || isAdminToken()) && 
         request.resource.size < 25 * 1024 * 1024 && // 25MB limit
         isValidNoticeContentType();
     }
 
     // General user uploads: strictly scoped to owner
     match /uploads/{userId}/{allPaths=**} {
-      allow read: if isOwner(userId) || isBootstrappedAdmin();
+      allow read: if isOwner(userId) || (isBootstrappedAdmin() || isAdminToken());
       allow write: if isOwner(userId) && 
         request.resource.size < 10 * 1024 * 1024 &&
         isValidResumeContentType();

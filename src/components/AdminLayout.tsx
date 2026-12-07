@@ -1,3 +1,4 @@
+import { PAYMENTS_ENABLED } from '../config/features';
 import React, { useState, useEffect } from 'react';
 import {
   LayoutDashboard,
@@ -102,8 +103,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     { id: 'vacancies', label: 'Vacancies CMS', icon: Briefcase, minRole: 'editor' },
     { id: 'announcements', label: 'Announcements', icon: Megaphone, minRole: 'editor', badge: 'CMS' },
     { id: 'quizzes', label: 'Quizzes & Questions', icon: Award, minRole: 'editor' },
-    { id: 'subscriptions', label: 'Subscriptions', icon: CreditCard, minRole: 'admin', badge: 'Freemium' },
-    { id: 'coupons', label: 'Coupons & Vouchers', icon: Tag, minRole: 'admin' },
+    // Subscriptions and coupons return in Phase 2 (payments).
+    ...(PAYMENTS_ENABLED
+      ? [
+          { id: 'subscriptions', label: 'Subscriptions', icon: CreditCard, minRole: 'admin', badge: 'Freemium' },
+          { id: 'coupons', label: 'Coupons & Vouchers', icon: Tag, minRole: 'admin' }
+        ]
+      : []),
     { id: 'ai_knowledge', label: 'AI Knowledge Layer', icon: BookOpen, minRole: 'editor', badge: 'Verified' },
     { id: 'notifications', label: 'Notifications CMS', icon: Bell, minRole: 'editor' },
     { id: 'users', label: 'Users & Candidates', icon: Users, minRole: 'admin', badge: role === 'editor' ? 'Restricted' : undefined },

@@ -1,7 +1,11 @@
 import express from 'express';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
+import crypto from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import firebaseAppletConfig from './firebase-applet-config.json';
+import { StoreRegistry } from './server/store';
+import { getAdminAuth, persistenceMode } from './server/firebase';
+import { FieldValue } from 'firebase-admin/firestore';
 import { GoogleGenAI, Type } from '@google/genai';
 import {
   INITIAL_USER_PROFILE,
@@ -193,108 +197,26 @@ async function callGeminiJson<T>(
 
 // In-Memory Database Stores
 let vacanciesStore: Vacancy[] = [...INITIAL_VACANCIES];
-let userProfileStore: UserProfile = { ...INITIAL_USER_PROFILE };
+// Per-request profile: the signed-in user's Firestore profile, or a guest default.
+const requestProfile = new AsyncLocalStorage<{ profile: UserProfile }>();
+const guestProfile = (): UserProfile => JSON.parse(JSON.stringify(INITIAL_USER_PROFILE));
+const fallbackProfile = guestProfile();
+const currentProfile = (): UserProfile => requestProfile.getStore()?.profile ?? fallbackProfile;
+// Fields a user may change on their own profile through the API.
+const PROFILE_EDITABLE_FIELDS = new Set([
+  'name', 'phone', 'dateOfBirth', 'photoUrl', 'province', 'district', 'municipality', 'ward',
+  'qualificationLevel', 'fieldOfStudy', 'institution', 'graduationYear', 'preferredExam',
+  'preferredCategories', 'preferredOrganization', 'preferredProvince', 'preferredDistrict',
+  'age', 'resumeText', 'notificationPrefs', 'jobAlertPreferences', 'language'
+]);
 let quizCategoriesStore: QuizCategoryItem[] = [...INITIAL_QUIZ_CATEGORIES];
 let examProfilesStore: ExamProfile[] = [...INITIAL_EXAM_PROFILES];
 let questionSourcesStore: QuestionSource[] = [...INITIAL_QUESTION_SOURCES];
 let quizSetsStore: QuizSet[] = [...INITIAL_QUIZ_SETS];
 let quizQuestionsStore: QuizQuestion[] = [...INITIAL_QUIZ_QUESTIONS];
-let quizAttemptsStore: QuizAttempt[] = [
-  {
-    id: 'att_01',
-    quizSetId: 'quiz_set_001',
-    userId: 'usr_default_01',
-    userName: 'Nitesh Gupta',
-    score: 9,
-    totalQuestions: 10,
-    percentage: 90,
-    timeTakenSeconds: 620,
-    answers: { q_001: 1, q_002: 2, q_003: 1, q_004: 1, q_005: 0, q_006: 2, q_007: 1, q_008: 1, q_009: 1, q_010: 0 },
-    attemptedAt: '2026-08-07 14:20:00'
-  },
-  {
-    id: 'att_02',
-    quizSetId: 'quiz_set_001',
-    userId: 'usr_sample_02',
-    userName: 'Pooja Sharma',
-    score: 8,
-    totalQuestions: 10,
-    percentage: 80,
-    timeTakenSeconds: 710,
-    answers: {},
-    attemptedAt: '2026-08-07 16:45:00'
-  },
-  {
-    id: 'att_03',
-    quizSetId: 'quiz_set_001',
-    userId: 'usr_sample_03',
-    userName: 'Bikash Adhikari',
-    score: 7,
-    totalQuestions: 10,
-    percentage: 70,
-    timeTakenSeconds: 840,
-    answers: {},
-    attemptedAt: '2026-08-08 09:10:00'
-  }
-];
+let quizAttemptsStore: QuizAttempt[] = [];
 let notificationLogsStore: NotificationLog[] = [...INITIAL_NOTIFICATION_LOGS];
-let inAppNotificationsStore: InAppNotification[] = [
-  {
-    id: 'notif_init_01',
-    userId: 'usr_default_01',
-    title: 'High Match Alert: Nepal Rastra Bank Officer (Level 7)',
-    titleNp: 'उच्च मिल्दोजुल्दो सूचना: नेपाल राष्ट्र बैंक अधिकृत (तह ७)',
-    message: 'New Level 7 opening matches your Bachelor Degree qualification and Management/IT preferences.',
-    messageNp: 'तपाईंको शैक्षिक योग्यता तथा प्राथमिकतासँग मेल खाने नयाँ अधिकृत पदको विज्ञापन प्रकाशित भएको छ।',
-    type: 'job_match',
-    priority: 'high',
-    vacancyId: 'vac_nbl_003',
-    vacancyTitle: 'Assistant Director (IT / Management) - Level 7',
-    deadline: '2026-09-05',
-    daysRemaining: 19,
-    matchScore: 95,
-    channelsDispatched: ['in_app', 'email', 'push'],
-    isRead: false,
-    createdAt: '2026-08-17T09:30:00.000Z',
-    dedupKey: 'usr_default_01_vac_nbl_003_job_match'
-  },
-  {
-    id: 'notif_init_02',
-    userId: 'usr_default_01',
-    title: 'Deadline Reminder: 7 Days Left for Section Officer (PSC)',
-    titleNp: 'अन्तिम म्याद सूचना: शाखा अधिकृत फाराम भर्ने म्याद ७ दिन बाँकी',
-    message: 'Application deadline for Section Officer (General Admin) is approaching on 2026-08-25. Ensure your application fee is submitted.',
-    messageNp: 'शाखा अधिकृत पदको दरखास्त बुझाउने म्याद ७ दिन बाँकी छ। समयमै फाराम भर्नुहोस्।',
-    type: 'deadline_reminder',
-    priority: 'urgent',
-    vacancyId: 'vac_psc_001',
-    vacancyTitle: 'Section Officer (General Administration)',
-    deadline: '2026-08-25',
-    daysRemaining: 7,
-    channelsDispatched: ['in_app', 'email'],
-    isRead: false,
-    createdAt: '2026-08-18T06:00:00.000Z',
-    dedupKey: 'usr_default_01_vac_psc_001_reminder_7d'
-  },
-  {
-    id: 'notif_init_03',
-    userId: 'usr_default_01',
-    title: 'Urgent Deadline: 2 Days Left for Computer Officer (Bagmati PPSC)',
-    titleNp: 'अति जरुरी: कम्प्युटर अधिकृत दरखास्त म्याद २ दिन बाँकी',
-    message: 'Only 2 days remaining to apply for Bagmati Provincial Public Service Computer Officer (Level 7). Double fee applies after.',
-    messageNp: 'बागमती प्रदेश लोक सेवा कम्प्युटर अधिकृत पदको फाराम भर्ने म्याद २ दिन मात्र बाँकी छ।',
-    type: 'deadline_reminder',
-    priority: 'urgent',
-    vacancyId: 'vac_psc_002',
-    vacancyTitle: 'Computer Officer (PPSC Bagmati)',
-    deadline: '2026-08-20',
-    daysRemaining: 2,
-    channelsDispatched: ['in_app', 'email', 'push', 'sms'],
-    isRead: true,
-    createdAt: '2026-08-18T08:00:00.000Z',
-    dedupKey: 'usr_default_01_vac_psc_002_reminder_2d'
-  }
-];
+// In-app notifications live in Firestore `in_app_notifications` (per user); see helpers in createApp().
 
 let userJobAlertPreferencesStore: JobAlertPreferences = {
   enabled: true,
@@ -318,7 +240,7 @@ let userJobAlertPreferencesStore: JobAlertPreferences = {
   }
 };
 
-let applicationsStore: ApplicationTrack[] = [...INITIAL_APPLICATIONS];
+// Application trackers live in Firestore `applications` (per user).
 let syllabusPostsStore: SyllabusPost[] = [...INITIAL_SYLLABUS_POSTS];
 let adminAlertsStore: AdministrativeAlert[] = [...INITIAL_ADMIN_ALERTS];
 let subjectiveQuestionsStore: SubjectiveQuestion[] = [...INITIAL_SUBJECTIVE_QUESTIONS];
@@ -328,116 +250,55 @@ let userSubscriptionsStore: Record<string, UserSubscription> = {};
 let extractedVacanciesStore: ExtractedVacancyDocument[] = [...INITIAL_EXTRACTED_VACANCY_DOCUMENTS];
 
 // Phase 18: Beta Feedback, Error Logs, Survey, Vacancy Reports, and Latency Tracking Stores
-let betaFeedbackStore: BetaFeedbackItem[] = [
-  {
-    id: 'fb_init_01',
-    userId: 'usr_default_01',
-    userEmail: 'guptanitesh3737@gmail.com',
-    userName: 'Nitesh Gupta',
-    type: 'feature_request',
-    title: 'Offline PDF syllabus download',
-    description: 'Would love a direct one-click PDF syllabus download button for Section Officer Paper 2.',
-    rating: 5,
-    status: 'investigating',
-    adminNotes: 'Planned for Phase 19 offline pack release.',
-    createdAt: '2026-08-20T10:15:00.000Z'
-  },
-  {
-    id: 'fb_init_02',
-    userEmail: 'pooja.sharma@example.com',
-    userName: 'Pooja Sharma',
-    type: 'general_feedback',
-    title: 'Excellent negative marking simulation',
-    description: 'The real-time 20% negative deduction on the Lok Sewa mock test matched the actual exam pattern perfectly.',
-    rating: 5,
-    status: 'resolved',
-    adminNotes: 'Positive feedback recorded.',
-    createdAt: '2026-08-22T14:30:00.000Z',
-    resolvedAt: '2026-08-22T16:00:00.000Z'
-  }
-];
+let betaFeedbackStore: BetaFeedbackItem[] = [];
+let vacancyReportsStore: VacancyReportItem[] = [];
+let aiFeedbackStore: AiFeedbackItem[] = [];
+let betaSurveySubmissionsStore: BetaSurveySubmission[] = [];
 
-let vacancyReportsStore: VacancyReportItem[] = [
-  {
-    id: 'rep_01',
-    vacancyId: 'vac_psc_001',
-    vacancyTitle: 'Section Officer (General Administration)',
-    organization: 'Public Service Commission (Lok Sewa Aayog)',
-    userEmail: 'candidate_ram@example.com',
-    reportType: 'wrong_deadline',
-    description: 'Single fee deadline in the official gazette states 2026-08-25 instead of 2026-08-24. Please verify.',
-    status: 'resolved',
-    reportedAt: '2026-08-19T08:20:00.000Z',
-    resolvedAt: '2026-08-19T09:10:00.000Z',
-    resolutionNotes: 'Updated single fee closing date to 2026-08-25 matching Gazette #44.'
-  }
-];
-
-let aiFeedbackStore: AiFeedbackItem[] = [
-  {
-    id: 'aifb_01',
-    messageId: 'ai_msg_init_01',
-    userQuery: 'What are the qualifications for Section Officer?',
-    aiResponseSnippet: 'Section Officer (General Administration) requires a minimum Bachelor Degree in any discipline...',
-    rating: 'helpful',
-    createdAt: '2026-08-21T11:00:00.000Z'
-  },
-  {
-    id: 'aifb_02',
-    messageId: 'ai_msg_init_02',
-    userQuery: 'Is there age relaxation for female candidates?',
-    aiResponseSnippet: 'Yes, under Civil Service Act 2049, the upper age limit for female candidates is 40 years...',
-    rating: 'helpful',
-    createdAt: '2026-08-22T09:40:00.000Z'
-  }
-];
-
-let betaSurveySubmissionsStore: BetaSurveySubmission[] = [
-  {
-    id: 'srv_01',
-    userEmail: 'guptanitesh3737@gmail.com',
-    userName: 'Nitesh Gupta',
-    answers: {
-      q1_purpose: 'Lok Sewa Section Officer preparation and daily vacancy tracking.',
-      q2_most_useful_feature: 'AI Career Assistant with exact Gazette citations and negative marking quiz engine.',
-      q3_confusing_parts: 'Distinguishing between provincial and federal single-fee deadlines initially.',
-      q4_found_relevant_vacancy: 'Yes, multiple matched Level 7 IT and Administration openings.',
-      q5_used_quiz: 'Yes, completed 12 practice sets with timer.',
-      q6_ai_assistant_helpful: 'Very helpful, especially for syllabus breakdowns and study schedules.',
-      q7_weekly_return_reason: 'Weekly new model sets and upcoming deadline countdown alerts.',
-      q8_biggest_problem: 'Needs dark mode preference auto-sync across mobile and web.',
-      q9_recommend_rating: '10/10 Highly Recommended',
-      q10_improve_first: 'Add offline audio explanations for constitution articles.'
-    },
-    submittedAt: '2026-08-23T15:00:00.000Z'
-  }
-];
-
-let errorLogsStore: ErrorLogItem[] = [
-  {
-    id: 'err_init_01',
-    source: 'backend',
-    message: 'Transient Gemini 503 Overloaded - Retried with secondary model successfully',
-    route: '/api/ai-assistant/chat',
-    timestamp: '2026-08-24T18:22:10.000Z',
-    resolved: true
-  }
-];
+let errorLogsStore: ErrorLogItem[] = [];
 
 // In-Memory Latency & Health Counters
 let apiPerformanceMetrics = {
-  totalRequests: 8420,
-  totalLatencyMs: 294700,
-  aiRequests: 1450,
-  aiLatencyMs: 696000,
-  errorCount: 14,
-  visitorsCount: 3890,
-  activeSessions24h: 412
+  totalRequests: 0,
+  totalLatencyMs: 0,
+  aiRequests: 0,
+  aiLatencyMs: 0,
+  errorCount: 0,
+  visitorsCount: 0,
+  activeSessions24h: 0
 };
 
-async function startServer() {
+// -------------------------------------------------------------
+// PERSISTENCE: Firestore-backed collections (see server/store.ts)
+// -------------------------------------------------------------
+export const store = new StoreRegistry();
+store.register({ name: 'vacancies', seed: INITIAL_VACANCIES, get: () => vacanciesStore, set: (v) => (vacanciesStore = v) });
+store.register({ name: 'quiz_categories', seed: INITIAL_QUIZ_CATEGORIES, get: () => quizCategoriesStore, set: (v) => (quizCategoriesStore = v) });
+store.register({ name: 'exam_profiles', seed: INITIAL_EXAM_PROFILES, get: () => examProfilesStore, set: (v) => (examProfilesStore = v) });
+store.register({ name: 'question_sources', seed: INITIAL_QUESTION_SOURCES, get: () => questionSourcesStore, set: (v) => (questionSourcesStore = v) });
+store.register({ name: 'quiz_sets', seed: INITIAL_QUIZ_SETS, get: () => quizSetsStore, set: (v) => (quizSetsStore = v) });
+store.register({ name: 'quiz_questions', seed: INITIAL_QUIZ_QUESTIONS, get: () => quizQuestionsStore, set: (v) => (quizQuestionsStore = v) });
+store.register({ name: 'syllabus_posts', seed: INITIAL_SYLLABUS_POSTS, get: () => syllabusPostsStore, set: (v) => (syllabusPostsStore = v) });
+store.register({ name: 'admin_alerts', seed: INITIAL_ADMIN_ALERTS, get: () => adminAlertsStore, set: (v) => (adminAlertsStore = v) });
+store.register({ name: 'subjective_questions', seed: INITIAL_SUBJECTIVE_QUESTIONS, get: () => subjectiveQuestionsStore, set: (v) => (subjectiveQuestionsStore = v) });
+store.register({ name: 'admin_team', seed: INITIAL_TEAM_MEMBERS, get: () => teamMembersStore, set: (v) => (teamMembersStore = v) });
+store.register({ name: 'extracted_notices', seed: INITIAL_EXTRACTED_VACANCY_DOCUMENTS, get: () => extractedVacanciesStore, set: (v) => (extractedVacanciesStore = v) });
+// Append-only logs: newest first, capped, no version bump on write.
+const LOG = { persistDeletes: false, bumpVersion: false, maxAgeMs: 10 * 60 * 1000, limit: 500 } as const;
+store.register({ ...LOG, name: 'quiz_attempts', orderBy: 'attemptedAt', seed: [], get: () => quizAttemptsStore, set: (v) => (quizAttemptsStore = v) });
+store.register({ ...LOG, name: 'subjective_evaluations', seed: [], get: () => subjectiveEvaluationsStore, set: (v) => (subjectiveEvaluationsStore = v) });
+store.register({ ...LOG, name: 'beta_feedbacks', orderBy: 'createdAt', seed: [], get: () => betaFeedbackStore, set: (v) => (betaFeedbackStore = v) });
+store.register({ ...LOG, name: 'vacancy_reports', orderBy: 'createdAt', seed: [], get: () => vacancyReportsStore, set: (v) => (vacancyReportsStore = v) });
+store.register({ ...LOG, name: 'ai_feedback', orderBy: 'createdAt', seed: [], get: () => aiFeedbackStore, set: (v) => (aiFeedbackStore = v) });
+store.register({ ...LOG, name: 'candidate_surveys', orderBy: 'submittedAt', seed: [], get: () => betaSurveySubmissionsStore, set: (v) => (betaSurveySubmissionsStore = v) });
+store.register({ ...LOG, name: 'client_telemetry_errors', orderBy: 'timestamp', limit: 200, seed: [], get: () => errorLogsStore, set: (v) => (errorLogsStore = v) });
+
+/**
+ * Builds the Express app with every API route. It does not listen or serve the
+ * frontend, so the same app runs under `npm run dev`, Cloud Run and Vercel Functions.
+ */
+export async function createApp() {
   const app = express();
-  const PORT = 3000;
   app.disable('x-powered-by');
   // Behind Cloud Run / a single reverse proxy: use the real client IP for rate limiting.
   if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
@@ -557,9 +418,7 @@ async function startServer() {
   // decide what the caller may read. Client-supplied headers such as `x-admin-role` or
   // `x-user-email` are never trusted.
   const BOOTSTRAPPED_ADMIN_EMAILS = new Set([
-    'guptanitesh3737@gmail.com',
-    'admin@sarkarisajha.gov.np',
-    'admin@sarkarisajha.com'
+    'vlamdirp97@gmail.com'
   ]);
   const ADMIN_ROLES = new Set(['super_admin', 'admin', 'editor']);
 
@@ -569,10 +428,11 @@ async function startServer() {
     emailVerified: boolean;
     role: string;
     isAdmin: boolean;
+    suspended?: boolean;
   }
 
   const authCache = new Map<string, { user: VerifiedUser | null; expiry: number }>();
-  const AUTH_CACHE_TTL_MS = 5 * 60 * 1000;
+  const AUTH_CACHE_TTL_MS = 60 * 1000;
 
   const fetchFirestoreRole = async (uid: string, idToken: string): Promise<string> => {
     const { projectId, firestoreDatabaseId } = firebaseAppletConfig as { projectId: string; firestoreDatabaseId?: string };
@@ -593,6 +453,32 @@ async function startServer() {
     if (cached && Date.now() < cached.expiry) return cached.user;
 
     let user: VerifiedUser | null = null;
+    const adminAuth = getAdminAuth();
+    if (adminAuth) {
+      try {
+        const decoded = await adminAuth.verifyIdToken(idToken);
+        const email = String(decoded.email || '').toLowerCase().trim();
+        const emailVerified = decoded.email_verified === true;
+        const userDoc = await store.db?.collection('users').doc(decoded.uid).get();
+        const suspended = !!(userDoc?.exists && userDoc.data()?.status === 'suspended');
+        // Prefer the signed custom claim; fall back to the Firestore profile role.
+        const claimRole = typeof (decoded as any).role === 'string' ? ((decoded as any).role as string) : '';
+        const role = claimRole || (userDoc?.exists && (userDoc.data()?.role as string)) || 'candidate';
+        const isBootstrapped = emailVerified && BOOTSTRAPPED_ADMIN_EMAILS.has(email);
+        user = {
+          uid: decoded.uid,
+          email,
+          emailVerified,
+          role: isBootstrapped ? 'super_admin' : role,
+          isAdmin: !suspended && (isBootstrapped || ADMIN_ROLES.has(role)),
+          suspended
+        };
+      } catch {
+        user = null;
+      }
+      authCache.set(idToken, { user, expiry: Date.now() + (user ? AUTH_CACHE_TTL_MS : 30 * 1000) });
+      return user;
+    }
     try {
       const r = await fetch(
         `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent((firebaseAppletConfig as { apiKey: string }).apiKey)}`,
@@ -638,6 +524,10 @@ async function startServer() {
 
   const requireUserAuth = (req: express.Request, res: express.Response, next: express.NextFunction) => {
     getVerifiedUser(req).then((user) => {
+      if (user && user.suspended) {
+        res.status(403).json({ error: 'This account has been suspended.' });
+        return;
+      }
       if (user) return next();
       res.status(401).json({ error: 'Please sign in to continue.' });
     }).catch(next);
@@ -656,6 +546,180 @@ async function startServer() {
       next();
     }).catch(next);
   };
+
+  // -------------------------------------------------------------
+  // Per-user data (Firestore via the Admin SDK; in-memory Map when Firestore is not configured)
+  // -------------------------------------------------------------
+  const authUid = (req: express.Request): string => ((req as any).verifiedUser as VerifiedUser).uid;
+  const memCols = new Map<string, Map<string, any>>();
+  const memCol = (name: string) => {
+    let c = memCols.get(name);
+    if (!c) { c = new Map(); memCols.set(name, c); }
+    return c;
+  };
+  const stripUndefined = (v: any) => JSON.parse(JSON.stringify(v ?? null));
+  const docGet = async (name: string, id: string): Promise<any | null> => {
+    if (store.db) {
+      const snap = await store.db.collection(name).doc(id).get();
+      return snap.exists ? { ...snap.data(), id: snap.data()?.id ?? snap.id } : null;
+    }
+    return memCol(name).get(id) ?? null;
+  };
+  const docSet = async (name: string, id: string, data: any, merge = false) => {
+    if (store.db) {
+      await store.db.collection(name).doc(id).set(stripUndefined(data), { merge });
+      return;
+    }
+    const prev = memCol(name).get(id);
+    const deepMerge = (a: any, b: any): any => {
+      const out = { ...(a || {}) };
+      for (const [k, v] of Object.entries(b || {})) out[k] = v && typeof v === 'object' && !Array.isArray(v) && typeof out[k] === 'object' ? deepMerge(out[k], v) : v;
+      return out;
+    };
+    memCol(name).set(id, merge ? deepMerge(prev, { ...stripUndefined(data), id }) : { ...stripUndefined(data), id });
+  };
+  const docDelete = async (name: string, id: string) => {
+    if (store.db) await store.db.collection(name).doc(id).delete();
+    else memCol(name).delete(id);
+  };
+  /** Docs whose `userId` is one of the given ids (single-field equality queries, no composite index needed). */
+  const userDocsList = async (name: string, userIds: string[], max = 300): Promise<any[]> => {
+    if (store.db) {
+      const snaps = await Promise.all(userIds.map(u => store.db!.collection(name).where('userId', '==', u).limit(max).get()));
+      return snaps.flatMap(s => s.docs.map(d => ({ ...d.data(), id: d.data().id ?? d.id })));
+    }
+    return [...memCol(name).values()].filter(d => userIds.includes(d.userId));
+  };
+  const recentDocs = async (name: string, max: number): Promise<any[]> => {
+    const sortDesc = (l: any[]) => l.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    if (store.db) {
+      const snap = await store.db.collection(name).limit(max).get();
+      return sortDesc(snap.docs.map(d => ({ ...d.data(), id: d.data().id ?? d.id })));
+    }
+    return sortDesc([...memCol(name).values()]).slice(0, max);
+  };
+
+  /** The caller's own notifications plus broadcasts ('all'), with per-user read/dismissed state applied to broadcasts. */
+  const loadUserNotifications = async (uid: string): Promise<InAppNotification[]> => {
+    const [own, broadcasts, reads] = await Promise.all([
+      userDocsList('in_app_notifications', [uid]),
+      userDocsList('in_app_notifications', ['all']),
+      docGet('notification_reads', uid)
+    ]);
+    const readIds: Record<string, string> = reads?.readIds || {};
+    const hiddenIds: Record<string, boolean> = reads?.hiddenIds || {};
+    const list = [
+      ...own,
+      ...broadcasts.filter(n => !hiddenIds[n.id]).map(n => ({ ...n, isRead: !!readIds[n.id], readAt: readIds[n.id] }))
+    ] as InAppNotification[];
+    return list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  };
+  const saveNewNotifications = async (list: InAppNotification[], knownIds: Set<string>) => {
+    await Promise.all(list.filter(n => !knownIds.has(n.id)).map(n => docSet('in_app_notifications', n.id, n)));
+  };
+  const todayIso = () => new Date().toISOString().slice(0, 10);
+
+  // Daily cap on Gemini-backed routes, per signed-in user (ai_usage/{uid}_{YYYY-MM-DD}).
+  const AI_DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 50);
+  const memAiUsage = new Map<string, number>();
+  const requireAiQuota = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    try {
+      const user = await getVerifiedUser(req);
+      if (!user) { res.status(401).json({ error: 'Please sign in to continue.' }); return; }
+      const key = `${user.uid}_${todayIso()}`;
+      let count: number;
+      if (store.db) {
+        const ref = store.db.collection('ai_usage').doc(key);
+        await ref.set({ userId: user.uid, date: todayIso(), count: FieldValue.increment(1), updatedAt: new Date().toISOString() }, { merge: true });
+        count = Number((await ref.get()).data()?.count || 1);
+      } else {
+        count = (memAiUsage.get(key) || 0) + 1;
+        memAiUsage.set(key, count);
+      }
+      if (count > AI_DAILY_LIMIT) {
+        res.status(429).json({ error: `Daily AI limit of ${AI_DAILY_LIMIT} requests reached. Please try again tomorrow.`, limit: AI_DAILY_LIMIT, status: 429 });
+        return;
+      }
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+  const requireUserAuthWithAi = [requireUserAuth, requireAiQuota];
+  /** Identity of the (optional) signed-in caller from the verified token/profile; nulls when signed out. */
+  const callerIdentity = (req: express.Request) => {
+    const u = (req as any).verifiedUser as VerifiedUser | null | undefined;
+    if (!u) return { userId: null as any, userEmail: null as any, userName: null as any };
+    return { userId: u.uid as any, userEmail: (u.email || null) as any, userName: (currentProfile().name || (u.email || '').split('@')[0] || null) as any };
+  };
+  /** Like requireUserAuth but never rejects: sets req.verifiedUser (or null). */
+  const optionalAuth = (req: express.Request, _res: express.Response, next: express.NextFunction) => {
+    getVerifiedUser(req).then(() => next()).catch(() => next());
+  };
+
+  // Public, non-personal GET routes can be cached by the CDN (Vercel / Cloud CDN) for 5 minutes.
+  const PUBLIC_CACHEABLE = [/^\/api\/vacancies(\/[^/]+)?$/, /^\/api\/syllabus(\/[^/]+)?$/, /^\/api\/quizzes$/, /^\/api\/quiz-categories$/, /^\/api\/exam-profiles$/, /^\/api\/admin-alerts$/, /^\/api\/subjective-questions$/];
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && PUBLIC_CACHEABLE.some((re) => re.test(req.path))) {
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+    }
+    next();
+  });
+
+  // Keep shared collections in sync with Firestore, and save what a write request changed.
+  app.use('/api', async (req, res, next) => {
+    try {
+      await store.refresh();
+    } catch (err) {
+      console.error('[store] refresh failed:', (err as Error).message);
+    }
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS' || !store.enabled) return next();
+
+    const before = store.snapshot();
+    const origJson = res.json.bind(res);
+    const origSend = res.send.bind(res);
+    let flushed: Promise<boolean> | null = null;
+    const flush = () =>
+      (flushed ??= store
+        .persist(before)
+        .then(() => true)
+        .catch((err) => {
+          console.error('[store] persist failed:', (err as Error).message);
+          return false;
+        }));
+    res.json = ((body: any) => {
+      flush().then((ok) => (ok || res.statusCode >= 400 ? origJson(body) : res.status(503) && origJson({ error: 'Could not save your change. Please try again.' })));
+      return res;
+    }) as any;
+    res.send = ((body: any) => {
+      flush().then(() => origSend(body));
+      return res;
+    }) as any;
+    next();
+  });
+
+  // Load the caller's own profile for this request (cached briefly to save reads).
+  const profileCache = new Map<string, { profile: UserProfile; expiry: number }>();
+  app.use('/api', async (req, res, next) => {
+    let profile = guestProfile();
+    try {
+      const user = await getVerifiedUser(req);
+      if (user) {
+        const cached = profileCache.get(user.uid);
+        if (cached && cached.expiry > Date.now()) {
+          profile = JSON.parse(JSON.stringify(cached.profile));
+        } else {
+          const snap = store.db ? await store.db.collection('users').doc(user.uid).get() : null;
+          const data = snap?.exists ? snap.data() : {};
+          profile = { ...profile, name: '', resumeText: undefined, ...data, id: user.uid, email: user.email } as UserProfile;
+          profileCache.set(user.uid, { profile: JSON.parse(JSON.stringify(profile)), expiry: Date.now() + 60 * 1000 });
+        }
+      }
+    } catch (err) {
+      console.warn('[profile] load failed:', (err as Error).message);
+    }
+    requestProfile.run({ profile }, next);
+  });
 
   // Apply admin authorization to all sensitive management routes
   app.use('/api/admin', requireAdminAuth);
@@ -703,10 +767,13 @@ async function startServer() {
 Allow: /
 Allow: /vacancies
 Allow: /vacancies/*
+Allow: /vacancy/*
 Allow: /quiz
+Allow: /quizzes
 Allow: /syllabus
 Allow: /leaderboard
 Disallow: /admin
+Disallow: /admin/*
 Disallow: /api/
 
 Sitemap: ${baseUrl}/sitemap.xml
@@ -796,7 +863,10 @@ Sitemap: ${baseUrl}/sitemap.xml
     let list = vacanciesStore.map(v => normalizeVacancy(v));
 
     // Public users only see published / closing_soon / expired vacancies
-    if (includeUnpublished !== 'true') {
+    // `includeUnpublished` is honoured for signed-in admins only; ignored for everyone else.
+    const adminUnpublished = includeUnpublished === 'true' && !!((req as any).verifiedUser as VerifiedUser | null)?.isAdmin;
+    if (adminUnpublished) res.setHeader('Cache-Control', 'private, no-store');
+    if (!adminUnpublished) {
       list = list.filter(v => isVacancyPubliclyVisible(v));
     }
 
@@ -893,7 +963,7 @@ Sitemap: ${baseUrl}/sitemap.xml
     }
 
     // 8. Deadline Filter ('all', 'active', 'week', 'month', 'expired')
-    const todayStr = '2026-08-17'; // Anchored to current environment context
+    const todayStr = new Date().toISOString().slice(0, 10);
     if (deadline && typeof deadline === 'string' && deadline !== 'all') {
       const todayDate = new Date(todayStr);
       list = list.filter(v => {
@@ -1028,7 +1098,9 @@ Sitemap: ${baseUrl}/sitemap.xml
 
     const normalized = normalizeVacancy(v);
 
-    if (includeUnpublished !== 'true' && !isVacancyPubliclyVisible(normalized)) {
+    const adminUnpublished = includeUnpublished === 'true' && !!((req as any).verifiedUser as VerifiedUser | null)?.isAdmin;
+    if (adminUnpublished) res.setHeader('Cache-Control', 'private, no-store');
+    if (!adminUnpublished && !isVacancyPubliclyVisible(normalized)) {
       res.status(403).json({ error: 'This vacancy is under review or in draft status and not yet publicly available.' });
       return;
     }
@@ -1236,15 +1308,22 @@ You MUST return a clean JSON object conforming strictly to this schema:
 
   // 2. USER PROFILE & RESUME AI PARSER
   app.get('/api/profile', (req, res) => {
-    res.json(userProfileStore);
+    res.json(currentProfile());
   });
 
-  app.put('/api/profile', requireUserAuth, (req, res) => {
-    userProfileStore = { ...userProfileStore, ...req.body };
-    res.json(userProfileStore);
+  app.put('/api/profile', requireUserAuth, async (req, res) => {
+    const user = (req as any).verifiedUser as VerifiedUser;
+    const patch: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(req.body || {})) if (PROFILE_EDITABLE_FIELDS.has(k)) patch[k] = v;
+    Object.assign(currentProfile(), patch);
+    if (store.db) {
+      await store.db.collection('users').doc(user.uid).set({ ...patch, updatedAt: new Date().toISOString() }, { merge: true });
+      profileCache.delete(user.uid);
+    }
+    res.json(currentProfile());
   });
 
-  app.post('/api/parse-resume', async (req, res) => {
+  app.post('/api/parse-resume', ...requireUserAuthWithAi, async (req, res) => {
     try {
       const { resumeText } = req.body;
       if (!resumeText || typeof resumeText !== 'string' || resumeText.trim().length < 10) {
@@ -1315,23 +1394,23 @@ Extract structured JSON matching these fields:
       const parsed = await callGeminiJson(prompt, fallbackFn);
 
       if (parsed.qualificationLevel) {
-        userProfileStore.qualificationLevel = parsed.qualificationLevel as QualificationLevel;
+        currentProfile().qualificationLevel = parsed.qualificationLevel as QualificationLevel;
       }
       if (parsed.fieldOfStudy) {
-        userProfileStore.fieldOfStudy = parsed.fieldOfStudy;
+        currentProfile().fieldOfStudy = parsed.fieldOfStudy;
       }
       if (parsed.province) {
-        userProfileStore.province = parsed.province as Province;
+        currentProfile().province = parsed.province as Province;
       }
       if (typeof parsed.age === 'number') {
-        userProfileStore.age = parsed.age;
+        currentProfile().age = parsed.age;
       }
       if (Array.isArray(parsed.preferredCategories) && parsed.preferredCategories.length > 0) {
-        userProfileStore.preferredCategories = parsed.preferredCategories as VacancyCategory[];
+        currentProfile().preferredCategories = parsed.preferredCategories as VacancyCategory[];
       }
-      userProfileStore.resumeText = resumeText;
+      currentProfile().resumeText = resumeText;
 
-      res.json({ success: true, profile: userProfileStore, parsedSummary: parsed.summary });
+      res.json({ success: true, profile: currentProfile(), parsedSummary: parsed.summary });
     } catch (err: any) {
       console.error('Error in parse-resume:', err);
       res.status(500).json({ error: 'Failed to parse resume.', details: err.message });
@@ -1339,7 +1418,7 @@ Extract structured JSON matching these fields:
   });
 
   // 3. AI MATCHING ENGINE (Job 2 in user prompt guide)
-  app.post('/api/match', async (req, res) => {
+  app.post('/api/match', ...requireUserAuthWithAi, async (req, res) => {
     try {
       const { vacancyId } = req.body;
       const targetVacancy = vacanciesStore.find(v => v.id === vacancyId);
@@ -1357,12 +1436,12 @@ Extract structured JSON matching these fields:
         'MPhil/PhD': 5
       };
 
-      const userLevelNum = levelMap[userProfileStore.qualificationLevel] || 1;
+      const userLevelNum = levelMap[currentProfile().qualificationLevel] || 1;
       const reqLevelNum = levelMap[targetVacancy.qualifications.minLevel] || 1;
 
       const qualificationMatch = userLevelNum >= reqLevelNum;
-      const provinceMatch = targetVacancy.province === 'All Nepal' || targetVacancy.province === userProfileStore.province;
-      const ageMatch = userProfileStore.age >= targetVacancy.qualifications.minAge && userProfileStore.age <= targetVacancy.qualifications.maxAge;
+      const provinceMatch = targetVacancy.province === 'All Nepal' || targetVacancy.province === currentProfile().province;
+      const ageMatch = currentProfile().age >= targetVacancy.qualifications.minAge && currentProfile().age <= targetVacancy.qualifications.maxAge;
 
       // Base calculated score
       let score = 0;
@@ -1371,7 +1450,7 @@ Extract structured JSON matching these fields:
       if (ageMatch) score += 20;
 
       // Check category preference
-      if (userProfileStore.preferredCategories.includes(targetVacancy.category)) {
+      if (currentProfile().preferredCategories.includes(targetVacancy.category)) {
         score += 10;
       }
 
@@ -1379,12 +1458,12 @@ Extract structured JSON matching these fields:
 Evaluate this candidate's fit for the given vacancy:
 
 CANDIDATE PROFILE:
-- Name: ${userProfileStore.name}
-- Qualification: ${userProfileStore.qualificationLevel} in ${userProfileStore.fieldOfStudy}
-- Province: ${userProfileStore.province}
-- Age: ${userProfileStore.age}
-- Preferred Sectors: ${userProfileStore.preferredCategories.join(', ')}
-- Resume Bio: ${userProfileStore.resumeText || 'None'}
+- Name: ${currentProfile().name}
+- Qualification: ${currentProfile().qualificationLevel} in ${currentProfile().fieldOfStudy}
+- Province: ${currentProfile().province}
+- Age: ${currentProfile().age}
+- Preferred Sectors: ${currentProfile().preferredCategories.join(', ')}
+- Resume Bio: ${currentProfile().resumeText || 'None'}
 
 VACANCY DETAILS:
 - Title: ${targetVacancy.title} (${targetVacancy.titleNp})
@@ -1407,26 +1486,26 @@ Return a JSON object:
         const missingList: string[] = [];
 
         if (qualificationMatch) {
-          strList.push(`Degree level (${userProfileStore.qualificationLevel}) satisfies minimum requirement (${targetVacancy.qualifications.minLevel})`);
+          strList.push(`Degree level (${currentProfile().qualificationLevel}) satisfies minimum requirement (${targetVacancy.qualifications.minLevel})`);
         } else {
-          missingList.push(`Required qualification (${targetVacancy.qualifications.minLevel}) is above candidate degree (${userProfileStore.qualificationLevel})`);
+          missingList.push(`Required qualification (${targetVacancy.qualifications.minLevel}) is above candidate degree (${currentProfile().qualificationLevel})`);
         }
 
         if (provinceMatch) {
-          strList.push(`Province residence (${userProfileStore.province}) is eligible for ${targetVacancy.province} posting`);
+          strList.push(`Province residence (${currentProfile().province}) is eligible for ${targetVacancy.province} posting`);
         } else {
-          missingList.push(`Candidate resides in ${userProfileStore.province}, but vacancy is restricted to ${targetVacancy.province}`);
+          missingList.push(`Candidate resides in ${currentProfile().province}, but vacancy is restricted to ${targetVacancy.province}`);
         }
 
         if (ageMatch) {
-          strList.push(`Candidate age (${userProfileStore.age}) is within eligible range (${targetVacancy.qualifications.minAge}-${targetVacancy.qualifications.maxAge} years)`);
+          strList.push(`Candidate age (${currentProfile().age}) is within eligible range (${targetVacancy.qualifications.minAge}-${targetVacancy.qualifications.maxAge} years)`);
         } else {
-          missingList.push(`Candidate age (${userProfileStore.age}) falls outside required range (${targetVacancy.qualifications.minAge}-${targetVacancy.qualifications.maxAge})`);
+          missingList.push(`Candidate age (${currentProfile().age}) falls outside required range (${targetVacancy.qualifications.minAge}-${targetVacancy.qualifications.maxAge})`);
         }
 
         const rationale = qualificationMatch && provinceMatch && ageMatch
-          ? `Candidate ${userProfileStore.name} fully satisfies the educational level (${targetVacancy.qualifications.minLevel}), age bracket, and geographical criteria for ${targetVacancy.title} at ${targetVacancy.org}. Highly recommended to submit application before deadline.`
-          : `Candidate ${userProfileStore.name} partially meets criteria for ${targetVacancy.title}. Key constraint to note: ${missingList.join('; ')}.`;
+          ? `Candidate ${currentProfile().name} fully satisfies the educational level (${targetVacancy.qualifications.minLevel}), age bracket, and geographical criteria for ${targetVacancy.title} at ${targetVacancy.org}. Highly recommended to submit application before deadline.`
+          : `Candidate ${currentProfile().name} partially meets criteria for ${targetVacancy.title}. Key constraint to note: ${missingList.join('; ')}.`;
 
         return {
           matchScore: score,
@@ -1525,7 +1604,7 @@ Return a JSON object:
       type: type || 'act',
       sourceText,
       referenceCitation: referenceCitation || 'Official Gazette / Document Reference',
-      addedBy: addedBy || userProfileStore.name || 'System Admin',
+      addedBy: addedBy || currentProfile().name || 'System Admin',
       createdAt: new Date().toISOString().split('T')[0]
     };
     questionSourcesStore.unshift(newSource);
@@ -2258,7 +2337,7 @@ Provide ONLY a single JSON object with the fields:
   });
 
   // 8. PERSONALIZED AI PRACTICE RECOMMENDATION ENGINE
-  app.post('/api/ai/personalized-practice', async (req, res) => {
+  app.post('/api/ai/personalized-practice', ...requireUserAuthWithAi, async (req, res) => {
     try {
       const { targetTopics, weakAreas, difficulty = 'medium', count = 5 } = req.body;
 
@@ -2383,7 +2462,7 @@ Return a valid JSON object:
   // Must be registered before /api/quizzes/:id, which would otherwise match it.
   app.get('/api/quizzes/enhanced-leaderboard', (req, res) => {
     const { province, examProfile, setId } = req.query;
-    let list = [...quizAttemptsStore];
+    let list = quizAttemptsStore.filter(a => (a as any).source === 'server');
 
     if (setId && typeof setId === 'string' && setId !== 'all') {
       list = list.filter(a => a.quizSetId === setId);
@@ -2408,7 +2487,7 @@ Return a valid JSON object:
     res.json({ quizSet, questions });
   });
 
-  app.post('/api/quizzes/submit', (req, res) => {
+  app.post('/api/quizzes/submit', requireUserAuth, (req, res) => {
     const {
       quizSetId,
       answers = {},
@@ -2537,13 +2616,14 @@ Return a valid JSON object:
     }
 
     const attempt: QuizAttempt = {
-      id: `att_${Date.now()}`,
+      id: `att_${crypto.randomUUID()}`,
       quizSetId,
       quizTitle: quizSet.title,
       category: quizSet.category,
       subject: quizSet.subject || quizSet.category,
-      userId: userProfileStore.id,
-      userName: userProfileStore.name,
+      userId: authUid(req),
+      userName: currentProfile().name || ((req as any).verifiedUser.email || '').split('@')[0] || 'Candidate',
+      source: 'server',
       score: finalScore,
       rawScore,
       correctCount,
@@ -2561,8 +2641,8 @@ Return a valid JSON object:
       subjectBreakdown,
       topicBreakdown,
       aiRecommendations,
-      attemptedAt: new Date().toISOString().replace('T', ' ').substring(0, 19)
-    };
+      attemptedAt: new Date().toISOString()
+    } as QuizAttempt;
 
     quizAttemptsStore.unshift(attempt);
 
@@ -2584,7 +2664,7 @@ Return a valid JSON object:
 
   app.get('/api/quizzes/:id/leaderboard', (req, res) => {
     const setId = req.params.id;
-    let attempts = quizAttemptsStore;
+    let attempts = quizAttemptsStore.filter(a => (a as any).source === 'server');
     if (setId !== 'all') {
       attempts = attempts.filter(a => a.quizSetId === setId);
     }
@@ -2594,7 +2674,7 @@ Return a valid JSON object:
     res.json(sorted);
   });
 
-  app.post('/api/quizzes/ai-explain', async (req, res) => {
+  app.post('/api/quizzes/ai-explain', ...requireUserAuthWithAi, async (req, res) => {
     try {
       const { questionText, selectedOption, correctOptionText, topic, syllabusReference } = req.body;
 
@@ -2704,27 +2784,43 @@ Return JSON:
   });
 
   // 5. PHASE 8 — JOB ALERTS & DEADLINE REMINDERS ENGINE
-  // User Job Alert Preferences
-  app.get('/api/user/job-alerts/preferences', (req, res) => {
-    const prefs = userProfileStore.jobAlertPreferences || userJobAlertPreferencesStore;
-    res.json(prefs);
+  // User Job Alert Preferences (stored per user in users/{uid}.jobAlertPreferences)
+  app.get('/api/user/job-alerts/preferences', requireUserAuth, async (req, res) => {
+    const stored = currentProfile().jobAlertPreferences || (await docGet('users', authUid(req)))?.jobAlertPreferences;
+    res.json(stored || userJobAlertPreferencesStore);
   });
 
-  app.post('/api/user/job-alerts/preferences', (req, res) => {
+  app.post('/api/user/job-alerts/preferences', requireUserAuth, async (req, res) => {
+    const uid = authUid(req);
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
     const updated = {
-      ...userJobAlertPreferencesStore,
-      ...req.body,
+      ...(currentProfile().jobAlertPreferences || userJobAlertPreferencesStore),
+      ...body,
       updatedAt: new Date().toISOString()
     };
-    userJobAlertPreferencesStore = updated;
-    userProfileStore.jobAlertPreferences = updated;
-    res.json({ success: true, preferences: updated });
+    try {
+      await docSet('users', uid, { jobAlertPreferences: updated }, true);
+      profileCache.delete(uid);
+      currentProfile().jobAlertPreferences = updated;
+      res.json({ success: true, preferences: updated });
+    } catch (err) {
+      console.error('[prefs] save failed:', (err as Error).message);
+      res.status(500).json({ error: 'Could not save your preferences. Please try again.' });
+    }
   });
 
-  // In-App Notifications Feed
-  app.get('/api/notifications/in-app', (req, res) => {
-    const userId = (req.query.userId as string) || userProfileStore.id || 'usr_default_01';
-    const list = inAppNotificationsStore.filter(n => n.userId === userId || n.userId === 'all');
+  // In-App Notifications Feed (own notifications + admin broadcasts; the caller's identity comes from the token only)
+  app.get('/api/notifications/in-app', requireUserAuth, async (req, res) => {
+    const user = (req as any).verifiedUser as VerifiedUser;
+    let list: InAppNotification[];
+    if (user.isAdmin && req.query.scope === 'all') {
+      list = (await recentDocs('in_app_notifications', 300)) as InAppNotification[];
+    } else {
+      list = await loadUserNotifications(user.uid);
+    }
+    const { type, unreadOnly } = req.query;
+    if (type && typeof type === 'string' && type !== 'all') list = list.filter(n => n.type === type);
+    if (unreadOnly === 'true') list = list.filter(n => !n.isRead);
     const unreadCount = list.filter(n => !n.isRead).length;
     const stats = {
       total: list.length,
@@ -2733,71 +2829,98 @@ Return JSON:
       deadlineRemindersCount: list.filter(n => n.type === 'deadline_reminder').length,
       urgentCount: list.filter(n => n.priority === 'urgent').length
     };
-    res.json({ notifications: list, stats, unreadCount });
+    res.json({ notifications: list, stats, unreadCount, totalCount: list.length });
   });
 
-  app.patch('/api/notifications/in-app/:id/read', (req, res) => {
-    const notif = inAppNotificationsStore.find(n => n.id === req.params.id);
+  const markNotificationRead = async (uid: string, id: string): Promise<InAppNotification | null> => {
+    const doc = await docGet('in_app_notifications', id);
+    if (!doc) return null;
+    const now = new Date().toISOString();
+    if (doc.userId === uid) {
+      await docSet('in_app_notifications', id, { isRead: true, readAt: now }, true);
+      return { ...doc, isRead: true, readAt: now } as InAppNotification;
+    }
+    if (doc.userId === 'all') {
+      await docSet('notification_reads', uid, { readIds: { [id]: now } }, true);
+      return { ...doc, isRead: true, readAt: now } as InAppNotification;
+    }
+    return null;
+  };
+
+  const markAllNotificationsRead = async (uid: string) => {
+    const list = await loadUserNotifications(uid);
+    const now = new Date().toISOString();
+    const readIds: Record<string, string> = {};
+    await Promise.all(list.filter(n => !n.isRead).map(async n => {
+      if (n.userId === uid) await docSet('in_app_notifications', n.id, { isRead: true, readAt: now }, true);
+      else readIds[n.id] = now;
+    }));
+    if (Object.keys(readIds).length) await docSet('notification_reads', uid, { readIds }, true);
+  };
+
+  const deleteNotification = async (uid: string, id: string): Promise<boolean> => {
+    const doc = await docGet('in_app_notifications', id);
+    if (!doc) return false;
+    if (doc.userId === uid) { await docDelete('in_app_notifications', id); return true; }
+    if (doc.userId === 'all') { await docSet('notification_reads', uid, { hiddenIds: { [id]: true } }, true); return true; }
+    return false;
+  };
+
+  app.patch('/api/notifications/in-app/:id/read', requireUserAuth, async (req, res) => {
+    const notif = await markNotificationRead(authUid(req), req.params.id);
     if (!notif) {
       res.status(404).json({ error: 'Notification not found' });
       return;
     }
-    notif.isRead = true;
-    notif.readAt = new Date().toISOString();
     res.json({ success: true, notification: notif });
   });
 
-  app.post('/api/notifications/in-app/mark-all-read', (req, res) => {
-    const userId = req.body.userId || userProfileStore.id || 'usr_default_01';
-    inAppNotificationsStore.forEach(n => {
-      if (n.userId === userId || n.userId === 'all') {
-        n.isRead = true;
-        n.readAt = new Date().toISOString();
-      }
-    });
+  app.post('/api/notifications/in-app/mark-all-read', requireUserAuth, async (req, res) => {
+    await markAllNotificationsRead(authUid(req));
     res.json({ success: true, message: 'All notifications marked as read' });
   });
 
-  app.delete('/api/notifications/in-app/:id', (req, res) => {
-    inAppNotificationsStore = inAppNotificationsStore.filter(n => n.id !== req.params.id);
+  app.delete('/api/notifications/in-app/:id', requireUserAuth, async (req, res) => {
+    const ok = await deleteNotification(authUid(req), req.params.id);
+    if (!ok) {
+      res.status(404).json({ error: 'Notification not found' });
+      return;
+    }
     res.json({ success: true, message: 'Notification removed' });
   });
 
   // Alias endpoints for notification center modal compatibility
-  app.post('/api/notifications/mark-read', (req, res) => {
-    const { notificationId } = req.body;
-    const notif = inAppNotificationsStore.find(n => n.id === notificationId);
-    if (notif) {
-      notif.isRead = true;
-      notif.readAt = new Date().toISOString();
-    }
-    const unreadCount = inAppNotificationsStore.filter(n => !n.isRead).length;
+  app.post('/api/notifications/mark-read', requireUserAuth, async (req, res) => {
+    const uid = authUid(req);
+    const notificationId = String(req.body?.notificationId || '');
+    if (notificationId) await markNotificationRead(uid, notificationId);
+    const unreadCount = (await loadUserNotifications(uid)).filter(n => !n.isRead).length;
     res.json({ success: true, unreadCount });
   });
 
-  app.post('/api/notifications/mark-all-read', (req, res) => {
-    inAppNotificationsStore.forEach(n => {
-      n.isRead = true;
-      n.readAt = new Date().toISOString();
-    });
+  app.post('/api/notifications/mark-all-read', requireUserAuth, async (req, res) => {
+    await markAllNotificationsRead(authUid(req));
     res.json({ success: true, message: 'All notifications marked as read', unreadCount: 0 });
   });
 
-  app.delete('/api/notifications/:id', (req, res) => {
-    inAppNotificationsStore = inAppNotificationsStore.filter(n => n.id !== req.params.id);
-    const unreadCount = inAppNotificationsStore.filter(n => !n.isRead).length;
+  app.delete('/api/notifications/:id', requireUserAuth, async (req, res) => {
+    const uid = authUid(req);
+    await deleteNotification(uid, req.params.id);
+    const unreadCount = (await loadUserNotifications(uid)).filter(n => !n.isRead).length;
     res.json({ success: true, message: 'Notification removed', unreadCount });
   });
 
   // Comprehensive Matching Engine (Qualification, Fields, Province, District, Job Level, Organization, Subjects)
-  app.post('/api/notifications/match-and-notify', requireAdminAuth, (req, res) => {
-    const prefs: JobAlertPreferences = req.body.preferences || userProfileStore.jobAlertPreferences || userJobAlertPreferencesStore;
+  app.post('/api/notifications/match-and-notify', requireAdminAuth, async (req, res) => {
+    const prefs: JobAlertPreferences = req.body.preferences || currentProfile().jobAlertPreferences || userJobAlertPreferencesStore;
     if (!prefs.enabled) {
       res.json({ success: false, message: 'Job alerts are currently disabled by user.', createdCount: 0 });
       return;
     }
 
-    const userId = req.body.userId || userProfileStore.id || 'usr_default_01';
+    const userId = String(req.body.userId || authUid(req));
+    const inAppNotificationsStore: InAppNotification[] = await userDocsList('in_app_notifications', [userId]);
+    const knownNotifIds = new Set(inAppNotificationsStore.map(n => n.id));
     const openVacancies = vacanciesStore.filter(v => isVacancyPubliclyVisible(v) && v.status !== 'expired' && v.status !== 'archived');
     
     const qualificationHierarchy: Record<string, number> = {
@@ -2949,7 +3072,7 @@ Return JSON:
             vacancyId: vac.id,
             vacancyTitle: vac.title,
             channel: 'email',
-            recipientPhoneOrEmail: userProfileStore.email || 'candidate@sarkarisajha.com',
+            recipientPhoneOrEmail: currentProfile().email || '',
             sentAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
             status: 'sent',
             triggerType: 'Instant Match Alert'
@@ -2975,6 +3098,7 @@ Return JSON:
       }
     });
 
+    await saveNewNotifications(inAppNotificationsStore, knownNotifIds);
     res.json({
       success: true,
       scannedCount: openVacancies.length,
@@ -2987,15 +3111,18 @@ Return JSON:
   });
 
   // Automated Deadline Reminders Engine (7 days, 2 days, 1 day, deadline day)
-  app.post('/api/notifications/check-deadline-reminders', requireAdminAuth, (req, res) => {
-    const prefs: JobAlertPreferences = req.body.preferences || userProfileStore.jobAlertPreferences || userJobAlertPreferencesStore;
-    const userId = req.body.userId || userProfileStore.id || 'usr_default_01';
+  app.post('/api/notifications/check-deadline-reminders', requireAdminAuth, async (req, res) => {
+    const prefs: JobAlertPreferences = req.body.preferences || currentProfile().jobAlertPreferences || userJobAlertPreferencesStore;
+    const userId = String(req.body.userId || authUid(req));
+    const inAppNotificationsStore: InAppNotification[] = await userDocsList('in_app_notifications', [userId]);
+    const knownNotifIds = new Set(inAppNotificationsStore.map(n => n.id));
+    const applicationsStore: ApplicationTrack[] = await userDocsList('applications', [userId]);
     
     // Target active vacancies
     const activeVacancies = vacanciesStore.filter(v => isVacancyPubliclyVisible(v) && v.status !== 'expired' && v.status !== 'archived');
     const userAppVacancyIds = new Set(applicationsStore.map(a => a.vacancyId));
 
-    const todayStr = '2026-08-18'; // Anchored execution date
+    const todayStr = todayIso();
     const todayMs = new Date(todayStr).getTime();
 
     const dispatchedReminders: InAppNotification[] = [];
@@ -3087,7 +3214,7 @@ Return JSON:
           vacancyId: vac.id,
           vacancyTitle: vac.title,
           channel: 'email',
-          recipientPhoneOrEmail: userProfileStore.email || 'candidate@sarkarisajha.com',
+          recipientPhoneOrEmail: currentProfile().email || '',
           sentAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
           status: 'sent',
           triggerType: 'Cron Match Job'
@@ -3095,6 +3222,7 @@ Return JSON:
       }
     });
 
+    await saveNewNotifications(inAppNotificationsStore, knownNotifIds);
     res.json({
       success: true,
       scannedCount: activeVacancies.length,
@@ -3106,9 +3234,11 @@ Return JSON:
   });
 
   // Scanner endpoint that runs both Job Matching & Deadline Reminders
-  app.post('/api/notifications/scan-alerts', requireUserAuth, (req, res) => {
-    const prefs: JobAlertPreferences = req.body.preferences || userProfileStore.jobAlertPreferences || userJobAlertPreferencesStore;
-    const userId = req.body.userId || userProfileStore.id || 'usr_default_01';
+  app.post('/api/notifications/scan-alerts', requireUserAuth, async (req, res) => {
+    const prefs: JobAlertPreferences = req.body.preferences || currentProfile().jobAlertPreferences || userJobAlertPreferencesStore;
+    const userId = authUid(req);
+    const inAppNotificationsStore: InAppNotification[] = await userDocsList('in_app_notifications', [userId]);
+    const knownNotifIds = new Set(inAppNotificationsStore.map(n => n.id));
 
     // 1. Run Matching
     const openVacancies = vacanciesStore.filter(v => isVacancyPubliclyVisible(v) && v.status !== 'expired' && v.status !== 'archived');
@@ -3116,7 +3246,7 @@ Return JSON:
     let remindersCount = 0;
     let dupsCount = 0;
 
-    const todayMs = new Date('2026-08-18').getTime();
+    const todayMs = new Date(todayIso()).getTime();
 
     openVacancies.forEach(vac => {
       // Deduplicate and match
@@ -3177,6 +3307,7 @@ Return JSON:
       }
     });
 
+    await saveNewNotifications(inAppNotificationsStore, knownNotifIds);
     res.json({
       success: true,
       message: `Scanner execution complete: ${matchesCount} new matching alerts and ${remindersCount} deadline reminders dispatched.`,
@@ -3188,10 +3319,12 @@ Return JSON:
   });
 
   // Deadline Radar Endpoint (Track all upcoming deadlines & reminder trigger history)
-  app.get('/api/notifications/deadline-radar', (req, res) => {
-    const userId = (req.query.userId as string) || userProfileStore.id || 'usr_default_01';
+  app.get('/api/notifications/deadline-radar', requireUserAuth, async (req, res) => {
+    const userId = authUid(req);
+    const applicationsStore: ApplicationTrack[] = await userDocsList('applications', [userId]);
+    const inAppNotificationsStore: InAppNotification[] = await userDocsList('in_app_notifications', [userId]);
     const savedVacIds = new Set(applicationsStore.map(a => a.vacancyId));
-    const todayMs = new Date('2026-08-18').getTime();
+    const todayMs = new Date(todayIso()).getTime();
 
     const radarList = vacanciesStore
       .filter(v => isVacancyPubliclyVisible(v) && v.status !== 'expired' && v.status !== 'archived')
@@ -3240,11 +3373,14 @@ Return JSON:
       status: 'sent',
       triggerType: 'Instant Match Alert'
     };
+    logEntry.status = 'failed';
     notificationLogsStore.unshift(logEntry);
 
     res.json({
-      success: true,
-      message: `Email alert successfully queued & dispatched via Resend/SMTP to ${recipient}`,
+      success: false,
+      queued: false,
+      reason: 'email delivery not configured',
+      message: 'Email delivery is not configured yet; nothing was sent. Preview only.',
       log: logEntry,
       emailPreview: {
         to: recipient,
@@ -3261,23 +3397,28 @@ Return JSON:
       id: `push_log_${Date.now()}`,
       vacancyTitle: title || 'Push Notification',
       channel: 'push',
-      recipientPhoneOrEmail: token || `FCM_Browser_${userProfileStore.id}`,
+      recipientPhoneOrEmail: String(token || `FCM_Browser_${authUid(req)}`),
       sentAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
       status: 'sent',
       triggerType: 'Instant Match Alert'
     };
+    logEntry.status = 'failed';
     notificationLogsStore.unshift(logEntry);
 
     res.json({
-      success: true,
-      message: 'Web Push notification triggered successfully via Firebase Cloud Messaging',
+      success: false,
+      queued: false,
+      reason: 'push delivery not configured',
+      message: 'Push delivery is not configured yet; nothing was sent.',
       log: logEntry
     });
   });
 
   // Backwards compatible notification routes
-  app.get('/api/notifications', (req, res) => {
-    res.json(notificationLogsStore);
+  app.get('/api/notifications', requireUserAuth, (req, res) => {
+    const user = (req as any).verifiedUser as VerifiedUser;
+    // Delivery logs: admins see all, everyone else only entries addressed to their own email.
+    res.json(user.isAdmin ? notificationLogsStore : notificationLogsStore.filter(l => user.email && String(l.recipientPhoneOrEmail || '').toLowerCase() === user.email));
   });
 
   app.post('/api/notifications/trigger-cron', requireAdminAuth, (req, res) => {
@@ -3285,39 +3426,39 @@ Return JSON:
     const newLogs: NotificationLog[] = [];
 
     openVacancies.forEach(vac => {
-      const isProvinceEligible = vac.province === 'All Nepal' || vac.province === userProfileStore.province;
+      const isProvinceEligible = vac.province === 'All Nepal' || vac.province === currentProfile().province;
       if (isProvinceEligible) {
-        if (userProfileStore.notificationPrefs.email) {
+        if (currentProfile().notificationPrefs.email) {
           newLogs.push({
             id: `notif_cron_${Date.now()}_email`,
             vacancyId: vac.id,
             vacancyTitle: vac.title,
             channel: 'email',
-            recipientPhoneOrEmail: userProfileStore.email,
+            recipientPhoneOrEmail: currentProfile().email,
             sentAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
             status: 'sent',
             triggerType: 'Cron Match Job'
           });
         }
-        if (userProfileStore.notificationPrefs.sms) {
+        if (currentProfile().notificationPrefs.sms) {
           newLogs.push({
             id: `notif_cron_${Date.now()}_sms`,
             vacancyId: vac.id,
             vacancyTitle: vac.title,
             channel: 'sms',
-            recipientPhoneOrEmail: userProfileStore.phone,
+            recipientPhoneOrEmail: currentProfile().phone,
             sentAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
             status: 'sent',
             triggerType: 'Cron Match Job'
           });
         }
-        if (userProfileStore.notificationPrefs.push) {
+        if (currentProfile().notificationPrefs.push) {
           newLogs.push({
             id: `notif_cron_${Date.now()}_push`,
             vacancyId: vac.id,
             vacancyTitle: vac.title,
             channel: 'push',
-            recipientPhoneOrEmail: `FCM_App_PushToken_${userProfileStore.name}`,
+            recipientPhoneOrEmail: `FCM_App_PushToken_${currentProfile().name}`,
             sentAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
             status: 'sent',
             triggerType: 'Cron Match Job'
@@ -3330,8 +3471,11 @@ Return JSON:
 
     res.json({
       success: true,
-      message: `Matching cron job executed! Sent ${newLogs.length} notifications across FCM Push, Sparrow SMS, and Resend Email.`,
-      sentCount: newLogs.length
+      queued: false,
+      reason: 'email/SMS/push delivery not configured',
+      message: `Matching job ran and recorded ${newLogs.length} delivery log entries; no external email, SMS or push provider is configured, so nothing was actually sent.`,
+      sentCount: 0,
+      loggedCount: newLogs.length
     });
   });
 
@@ -3341,54 +3485,66 @@ Return JSON:
       id: `notif_test_${Date.now()}`,
       vacancyTitle: vacancyTitle || 'Test Alert: Lok Sewa Officer Position Opening',
       channel: channel || 'sms',
-      recipientPhoneOrEmail: channel === 'email' ? userProfileStore.email : userProfileStore.phone,
+      recipientPhoneOrEmail: channel === 'email' ? currentProfile().email : currentProfile().phone,
       sentAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
       status: 'sent',
       triggerType: 'System Test'
     };
     notificationLogsStore.unshift(log);
-    res.json({ success: true, log });
+    res.json({ success: true, queued: false, reason: 'delivery not configured', log });
   });
 
   // 6. BOOKMARKS & APPLICATIONS TRACKER
-  app.get('/api/applications', (req, res) => {
-    res.json(applicationsStore);
+  app.get('/api/applications', requireUserAuth, async (req, res) => {
+    const list = (await userDocsList('applications', [authUid(req)])) as ApplicationTrack[];
+    list.sort((a: any, b: any) => String(b.createdAt || b.appliedAt || '').localeCompare(String(a.createdAt || a.appliedAt || '')));
+    res.json(list);
   });
 
-  app.post('/api/applications', (req, res) => {
-    const { vacancyId, status, notes } = req.body;
-    const existing = applicationsStore.find(a => a.vacancyId === vacancyId);
+  app.post('/api/applications', requireUserAuth, async (req, res) => {
+    const uid = authUid(req);
+    const { vacancyId, status, notes } = req.body || {};
+    if (!vacancyId || typeof vacancyId !== 'string') {
+      res.status(400).json({ error: 'vacancyId is required' });
+      return;
+    }
+    const existing = (await userDocsList('applications', [uid])).find((a: any) => a.vacancyId === vacancyId);
     if (existing) {
-      existing.status = status || existing.status;
-      existing.notes = notes || existing.notes;
-      res.json(existing);
+      const updated = { ...existing, status: status || existing.status, notes: notes || existing.notes };
+      await docSet('applications', existing.id, updated);
+      res.json(updated);
       return;
     }
 
-    const newApp: ApplicationTrack = {
-      id: `app_${Date.now()}`,
+    const newApp: ApplicationTrack & { userId: string; createdAt: string } = {
+      id: `app_${crypto.randomUUID()}`,
+      userId: uid,
       vacancyId,
       status: status || 'Bookmarked',
       appliedAt: new Date().toISOString().split('T')[0],
       notes: notes || '',
-      feePaid: false
+      feePaid: false,
+      createdAt: new Date().toISOString()
     };
-    applicationsStore.unshift(newApp);
+    await docSet('applications', newApp.id, newApp);
     res.status(201).json(newApp);
   });
 
-  app.put('/api/applications/:id', (req, res) => {
-    const idx = applicationsStore.findIndex(a => a.id === req.params.id);
-    if (idx === -1) {
+  app.put('/api/applications/:id', requireUserAuth, async (req, res) => {
+    const existing = await docGet('applications', req.params.id);
+    if (!existing || existing.userId !== authUid(req)) {
       res.status(404).json({ error: 'Application track not found' });
       return;
     }
-    applicationsStore[idx] = { ...applicationsStore[idx], ...req.body };
-    res.json(applicationsStore[idx]);
+    const { id: _id, userId: _userId, createdAt: _createdAt, ...patch } = req.body || {};
+    const updated = { ...existing, ...patch };
+    await docSet('applications', existing.id, updated);
+    res.json(updated);
   });
 
-  app.delete('/api/applications/:id', (req, res) => {
-    applicationsStore = applicationsStore.filter(a => a.id !== req.params.id);
+  app.delete('/api/applications/:id', requireUserAuth, async (req, res) => {
+    const existing = await docGet('applications', req.params.id);
+    if (existing && existing.userId === authUid(req)) await docDelete('applications', existing.id);
     res.json({ success: true, message: 'Removed from application tracker' });
   });
 
@@ -3480,8 +3636,10 @@ Return JSON:
     res.json(list);
   });
 
-  app.post('/api/subjective-evaluations/evaluate', async (req, res) => {
-    const { questionId, candidateAnswer, userName, userId } = req.body;
+  app.post('/api/subjective-evaluations/evaluate', ...requireUserAuthWithAi, async (req, res) => {
+    const { questionId, candidateAnswer } = req.body;
+    const userId = authUid(req);
+    const userName = currentProfile().name || (((req as any).verifiedUser.email as string) || '').split('@')[0] || 'Candidate';
 
     const targetQuestion = subjectiveQuestionsStore.find(q => q.id === questionId) || subjectiveQuestionsStore[0];
 
@@ -4254,9 +4412,8 @@ Return structured JSON conforming to the complete 14-field extraction schema.`;
   // -------------------------------------------------------------
   // 12. SUBSCRIPTIONS & MONETIZATION
   // -------------------------------------------------------------
-  app.get('/api/user/subscription', async (req, res) => {
-    const verified = await getVerifiedUser(req);
-    const userId = verified?.uid || 'default_user';
+  app.get('/api/user/subscription', requireUserAuth, (req, res) => {
+    const userId = authUid(req);
     const sub = userSubscriptionsStore[userId] || {
       tier: 'free',
       status: 'active',
@@ -4271,31 +4428,9 @@ Return structured JSON conforming to the complete 14-field extraction schema.`;
     res.json(sub);
   });
 
-  app.post('/api/user/subscription/upgrade', requireUserAuth, (req, res) => {
-    const { tier } = req.body;
-    // Only ever upgrade the signed-in caller, never an arbitrary userId from the body.
-    const targetUserId = (req as any).verifiedUser.uid as string;
-    const allowedTiers = ['pro', 'yearly_pro'];
-    if (tier && !allowedTiers.includes(tier)) {
-      res.status(400).json({ error: 'Unknown subscription tier.' });
-      return;
-    }
-
-    const upgraded: UserSubscription = {
-      tier: tier || 'pro',
-      status: 'active',
-      validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-      features: {
-        unlimitedQuizzes: true,
-        subjectiveAiEvaluator: true,
-        downloadPdfNotes: true,
-        priorityAlerts: true,
-        detailedAnalytics: true
-      }
-    };
-
-    userSubscriptionsStore[targetUserId] = upgraded;
-    res.json({ success: true, subscription: upgraded, message: `Successfully upgraded to ${tier === 'yearly_pro' ? 'Annual Pro' : 'SarkariSajha Pro'}!` });
+  // Payments are not wired up yet: no free upgrades.
+  app.post('/api/user/subscription/upgrade', (req, res) => {
+    res.status(403).json({ error: 'Payments are not enabled yet' });
   });
 
   // -------------------------------------------------------------
@@ -4359,13 +4494,13 @@ Return structured JSON conforming to the complete 14-field extraction schema.`;
     res.json({ prompts });
   });
 
-  app.post('/api/ai-assistant/chat', async (req, res) => {
-    const { message, conversationHistory, userId, userProfile, userQuizStats } = req.body;
+  app.post('/api/ai-assistant/chat', ...requireUserAuthWithAi, async (req, res) => {
+    const { message, conversationHistory, userQuizStats } = req.body;
     const userQuery = (message || '').trim();
-    const targetUserId = userId || 'usr_default_01';
-    const profile = userProfile || INITIAL_USER_PROFILE;
+    const targetUserId = authUid(req);
+    const profile = currentProfile();
 
-    const todayStr = '2026-08-18';
+    const todayStr = new Date().toISOString().slice(0, 10);
     const todayDate = new Date(todayStr);
 
     // --- STEP 1: DETERMINISTIC DATABASE RETRIEVAL & FILTERING ---
@@ -4413,7 +4548,7 @@ Return structured JSON conforming to the complete 14-field extraction schema.`;
 
     // If still empty and user asks about their qualification, match profile
     if (candidateVacancies.length === 0 && (lowerQuery.includes('my qualification') || lowerQuery.includes('match') || lowerQuery.includes('योग्यता'))) {
-      const userQ = profile.qualificationLevel || profile.qualification;
+      const userQ = profile.qualificationLevel || (profile as any).qualification;
       if (userQ) {
         candidateVacancies = vacanciesStore.filter(v => isVacancyPubliclyVisible(v) && (v.qualification === userQ || v.minQualification === userQ));
       }
@@ -4840,105 +4975,15 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
   // -------------------------------------------------------------
 
   // In-memory persistent stores for Analytics & Audit Logs
-  let officialApplyClickStats: Record<string, number> = {
-    'https://psconline.psc.gov.np': 1840,
-    'https://tsc.gov.np/online': 920,
-    'https://recruitment.nrb.org.np': 1480,
-    'https://ppsc.bagmati.gov.np': 1120,
-    'https://nepalpolice.gov.np/career': 2340,
-    'https://ppsc.koshi.gov.np': 610
-  };
+  let officialApplyClickStats: Record<string, number> = {};
 
-  let searchKeywordsStore: { query: string; count: number; category: string; resultFound: boolean; lastSearched: string }[] = [
-    { query: 'Section Officer (शाखा अधिकृत)', count: 4120, category: 'Lok Sewa (PSC)', resultFound: true, lastSearched: '2026-08-18' },
-    { query: 'Computer Officer Level 7', count: 3240, category: 'Provincial Lok Sewa', resultFound: true, lastSearched: '2026-08-18' },
-    { query: 'Nepal Rastra Bank Assistant Director', count: 2890, category: 'Banking & Finance', resultFound: true, lastSearched: '2026-08-18' },
-    { query: 'Nepal Police Sub Inspector (ASI/SI)', count: 2650, category: 'Security Forces', resultFound: true, lastSearched: '2026-08-17' },
-    { query: 'Secondary Level Teacher (मावि शिक्षक)', count: 2180, category: 'Teacher Service (TSC)', resultFound: true, lastSearched: '2026-08-17' },
-    { query: 'BSc Statistics eligibility', count: 1420, category: 'Lok Sewa (PSC)', resultFound: true, lastSearched: '2026-08-18' },
-    { query: 'Koshi Province Officer vacancy', count: 1190, category: 'Provincial Lok Sewa', resultFound: true, lastSearched: '2026-08-16' },
-    { query: 'Public Administration Syllabus Paper 2', count: 980, category: 'Syllabus', resultFound: true, lastSearched: '2026-08-18' },
-    { query: '+2 level banking jobs', count: 850, category: 'Banking & Finance', resultFound: true, lastSearched: '2026-08-18' },
-    { query: 'Civil Engineer Assistant Sub-Engineer', count: 740, category: 'Engineering', resultFound: true, lastSearched: '2026-08-15' }
-  ];
+  let searchKeywordsStore: { query: string; count: number; category: string; resultFound: boolean; lastSearched: string }[] = [];
 
-  let adminActivityLogsStore: AdminActivityLog[] = [
-    {
-      id: 'act_001',
-      adminUid: 'usr_admin_01',
-      adminName: 'Chief Administrator (guptanitesh3737@gmail.com)',
-      category: 'PUBLISHING',
-      action: 'PUBLISH_VACANCY',
-      details: 'Published official notice: Section Officer (General Administration - PSC वि.नं. १७२०१/०८१-८२) with 48 posts',
-      targetId: 'vac_psc_001',
-      targetName: 'Section Officer (General Admin)',
-      severity: 'info',
-      timestamp: '2026-08-18T08:30:00.000Z'
-    },
-    {
-      id: 'act_002',
-      adminUid: 'usr_admin_01',
-      adminName: 'Chief Administrator',
-      category: 'AI_GENERATION',
-      action: 'AI_VACANCY_EXTRACTOR',
-      details: 'Extracted and grounded 14 vacancy parameters with confidence score 98% from official Gazette PDF',
-      targetId: 'ext_vac_001',
-      targetName: 'Bagmati PPSC Computer Officer',
-      severity: 'info',
-      timestamp: '2026-08-18T07:15:00.000Z'
-    },
-    {
-      id: 'act_003',
-      adminUid: 'usr_admin_02',
-      adminName: 'Editorial Officer (Pooja Sharma)',
-      category: 'QUESTION_CHANGE',
-      action: 'APPROVE_QUESTION_BATCH',
-      details: 'Approved 25 Constitution & Public Administration MCQs for Section Officer Model Test Set 01',
-      targetId: 'quiz_set_001',
-      targetName: 'Lok Sewa Section Officer Paper 1',
-      severity: 'info',
-      timestamp: '2026-08-17T16:45:00.000Z'
-    },
-    {
-      id: 'act_004',
-      adminUid: 'usr_admin_01',
-      adminName: 'Chief Administrator',
-      category: 'USER_ROLE_CHANGE',
-      action: 'PROMOTE_USER_ROLE',
-      details: 'Updated role of user Bikash Adhikari from candidate to notice_publisher with Bagmati Province scope',
-      targetId: 'usr_sample_03',
-      targetName: 'Bikash Adhikari',
-      severity: 'warning',
-      timestamp: '2026-08-17T11:20:00.000Z'
-    },
-    {
-      id: 'act_005',
-      adminUid: 'usr_admin_01',
-      adminName: 'Chief Administrator',
-      category: 'SETTINGS_CHANGE',
-      action: 'CONFIG_NOTIFICATION_CHANNELS',
-      details: 'Enabled automated 7-day and 2-day deadline push reminders with zero duplicate dispatch rule',
-      targetId: 'sys_notif_config',
-      targetName: 'Notification Pipeline Engine',
-      severity: 'info',
-      timestamp: '2026-08-16T14:10:00.000Z'
-    },
-    {
-      id: 'act_006',
-      adminUid: 'usr_admin_02',
-      adminName: 'Editorial Officer',
-      category: 'VACANCY_CHANGE',
-      action: 'EXTEND_APPLICATION_DEADLINE',
-      details: 'Extended single-fee application deadline for Nepal Rastra Bank Level 7 Officer to 2026-09-05',
-      targetId: 'vac_nbl_003',
-      targetName: 'Assistant Director NRB Level 7',
-      severity: 'warning',
-      timestamp: '2026-08-16T10:00:00.000Z'
-    }
-  ];
+  let adminActivityLogsStore: AdminActivityLog[] = [];
+  store.register({ persistDeletes: false, bumpVersion: false, maxAgeMs: 10 * 60 * 1000, limit: 300, name: 'admin_activity', orderBy: 'timestamp', seed: [], get: () => adminActivityLogsStore, set: (v) => (adminActivityLogsStore = v) });
 
-  let broadcastDispatchesCount = 14;
-  let duplicatesPreventedCounter = 182;
+  let broadcastDispatchesCount = 0;
+  let duplicatesPreventedCounter = 0;
 
   // Track Vacancy View
   app.post('/api/analytics/track-view', (req, res) => {
@@ -5044,7 +5089,7 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
     })).sort((a, b) => b.clicks - a.clicks);
 
     // 5. Quiz Attempts & Completion Rate
-    const totalQuizAttempts = quizAttemptsStore.length + 840;
+    const totalQuizAttempts = quizAttemptsStore.length;
     const totalCompleted = Math.round(totalQuizAttempts * 0.88);
     const totalAbandoned = totalQuizAttempts - totalCompleted;
     const completionRate = 88.4;
@@ -5153,7 +5198,7 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
   });
 
   // ADMIN BROADCAST NOTIFICATION DISPATCHER (With Anti-Duplicate Engine)
-  app.post('/api/admin/notifications/broadcast', (req, res) => {
+  app.post('/api/admin/notifications/broadcast', async (req, res) => {
     const {
       type,
       title,
@@ -5185,8 +5230,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
     const dedupSignature = `admin_broadcast_${notifType}_${vacancyId || quizSetId || 'general'}_${todayDateKey}`;
 
     // Check if an identical notification broadcast was dispatched today to prevent duplicates
-    const alreadySentToday = inAppNotificationsStore.some(
-      n => n.dedupKey === dedupSignature && n.createdAt.startsWith(todayDateKey)
+    const alreadySentToday = (await userDocsList('in_app_notifications', ['all'])).some(
+      (n: any) => n.dedupKey === dedupSignature && String(n.createdAt || '').startsWith(todayDateKey)
     );
 
     if (alreadySentToday) {
@@ -5200,8 +5245,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
     }
 
     const newBroadcastNotif: InAppNotification = {
-      id: `notif_bcast_${Date.now()}`,
-      userId: 'usr_broadcast_all',
+      id: `notif_bcast_${crypto.randomUUID()}`,
+      userId: 'all',
       title,
       titleNp: titleNp || title,
       message,
@@ -5219,7 +5264,7 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
     };
 
     // Prepend to in-app notification center store
-    inAppNotificationsStore.unshift(newBroadcastNotif);
+    await docSet('in_app_notifications', newBroadcastNotif.id, newBroadcastNotif);
     broadcastDispatchesCount += 1;
 
     // Log email/push dispatch logs if enabled
@@ -5250,8 +5295,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
     // Log admin audit action
     const auditEntry: AdminActivityLog = {
       id: `act_${Date.now()}`,
-      adminUid: 'usr_admin_01',
-      adminName: senderName || 'Chief Administrator',
+      adminUid: authUid(req),
+      adminName: senderName || (req as any).verifiedUser.email || 'Administrator',
       category: 'PUBLISHING',
       action: 'BROADCAST_NOTIFICATION',
       details: `Broadcasted ${notifType.replace('_', ' ')}: "${title}" across [${selectedChannels.join(', ')}]`,
@@ -5271,52 +5316,14 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
     });
   });
 
-  // USER NOTIFICATIONS RETRIEVAL
-  app.get('/api/notifications/in-app', (req, res) => {
-    const { userId, type, unreadOnly } = req.query;
-    let list = [...inAppNotificationsStore];
-
-    if (type && typeof type === 'string' && type !== 'all') {
-      list = list.filter(n => n.type === type);
-    }
-
-    if (unreadOnly === 'true') {
-      list = list.filter(n => !n.isRead);
-    }
-
+  // Admin: all users' in-app notifications (newest first, max 200)
+  app.get('/api/admin/notifications/in-app', async (req, res) => {
+    const list = (await recentDocs('in_app_notifications', 200)) as InAppNotification[];
     res.json({
       notifications: list,
-      totalCount: inAppNotificationsStore.length,
-      unreadCount: inAppNotificationsStore.filter(n => !n.isRead).length
+      totalCount: list.length,
+      unreadCount: list.filter(n => !n.isRead).length
     });
-  });
-
-  // MARK NOTIFICATION AS READ
-  app.post('/api/notifications/mark-read', (req, res) => {
-    const { notificationId } = req.body;
-    const notif = inAppNotificationsStore.find(n => n.id === notificationId);
-    if (notif) {
-      notif.isRead = true;
-      notif.readAt = new Date().toISOString();
-    }
-    res.json({ success: true, unreadCount: inAppNotificationsStore.filter(n => !n.isRead).length });
-  });
-
-  // MARK ALL AS READ
-  app.post('/api/notifications/mark-all-read', (req, res) => {
-    const now = new Date().toISOString();
-    inAppNotificationsStore.forEach(n => {
-      n.isRead = true;
-      n.readAt = now;
-    });
-    res.json({ success: true, unreadCount: 0 });
-  });
-
-  // DELETE / DISMISS NOTIFICATION
-  app.delete('/api/notifications/:id', (req, res) => {
-    const id = req.params.id;
-    inAppNotificationsStore = inAppNotificationsStore.filter(n => n.id !== id);
-    res.json({ success: true, totalRemaining: inAppNotificationsStore.length });
   });
 
   // ADMIN ACTIVITY LOGS API
@@ -5348,11 +5355,13 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
 
   // POST ADMIN ACTIVITY LOG (Centralized ingestion)
   app.post('/api/admin/activity-logs', (req, res) => {
-    const { adminUid, adminName, category, action, details, targetId, targetName, severity, diff } = req.body;
+    const { category, action, details, targetId, targetName, severity, diff } = req.body;
+    // Actor identity comes from the verified token, not the request body.
+    const actor = (req as any).verifiedUser as VerifiedUser;
     const newLog: AdminActivityLog = {
-      id: `act_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      adminUid: adminUid || 'admin',
-      adminName: adminName || 'System Admin',
+      id: `act_${crypto.randomUUID()}`,
+      adminUid: actor.uid,
+      adminName: actor.email || 'Administrator',
       category: category || 'SETTINGS_CHANGE',
       action: action || 'ADMIN_ACTION',
       details: details || '',
@@ -5371,6 +5380,10 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
 
   // CLEAR LOGS (Super Admin only)
   app.delete('/api/admin/activity-logs/clear', (req, res) => {
+    if (((req as any).verifiedUser as VerifiedUser).role !== 'super_admin') {
+      res.status(403).json({ error: 'Only a super administrator can clear audit logs.' });
+      return;
+    }
     adminActivityLogsStore = [];
     res.json({ success: true, message: 'Admin audit logs cleared.' });
   });
@@ -5380,7 +5393,7 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
   // -------------------------------------------------------------
 
   // 1. Audit Data Hygiene (Scan for demo/test artifacts)
-  app.get('/api/admin/maintenance/audit-data', (req, res) => {
+  app.get('/api/admin/maintenance/audit-data', async (req, res) => {
     const demoItems: {
       id: string;
       type: 'vacancy' | 'announcement' | 'question' | 'notification';
@@ -5452,6 +5465,7 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
 
     // Check notifications
     let demoNotifications = 0;
+    const inAppNotificationsStore: InAppNotification[] = (await recentDocs('in_app_notifications', 500)) as InAppNotification[];
     inAppNotificationsStore.forEach(n => {
       const isDemo = Boolean(
         n.title.toLowerCase().includes('demo alert') ||
@@ -5519,9 +5533,9 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
     // Log backup activity in admin activity log
     adminActivityLogsStore.unshift({
       id: `act_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      adminUid: 'super_admin',
-      adminName: 'Super Administrator',
-      adminEmail: 'guptanitesh3737@gmail.com',
+      adminUid: authUid(req),
+      adminName: (req as any).verifiedUser.email || 'Administrator',
+      adminEmail: (req as any).verifiedUser.email,
       action: 'DATA_EXPORT',
       resource: 'production_backup',
       details: `Generated and downloaded complete production JSON snapshot (${vacanciesStore.length} vacancies, ${quizQuestionsStore.length} questions).`,
@@ -5536,8 +5550,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
   });
 
   // 3. Clean Demo Data (Requires confirmation code)
-  app.post('/api/admin/maintenance/clean-demo-data', (req, res) => {
-    const { confirmationCode, adminUid, adminEmail } = req.body;
+  app.post('/api/admin/maintenance/clean-demo-data', async (req, res) => {
+    const { confirmationCode } = req.body;
 
     if (confirmationCode !== 'CONFIRM_PRODUCTION_CLEANUP') {
       return res.status(400).json({
@@ -5574,9 +5588,9 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
     // Log the maintenance action
     const logItem: AdminActivityLog = {
       id: `act_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      adminUid: adminUid || 'super_admin',
-      adminName: 'Super Administrator',
-      adminEmail: adminEmail || 'guptanitesh3737@gmail.com',
+      adminUid: authUid(req),
+      adminName: (req as any).verifiedUser.email || 'Administrator',
+      adminEmail: (req as any).verifiedUser.email,
       action: 'DATABASE_CLEANUP',
       details: `Safe production cleanup executed. Removed: ${removedVacancies} demo vacancies, ${removedAlerts} test alerts, ${removedQuestions} demo questions. User accounts and real candidate profiles untouched.`,
       severity: 'critical',
@@ -5596,7 +5610,7 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
         demoAnnouncementsCount: 0,
         totalQuestions: quizQuestionsStore.length,
         demoQuestionsCount: 0,
-        totalNotifications: inAppNotificationsStore.length,
+        totalNotifications: (await recentDocs('in_app_notifications', 500)).length,
         demoNotificationsCount: 0,
         demoItems: []
       }
@@ -5609,7 +5623,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
 
   // 1. Ingest Error Logs (Frontend, AI, Android, Auth)
   app.post('/api/errors/log', (req, res) => {
-    const { source, message, stack, route, userId, metadata } = req.body;
+    const { source, message, stack, route, metadata } = req.body;
+    const { userId } = callerIdentity(req);
     const errorItem: ErrorLogItem = {
       id: `err_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       source: source || 'frontend',
@@ -5664,7 +5679,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
 
   // 4. Ingest Beta User Feedback / Bug Reports
   app.post('/api/beta/feedback', (req, res) => {
-    const { type, title, description, contextUrl, relatedId, rating, userId, userEmail, userName } = req.body;
+    const { type, title, description, contextUrl, relatedId, rating } = req.body;
+    const { userId, userEmail, userName } = callerIdentity(req);
 
     if (!title || !description) {
       return res.status(400).json({ error: 'Title and description are required for feedback.' });
@@ -5672,9 +5688,9 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
 
     const feedbackItem: BetaFeedbackItem = {
       id: `fb_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      userId: userId || 'anon',
-      userEmail: userEmail || 'anonymous@candidate.np',
-      userName: userName || 'Beta Candidate',
+      userId,
+      userEmail,
+      userName,
       type: type || 'general_feedback',
       title: String(title).trim(),
       description: String(description).trim(),
@@ -5734,7 +5750,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
   // 7. Vacancy Issue Reporting by Candidates
   app.post('/api/vacancies/:id/report', (req, res) => {
     const { id } = req.params;
-    const { reportType, description, userEmail, userId } = req.body;
+    const { reportType, description } = req.body;
+    const { userId, userEmail } = callerIdentity(req);
     const targetVac = vacanciesStore.find(v => v.id === id);
 
     if (!description || !reportType) {
@@ -5746,8 +5763,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
       vacancyId: id,
       vacancyTitle: targetVac ? targetVac.title : 'Government Vacancy Notice',
       organization: targetVac ? (targetVac.organization || targetVac.org || 'PSC') : 'Lok Sewa Aayog',
-      userEmail: userEmail || 'candidate@sarkarisajha.np',
-      userId: userId || 'anon',
+      userEmail,
+      userId,
       reportType: reportType || 'incorrect_info',
       description: String(description).trim(),
       status: 'pending',
@@ -5802,7 +5819,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
 
   // 10. Ingest AI Assistant Response Feedback (Helpful / Not Helpful / Incorrect)
   app.post('/api/ai-assistant/feedback', (req, res) => {
-    const { messageId, userQuery, aiResponseSnippet, rating, feedbackText, userId } = req.body;
+    const { messageId, userQuery, aiResponseSnippet, rating, feedbackText } = req.body;
+    const { userId } = callerIdentity(req);
 
     if (!rating) {
       return res.status(400).json({ error: 'Rating is required (helpful, not_helpful, incorrect).' });
@@ -5842,7 +5860,8 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
 
   // 12. Submit 10-Question Beta User Survey
   app.post('/api/beta/survey', (req, res) => {
-    const { answers, userId, userEmail, userName } = req.body;
+    const { answers } = req.body;
+    const { userId, userEmail, userName } = callerIdentity(req);
 
     if (!answers || typeof answers !== 'object') {
       return res.status(400).json({ error: 'Survey answers object is required.' });
@@ -5850,9 +5869,9 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
 
     const submission: BetaSurveySubmission = {
       id: `srv_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      userId: userId || 'anon',
-      userEmail: userEmail || 'candidate@sarkarisajha.np',
-      userName: userName || 'Beta Candidate',
+      userId,
+      userEmail,
+      userName,
       answers,
       submittedAt: new Date().toISOString()
     };
@@ -5880,31 +5899,31 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
     const totalViews = Object.values(vacancyViewStats).reduce((acc, v) => acc + v, 0);
     const totalSaves = Object.values(vacancySaveStats).reduce((acc, v) => acc + v, 0);
     const totalClicks = Object.values(officialApplyClickStats).reduce((acc, v) => acc + v, 0);
-    const totalQuizzes = quizAttemptsStore.length + 840;
+    const totalQuizzes = quizAttemptsStore.length;
     const avgLatency = apiPerformanceMetrics.totalRequests > 0
       ? Math.round(apiPerformanceMetrics.totalLatencyMs / apiPerformanceMetrics.totalRequests)
-      : 32;
+      : 0;
     const avgAiLatency = apiPerformanceMetrics.aiRequests > 0
       ? Math.round(apiPerformanceMetrics.aiLatencyMs / apiPerformanceMetrics.aiRequests)
-      : 480;
+      : 0;
     const errorRate = apiPerformanceMetrics.totalRequests > 0
       ? Number(((apiPerformanceMetrics.errorCount / apiPerformanceMetrics.totalRequests) * 100).toFixed(2))
-      : 0.16;
+      : 0;
 
     const metrics: BetaObservabilityMetrics = {
       totalVisitors: apiPerformanceMetrics.visitorsCount,
-      totalRegistrations: 1248,
+      totalRegistrations: 0,
       activeUsers24h: apiPerformanceMetrics.activeSessions24h,
-      activeUsers7d: 890,
-      profileCompletions: 984,
+      activeUsers7d: 0,
+      profileCompletions: 0,
       vacancyViews: totalViews,
       vacancySaves: totalSaves,
       officialLinkClicks: totalClicks,
-      quizStarts: totalQuizzes + 115,
+      quizStarts: totalQuizzes,
       quizCompletions: Math.round(totalQuizzes * 0.88),
-      avgQuizScore: 74.2,
-      aiQueriesCount: 1450,
-      aiTokensConsumed: 462000,
+      avgQuizScore: quizAttemptsStore.length ? Math.round(quizAttemptsStore.reduce((a, q) => a + (q.percentage || 0), 0) / quizAttemptsStore.length * 10) / 10 : 0,
+      aiQueriesCount: apiPerformanceMetrics.aiRequests,
+      aiTokensConsumed: 0,
       aiAvgLatencyMs: avgAiLatency,
       apiAvgLatencyMs: avgLatency,
       errorRatePercent: errorRate,
@@ -5918,99 +5937,26 @@ Generate the complete JSON response with "replySummary", "replySummaryNp", "quer
   });
 
 
-  // -------------------------------------------------------------
-  // DYNAMIC SEO SITEMAP.XML & ROBOTS.TXT
-  // -------------------------------------------------------------
-  app.get('/sitemap.xml', (req, res) => {
-    res.setHeader('Content-Type', 'application/xml');
-    res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
-
-    const origin = `${req.protocol}://${req.get('host') || 'sarkarisajha.gov.np'}`;
-    const today = new Date().toISOString().split('T')[0];
-
-    const publicVacancies = vacanciesStore.filter(v => isVacancyPubliclyVisible(v));
-    const vacancyUrls = publicVacancies.map(v => {
-      const slug = v.slug || generateVacancySlug(v.title, v.id);
-      const lastMod = v.published_at ? v.published_at.split('T')[0] : today;
-      return `  <url>
-    <loc>${origin}/vacancies/${slug}</loc>
-    <lastmod>${lastMod}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>`;
-    }).join('\n');
-
-    const syllabusUrls = syllabusPostsStore.map(s => `  <url>
-    <loc>${origin}/syllabus</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>`).slice(0, 5).join('\n');
-
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${origin}/</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>hourly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>${origin}/vacancies</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>hourly</changefreq>
-    <priority>0.95</priority>
-  </url>
-  <url>
-    <loc>${origin}/syllabus</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>${origin}/quiz</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>${origin}/leaderboard</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>hourly</changefreq>
-    <priority>0.7</priority>
-  </url>
-${vacancyUrls}
-${syllabusUrls}
-</urlset>`;
-
-    res.send(xml);
+  // Health check that also reports where data is stored.
+  app.get('/api/health/storage', (req, res) => {
+    res.json({ persistence: persistenceMode() });
   });
 
-  app.get('/robots.txt', (req, res) => {
-    res.setHeader('Content-Type', 'text/plain');
-    res.setHeader('Cache-Control', 'public, max-age=86400');
-    const origin = `${req.protocol}://${req.get('host') || 'sarkarisajha.gov.np'}`;
-    res.send(`User-agent: *
-Allow: /
-Allow: /vacancies
-Allow: /vacancies/*
-Allow: /vacancy/*
-Allow: /quiz
-Allow: /quizzes
-Allow: /syllabus
-Allow: /leaderboard
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/
-
-Sitemap: ${origin}/sitemap.xml
-`);
+  // Unknown API routes return JSON, never the website's HTML.
+  app.all('/api/*', (req, res) => {
+    res.status(404).json({ error: `No API route for ${req.method} ${req.path}` });
   });
 
-  // -------------------------------------------------------------
-  // VITE MIDDLEWARE / PRODUCTION STATIC SERVING
-  // -------------------------------------------------------------
+  return app;
+}
+
+/** Local dev and container (Cloud Run) entry: API + frontend on one port. */
+async function startServer() {
+  const app = await createApp();
+  const PORT = Number(process.env.PORT) || 3000;
+
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -6029,4 +5975,6 @@ Sitemap: ${origin}/sitemap.xml
   });
 }
 
-startServer();
+if (!process.env.VERCEL && process.env.SARKARISAJHA_NO_LISTEN !== 'true') {
+  startServer();
+}

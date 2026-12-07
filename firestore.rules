@@ -14,63 +14,109 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    function userDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
     function getUserData() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return get(userDocPath()).data;
+    }
+
+    function tokenRole() {
+      return request.auth.token.get('role', '');
     }
 
     function isBootstrappedAdmin() {
-      return isAuthenticated() && 
-        request.auth.token.email != null &&
-        request.auth.token.email_verified == true && (
-          request.auth.token.email == 'guptanitesh3737@gmail.com' ||
-          request.auth.token.email == 'admin@sarkarisajha.gov.np' ||
-          request.auth.token.email == 'admin@sarkarisajha.com'
+      return isAuthenticated() &&
+        request.auth.token.get('email', null) != null &&
+        request.auth.token.get('email_verified', false) == true && (
+          request.auth.token.get('email', '') == 'vlamdirp97@gmail.com'
         );
     }
 
     function isAdmin() {
-      return isBootstrappedAdmin() || (
-        isAuthenticated() && 
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        (getUserData().role == 'admin' ||
-         getUserData().role == 'super_admin' ||
-         getUserData().role == 'editor')
+      return isBootstrappedAdmin() ||
+        (isAuthenticated() && tokenRole() in ['super_admin', 'admin', 'editor']) || (
+        isAuthenticated() &&
+        exists(userDocPath()) &&
+        getUserData().get('role', '') in ['admin', 'super_admin', 'editor']
       );
     }
 
     function isFullAdmin() {
-      return isBootstrappedAdmin() || (
-        isAuthenticated() && 
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        (getUserData().role == 'admin' || getUserData().role == 'super_admin')
+      return isBootstrappedAdmin() ||
+        (isAuthenticated() && tokenRole() in ['super_admin', 'admin']) || (
+        isAuthenticated() &&
+        exists(userDocPath()) &&
+        getUserData().get('role', '') in ['admin', 'super_admin']
       );
     }
 
-    function isSuperAdmin() {
-      return isBootstrappedAdmin() || (
-        isAuthenticated() && 
-        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-        getUserData().role == 'super_admin'
-      );
+    function isSuspended() {
+      return isAuthenticated() &&
+        exists(userDocPath()) &&
+        getUserData().get('status', '') == 'suspended';
+    }
+
+    // Active (non-suspended) signed-in user
+    function isActiveUser() {
+      return isAuthenticated() && !isSuspended();
+    }
+
+    function protectedUserKeys() {
+      return ['role', 'status', 'suspensionReason', 'suspendedAt', 'suspendedBy',
+              'isSubscriber', 'subscriptionPlan', 'subscriptionStatus', 'subscriptionExpiry',
+              'paymentRef', 'paymentStatus', 'adminClaimMethod', 'roleUpdatedAt'];
+    }
+
+    function hasDefaultPrivileges(d) {
+      return d.get('role', 'candidate') in ['candidate', 'user'] &&
+        d.get('status', 'active') == 'active' &&
+        d.get('isSubscriber', false) == false &&
+        d.get('subscriptionPlan', 'free') in ['free', 'Free Plan'] &&
+        d.get('subscriptionStatus', 'none') in ['none', 'inactive'] &&
+        !('suspensionReason' in d) && !('suspendedAt' in d) && !('suspendedBy' in d) &&
+        !('subscriptionExpiry' in d) && !('paymentRef' in d) && !('paymentStatus' in d) &&
+        !('adminClaimMethod' in d) && !('roleUpdatedAt' in d);
+    }
+
+    // Owner-scoped data helpers
+    function ownsExisting() {
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    function validShortStr(d, key, max) {
+      return !(key in d) || (d[key] is string && d[key].size() <= max);
+    }
+
+    function validTrackedDoc(d, allowedStatuses) {
+      return d.keys().size() <= 15 &&
+        d.userId == request.auth.uid &&
+        d.vacancyId is string && d.vacancyId.size() <= 200 &&
+        (!('status' in d) || d.status in allowedStatuses) &&
+        (!('notes' in d) || (d.notes is string && d.notes.size() <= 2000));
+    }
+
+    function validPublicSubmission(d) {
+      return d.keys().size() <= 20 &&
+        validShortStr(d, 'message', 5000) &&
+        validShortStr(d, 'description', 5000) &&
+        validShortStr(d, 'comment', 5000) &&
+        (!('userId' in d) || d.userId == null ||
+          (isAuthenticated() && d.userId == request.auth.uid));
     }
 
     // USERS: Private to owner or full admin. Content Editors cannot access PII.
     match /users/{userId} {
       allow read: if isOwner(userId) || isFullAdmin();
 
-      // On create: allowed for owner (with role candidate/user or super_admin if matching owner email) or full admin
-      allow create: if (isOwner(userId) && 
-        (!('role' in request.resource.data) || 
-         request.resource.data.role == 'candidate' || 
-         request.resource.data.role == 'user' ||
-         isBootstrappedAdmin())) || 
+      allow create: if (isOwner(userId) && !isSuspended() &&
+        (hasDefaultPrivileges(request.resource.data) || isBootstrappedAdmin())) ||
         isFullAdmin();
 
-      // On update: allowed if owner (maintaining role or bootstrapping owner email) or full admin
-      allow update: if (isOwner(userId) && 
-        (!('role' in request.resource.data) || 
-         request.resource.data.role == resource.data.role ||
-         isBootstrappedAdmin())) || 
+      allow update: if (isOwner(userId) && !isSuspended() &&
+        (isBootstrappedAdmin() ||
+         !request.resource.data.diff(resource.data).affectedKeys().hasAny(protectedUserKeys()))) ||
         isFullAdmin();
 
       allow delete: if isFullAdmin();
@@ -83,19 +129,19 @@ service cloud.firestore {
     }
 
     // SAVED_VACANCIES: Restricted to user's UID or admin
-    match /saved_vacancies/{savedId} {
+    match /saved_vacancies/{docId} {
       allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid;
-      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isActiveUser() && validTrackedDoc(request.resource.data, ['Bookmarked']);
+      allow update: if isActiveUser() && ownsExisting() && validTrackedDoc(request.resource.data, ['Bookmarked']);
+      allow delete: if ownsExisting();
     }
 
     // APPLICATIONS: Restricted to user's UID or admin
-    match /applications/{appId} {
+    match /applications/{docId} {
       allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid;
-      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isActiveUser() && validTrackedDoc(request.resource.data, ['Bookmarked','Applied','Admit Card Issued','Exam Attended','Interview','Selected']);
+      allow update: if isActiveUser() && ownsExisting() && validTrackedDoc(request.resource.data, ['Bookmarked','Applied','Admit Card Issued','Exam Attended','Interview','Selected']);
+      allow delete: if ownsExisting();
     }
 
     // QUIZ SETS, CATEGORIES, EXAM PROFILES & QUESTION BANK: Public read; write only by admins/editors
@@ -127,9 +173,8 @@ service cloud.firestore {
     // QUIZ ATTEMPTS: Restricted to user's UID or admin read
     match /quiz_attempts/{attemptId} {
       allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid;
-      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      // Written server-side via Admin SDK only
+      allow create, update, delete: if false;
     }
 
     // NOTIFICATIONS: Restricted to user's UID or global or admin
@@ -143,15 +188,17 @@ service cloud.firestore {
 
     // IN_APP_NOTIFICATIONS: Private to authenticated recipient
     match /in_app_notifications/{notifId} {
-      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isAdmin() || (isAuthenticated() && request.resource.data.userId == request.auth.uid);
-      allow update: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid && request.resource.data.userId == resource.data.userId);
-      allow delete: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid || resource.data.userId == 'all' || isAdmin());
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (ownsExisting() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt']));
+      allow delete: if isAdmin() || ownsExisting();
     }
 
     // JOB ALERT PREFERENCES: Private to candidate owner or admin
     match /job_alert_preferences/{userId} {
-      allow read, write: if isOwner(userId) || isAdmin();
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if (isOwner(userId) && !isSuspended()) || isAdmin();
     }
 
     // ADMIN ACTIVITY: Strictly restricted to admins/editors
@@ -220,7 +267,7 @@ service cloud.firestore {
     // MISTAKE NOTEBOOK: Private to the authenticated candidate
     match /mistake_notebook/{itemId} {
       allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow create: if isActiveUser() && request.resource.data.userId == request.auth.uid;
       allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid;
       allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
     }
@@ -228,28 +275,28 @@ service cloud.firestore {
     // BETA FEEDBACKS: Anyone or authenticated can submit; read/resolve by admin
     match /beta_feedbacks/{feedbackId} {
       allow read: if isAdmin();
-      allow create: if true;
+      allow create: if validPublicSubmission(request.resource.data);
       allow update, delete: if isAdmin();
     }
 
     // VACANCY REPORTS: Authenticated or guest can report; read/resolve by admin
     match /vacancy_reports/{reportId} {
       allow read: if isAdmin();
-      allow create: if true;
+      allow create: if validPublicSubmission(request.resource.data);
       allow update, delete: if isAdmin();
     }
 
     // CANDIDATE SURVEYS: Authenticated or guest can submit; read by admin
     match /candidate_surveys/{surveyId} {
       allow read: if isAdmin();
-      allow create: if true;
+      allow create: if validPublicSubmission(request.resource.data);
       allow update, delete: if isAdmin();
     }
 
     // CLIENT TELEMETRY & ERROR LOGS: Create allowed for error reporting; read/delete by admin
     match /client_telemetry_errors/{errorId} {
       allow read: if isAdmin();
-      allow create: if true;
+      allow create: if validPublicSubmission(request.resource.data);
       allow update, delete: if isAdmin();
     }
   }

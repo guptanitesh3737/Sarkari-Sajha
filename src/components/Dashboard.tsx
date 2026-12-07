@@ -80,7 +80,7 @@ interface DashboardProps {
   lang: Language;
   onOpenAuth: () => void;
   onOpenProfile: () => void;
-  onOpenSubscription: () => void;
+  onOpenSubscription?: () => void;
   onSelectVacancy: (vacancy: Vacancy) => void;
   onToggleBookmark?: (vacancy: Vacancy) => void;
   onToggleSaveVacancy?: (vacancyId: string) => void;
@@ -355,7 +355,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {!isPro && (
+          {!isPro && onOpenSubscription && (
             <button onClick={onOpenSubscription} className="h-11 px-4 rounded-full bg-white text-sm text-ink inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgb(11_18_32/0.05)] hover:bg-sky-50 transition">
               <Crown className="w-4 h-4 text-[#f59e0b]" />
               {tr('Go Pro', 'प्रो लिनुहोस्')}

@@ -40,6 +40,7 @@ import {
   AiAssistantDatabaseMatch
 } from '../types';
 import { t } from '../utils/translations';
+import { apiAuthOrLimitMessage } from '../lib/apiErrors';
 
 interface AiCareerAssistantProps {
   userProfile: UserProfile;
@@ -237,6 +238,17 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
           userProfile: userProfile
         })
       });
+
+      const gate = apiAuthOrLimitMessage(res);
+      if (gate) {
+        setMessages(prev => [...prev, {
+          id: `msg_ai_gate_${Date.now()}`,
+          sender: 'assistant',
+          text: gate,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }]);
+        return;
+      }
 
       const json = await res.json();
       if (json.success && json.data) {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { PHONE_AUTH_ENABLED } from '../config/features';
 import {
   X,
   Phone,
@@ -629,7 +630,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
         ) : (
           <>
-            {/* Mobile / Email segmented control */}
+            {/* Mobile / Email segmented control (phone sign-in is off for Phase 1) */}
+            {PHONE_AUTH_ENABLED && (
             <div className="flex gap-1 p-1 bg-sky-50 rounded-full" role="tablist">
               {([
                 ['phone', tr('Mobile', 'मोबाइल')],
@@ -650,8 +652,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               ))}
             </div>
+            )}
 
-            {authMethod === 'phone' &&
+            {PHONE_AUTH_ENABLED && authMethod === 'phone' &&
               (otpStep === 'phone' ? (
                 <form onSubmit={handleSendOTP} className="flex flex-col gap-[18px]">
                   <label className="flex flex-col gap-1.5">

@@ -139,7 +139,7 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
   const fetchInAppNotifications = async () => {
     try {
       setLoadingFeed(true);
-      const res = await fetch(`/api/notifications/in-app?userId=${userProfile.id || 'usr_default_01'}`);
+      const res = await fetch(`/api/notifications/in-app`);
       if (res.ok) {
         const data = await res.json();
         setNotifications(data.notifications || []);
@@ -183,6 +183,10 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updated)
       });
+      if (res.status === 401) {
+        alert('Please sign in to save your job alert preferences.');
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         setPrefs(updated);
@@ -223,7 +227,7 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
       await fetch('/api/notifications/in-app/mark-all-read', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: userProfile.id || 'usr_default_01' })
+        body: JSON.stringify({})
       });
       setNotifications(prev => prev.map(n => ({ ...n, isRead: true, readAt: new Date().toISOString() })));
       setUnreadCount(0);
@@ -253,10 +257,13 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          preferences: prefs,
-          userId: userProfile.id || 'usr_default_01'
+          preferences: prefs
         })
       });
+      if (res.status === 401) {
+        setScanResultSummary('Please sign in to scan for matching alerts.');
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         setScanResultSummary(data.message);

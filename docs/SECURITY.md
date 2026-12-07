@@ -1,22 +1,90 @@
-# SarkariSajha - Security & Compliance Protocols
+# Sarkari Sanjha - Security
 
-## Core Security Directives
+Last reviewed against code: 2026-12-08. Describes what the code does now. Planned changes are marked **(planned)**.
 
-### 1. API Keys & Secrets Isolation
-- Gemini API keys (`GEMINI_API_KEY`) and server secrets reside strictly server-side in `process.env`.
-- No sensitive keys are ever exposed in client bundles or public `VITE_` variables.
+## 1. Authentication
 
-### 2. Role-Based Access Control (RBAC)
-- Client-side roles (`candidate`, `editor`, `admin`) are strictly enforced server-side.
-- Super admin status cannot be assigned automatically or via client manipulation.
+- Sign-in uses Firebase Auth (Google and email/password). Phone OTP is off (`src/config/features.ts`).
+- The browser sends the Firebase ID token as `Authorization: Bearer <token>`.
+- The server verifies it in one of two ways (`verifyIdToken` in `server.ts`):
+  - With Admin credentials: `adminAuth.verifyIdToken()`.
+  - Without them: a server-side lookup against Google Identity Toolkit (`accounts:lookup`) using the public web API key from `firebase-applet-config.json`.
+- Verified results are cached for 60 seconds. Failed results are cached for 30 seconds.
+- Identity comes only from the verified token. Client-supplied `userId`, `userEmail`, `x-admin-role` and similar headers are ignored.
+- Suspended users (`users/{uid}.status == 'suspended'`) get 403 on `requireUserAuth` routes. Firestore rules also block their writes.
 
-### 3. Government Information Authenticity Guard
-- AI-extracted vacancy metadata MUST NOT be published directly without explicit admin audit.
-- Official URLs and government notices are verified to prevent phishing or fraudulent application links.
+## 2. Roles and admin access
 
-### 4. Input Sanitization & Anti-Prompt Injection
-- Candidate CV text and form submissions sent to Gemini model prompts are sanitized against prompt injection.
-- API endpoints validate payload structure and type types before processing.
+- Roles: `super_admin`, `admin`, `editor`, and the default `candidate`.
+- The source of truth is the custom claim `role`, set by `npm run admin:set -- <email> <super_admin|admin|editor|none>` (`scripts/set-admin.ts`). The script:
+  - refuses unverified emails,
+  - mirrors the role to `users/{uid}.role`,
+  - revokes the user's refresh tokens. The user must sign out and back in.
+- Clients cannot change `role`, `status` or subscription fields (see `docs/DATABASE.md`).
+- **Bootstrap super-admin:** one verified email is hard-coded in `firestore.rules`, `storage.rules` and `server.ts` and gets super-admin rights with no claim. It is the only in-code admin identity and is planned for removal in favour of claims only.
+- **Editors** have the same rules access as admins for content collections (vacancies, quizzes, syllabus, alerts), and also for `user_subscriptions`, `coupons` and `audit_logs`. They cannot read `users`, or write `admin_team` or `settings` (these need full admin).
 
-### 5. Google Workspace OAuth Security
-- OAuth scopes restricted to required drive/spreadsheet permissions (`https://www.googleapis.com/auth/spreadsheets`, `drive.file`).
+### Server routes
+
+- `app.use('/api/admin', requireAdminAuth)` (`server.ts`) guards every `/api/admin/*` route. It needs an admin or editor token.
+- `requireUserAuth` guards per-user routes (profile, applications, notifications, quiz submit, subscription read).
+- Public write endpoints need no sign-in. These are analytics tracking, error logs, beta feedback and surveys, vacancy reports, and AI assistant feedback.
+
+### Two-step verification (TOTP) - NOT ENFORCED
+
+- Planned: admin access requires TOTP 2-step verification.
+- Current state: **off**. Enabling it needs Firebase Authentication upgraded to Identity Platform. `npm run mfa:enable` (`scripts/enable-mfa.ts`) fails until that upgrade is done.
+- `set-admin.ts` warns when an admin has no TOTP factor. Neither the rules nor the server checks a second factor yet.
+- Once enabled, the check is planned in both the rules and the server.
+
+## 3. Firestore and Storage rules
+
+- Default deny at the top of `firestore.rules` and at the bottom of `storage.rules`.
+- Public reads are limited to content collections. Personal data (`users`, `applications`, `saved_vacancies`, `quiz_attempts`, notifications, subscriptions) is owner or admin only.
+- `quiz_attempts` cannot be written by clients. Scores come from the server.
+- Owner-written data is pinned to the owner (`userId` must match `request.auth.uid`, and cannot be reassigned on update).
+- Public submissions (feedback, reports, surveys, client errors) are size-limited and key-limited. A spoofed `userId` is rejected.
+- Storage: resumes and uploads are owner-only, with a 10 MB cap and a content-type allow-list. Official notices are public-read and admin-write, with a 25 MB cap.
+
+## 4. Payments
+
+- Payments are off: `PAYMENTS_ENABLED = false` (`src/config/features.ts`).
+- `POST /api/user/subscription/upgrade` returns 403 "Payments are not enabled yet". It does not grant any plan.
+- Subscription fields are protected in rules, so clients cannot grant themselves premium.
+
+## 5. Rate limits (per instance, in memory)
+
+- All `/api` routes: 250 requests per minute per client IP.
+- AI routes (`/api/ai`, `/api/ai-assistant/chat`, `/api/match`, `/api/parse-resume`, `/api/quizzes/ai-explain`, subjective evaluation, vacancy ingest, admin PDF/quiz generation): 40 requests per minute per client IP.
+- Limits are per server instance and reset on restart. They are not shared across instances.
+
+## 6. AI (Gemini)
+
+- `GEMINI_API_KEY` is read on the server only. It is not in any `VITE_` variable or client bundle.
+- Per-user daily cap on user-facing AI routes: `AI_DAILY_LIMIT` (default 50) requests per UTC day. Counted in Firestore `ai_usage/{uid}_{YYYY-MM-DD}`. The request counts before the model call runs, so failed calls also count.
+- User-facing AI routes require sign-in. Admin AI routes (quiz generation, PDF parsing, document extraction) require an admin token and have no daily cap, only the IP limit.
+- AI-extracted vacancies are saved as extracted notices. They are published only by an admin action (`POST /api/admin/extracted-vacancies/:id/publish`).
+- Prompt-injection defences are not implemented as a guarantee. Treat model output as untrusted text, and do not rely on it for authorization.
+
+## 7. Secrets and configuration
+
+- Service-account key: keep it outside the repo, for example `~/.secrets/sarkari-sanjha-admin.json`. Point `GOOGLE_APPLICATION_CREDENTIALS` at it, or set `FIREBASE_SERVICE_ACCOUNT` (raw or base64 JSON).
+- `.env*` is git-ignored; only `.env.example` is committed. It contains no real values.
+- `firebase-applet-config.json` holds the public Firebase web config. It is not a secret, but its key should still be restricted in the Google Cloud console.
+- Admin SDK credentials never go into the frontend or `VITE_` variables.
+
+## 8. Google Sheets sync
+
+- The sync modal asks for a second Google sign-in with `spreadsheets` and `drive.file` scopes (`src/lib/firebase.ts`, `src/components/GoogleSheetsSyncModal.tsx`).
+- Only these two scopes are requested.
+
+## 9. Known gaps
+
+- 2-step verification is not enforced (section 2).
+- The bootstrap super-admin email is hard-coded in three files (section 2).
+- Rate limits are in memory and per instance (section 5).
+- Hosting moves to Cloudflare **(planned)**. Until then the current deployment is Vercel, which is unchanged.
+
+## Testing
+
+- `npm test` runs the Firestore rules tests (`tests/firestore.rules.test.ts`) against the emulator. See `docs/TESTING.md`.

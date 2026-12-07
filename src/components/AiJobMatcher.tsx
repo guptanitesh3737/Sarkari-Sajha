@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { FileUp, Loader2 } from 'lucide-react';
 import { UserProfile, Vacancy, Language } from '../types';
 import { num, L, matchScore, H1 } from '../utils/ui';
+import { apiAuthOrLimitMessage } from '../lib/apiErrors';
 
 interface AiJobMatcherProps {
   userProfile: UserProfile;
@@ -44,6 +45,12 @@ export const AiJobMatcher: React.FC<AiJobMatcherProps> = ({ userProfile, vacanci
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ resumeText: text })
       });
+      const gate = apiAuthOrLimitMessage(res);
+      if (gate) {
+        setError(gate);
+        setStage('upload');
+        return;
+      }
       const data = await res.json();
       // Keep the skeleton up for ~1.3s so the state change reads clearly.
       const wait = Math.max(0, 1300 - (Date.now() - started));

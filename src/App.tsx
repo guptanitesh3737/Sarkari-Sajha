@@ -21,6 +21,7 @@ import { AdminLayout } from './components/AdminLayout';
 import { UnauthorizedAccess } from './components/UnauthorizedAccess';
 import { ProfileModal } from './components/ProfileModal';
 import { AuthModal } from './components/AuthModal';
+import { PAYMENTS_ENABLED } from './config/features';
 import { UnverifiedEmailGuard } from './components/UnverifiedEmailGuard';
 import { Dashboard } from './components/Dashboard';
 import { OfflineStatusBar } from './components/OfflineStatusBar';
@@ -53,7 +54,6 @@ import {
   deleteApplicationFromFirestore,
   getUserRoleFromFirestore,
   fetchUserQuizAttemptsFromFirestore,
-  saveQuizAttemptToFirestore,
   AdminRole
 } from './lib/firestoreService';
 import {
@@ -132,6 +132,14 @@ export default function App() {
   const [checkingRole, setCheckingRole] = useState<boolean>(true);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [subscription, setSubscription] = useState<UserSubscription | undefined>(undefined);
+  // Phase 1 is free: with payments off, every feature is unlocked.
+  const effectiveSubscription: UserSubscription | undefined = PAYMENTS_ENABLED
+    ? subscription
+    : {
+        tier: 'pro',
+        status: 'active',
+        features: { unlimitedQuizzes: true, subjectiveAiEvaluator: true, downloadPdfNotes: true, priorityAlerts: true, detailedAnalytics: true }
+      } as UserSubscription;
   const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
   const [showNotificationCenterModal, setShowNotificationCenterModal] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
@@ -471,13 +479,18 @@ export default function App() {
   }, []);
 
   const handleQuizAttemptComplete = async (attempt: QuizAttempt) => {
+    // The server persists the attempt (POST /api/quizzes/submit); show the returned one right away.
     setQuizAttempts((prev) => [attempt, ...prev.filter((a) => a.id !== attempt.id)]);
     if (firebaseUser) {
-      await saveQuizAttemptToFirestore({
-        ...attempt,
-        userId: firebaseUser.uid,
-        userName: userProfile.name || firebaseUser.displayName || attempt.userName
-      });
+      // Re-read the user's own attempts (server is the only writer).
+      try {
+        const fresh = await fetchUserQuizAttemptsFromFirestore(firebaseUser.uid);
+        if (fresh.length > 0) {
+          setQuizAttempts(fresh.some((a) => a.id === attempt.id) ? fresh : [attempt, ...fresh]);
+        }
+      } catch {
+        // Keep the optimistic copy.
+      }
     }
   };
 
@@ -675,12 +688,12 @@ export default function App() {
         isAdmin={['editor', 'admin', 'super_admin'].includes(userRole)}
         onOpenAuth={() => setShowAuthModal(true)}
         onOpenSheetsModal={() => setShowSheetsModal(true)}
-        onOpenSubscription={() => setShowSubscriptionModal(true)}
+        onOpenSubscription={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
         onOpenNotificationCenter={() => setShowNotificationCenterModal(true)}
         onOpenInstallPrompt={() => setShowInstallModal(true)}
         onOpenBetaFeedback={() => setShowBetaFeedbackModal(true)}
         unreadInAppCount={inAppUnreadCount}
-        subscription={subscription}
+        subscription={effectiveSubscription}
       />
 
       {/* Non-dismissible Global Email Verification Banner */}
@@ -781,8 +794,8 @@ export default function App() {
                 }}
                 onNavigateTab={(tab) => setActiveTab(tab)}
                 onOpenSheetsSync={() => setShowSheetsModal(true)}
-                subscription={subscription}
-                onOpenSubscription={() => setShowSubscriptionModal(true)}
+                subscription={effectiveSubscription}
+                onOpenSubscription={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
                 onUpdateProfile={handleUpdateProfile}
                 onUpdateApplicationStatus={handleUpdateApplicationStatus}
                 onRemoveApplication={handleRemoveApplication}
@@ -796,8 +809,8 @@ export default function App() {
                   setActiveQuizSetId(id || undefined);
                   setActiveTab('quizzes');
                 }}
-                subscription={subscription}
-                onOpenUpgrade={() => setShowSubscriptionModal(true)}
+                subscription={effectiveSubscription}
+                onOpenUpgrade={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
               />
             )}
 
@@ -820,8 +833,8 @@ export default function App() {
                 <AiSubjectiveEvaluator
                   lang={lang}
                   userProfile={userProfile}
-                  subscription={subscription}
-                  onOpenUpgrade={() => setShowSubscriptionModal(true)}
+                  subscription={effectiveSubscription}
+                  onOpenUpgrade={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
                 />
               </Suspense>
             )}
@@ -1113,11 +1126,11 @@ export default function App() {
         userRole={userRole}
         onOpenAuth={() => setShowAuthModal(true)}
         onOpenSheetsModal={() => setShowSheetsModal(true)}
-        onOpenSubscription={() => setShowSubscriptionModal(true)}
+        onOpenSubscription={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
         onOpenInstallPrompt={() => setShowInstallModal(true)}
         onOpenBetaFeedback={() => setShowBetaFeedbackModal(true)}
         unreadInAppCount={inAppUnreadCount}
-        subscription={subscription}
+        subscription={effectiveSubscription}
       />
 
       {/* Beta Feedback & Survey Modal */}

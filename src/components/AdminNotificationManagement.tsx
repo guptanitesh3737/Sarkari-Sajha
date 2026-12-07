@@ -55,12 +55,12 @@ export const AdminNotificationManagement: React.FC<AdminNotificationManagementPr
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error' | 'warning'; text: string } | null>(null);
   const [broadcastHistory, setBroadcastHistory] = useState<InAppNotification[]>([]);
   const [fetchingHistory, setFetchingHistory] = useState(false);
-  const [duplicatesPreventedCount, setDuplicatesPreventedCount] = useState(182);
+  const [duplicatesPreventedCount, setDuplicatesPreventedCount] = useState(0);
 
   const fetchHistory = async () => {
     try {
       setFetchingHistory(true);
-      const res = await fetch('/api/notifications/in-app');
+      const res = await fetch('/api/admin/notifications/in-app');
       if (res.ok) {
         const data = await res.json();
         setBroadcastHistory(data.notifications || []);

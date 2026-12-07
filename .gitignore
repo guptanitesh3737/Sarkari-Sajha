@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local MCP servers (machine-specific paths)
+.mcp.json

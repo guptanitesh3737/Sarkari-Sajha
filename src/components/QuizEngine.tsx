@@ -33,6 +33,7 @@ import { t } from '../utils/translations';
 import { Leaderboard } from './Leaderboard';
 import { num, L, H1 } from '../utils/ui';
 import { tintBand } from '../utils/tints';
+import { apiAuthOrLimitMessage } from '../lib/apiErrors';
 
 interface QuizEngineProps {
   quizSets: QuizSet[];
@@ -153,6 +154,12 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const handleStartQuiz = async (qs: QuizSet) => {
     try {
       const res = await fetch(`/api/quizzes/${qs.id}`);
+      const gate = apiAuthOrLimitMessage(res);
+      if (gate) {
+        alert(gate);
+        return;
+      }
+
       const data = await res.json();
       if (data.quizSet && data.questions) {
         const prepared = prepareQuestions(data.questions, randomizeQuestions, randomizeOptions);
@@ -180,7 +187,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: userProfile?.name || 'candidate',
           weakTopics: weakTopics || [aiDrillTopic],
           examProfile: aiDrillExam,
           count: 5
@@ -356,6 +362,12 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         })
       });
 
+      const gate = apiAuthOrLimitMessage(res);
+      if (gate) {
+        alert(res.status === 401 ? 'Please sign in to submit your quiz and save your result.' : gate);
+        return;
+      }
+
       const data = await res.json();
       if (data.attempt) {
         setAttemptResult(data.attempt);
@@ -402,6 +414,12 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           topic: q.topic || q.category
         })
       });
+
+      const gate = apiAuthOrLimitMessage(res);
+      if (gate) {
+        alert(gate);
+        return;
+      }
 
       const data = await res.json();
       setAiExplanations((prev) => ({

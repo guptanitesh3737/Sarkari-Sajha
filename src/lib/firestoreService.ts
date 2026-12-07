@@ -44,9 +44,7 @@ import {
 // ==========================================
 
 export const BOOTSTRAPPED_SUPERADMIN_EMAILS = [
-  'guptanitesh3737@gmail.com',
-  'admin@sarkarisajha.gov.np',
-  'admin@sarkarisajha.com'
+  'vlamdirp97@gmail.com'
 ];
 
 /**
@@ -78,10 +76,7 @@ export async function syncUserProfileToFirestore(
       };
 
       // If user is designated superadmin by email, elevate in Firestore
-      if (isSuperAdmin && data.role !== 'super_admin') {
-        patch.role = 'super_admin';
-        patch.updatedAt = new Date().toISOString();
-      }
+      // NOTE: role elevation is server-controlled; clients can no longer write `role`.
       if ((!data.displayName || data.displayName === 'Candidate User') && authData.displayName) {
         patch.displayName = authData.displayName;
       }
@@ -256,8 +251,12 @@ export async function updateUserProfileInFirestore(
     if (updatedData.age !== undefined) payload.age = updatedData.age;
     if (updatedData.notificationPrefs !== undefined) payload.notificationPrefs = updatedData.notificationPrefs;
     if (updatedData.resumeText !== undefined) payload.resumeText = updatedData.resumeText;
-    if (updatedData.status !== undefined) payload.status = updatedData.status;
-    if (updatedData.suspensionReason !== undefined) payload.suspensionReason = updatedData.suspensionReason;
+    // Protected fields (status/suspensionReason) are only writable by admins on OTHER users' docs.
+    const isSelf = auth.currentUser?.uid === uid;
+    if (!isSelf) {
+      if (updatedData.status !== undefined) payload.status = updatedData.status;
+      if (updatedData.suspensionReason !== undefined) payload.suspensionReason = updatedData.suspensionReason;
+    }
 
     await setDoc(userRef, payload, { merge: true });
     return true;
@@ -403,11 +402,7 @@ export async function getUserRoleFromFirestore(uid: string): Promise<AdminRole> 
       const role = (data.role as AdminRole) || 'candidate';
 
       if (isSuperAdminEmail && role !== 'super_admin') {
-        try {
-          await setDoc(userRef, { role: 'super_admin', updatedAt: new Date().toISOString() }, { merge: true });
-        } catch (e) {
-          console.warn('Could not auto-promote user role in Firestore:', e);
-        }
+        // Role is protected from client writes; reflect it locally only.
         return 'super_admin';
       }
 
@@ -496,17 +491,7 @@ export async function claimAdminPrivileges(
 
   if (isOwnerEmail) {
     try {
-      const userRef = doc(db, 'users', uid);
-      await setDoc(
-        userRef,
-        {
-          role: 'super_admin',
-          updatedAt: new Date().toISOString(),
-          adminClaimMethod: 'OWNER_VERIFIED'
-        },
-        { merge: true }
-      );
-
+      // `role` / `adminClaimMethod` are protected fields; no client write is attempted.
       await logAdminActivity(
         uid,
         currentUser?.displayName || currentUser?.email || 'Super Administrator',
@@ -883,7 +868,7 @@ export async function fetchCompleteUserDetailsFromFirestore(
     const auditHistory: ManagedUserDetails['auditHistory'] = [];
     try {
       const alSnap = await getDocs(
-        query(collection(db, 'admin_activity'), where('targetUserId', '==', targetUid), limit(20))
+        query(collection(db, 'admin_activity'), where('targetId', '==', targetUid), limit(20))
       );
       alSnap.forEach((docS) => {
         const data = docS.data();
@@ -1181,8 +1166,10 @@ export async function sendAuthorizedUserNotification(
       userId: targetUid,
       title: title.trim(),
       message: message.trim(),
-      type: 'admin_broadcast',
-      read: false,
+      type: 'platform_announcement',
+      priority: 'normal',
+      channelsDispatched: ['in_app'],
+      isRead: false,
       createdAt: new Date().toISOString(),
       sentBy: adminName,
       senderUid: adminUid
@@ -1457,25 +1444,6 @@ export async function toggleSavedVacancyInFirestore(
   } catch (err) {
     console.error('Error toggling saved vacancy in Firestore:', err);
     return { saved: false };
-  }
-}
-
-/**
- * Records a quiz attempt in Firestore (`quiz_attempts`)
- */
-export async function saveQuizAttemptToFirestore(
-  attempt: QuizAttempt
-): Promise<boolean> {
-  if (!attempt.userId) return false;
-  try {
-    await setDoc(doc(db, 'quiz_attempts', attempt.id), {
-      ...attempt,
-      createdAt: new Date().toISOString()
-    });
-    return true;
-  } catch (err) {
-    console.error('Error saving quiz attempt to Firestore:', err);
-    return false;
   }
 }
 
@@ -1845,20 +1813,10 @@ export async function fetchAnnouncementsFromFirestore(): Promise<Announcement[]>
       return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }
 
-    // Try server endpoint fallback
-    const res = await fetch('/api/announcements?includeAll=true');
-    if (res.ok) {
-      const serverData = await res.json();
-      if (Array.isArray(serverData) && serverData.length > 0) return serverData;
-    }
 
     return INITIAL_ANNOUNCEMENTS;
   } catch (err) {
     console.warn('Error fetching announcements from Firestore, falling back to server:', err);
-    try {
-      const res = await fetch('/api/announcements?includeAll=true');
-      if (res.ok) return await res.json();
-    } catch (_) {}
     return INITIAL_ANNOUNCEMENTS;
   }
 }
@@ -1879,12 +1837,6 @@ export async function saveAnnouncementToFirestore(
     };
     await setDoc(doc(colRef, id), payload);
 
-    // Sync to backend store
-    await fetch('/api/admin/announcements', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
 
     // Record audit log
     await recordDetailedAuditLog({
@@ -1915,7 +1867,6 @@ export async function deleteAnnouncementFromFirestore(
 ): Promise<boolean> {
   try {
     await deleteDoc(doc(db, 'announcements', id));
-    await fetch(`/api/admin/announcements/${id}`, { method: 'DELETE' }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2095,20 +2046,10 @@ export async function fetchSubscriptionPlansFromFirestore(): Promise<Subscriptio
       return plans.sort((a, b) => a.price - b.price);
     }
 
-    // Try server endpoint fallback
-    const res = await fetch('/api/subscriptions/plans');
-    if (res.ok) {
-      const serverPlans = await res.json();
-      if (Array.isArray(serverPlans) && serverPlans.length > 0) return serverPlans;
-    }
 
     return DEFAULT_PRODUCTION_SUBSCRIPTION_PLANS;
   } catch (err) {
     console.warn('Error fetching subscription plans from Firestore, falling back to default:', err);
-    try {
-      const res = await fetch('/api/subscriptions/plans');
-      if (res.ok) return await res.json();
-    } catch (_) {}
     return DEFAULT_PRODUCTION_SUBSCRIPTION_PLANS;
   }
 }
@@ -2128,12 +2069,6 @@ export async function saveSubscriptionPlanToFirestore(
     };
     await setDoc(doc(colRef, id), payload);
 
-    // Sync to backend
-    await fetch('/api/admin/subscription-plans', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2163,13 +2098,7 @@ export async function saveSubscriptionPlanToFirestore(
 export async function verifyUserSubscriptionStatus(userId: string): Promise<UserSubscriptionRecord | null> {
   if (!userId) return null;
   try {
-    const res = await fetch(`/api/subscriptions/current?userId=${encodeURIComponent(userId)}`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.status) return data;
-    }
-
-    // Direct Firestore fallback read
+    // Firestore is the source (owner can read their own record).
     const docSnap = await getDoc(doc(db, 'user_subscriptions', userId));
     if (docSnap.exists()) {
       return docSnap.data() as UserSubscriptionRecord;
@@ -2185,7 +2114,7 @@ export async function verifyUserSubscriptionStatus(userId: string): Promise<User
  * Backend payment verification initiation (eSewa / Khalti / ConnectIPS / Card)
  * Does NOT store payment cards on SarkariSajha servers
  */
-export async function initiateBackendPaymentVerification(params: {
+export async function initiateBackendPaymentVerification(_params: {
   userId: string;
   userEmail: string;
   planCode: string;
@@ -2193,22 +2122,11 @@ export async function initiateBackendPaymentVerification(params: {
   couponCode?: string;
   transactionRef?: string;
 }): Promise<{ success: boolean; message: string; subscription?: UserSubscriptionRecord }> {
-  try {
-    const res = await fetch('/api/subscriptions/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(params)
-    });
-
-    const data = await res.json();
-    return data;
-  } catch (err: any) {
-    console.error('Payment verification failed:', err);
-    return {
-      success: false,
-      message: err?.message || 'Payment provider communication failed. Please try again.'
-    };
-  }
+  // PAYMENTS_ENABLED is false (src/config/features.ts); no payment backend exists yet.
+  return {
+    success: false,
+    message: 'Payments are not enabled yet. All features are free during launch.'
+  };
 }
 
 // =================================================================
@@ -2258,15 +2176,9 @@ export async function fetchCouponsFromFirestore(): Promise<Coupon[]> {
       return list;
     }
 
-    const res = await fetch('/api/admin/coupons');
-    if (res.ok) return await res.json();
     return INITIAL_COUPONS;
   } catch (err) {
     console.warn('Error fetching coupons:', err);
-    try {
-      const res = await fetch('/api/admin/coupons');
-      if (res.ok) return await res.json();
-    } catch (_) {}
     return INITIAL_COUPONS;
   }
 }
@@ -2286,11 +2198,6 @@ export async function saveCouponToFirestore(
     };
     await setDoc(doc(colRef, id), payload);
 
-    await fetch('/api/admin/coupons', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2320,7 +2227,6 @@ export async function deleteCouponFromFirestore(
 ): Promise<boolean> {
   try {
     await deleteDoc(doc(db, 'coupons', id));
-    await fetch(`/api/admin/coupons/${id}`, { method: 'DELETE' }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2343,25 +2249,17 @@ export async function deleteCouponFromFirestore(
 }
 
 export async function validateCouponCode(
-  code: string,
-  planCode: string,
-  userId: string
+  _code: string,
+  _planCode: string,
+  _userId: string
 ): Promise<{ valid: boolean; discountAmount: number; finalPrice: number; message: string }> {
-  try {
-    const res = await fetch('/api/coupons/validate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code.toUpperCase().trim(), planCode, userId })
-    });
-    return await res.json();
-  } catch (err: any) {
-    return {
-      valid: false,
-      discountAmount: 0,
-      finalPrice: 0,
-      message: err?.message || 'Could not validate coupon.'
-    };
-  }
+  // Coupons are Phase 2 (PAYMENTS_ENABLED=false); no server route exists.
+  return {
+    valid: false,
+    discountAmount: 0,
+    finalPrice: 0,
+    message: 'Payments and coupons are not enabled yet.'
+  };
 }
 
 // =================================================================
@@ -2423,15 +2321,9 @@ export async function fetchAiKnowledgeFromFirestore(): Promise<AiKnowledgeItem[]
       return list;
     }
 
-    const res = await fetch('/api/admin/ai-knowledge');
-    if (res.ok) return await res.json();
     return INITIAL_AI_KNOWLEDGE_BASE;
   } catch (err) {
     console.warn('Error fetching AI knowledge items:', err);
-    try {
-      const res = await fetch('/api/admin/ai-knowledge');
-      if (res.ok) return await res.json();
-    } catch (_) {}
     return INITIAL_AI_KNOWLEDGE_BASE;
   }
 }
@@ -2451,11 +2343,6 @@ export async function saveAiKnowledgeToFirestore(
     };
     await setDoc(doc(colRef, id), payload);
 
-    await fetch('/api/admin/ai-knowledge', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2485,7 +2372,6 @@ export async function deleteAiKnowledgeFromFirestore(
 ): Promise<boolean> {
   try {
     await deleteDoc(doc(db, 'ai_knowledge', id));
-    await fetch(`/api/admin/ai-knowledge/${id}`, { method: 'DELETE' }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2522,12 +2408,6 @@ export async function recordDetailedAuditLog(entry: AuditLogRecord): Promise<voi
     // 1. Write to Firestore `audit_logs`
     await addDoc(collection(db, 'audit_logs'), payload).catch(() => {});
 
-    // 2. Also forward to Express server log store
-    await fetch('/api/admin/audit-logs', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
   } catch (err) {
     console.warn('Could not record detailed audit log:', err);
   }
@@ -2543,15 +2423,9 @@ export async function fetchDetailedAuditLogs(): Promise<AuditLogRecord[]> {
       return logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
     }
 
-    const res = await fetch('/api/admin/audit-logs');
-    if (res.ok) return await res.json();
     return [];
   } catch (err) {
     console.warn('Error fetching detailed audit logs from Firestore:', err);
-    try {
-      const res = await fetch('/api/admin/audit-logs');
-      if (res.ok) return await res.json();
-    } catch (_) {}
     return [];
   }
 }

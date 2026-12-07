@@ -167,8 +167,8 @@ export const INITIAL_QUESTION_SOURCES: QuestionSource[] = [
 export const INITIAL_USER_PROFILE: UserProfile = {
   id: 'usr_default_01',
   name: 'Nitesh Gupta',
-  email: 'guptanitesh3737@gmail.com',
-  phone: '+977-9841234567',
+  email: 'demo.user@example.com',
+  phone: '+977-9800000000',
   qualificationLevel: 'Bachelor Degree',
   fieldOfStudy: 'Computer Science & Engineering',
   province: 'Bagmati',
@@ -1260,7 +1260,7 @@ export const INITIAL_NOTIFICATION_LOGS: NotificationLog[] = [
     vacancyId: 'vac_psc_001',
     vacancyTitle: 'Section Officer (Sakha Adhikrit) - Administrative & Foreign Service',
     channel: 'email',
-    recipientPhoneOrEmail: 'guptanitesh3737@gmail.com',
+    recipientPhoneOrEmail: 'demo.user@example.com',
     sentAt: '2026-08-07 09:30:15',
     status: 'sent',
     triggerType: 'Instant Match Alert'
@@ -1270,7 +1270,7 @@ export const INITIAL_NOTIFICATION_LOGS: NotificationLog[] = [
     vacancyId: 'vac_psc_002',
     vacancyTitle: 'Computer Officer / IT Specialist',
     channel: 'sms',
-    recipientPhoneOrEmail: '+977-9841234567',
+    recipientPhoneOrEmail: '+977-9800000000',
     sentAt: '2026-08-07 10:15:00',
     status: 'sent',
     triggerType: 'Cron Match Job'
@@ -1716,7 +1716,7 @@ export const INITIAL_TEAM_MEMBERS: AdminTeamMember[] = [
   {
     id: 'admin_team_001',
     name: 'Nitesh Gupta (Lead)',
-    email: 'guptanitesh3737@gmail.com',
+    email: 'demo.user@example.com',
     role: 'super_admin',
     assignedCategories: ['All Nepal Services', 'PSC', 'TSC', 'Banking'],
     status: 'active',
@@ -1726,7 +1726,7 @@ export const INITIAL_TEAM_MEMBERS: AdminTeamMember[] = [
   {
     id: 'admin_team_002',
     name: 'Pradeep Sharma',
-    email: 'pradeep.sharma.psc@gmail.com',
+    email: 'demo.editor@example.com',
     role: 'notice_publisher',
     assignedCategories: ['Lok Sewa (PSC)', 'Provincial Lok Sewa'],
     status: 'active',
@@ -1736,7 +1736,7 @@ export const INITIAL_TEAM_MEMBERS: AdminTeamMember[] = [
   {
     id: 'admin_team_003',
     name: 'Anita Shrestha (PSC Faculty)',
-    email: 'anita.shrestha.educator@gmail.com',
+    email: 'demo.educator@example.com',
     role: 'quiz_reviewer',
     assignedCategories: ['Constitution', 'Governance', 'General Knowledge', 'Economics'],
     status: 'active',

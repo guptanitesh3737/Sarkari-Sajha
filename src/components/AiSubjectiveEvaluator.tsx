@@ -22,6 +22,7 @@ import {
 import { SubjectiveQuestion, SubjectiveAnswerEvaluation, Language, UserProfile, UserSubscription } from '../types';
 import { INITIAL_SUBJECTIVE_QUESTIONS } from '../data/seedData';
 import { useSpeechToText } from '../hooks/useSpeechToText';
+import { apiAuthOrLimitMessage } from '../lib/apiErrors';
 
 interface AiSubjectiveEvaluatorProps {
   lang: Language;
@@ -111,10 +112,15 @@ export function AiSubjectiveEvaluator({
         body: JSON.stringify({
           questionId: activeQuestion.id,
           candidateAnswer,
-          userName: userProfile.name || 'Candidate',
-          userId: userProfile.id || 'candidate_user'
+          userName: userProfile.name || 'Candidate'
         })
       });
+
+      const gate = apiAuthOrLimitMessage(res);
+      if (gate) {
+        alert(gate);
+        return;
+      }
 
       const data = await res.json();
       if (res.ok) {
