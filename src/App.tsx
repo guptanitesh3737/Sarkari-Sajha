@@ -13,7 +13,6 @@ import { VacancyDetailPage } from './components/VacancyDetailPage';
 import { QuizEngine } from './components/QuizEngine';
 import { NotificationHub } from './components/NotificationHub';
 import { SyllabusBrowser } from './components/SyllabusBrowser';
-import { AiCareerAssistant } from './components/AiCareerAssistant';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { UserNotificationCenterModal } from './components/UserNotificationCenterModal';
 const AdminLayout = lazy(() => import('./components/AdminLayout').then((m) => ({ default: m.AdminLayout })));
@@ -39,12 +38,8 @@ import { NotFoundPage } from './components/NotFoundPage';
 import { Footer } from './components/Footer';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { BetaFeedbackModal } from './components/BetaFeedbackModal';
+const REMOVED_PATHS = /^\/(ai-assistant|assistant|subjective|written|leaderboard|ranks|matcher|alerts|notifications)(\/|$)/;
 const AdminPortal = lazy(() => import('./components/AdminPortal').then((m) => ({ default: m.AdminPortal })));
-const AiSubjectiveEvaluator = lazy(() => import('./components/AiSubjectiveEvaluator').then((m) => ({ default: m.AiSubjectiveEvaluator })));
-const AiJobMatcher = lazy(() => import('./components/AiJobMatcher').then((m) => ({ default: m.AiJobMatcher })));
-const EnhancedLeaderboard = lazy(() => import('./components/EnhancedLeaderboard').then((m) => ({ default: m.EnhancedLeaderboard })));
-const AdministrativeAlertsCenter = lazy(() => import('./components/AdministrativeAlertsCenter').then((m) => ({ default: m.AdministrativeAlertsCenter })));
-const GoogleSheetsSyncModal = lazy(() => import('./components/GoogleSheetsSyncModal').then((m) => ({ default: m.GoogleSheetsSyncModal })));
 import { AnnouncementPopupModal } from './components/AnnouncementPopupModal';
 import {
   syncUserProfileToFirestore,
@@ -106,15 +101,15 @@ export default function App() {
   const [activeTab, setActiveTabState] = useState<string>(() => {
     const path = window.location.pathname.toLowerCase();
     if (path.startsWith('/admin')) return 'admin';
+    // Removed features: send old links to the vacancy list.
+    if (REMOVED_PATHS.test(path)) {
+      window.history.replaceState(null, '', '/');
+      return 'vacancies';
+    }
     if (path.startsWith('/dashboard') || path.startsWith('/user')) return 'dashboard';
     if (path.startsWith('/vacancies/') || path.startsWith('/vacancy/')) return 'vacancy_detail';
-    if (path.startsWith('/ai-assistant') || path.startsWith('/assistant')) return 'ai_assistant';
     if (path.startsWith('/syllabus')) return 'syllabus';
-    if (path.startsWith('/subjective') || path.startsWith('/written')) return 'subjective';
-    if (path.startsWith('/leaderboard') || path.startsWith('/ranks')) return 'leaderboard';
-    if (path.startsWith('/matcher')) return 'matcher';
     if (path.startsWith('/quizzes') || path.startsWith('/quiz')) return 'quizzes';
-    if (path.startsWith('/alerts') || path.startsWith('/notifications')) return 'alerts';
     if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) return 'dashboard';
     if (path.startsWith('/about')) return 'about';
     if (path.startsWith('/privacy')) return 'privacy';
@@ -192,7 +187,7 @@ export default function App() {
   // Sync activeTab with URL pushState
   const setActiveTab = (tab: string) => {
     setActiveTabState(tab);
-    const newPath = tab === 'vacancies' ? '/' : (tab === 'ai_assistant' ? '/ai-assistant' : `/${tab}`);
+    const newPath = tab === 'vacancies' ? '/' : `/${tab}`;
     if (window.location.pathname !== newPath) {
       window.history.pushState({ tab }, '', newPath);
     }
@@ -226,13 +221,8 @@ export default function App() {
             .catch(() => setActiveDetailVacancy(null));
         }
       }
-      else if (path.startsWith('/ai-assistant') || path.startsWith('/assistant')) setActiveTabState('ai_assistant');
       else if (path.startsWith('/syllabus')) setActiveTabState('syllabus');
-      else if (path.startsWith('/subjective') || path.startsWith('/written')) setActiveTabState('subjective');
-      else if (path.startsWith('/leaderboard') || path.startsWith('/ranks')) setActiveTabState('leaderboard');
-      else if (path.startsWith('/matcher')) setActiveTabState('matcher');
       else if (path.startsWith('/quizzes') || path.startsWith('/quiz')) setActiveTabState('quizzes');
-      else if (path.startsWith('/alerts') || path.startsWith('/notifications')) setActiveTabState('alerts');
       else if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) setActiveTabState('dashboard');
       else if (path.startsWith('/about')) setActiveTabState('about');
       else if (path.startsWith('/privacy')) setActiveTabState('privacy');
@@ -317,41 +307,7 @@ export default function App() {
         canonicalUrl: `${window.location.origin}/quiz`,
         ogType: 'website'
       });
-    } else if (activeTab === 'leaderboard') {
-      setPageSEO({
-        title: 'National Candidate Leaderboard & PSC Performance Ranks – SarkariSajha',
-        description: 'Live performance rankings across Nepal for Lok Sewa mock tests, subject proficiency, and practice test streaks.',
-        canonicalUrl: `${window.location.origin}/leaderboard`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'ai_assistant') {
-      setPageSEO({
-        title: 'AI Career Assistant & PSC Eligibility Counselor – SarkariSajha',
-        description: 'AI-guided Lok Sewa career counselor. Analyze eligibility, generate 30-day study blueprints, and check official recruitment rules.',
-        canonicalUrl: `${window.location.origin}/ai-assistant`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'matcher') {
-      setPageSEO({
-        title: 'AI Job Matcher & Instant Qualification Analyzer – SarkariSajha',
-        description: 'Instant job eligibility matching based on your degree, age, province, and study stream across all active government notices.',
-        canonicalUrl: `${window.location.origin}/matcher`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'subjective') {
-      setPageSEO({
-        title: 'AI Subjective Paper Evaluator & Written Exam Feedback – SarkariSajha',
-        description: 'AI-powered subjective answer paper evaluation based on official Nepal PSC marking schemes and model answers.',
-        canonicalUrl: `${window.location.origin}/subjective`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'alerts') {
-      setPageSEO({
-        title: 'Official PSC Notices & Administrative Alerts – SarkariSajha',
-        description: 'Verified administrative notices, examination center publications, and results from Nepal Public Service Commissions.',
-        canonicalUrl: `${window.location.origin}/alerts`,
-        ogType: 'website'
-      });
+
     } else if (activeTab === 'dashboard') {
       setPageSEO({
         title: 'Candidate Dashboard & Exam Preparation Hub – SarkariSajha',
@@ -701,7 +657,6 @@ export default function App() {
         userRole={userRole}
         isAdmin={['editor', 'admin', 'super_admin'].includes(userRole)}
         onOpenAuth={() => setShowAuthModal(true)}
-        onOpenSheetsModal={() => setShowSheetsModal(true)}
         onOpenSubscription={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
         onOpenNotificationCenter={() => setShowNotificationCenterModal(true)}
         onOpenInstallPrompt={() => setShowInstallModal(true)}
@@ -757,7 +712,6 @@ export default function App() {
                   onBack={() => setActiveTab('vacancies')}
                   onBookmark={handleToggleBookmark}
                   isBookmarked={bookmarkedIds.includes(activeDetailVacancy.id)}
-                  onOpenMatchModal={() => setSelectedVacancy(activeDetailVacancy)}
                   onOpenSyllabus={() => setActiveTab('syllabus')}
                 />
               ) : (
@@ -814,7 +768,6 @@ export default function App() {
                   setActiveTab('quizzes');
                 }}
                 onNavigateTab={(tab) => setActiveTab(tab)}
-                onOpenSheetsSync={() => setShowSheetsModal(true)}
                 subscription={effectiveSubscription}
                 onOpenSubscription={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
                 onUpdateProfile={handleUpdateProfile}
@@ -835,43 +788,6 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'ai_assistant' && (
-              <AiCareerAssistant
-                userProfile={userProfile}
-                vacancies={vacancies}
-                lang={lang}
-                onSelectVacancy={(v) => handleSelectVacancyWithTracking(v)}
-                onStartQuiz={(qSetId) => {
-                  setActiveQuizSetId(qSetId);
-                  setActiveTab('quizzes');
-                }}
-                onNavigateTab={(tab) => setActiveTab(tab)}
-              />
-            )}
-
-            {activeTab === 'subjective' && (
-              <Suspense fallback={<PageSkeleton label="Loading AI Subjective Paper Evaluator..." />}>
-                <AiSubjectiveEvaluator
-                  lang={lang}
-                  userProfile={userProfile}
-                  subscription={effectiveSubscription}
-                  onOpenUpgrade={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
-                />
-              </Suspense>
-            )}
-
-            {activeTab === 'matcher' && (
-              <Suspense fallback={<PageSkeleton label="Loading AI Job Matcher..." />}>
-                <AiJobMatcher
-                  userProfile={userProfile}
-                  vacancies={vacancies}
-                  lang={lang}
-                  onUpdateProfile={handleUpdateProfile}
-                  onSelectVacancy={(v) => handleSelectVacancyWithTracking(v)}
-                />
-              </Suspense>
-            )}
-
             {activeTab === 'quizzes' && (
               <QuizEngine
                 quizSets={quizSets}
@@ -880,22 +796,6 @@ export default function App() {
                 onAttemptComplete={handleQuizAttemptComplete}
                 initialQuizSetId={activeQuizSetId}
               />
-            )}
-
-            {activeTab === 'leaderboard' && (
-              <Suspense fallback={<PageSkeleton label="Loading National Candidate Leaderboard..." />}>
-                <EnhancedLeaderboard
-                  lang={lang}
-                  userProfile={userProfile}
-                  quizSets={quizSets}
-                />
-              </Suspense>
-            )}
-
-            {activeTab === 'alerts' && (
-              <Suspense fallback={<PageSkeleton label="Loading Official Administrative Notices..." />}>
-                <AdministrativeAlertsCenter lang={lang} />
-              </Suspense>
             )}
 
             {activeTab === 'about' && (
@@ -1055,21 +955,6 @@ export default function App() {
         currentUser={firebaseUser}
       />
 
-      {showSheetsModal && (
-        <Suspense fallback={null}>
-          <GoogleSheetsSyncModal
-            isOpen={showSheetsModal}
-            onClose={() => setShowSheetsModal(false)}
-            lang={lang}
-            applications={applications}
-            vacancies={vacancies}
-            quizSets={quizSets}
-            currentUser={firebaseUser}
-            onImportApplications={handleImportApplications}
-          />
-        </Suspense>
-      )}
-
       <SubscriptionModal
         isOpen={showSubscriptionModal}
         onClose={() => setShowSubscriptionModal(false)}
@@ -1096,7 +981,7 @@ export default function App() {
       {activeTab !== 'admin' && (
         <PwaInstallPrompt
           lang={lang}
-          showBanner={activeTab !== 'ai_assistant' && !loading}
+          showBanner={!loading}
           isOpenModal={showInstallModal}
           onCloseModal={() => setShowInstallModal(false)}
         />
@@ -1129,7 +1014,6 @@ export default function App() {
         isAdmin={['editor', 'admin', 'super_admin'].includes(userRole)}
         userRole={userRole}
         onOpenAuth={() => setShowAuthModal(true)}
-        onOpenSheetsModal={() => setShowSheetsModal(true)}
         onOpenSubscription={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
         onOpenInstallPrompt={() => setShowInstallModal(true)}
         onOpenBetaFeedback={() => setShowBetaFeedbackModal(true)}

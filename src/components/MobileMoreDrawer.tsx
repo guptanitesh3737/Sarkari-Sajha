@@ -82,42 +82,13 @@ export const MobileMoreDrawer: React.FC<MobileMoreDrawerProps> = ({
     onClose();
   };
 
-  const navMenuItems = [
+  const navMenuItems: { id: string; label: string; description: string; icon: typeof LayoutDashboard; color: string; count?: number }[] = [
     {
       id: 'dashboard',
       label: t('navDashboard', lang),
       description: lang === 'np' ? 'दैनिक प्रगति, सेभ गरिएका पद तथा प्रोफाइल' : 'Daily progress, saved posts & stats',
       icon: LayoutDashboard,
       color: 'text-ink bg-sky-100'
-    },
-    {
-      id: 'matcher',
-      label: t('navMatcher', lang),
-      description: lang === 'np' ? 'योग्यता अनुसार सिफारिस गरिएका पदहरू' : 'Instant AI qualification matching',
-      icon: Sparkles,
-      color: 'text-ink bg-sky-100'
-    },
-    {
-      id: 'subjective',
-      label: t('navSubjective', lang),
-      description: lang === 'np' ? 'दोस्रो चरण लिखित उत्तर मूल्यांकन' : 'Subjective Phase 2 written grading',
-      icon: FileText,
-      color: 'text-ink bg-sky-100'
-    },
-    {
-      id: 'leaderboard',
-      label: t('navLeaderboard', lang),
-      description: lang === 'np' ? 'राष्ट्रिय स्तरको प्रतिस्पर्धा र श्रेणी' : 'National rank & performance rankings',
-      icon: Trophy,
-      color: 'text-ink bg-sky-100'
-    },
-    {
-      id: 'alerts',
-      label: t('navAlerts', lang),
-      description: lang === 'np' ? 'प्रशासनिक सूचना तथा म्याद चेतावनी' : 'Official notice alerts & push notices',
-      icon: Bell,
-      color: 'text-ink bg-sky-100',
-      count: unreadInAppCount
     }
   ];
 
@@ -238,19 +209,6 @@ export const MobileMoreDrawer: React.FC<MobileMoreDrawerProps> = ({
             <span>{lang === 'en' ? 'नेपालीमा स्विच' : 'Switch English'}</span>
           </button>
 
-          {/* Google Sheets Sync */}
-          {onOpenSheetsModal && (
-            <button
-              onClick={() => {
-                onClose();
-                onOpenSheetsModal();
-              }}
-              className="flex items-center justify-center gap-2 p-3 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition hover:bg-emerald-100"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-              <span>Google Sheets</span>
-            </button>
-          )}
 
           {/* Install App (PWA) Button */}
           {onOpenInstallPrompt && (

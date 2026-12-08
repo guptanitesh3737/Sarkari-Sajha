@@ -135,17 +135,6 @@ class Api {
 
   // ---------------------------------------------------------------- AI assistant
   /// Asks the AI assistant (signed-in only). Returns the structured reply.
-  Future<Json> aiChat(String message, {List<Map<String, String>> history = const []}) async {
-    final r = await _send('POST', '/ai-assistant/chat', auth: true, body: {
-      'message': message,
-      'conversationHistory': history,
-    });
-    final m = mapOf(r);
-    final data = m == null ? null : mapOf(m['data']);
-    if (data == null) throw ApiException('The assistant could not answer right now. Please try again.');
-    return data;
-  }
-
   /// Rates an assistant reply (best effort).
   Future<void> aiFeedback(String reply, String rating) => _send('POST', '/ai-assistant/feedback', body: {
         'messageId': 'app_${DateTime.now().millisecondsSinceEpoch}',

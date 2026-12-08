@@ -39,7 +39,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d' | 'all'>('30d');
   const [analytics, setAnalytics] = useState<AdminAnalyticsOverview | null>(null);
-  const [activeMetricTab, setActiveMetricTab] = useState<'overview' | 'vacancies' | 'quizzes' | 'ai_assistant' | 'notifications'>('overview');
+  const [activeMetricTab, setActiveMetricTab] = useState<'overview' | 'vacancies' | 'quizzes' | 'notifications'>('overview');
 
   const viewsChartRef = useRef<SVGSVGElement | null>(null);
   const quizChartRef = useRef<SVGSVGElement | null>(null);
@@ -286,7 +286,6 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
       ['Official Application Clicks', analytics.officialApplicationClicks.total, `CTR ${analytics.officialApplicationClicks.clickThroughRate}%`],
       ['Total Quiz Attempts', analytics.quizAttempts.total, `Completion rate ${analytics.quizCompletionRate.completionRate}%`],
       ['Quiz Pass Rate', `${analytics.quizCompletionRate.passRate}%`, `Average Score ${analytics.quizCompletionRate.avgScore}%`],
-      ['AI Assistant Queries', analytics.aiAssistantUsage.totalQueries, `Avg latency ${analytics.aiAssistantUsage.avgResponseTimeMs}ms`],
       ['Notification Delivery Rate', `${((analytics.notificationEngagement.delivered / analytics.notificationEngagement.sent) * 100).toFixed(1)}%`, `Duplicates Prevented: ${analytics.notificationEngagement.duplicatesPrevented}`]
     ];
 
@@ -314,7 +313,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                 {lang === 'np' ? 'प्रशासनिक एनालिटिक्स ड्यासबोर्ड' : 'Analytics'}
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Real-time tracking of users, vacancy views, applications, quiz attempts, AI usage & notifications.
+                Real-time tracking of users, vacancy views, applications, quiz attempts & notifications.
               </p>
             </div>
           </div>
@@ -427,7 +426,6 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
           { id: 'overview', label: 'Views & categories', icon: TrendingUp },
           { id: 'vacancies', label: 'Top Vacancies & Clicks', icon: Briefcase },
           { id: 'quizzes', label: 'Popular Subjects & Tests', icon: Target },
-          { id: 'ai_assistant', label: 'AI Assistant Usage', icon: BrainCircuit },
           { id: 'notifications', label: 'Notification Engagement', icon: Bell }
         ].map((tab) => {
           const Icon = tab.icon;
@@ -605,62 +603,6 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                   </div>
                 </div>
               ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: AI CAREER ASSISTANT USAGE */}
-      {activeMetricTab === 'ai_assistant' && (
-        <div className="hero-panel p-5 space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <BrainCircuit className="w-4 h-4 text-purple-400" /> AI Career Assistant Telemetry & Grounding Performance
-            </h3>
-            <span className="text-[10px] font-mono bg-purple-950 text-purple-300 px-2 py-0.5 rounded-full border border-purple-800">
-              Gemini 2.5 Flash Grounded
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-              <p className="text-[11px] text-slate-400">Total Career Queries Answered</p>
-              <p className="text-2xl font-black text-purple-400">{analytics?.aiAssistantUsage.totalQueries.toLocaleString() ?? '0'}</p>
-              <p className="text-[10px] text-slate-500">100% database-anchored</p>
-            </div>
-
-            <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-              <p className="text-[11px] text-slate-400">Average Response Latency</p>
-              <p className="text-2xl font-black text-emerald-400">{analytics?.aiAssistantUsage.avgResponseTimeMs ?? 0} ms</p>
-              <p className="text-[10px] text-emerald-500 font-semibold">Sub-second streaming speed</p>
-            </div>
-
-            <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
-              <p className="text-[11px] text-slate-400">Estimated Tokens Processed</p>
-              <p className="text-2xl font-black text-cyan-400">{(analytics?.aiAssistantUsage.tokenEstimate ?? 0).toLocaleString()}</p>
-              <p className="text-[10px] text-slate-500">Optimized context windows</p>
-            </div>
-          </div>
-
-          {/* Breakdown by query category */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold text-slate-300">Intent Breakdown by Candidate Topic:</h4>
-            <div className="space-y-2">
-              {analytics?.aiAssistantUsage.promptBreakdown.map((p) => {
-                const total = analytics.aiAssistantUsage.totalQueries || 1;
-                const pct = Math.round((p.count / total) * 100);
-                return (
-                  <div key={p.category} className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-300">{p.category}</span>
-                      <span className="font-mono text-purple-400 font-bold">{p.count} queries ({pct}%)</span>
-                    </div>
-                    <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                      <div className="bg-gradient-to-r from-purple-500 to-pink-500 h-full rounded-full" style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </div>
         </div>

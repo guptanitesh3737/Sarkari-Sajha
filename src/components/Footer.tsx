@@ -27,7 +27,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, setLang, setActiveTab, onO
     { id: 'vacancies', label: np ? 'विज्ञापन' : 'Vacancies' },
     { id: 'syllabus', label: np ? 'पाठ्यक्रम' : 'Syllabus' },
     { id: 'quizzes', label: np ? 'क्विज' : 'Quiz' },
-    { id: 'ai_assistant', label: np ? 'एआई सहायक' : 'AI Assistant' }
+    { id: 'dashboard', label: np ? 'ड्यासबोर्ड' : 'Dashboard' }
   ];
 
   const info = [

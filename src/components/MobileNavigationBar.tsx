@@ -4,7 +4,8 @@ import {
   GraduationCap,
   Award,
   Bot,
-  Menu
+  Menu,
+  LayoutDashboard
 } from 'lucide-react';
 import { Language } from '../types';
 import { t } from '../utils/translations';
@@ -42,9 +43,9 @@ export const MobileNavigationBar: React.FC<MobileNavigationBarProps> = ({
       icon: Award
     },
     {
-      id: 'ai_assistant',
-      label: lang === 'np' ? 'एआई' : 'AI',
-      icon: Bot
+      id: 'dashboard',
+      label: lang === 'np' ? 'ड्यासबोर्ड' : 'Dashboard',
+      icon: LayoutDashboard
     }
   ];
 

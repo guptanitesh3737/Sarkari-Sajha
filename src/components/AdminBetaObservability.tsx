@@ -232,7 +232,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
               <Eye className="w-4 h-4 text-blue-500" />
             </div>
             <p className="text-2xl font-black text-slate-900 dark:text-white">{metrics.vacancyViews}</p>
-            <p className="text-[10px] text-slate-500">{metrics.vacancySaves} saved to tracker</p>
+            <p className="text-[10px] text-slate-500">{metrics.vacancySaves} saves</p>
           </div>
 
           {/* Official Portal Clicks */}
@@ -253,16 +253,6 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
             </div>
             <p className="text-2xl font-black text-slate-900 dark:text-white">{metrics.quizStarts}</p>
             <p className="text-[10px] text-amber-600 font-bold">{metrics.avgQuizScore}% Avg Accuracy</p>
-          </div>
-
-          {/* AI Latency */}
-          <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl space-y-1 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-[11px] font-bold">AI Latency</span>
-              <Bot className="w-4 h-4 text-purple-500" />
-            </div>
-            <p className="text-2xl font-black text-slate-900 dark:text-white">{metrics.aiAvgLatencyMs}ms</p>
-            <p className="text-[10px] text-purple-600 font-bold">{metrics.aiQueriesCount} groundings</p>
           </div>
 
           {/* System Health / Error Rate */}

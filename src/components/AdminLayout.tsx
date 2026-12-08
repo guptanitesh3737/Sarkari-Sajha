@@ -111,7 +111,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           { id: 'coupons', label: 'Coupons', icon: Tag, minRole: 'admin' }
         ]
       : []),
-    { id: 'ai_knowledge', label: 'AI knowledge', icon: BookOpen, minRole: 'editor', badge: 'Verified' },
     { id: 'notifications', label: 'Notifications', icon: Bell, minRole: 'editor' },
     { id: 'users', label: 'Users', icon: Users, minRole: 'admin', badge: role === 'editor' ? 'Restricted' : undefined },
     { id: 'team', label: 'Team & roles', icon: ShieldCheck, minRole: 'admin' },
@@ -132,7 +131,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   // Group the flat list into a few quiet sections.
   const groups: { title: string; ids: string[] }[] = [
     { title: 'Overview', ids: ['dashboard', 'beta_observability'] },
-    { title: 'Content', ids: ['vacancies', 'announcements', 'quizzes', 'ai_knowledge', 'notifications'] },
+    { title: 'Content', ids: ['vacancies', 'announcements', 'quizzes', 'notifications'] },
     { title: 'People', ids: ['users', 'team', 'subscriptions', 'coupons'] },
     { title: 'System', ids: ['audit_logs', 'maintenance', 'settings'] }
   ];

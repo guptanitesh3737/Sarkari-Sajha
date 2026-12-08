@@ -464,23 +464,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               {tr('Timed, PSC-format mock papers with negative marking and explanations for every answer.', 'नेगेटिभ मार्किङसहित लोक सेवा ढाँचाका समयबद्ध नमुना परीक्षा र हरेक उत्तरको व्याख्या।')}
             </p>
           </div>
-          <div className="flex items-center p-1 bg-white rounded-full shadow-[0_1px_2px_rgb(11_18_32/0.05)] gap-1 self-start sm:self-auto" role="tablist">
-            {([
-              ['quizzes', tr('Mock papers', 'नमुना परीक्षा')],
-              ['ai_drill', tr('AI drill', 'एआई अभ्यास')],
-              ['leaderboard', tr('Rankings', 'शीर्ष नतिजा')]
-            ] as const).map(([id, label]) => (
-              <button
-                key={id}
-                role="tab"
-                aria-selected={subTab === id}
-                onClick={() => setSubTab(id)}
-                className={`h-9 px-3.5 rounded-full text-[13px] transition ${subTab === id ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
       )}
 
@@ -1012,16 +995,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                     {attemptResult.recommendations.weakAreas.map((w) => (
                       <span key={w} className="text-xs px-2.5 py-1 rounded-full bg-[#ffe4e6] text-[#be123c]">{w}</span>
                     ))}
-                    <button
-                      onClick={() => {
-                        setSubTab('ai_drill');
-                        setQuizState('idle');
-                        setAiDrillTopic(attemptResult.recommendations!.weakAreas[0]);
-                      }}
-                      className="ml-auto h-9 px-3.5 rounded-full bg-ink text-white text-[13px] hover:bg-black transition"
-                    >
-                      {tr('Drill weak topics', 'कमजोर विषय अभ्यास')}
-                    </button>
                   </div>
                 )}
               </div>

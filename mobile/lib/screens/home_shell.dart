@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'ai_chat_screen.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
 import 'syllabus_screen.dart';
@@ -39,23 +38,6 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // The AI assistant floats above every tab except Profile, as a chat bubble.
-      floatingActionButton: _index == HomeShell.profile
-          ? null
-          : FloatingActionButton.extended(
-              heroTag: 'ask-ai',
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen())),
-              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-              label: const Text('Ask AI', style: TextStyle(fontWeight: FontWeight.w600)),
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(22),
-                  topRight: Radius.circular(22),
-                  bottomLeft: Radius.circular(22),
-                  bottomRight: Radius.circular(6),
-                ),
-              ),
-            ),
       body: IndexedStack(
         index: _index,
         children: [

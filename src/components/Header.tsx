@@ -90,15 +90,10 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'vacancies', label: lang === 'np' ? 'विज्ञापन' : 'Vacancies' },
     { id: 'syllabus', label: lang === 'np' ? 'पाठ्यक्रम' : 'Syllabus' },
     { id: 'quizzes', label: lang === 'np' ? 'क्विज' : 'Quiz' },
-    { id: 'matcher', label: lang === 'np' ? 'एआई मिलान' : 'AI Matcher' },
     { id: 'dashboard', label: lang === 'np' ? 'ड्यासबोर्ड' : 'Dashboard' }
   ];
 
   const secondary = [
-    { id: 'ai_assistant', label: lang === 'np' ? 'एआई सहायक' : 'AI Assistant', icon: Sparkles },
-    { id: 'subjective', label: t('navSubjective', lang), icon: FileText },
-    { id: 'leaderboard', label: t('navLeaderboard', lang), icon: Trophy },
-    { id: 'alerts', label: t('navAlerts', lang), icon: Bell },
     ...(canAdmin ? [{ id: 'admin', label: t('navAdmin', lang), icon: ShieldAlert }] : [])
   ];
 
@@ -109,7 +104,6 @@ export const Header: React.FC<HeaderProps> = ({
       onClick: onOpenSubscription
     },
     onOpenInstallPrompt && { label: lang === 'np' ? 'एप इन्स्टल' : 'Install app', icon: Download, onClick: onOpenInstallPrompt },
-    onOpenSheetsModal && { label: 'Google Sheets sync', icon: FileSpreadsheet, onClick: onOpenSheetsModal },
     onOpenBetaFeedback && {
       label: lang === 'np' ? 'प्रतिक्रिया' : 'Send feedback',
       icon: MessageSquarePlus,

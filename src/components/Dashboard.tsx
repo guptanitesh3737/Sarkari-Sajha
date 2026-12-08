@@ -848,7 +848,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex items-center space-x-2">
               <Sparkles className="w-5 h-5 text-blue-600" />
               <h2 className="text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
-                {lang === 'np' ? 'तपाईंका लागि उपयुक्त सिफारिसहरू' : 'AI & Rule-Based Match Recommendations'}
+                {lang === 'np' ? 'तपाईंका लागि उपयुक्त सिफारिसहरू' : 'Recommended for you'}
               </h2>
               <span className="bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold px-2 py-0.5 rounded-full">
                 {recommendedList.length}

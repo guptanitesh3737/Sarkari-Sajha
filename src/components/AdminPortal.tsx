@@ -46,7 +46,6 @@ import { VacancyAdminEditorModal } from './VacancyAdminEditorModal';
 import { AdminAnnouncements } from './AdminAnnouncements';
 import { AdminSubscriptions } from './AdminSubscriptions';
 import { AdminCoupons } from './AdminCoupons';
-import { AdminAiKnowledge } from './AdminAiKnowledge';
 import { AdminAuditLogs } from './AdminAuditLogs';
 import { AdminMaintenance } from './AdminMaintenance';
 import { AdminUsersManagement } from './AdminUsersManagement';
@@ -907,11 +906,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {/* PROMOTIONAL COUPONS & VOUCHERS CMS */}
       {activeTab === 'coupons' && (
         <AdminCoupons user={user} adminRole={userRole} />
-      )}
-
-      {/* CONTROLLED AI KNOWLEDGE LAYER */}
-      {activeTab === 'ai_knowledge' && (
-        <AdminAiKnowledge user={user} adminRole={userRole} />
       )}
 
       {/* IMMUTABLE AUDIT LOGS */}
