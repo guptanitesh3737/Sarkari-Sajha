@@ -5,7 +5,6 @@ import {
   Sparkles,
   FileText,
   Trophy,
-  BookmarkCheck,
   ShieldAlert,
   Crown,
   Download,
@@ -96,7 +95,6 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   const secondary = [
-    { id: 'tracker', label: t('navTracker', lang), icon: BookmarkCheck },
     { id: 'ai_assistant', label: lang === 'np' ? 'एआई सहायक' : 'AI Assistant', icon: Sparkles },
     { id: 'subjective', label: t('navSubjective', lang), icon: FileText },
     { id: 'leaderboard', label: t('navLeaderboard', lang), icon: Trophy },

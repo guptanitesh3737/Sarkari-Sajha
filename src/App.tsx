@@ -12,7 +12,6 @@ import { VacancyDetailModal } from './components/VacancyDetailModal';
 import { VacancyDetailPage } from './components/VacancyDetailPage';
 import { QuizEngine } from './components/QuizEngine';
 import { NotificationHub } from './components/NotificationHub';
-import { ApplicationTracker } from './components/ApplicationTracker';
 import { SyllabusBrowser } from './components/SyllabusBrowser';
 import { AiCareerAssistant } from './components/AiCareerAssistant';
 import { SubscriptionModal } from './components/SubscriptionModal';
@@ -116,7 +115,7 @@ export default function App() {
     if (path.startsWith('/matcher')) return 'matcher';
     if (path.startsWith('/quizzes') || path.startsWith('/quiz')) return 'quizzes';
     if (path.startsWith('/alerts') || path.startsWith('/notifications')) return 'alerts';
-    if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) return 'tracker';
+    if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) return 'dashboard';
     if (path.startsWith('/about')) return 'about';
     if (path.startsWith('/privacy')) return 'privacy';
     if (path.startsWith('/terms')) return 'terms';
@@ -234,7 +233,7 @@ export default function App() {
       else if (path.startsWith('/matcher')) setActiveTabState('matcher');
       else if (path.startsWith('/quizzes') || path.startsWith('/quiz')) setActiveTabState('quizzes');
       else if (path.startsWith('/alerts') || path.startsWith('/notifications')) setActiveTabState('alerts');
-      else if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) setActiveTabState('tracker');
+      else if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) setActiveTabState('dashboard');
       else if (path.startsWith('/about')) setActiveTabState('about');
       else if (path.startsWith('/privacy')) setActiveTabState('privacy');
       else if (path.startsWith('/terms')) setActiveTabState('terms');
@@ -344,13 +343,6 @@ export default function App() {
         title: 'AI Subjective Paper Evaluator & Written Exam Feedback – SarkariSajha',
         description: 'AI-powered subjective answer paper evaluation based on official Nepal PSC marking schemes and model answers.',
         canonicalUrl: `${window.location.origin}/subjective`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'tracker') {
-      setPageSEO({
-        title: 'Application Tracker & Deadline Manager – SarkariSajha',
-        description: 'Track government job application milestones, fee payment statuses, and syllabus progress privately and securely.',
-        canonicalUrl: `${window.location.origin}/tracker`,
         ogType: 'website'
       });
     } else if (activeTab === 'alerts') {
@@ -521,7 +513,7 @@ export default function App() {
       await auth.authStateReady();
       const signedIn = !!auth.currentUser; // user-only endpoints are skipped for guests
       const [vacRes, quizRes, notifRes, subRes] = await Promise.all([
-        fetch('/api/vacancies').catch(() => null),
+        fetch('/api/vacancies?flat=true').catch(() => null),
         fetch('/api/quizzes').catch(() => null),
         signedIn ? fetch('/api/notifications').catch(() => null) : null,
         signedIn ? fetch('/api/user/subscription').catch(() => null) : null
@@ -668,7 +660,7 @@ export default function App() {
   };
 
   const handleRefreshVacancies = async () => {
-    const res = await fetch('/api/vacancies');
+    const res = await fetch('/api/vacancies?flat=true');
     const data = await res.json();
     if (Array.isArray(data)) setVacancies(data);
   };
@@ -727,7 +719,7 @@ export default function App() {
               <span>
                 {lang === 'np'
                   ? `तपाईंको इमेल (${firebaseUser?.email}) अझै पुष्टी भएको छैन। संवेदनशील क्षेत्रहरू सुरक्षित गर्न कृपया इमेल पुष्टी गर्नुहोस्।`
-                  : `Your email address (${firebaseUser?.email}) is unverified. Verification is required to access sensitive areas like the Application Tracker.`}
+                  : `Your email address (${firebaseUser?.email}) is unverified. Verification is required to access protected account features.`}
               </span>
             </div>
             <button
@@ -904,29 +896,6 @@ export default function App() {
               <Suspense fallback={<PageSkeleton label="Loading Official Administrative Notices..." />}>
                 <AdministrativeAlertsCenter lang={lang} />
               </Suspense>
-            )}
-
-            {activeTab === 'tracker' && (
-              isUnverifiedEmail ? (
-                <UnverifiedEmailGuard
-                  firebaseUser={firebaseUser!}
-                  lang={lang}
-                  onReloadUser={handleReloadUser}
-                  onSignOut={() => auth.signOut()}
-                />
-              ) : (
-                <ApplicationTracker
-                  applications={applications}
-                  vacancies={vacancies}
-                  lang={lang}
-                  firebaseUser={firebaseUser}
-                  onOpenAuth={() => setShowAuthModal(true)}
-                  onUpdateStatus={handleUpdateApplicationStatus}
-                  onRemoveApp={handleRemoveApplication}
-                  onSelectVacancy={(v) => setSelectedVacancy(v)}
-                  onOpenGoogleSheetsSync={() => setShowSheetsModal(true)}
-                />
-              )
             )}
 
             {activeTab === 'about' && (

@@ -22,7 +22,8 @@ class ApiException implements Exception {
 }
 
 /// Vacancy list filter, mapped onto the Worker's `deadline` query param.
-enum VacancyFilter { open, closingSoon, all }
+/// Open is the default list; past-deadline notices only show under [closed].
+enum VacancyFilter { open, closingSoon, closed }
 
 /// Thin client for the Cloudflare Worker API.
 class Api {
@@ -39,15 +40,19 @@ class Api {
     int page = 1,
     int limit = 12,
     String search = '',
-    VacancyFilter filter = VacancyFilter.all,
+    VacancyFilter filter = VacancyFilter.open,
   }) async {
     final q = <String, String>{
       'page': '$page',
       'limit': '$limit',
       if (search.trim().isNotEmpty) 'search': search.trim(),
-      if (filter == VacancyFilter.open) 'deadline': 'active',
-      if (filter == VacancyFilter.closingSoon) 'deadline': 'week',
-      'sortBy': filter == VacancyFilter.all ? 'newest' : 'deadline_soonest',
+      'deadline': switch (filter) {
+        VacancyFilter.open => 'active',
+        VacancyFilter.closingSoon => 'week',
+        VacancyFilter.closed => 'expired',
+      },
+      // For closed notices the API returns the most recently closed first.
+      'sortBy': 'deadline_soonest',
     };
     return VacancyPage.fromJson(await _getMap('/vacancies', query: q));
   }

@@ -20,14 +20,16 @@ export const fmtDate = (d?: string) => {
 };
 
 /** Whole days from today until the date (negative when past). */
+/** Today's date (YYYY-MM-DD) in Nepal time (UTC+5:45), so deadlines flip at Nepali midnight for everyone. */
+export const nepalToday = () => new Date(Date.now() + 345 * 60_000).toISOString().slice(0, 10);
+
 export const daysLeft = (d?: string) => {
   if (!d) return Infinity;
   const target = new Date(d);
   if (Number.isNaN(target.getTime())) return Infinity;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  target.setHours(0, 0, 0, 0);
-  return Math.round((target.getTime() - today.getTime()) / 864e5);
+  const day = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+  const t = /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : target.toISOString().slice(0, 10);
+  return Math.round((day(t) - day(nepalToday())) / 864e5);
 };
 
 /** Urgency colours: rose ≤10 days, amber ≤18 days, sky otherwise. */

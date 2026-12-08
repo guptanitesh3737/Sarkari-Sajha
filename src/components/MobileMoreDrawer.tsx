@@ -5,7 +5,6 @@ import {
   Sparkles,
   Award,
   Bell,
-  BookmarkCheck,
   ShieldAlert,
   FileSpreadsheet,
   Sun,
@@ -103,13 +102,6 @@ export const MobileMoreDrawer: React.FC<MobileMoreDrawerProps> = ({
       label: t('navSubjective', lang),
       description: lang === 'np' ? 'दोस्रो चरण लिखित उत्तर मूल्यांकन' : 'Subjective Phase 2 written grading',
       icon: FileText,
-      color: 'text-ink bg-sky-100'
-    },
-    {
-      id: 'tracker',
-      label: t('navTracker', lang),
-      description: lang === 'np' ? 'आवेदन फारम, म्याद र रोल नम्बर' : 'Track deadlines & exam roll numbers',
-      icon: BookmarkCheck,
       color: 'text-ink bg-sky-100'
     },
     {

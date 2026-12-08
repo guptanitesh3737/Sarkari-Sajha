@@ -123,17 +123,20 @@ export function filterVacancies(list: Vac[], p: Record<string, string | undefine
     list = list.filter((v) => has(v.job_level, l) || has(v.level, l));
   }
   if (deadline && deadline !== 'all') {
-    const today = new Date(new Date().toISOString().slice(0, 10));
-    const day = 86_400_000;
+    // Dates are compared as YYYY-MM-DD in Nepal time (UTC+5:45): a notice is open through its last day.
+    const iso = (t: number) => new Date(t + 345 * 60_000).toISOString().slice(0, 10);
+    const now = Date.now();
+    const today = iso(now);
+    const in7 = iso(now + 7 * 86_400_000);
+    const in30 = iso(now + 30 * 86_400_000);
     list = list.filter((v) => {
-      const ds = v.application_deadline || v.deadline;
-      if (!ds) return true;
-      const d = new Date(ds);
-      if (deadline === 'active') return d >= today;
-      if (deadline === 'week') return d >= today && d <= new Date(today.getTime() + 7 * day);
-      if (deadline === 'month') return d >= today && d <= new Date(today.getTime() + 30 * day);
-      if (deadline === 'expired') return d < today;
-      return true;
+      const ds = String(v.application_deadline || v.deadline || '').slice(0, 10);
+      const closed = v.status === 'expired' || (!!ds && ds < today);
+      if (deadline === 'expired') return closed;
+      if (closed) return false;
+      if (deadline === 'week') return !!ds && ds <= in7;
+      if (deadline === 'month') return !!ds && ds <= in30;
+      return true; // 'active'
     });
   }
   if (status && status !== 'All' && status !== 'all') list = list.filter((v) => v.status === status);

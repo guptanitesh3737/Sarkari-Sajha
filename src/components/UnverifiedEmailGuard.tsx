@@ -97,7 +97,7 @@ export const UnverifiedEmailGuard: React.FC<UnverifiedEmailGuardProps> = ({
           <p className="text-sm text-slate-600 leading-relaxed">
             {lang === 'np'
               ? `तपाईंको खाता सुरक्षित राख्न र दरखास्त दर्ता विवरणहरू पहुँच गर्न इमेल पुष्टीकरण आवश्यक छ। हामीले ${firebaseUser.email} मा लिंक पठाएका छौं।`
-              : `To protect sensitive job application data and candidate records, your email address (${firebaseUser.email}) must be verified before accessing the Application Tracker and protected profile features.`}
+              : `To protect sensitive job application data and candidate records, your email address (${firebaseUser.email}) must be verified before accessing protected profile features.`}
           </p>
         </div>
       </div>

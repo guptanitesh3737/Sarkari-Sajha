@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'ai_chat_screen.dart';
-import 'dashboard_screen.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
 import 'syllabus_screen.dart';
@@ -11,11 +10,11 @@ import 'vacancies_screen.dart';
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
-  /// Lets nested screens switch tabs (e.g. "Sign in" on the dashboard).
+  /// Lets nested screens switch tabs.
   static void goTo(BuildContext context, int index) =>
       context.findAncestorStateOfType<_HomeShellState>()?._select(index);
 
-  static const int vacancies = 0, syllabus = 1, quiz = 2, dashboard = 3, profile = 4;
+  static const int vacancies = 0, syllabus = 1, quiz = 2, profile = 3;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -34,7 +33,6 @@ class _HomeShellState extends State<HomeShell> {
     VacanciesScreen(),
     SyllabusScreen(),
     QuizScreen(),
-    DashboardScreen(),
     ProfileScreen(),
   ];
 
@@ -77,10 +75,6 @@ class _HomeShellState extends State<HomeShell> {
                 icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book_rounded), label: 'Syllabus'),
             NavigationDestination(
                 icon: Icon(Icons.quiz_outlined), selectedIcon: Icon(Icons.quiz_rounded), label: 'Quiz'),
-            NavigationDestination(
-                icon: Icon(Icons.space_dashboard_outlined),
-                selectedIcon: Icon(Icons.space_dashboard_rounded),
-                label: 'Dashboard'),
             NavigationDestination(
                 icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profile'),
           ],

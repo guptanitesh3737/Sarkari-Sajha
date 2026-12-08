@@ -5,13 +5,10 @@ import '../config.dart';
 import '../models/json.dart';
 import '../models/vacancy.dart';
 import '../services/api.dart';
-import '../services/auth.dart';
-import '../services/tracker.dart';
 import '../utils/vacancy_role.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import '../widgets/common.dart';
-import 'auth_screen.dart';
 
 class VacancyDetailScreen extends StatefulWidget {
   const VacancyDetailScreen({super.key, required this.idOrSlug, this.initial});
@@ -27,16 +24,12 @@ class VacancyDetailScreen extends StatefulWidget {
 class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
   Vacancy? _v;
   Object? _error;
-  bool _saving = false;
 
   @override
   void initState() {
     super.initState();
     _v = widget.initial;
     _load();
-    if (AuthService.instance.isSignedIn && !Tracker.instance.loaded) {
-      Tracker.instance.refresh().catchError((_) {});
-    }
   }
 
   Future<void> _load() async {
@@ -46,28 +39,6 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
       if (mounted) setState(() => _v = v);
     } catch (e) {
       if (mounted) setState(() => _error = e);
-    }
-  }
-
-  Future<void> _toggleSave() async {
-    final v = _v;
-    if (v == null) return;
-    if (!AuthService.instance.isSignedIn) {
-      final ok = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(builder: (_) => const AuthScreen(reason: 'Sign in to save vacancies to your tracker.')),
-      );
-      if (ok != true || !mounted) return;
-      await Tracker.instance.refresh().catchError((_) {});
-      if (!mounted) return;
-    }
-    setState(() => _saving = true);
-    try {
-      final saved = await Tracker.instance.toggle(v.id);
-      if (mounted) showSnack(context, saved ? 'Saved to your tracker' : 'Removed from your tracker');
-    } catch (e) {
-      if (mounted) showSnack(context, e.toString());
-    } finally {
-      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -94,18 +65,6 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
         title: const Text('Vacancy'),
         actions: [
           if (v != null) IconButton(tooltip: 'Share', onPressed: _share, icon: const Icon(Icons.share_outlined)),
-          if (v != null)
-            ListenableBuilder(
-              listenable: Tracker.instance,
-              builder: (context, _) {
-                final saved = Tracker.instance.forVacancy(v.id) != null;
-                return IconButton(
-                  tooltip: saved ? 'Remove from tracker' : 'Save to tracker',
-                  onPressed: _saving ? null : _toggleSave,
-                  icon: Icon(saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded),
-                );
-              },
-            ),
         ],
       ),
       body: v == null
@@ -135,9 +94,9 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: FilledButton.icon(
-              onPressed: v.applyUrl == null ? null : _apply,
+              onPressed: closed || v.applyUrl == null ? null : _apply,
               icon: const Icon(Icons.open_in_new_rounded, size: 18),
-              label: Text(closed ? 'Apply portal' : 'Apply now'),
+              label: Text(closed ? 'Applications closed' : 'Apply now'),
             ),
           ),
         ]),
@@ -164,6 +123,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
       if (v.requiredField != null && !isPlaceholder(v.requiredField)) v.requiredField!,
       if (v.ageText != null) 'Age: ${v.ageText}',
       if (v.experience != null && !isPlaceholder(v.experience)) 'Experience: ${v.experience}',
+      'Citizenship: Nepali citizen',
     ];
 
     final timeline = <(String, String?)>[
@@ -223,7 +183,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
         ],
         if (eligibility.isNotEmpty || v.eligibleFields.isNotEmpty) ...[
           SectionCard(
-            title: 'Eligibility',
+            title: 'Eligibility criteria',
             icon: Icons.verified_user_outlined,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               BulletList(eligibility),

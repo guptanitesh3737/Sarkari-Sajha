@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'config.dart';
 import 'screens/home_shell.dart';
 import 'services/auth.dart';
-import 'services/tracker.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -15,8 +14,6 @@ Future<void> main() async {
     systemNavigationBarColor: Colors.white,
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
-  // Create the tracker first so it hears the restored session.
-  Tracker.instance;
   await AuthService.instance.restore();
   runApp(const SarkariSajhaApp());
 }

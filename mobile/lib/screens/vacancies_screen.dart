@@ -21,7 +21,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
   final _scroll = ScrollController();
   Timer? _debounce;
 
-  VacancyFilter _filter = VacancyFilter.all;
+  VacancyFilter _filter = VacancyFilter.open;
   final List<Vacancy> _items = [];
   int _page = 0;
   int _total = 0;
@@ -138,9 +138,9 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
               for (final (f, label) in const [
-                (VacancyFilter.all, 'All'),
                 (VacancyFilter.open, 'Open'),
                 (VacancyFilter.closingSoon, 'Closing soon'),
+                (VacancyFilter.closed, 'Closed vacancies'),
               ])
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -170,10 +170,12 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
             illustration: 'book',
             title: _search.text.isNotEmpty ? 'No matching vacancies' : _emptyTitle(),
             message: _search.text.isNotEmpty
-                ? 'Try a different word, or check the "All" filter.'
-                : 'Pull down to refresh, or view all notices.',
-            actionLabel: _filter == VacancyFilter.all ? null : 'Show all vacancies',
-            onAction: _filter == VacancyFilter.all ? null : () => _setFilter(VacancyFilter.all),
+                ? 'Try a different word, or check the other tabs.'
+                : _filter == VacancyFilter.closed
+                    ? 'Notices move here after their last date.'
+                    : 'Pull down to refresh, or see closed vacancies.',
+            actionLabel: _filter == VacancyFilter.closed ? 'Show open vacancies' : 'See closed vacancies',
+            onAction: () => _setFilter(_filter == VacancyFilter.closed ? VacancyFilter.open : VacancyFilter.closed),
           ),
         ]),
       );
@@ -188,7 +190,8 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
         separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 4 : 12),
         itemBuilder: (context, i) {
           if (i == 0) {
-            return Text('$_total ${_total == 1 ? 'vacancy' : 'vacancies'}',
+            final kind = _filter == VacancyFilter.closed ? 'closed' : 'open';
+            return Text('$_total $kind ${_total == 1 ? 'vacancy' : 'vacancies'}',
                 style: const TextStyle(color: Brand.inkSoft, fontSize: 13, fontWeight: FontWeight.w500));
           }
           if (i == _items.length + 1) return _footer();
@@ -207,7 +210,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
   String _emptyTitle() => switch (_filter) {
         VacancyFilter.open => 'No open vacancies right now',
         VacancyFilter.closingSoon => 'Nothing closing this week',
-        VacancyFilter.all => 'No vacancies yet',
+        VacancyFilter.closed => 'No closed vacancies yet',
       };
 
   Widget _footer() {

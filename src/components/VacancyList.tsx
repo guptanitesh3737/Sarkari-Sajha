@@ -145,6 +145,8 @@ export const VacancyList: React.FC<VacancyListProps> = ({
   const [selectedJobLevel, setSelectedJobLevel] = useState<string>('All');
   const [selectedDeadline, setSelectedDeadline] = useState<VacancyDeadlineFilter>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  // Open notices are the default list; past-deadline ones live under "Closed vacancies".
+  const [view, setView] = useState<'open' | 'closed'>('open');
   const [sortBy, setSortBy] = useState<VacancySortOption>('deadline_soonest');
 
   // Pagination State
@@ -224,7 +226,10 @@ export const VacancyList: React.FC<VacancyListProps> = ({
     if (selectedQualification !== 'All') queryParams.set('qualification', selectedQualification);
     if (selectedSubject !== 'All') queryParams.set('subject', selectedSubject);
     if (selectedJobLevel !== 'All') queryParams.set('job_level', selectedJobLevel);
-    if (selectedDeadline !== 'all') queryParams.set('deadline', selectedDeadline);
+    queryParams.set(
+      'deadline',
+      view === 'closed' ? 'expired' : selectedDeadline === 'week' || selectedDeadline === 'month' ? selectedDeadline : 'active'
+    );
     if (selectedStatus !== 'all' && selectedStatus !== 'All') queryParams.set('status', selectedStatus);
     queryParams.set('sortBy', sortBy);
     queryParams.set('page', page.toString());
@@ -252,7 +257,7 @@ export const VacancyList: React.FC<VacancyListProps> = ({
       console.warn('API fetch error, falling back to local dataset:', err);
       setFetchError(err?.message || 'Network error fetching live notices.');
       // Local fallback filter
-      let local = [...initialVacancies];
+      let local = initialVacancies.filter((v) => getVacancyStatus(v).isOpen === (view === 'open'));
       if (debouncedSearch) {
         const q = debouncedSearch.toLowerCase();
         local = local.filter(v =>
@@ -288,6 +293,7 @@ export const VacancyList: React.FC<VacancyListProps> = ({
     selectedJobLevel,
     selectedDeadline,
     selectedStatus,
+    view,
     sortBy,
     page,
     limit
@@ -349,13 +355,30 @@ export const VacancyList: React.FC<VacancyListProps> = ({
 
   const np = lang === 'np';
 
+  // Open vs closed totals, and per-type counts for the list being shown.
+  const viewCounts = useMemo(() => {
+    let open = 0;
+    let closed = 0;
+    initialVacancies.forEach((v) => (getVacancyStatus(v).isOpen ? open++ : closed++));
+    return { open, closed };
+  }, [initialVacancies]);
+
   const typeCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     initialVacancies.forEach((v) => {
+      if (getVacancyStatus(v).isOpen !== (view === 'open')) return;
       counts[v.category] = (counts[v.category] || 0) + 1;
     });
     return counts;
-  }, [initialVacancies]);
+  }, [initialVacancies, view]);
+
+  const switchView = (next: 'open' | 'closed') => {
+    if (next === view) return;
+    setView(next);
+    setSelectedCategory('All');
+    if (next === 'closed') setSelectedDeadline('all');
+    setPage(1);
+  };
 
   const listTopRef = useRef<HTMLDivElement>(null);
   const pickType = (id: string) => {
@@ -384,7 +407,6 @@ export const VacancyList: React.FC<VacancyListProps> = ({
     () => countByStatus(!hasQuery && initialVacancies.length > 0 ? initialVacancies : items),
     [hasQuery, initialVacancies, items]
   );
-  const visibleOpenCount = useMemo(() => items.filter((v) => getVacancyStatus(v).isOpen).length, [items]);
 
   // When sorting by closing date, keep still-open notices first (soonest deadline),
   // then closed ones (most recently closed first).
@@ -468,7 +490,7 @@ export const VacancyList: React.FC<VacancyListProps> = ({
             const active = selectedCategory === c;
             const type = VACANCY_TYPES.find((t) => t.id === c);
             const label = c === 'All' ? tr('All', 'सबै') : np ? type?.np : c;
-            const count = c === 'All' ? initialVacancies.length : typeCounts[c] || 0;
+            const count = c === 'All' ? (view === 'open' ? viewCounts.open : viewCounts.closed) : typeCounts[c] || 0;
             return (
               <button
                 key={c}
@@ -493,19 +515,20 @@ export const VacancyList: React.FC<VacancyListProps> = ({
       <div ref={listTopRef} className="scroll-mt-28 flex items-baseline justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <h2 className={H2}>
-            {tr('Notices', 'विज्ञापनहरू')} <span className="text-[#667085] font-medium">{num(totalCount, lang)}</span>
+            {view === 'open' ? tr('Open notices', 'खुला विज्ञापनहरू') : tr('Closed vacancies', 'बन्द भएका विज्ञापन')}{' '}
+            <span className="text-[#667085] font-medium">{num(totalCount, lang)}</span>
           </h2>
-          {statusCounts.open > 0 && (
+          {view === 'open' && statusCounts.closing > 0 && (
             <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
-              {tr(`${statusCounts.open} open now`, `${num(statusCounts.open, lang)} अहिले खुला`)}
-              {statusCounts.closing > 0 &&
-                ` · ${tr(`${statusCounts.closing} closing this week`, `${num(statusCounts.closing, lang)} यो हप्ता बन्द हुँदै`)}`}
+              {tr(`${statusCounts.closing} closing this week`, `${num(statusCounts.closing, lang)} यो हप्ता बन्द हुँदै`)}
             </p>
           )}
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden sm:inline text-[13px] text-ink-soft">
-            {sortBy === 'deadline_soonest' ? tr('Sorted by closing date', 'अन्तिम मितिअनुसार') : SORTS.find((s) => s.id === sortBy)?.[np ? 'labelNp' : 'labelEn']}
+            {view === 'closed' && sortBy === 'deadline_soonest'
+              ? tr('Recently closed first', 'हालै बन्द भएका पहिले')
+              : sortBy === 'deadline_soonest' ? tr('Sorted by closing date', 'अन्तिम मितिअनुसार') : SORTS.find((s) => s.id === sortBy)?.[np ? 'labelNp' : 'labelEn']}
           </span>
           <button
             onClick={() => setIsAdvancedFiltersOpen(!isAdvancedFiltersOpen)}
@@ -519,6 +542,26 @@ export const VacancyList: React.FC<VacancyListProps> = ({
             )}
           </button>
         </div>
+      </div>
+
+      {/* OPEN / CLOSED */}
+      <div className="-mt-2 inline-flex self-start p-1 rounded-full bg-white shadow-soft" role="tablist" aria-label={tr('Vacancy status', 'विज्ञापनको अवस्था')}>
+        {([
+          ['open', tr('Open', 'खुला'), viewCounts.open],
+          ['closed', tr('Closed vacancies', 'बन्द भएका'), viewCounts.closed]
+        ] as const).map(([id, label, count]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={view === id}
+            onClick={() => switchView(id)}
+            className={`h-9 px-4 rounded-full text-[13.5px] whitespace-nowrap transition ${
+              view === id ? 'bg-ink text-white' : 'text-ink hover:bg-sky-50'
+            }`}
+          >
+            {label} <span className="opacity-60 ml-1">{num(count, lang)}</span>
+          </button>
+        ))}
       </div>
 
       {/* FILTER PANEL */}
@@ -589,16 +632,16 @@ export const VacancyList: React.FC<VacancyListProps> = ({
                 ))}
               </select>
             </div>
+            {view === 'open' && (
             <div>
               <label className={labelClass}>{tr('Deadline', 'म्याद')}</label>
               <select value={selectedDeadline} onChange={(e) => { setSelectedDeadline(e.target.value as VacancyDeadlineFilter); setPage(1); }} className={selectClass}>
                 <option value="all">{tr('Any deadline', 'सबै म्याद')}</option>
-                <option value="active">{tr('Still open', 'म्याद बाँकी')}</option>
                 <option value="week">{tr('Closing in 7 days', '७ दिनभित्र')}</option>
                 <option value="month">{tr('Closing in 30 days', '३० दिनभित्र')}</option>
-                <option value="expired">{tr('Expired', 'म्याद समाप्त')}</option>
               </select>
             </div>
+            )}
             <div>
               <label className={labelClass}>{tr('Organization', 'निकाय')}</label>
               <select value={selectedOrg} onChange={(e) => { setSelectedOrg(e.target.value); setPage(1); }} className={selectClass}>
@@ -633,20 +676,24 @@ export const VacancyList: React.FC<VacancyListProps> = ({
       ) : items.length === 0 ? (
         <div className="rounded-[24px] shadow-soft bg-white py-10 px-6 text-center dark:bg-slate-900">
           <img src="/illustrations/book.svg" alt="" className="w-32 h-32 mx-auto" />
-          <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">{tr('No vacancies found', 'कुनै विज्ञापन भेटिएन')}</h3>
+          <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {view === 'open' && !hasQuery
+              ? tr('No vacancies open right now', 'अहिले कुनै विज्ञापन खुला छैन')
+              : tr('No vacancies found', 'कुनै विज्ञापन भेटिएन')}
+          </h3>
           <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">{tr('Try different words or clear your filters.', 'फरक शब्द प्रयोग गर्नुहोस् वा फिल्टर हटाउनुहोस्।')}</p>
-          <button onClick={handleResetFilters} className={`mt-5 ${BTN_PRIMARY}`}>
-            {tr('Clear filters', 'फिल्टर हटाउनुहोस्')}
-          </button>
+          {hasQuery ? (
+            <button onClick={handleResetFilters} className={`mt-5 ${BTN_PRIMARY}`}>
+              {tr('Clear filters', 'फिल्टर हटाउनुहोस्')}
+            </button>
+          ) : view === 'open' && viewCounts.closed > 0 ? (
+            <button onClick={() => switchView('closed')} className={`mt-5 ${BTN_PRIMARY}`}>
+              {tr('See closed vacancies', 'बन्द भएका विज्ञापन हेर्नुहोस्')}
+            </button>
+          ) : null}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          {visibleOpenCount === 0 && (
-            <p className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px] text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
-              <Clock className="w-4 h-4 shrink-0 text-slate-400" />
-              {tr('No notices open right now — showing recent ones.', 'अहिले कुनै विज्ञापन खुला छैन — हालैका विज्ञापन देखाइएको छ।')}
-            </p>
-          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {orderedItems.map((vacancy) => {
               const type = VACANCY_TYPES.find((t) => t.id === vacancy.category);

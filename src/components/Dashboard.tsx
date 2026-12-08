@@ -20,7 +20,6 @@ import {
   TrendingUp,
   Brain,
   Trash2,
-  Edit3,
   Search,
   Filter,
   ArrowRight,
@@ -137,8 +136,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<DashboardSubTab>('overview');
   const [savedSearchQuery, setSavedSearchQuery] = useState('');
   const [savedStatusFilter, setSavedStatusFilter] = useState<string>('All');
-  const [editingNotesId, setEditingNotesId] = useState<string | null>(null);
-  const [noteDraft, setNoteDraft] = useState<string>('');
   const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
   const [preferencesSavedMessage, setPreferencesSavedMessage] = useState<string | null>(null);
 
@@ -216,12 +213,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
   }, [recentlyViewedIds, vacancies]);
 
   const isPro = subscription?.tier === 'pro' || subscription?.tier === 'yearly_pro';
-
-  const handleSaveNotes = (appId: string, currentStatus: ApplicationStatus, feePaid: boolean) => {
-    onUpdateApplicationStatus?.(appId, currentStatus, noteDraft, feePaid);
-    setEditingNotesId(null);
-    setNoteDraft('');
-  };
 
   const handleClearRecent = () => {
     clearRecentlyViewed();
@@ -317,7 +308,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
     return buckets.map((b) => (b.n ? Math.round(b.sum / b.n) : null));
   }, [quizAttempts]);
   const thisWeekMocks = quizAttempts.filter((a) => Date.now() - new Date(a.attemptedAt).getTime() < 7 * 864e5).length;
-  const inProgress = applications.filter((a) => a.status === 'Bookmarked' || a.status === 'Applied').length;
 
   const dash = '—';
   const kpis = [
@@ -346,29 +336,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
       tab: 'preparation' as DashboardSubTab
     },
     {
-      label: tr('Applications', 'आवेदन'),
-      value: isGuest ? dash : num(inProgress, lang),
-      delta: isGuest
-        ? tr('Track your forms', 'आवेदन ट्र्याक गर्नुहोस्')
-        : tr(`${savedVacanciesList.length} tracked in total`, `जम्मा ${num(savedVacanciesList.length, lang)} ट्र्याकमा`),
+      label: tr('Saved', 'सुरक्षित'),
+      value: isGuest ? dash : num(savedVacanciesList.length, lang),
+      delta: isGuest ? tr('Save vacancies you like', 'मनपर्ने विज्ञापन सुरक्षित गर्नुहोस्') : tr('Vacancies you saved', 'तपाईंले सुरक्षित गरेका'),
       good: false,
       tab: 'saved' as DashboardSubTab
     }
   ];
 
-  const stageText = (st: ApplicationStatus, fee: boolean) =>
-    st === 'Bookmarked'
-      ? tr('Bookmarked · draft the form', 'बुकमार्क · फाराम भर्नुहोस्')
-      : st === 'Applied'
-        ? fee
-          ? tr('Fee paid · submit form', 'दस्तुर तिरियो · फाराम बुझाउनुहोस्')
-          : tr('Form drafted · pay fee', 'फाराम तयार · दस्तुर तिर्नुहोस्')
-        : tr('Submitted', 'बुझाइयो');
-
   const upcoming = (savedVacanciesList.length
     ? savedVacanciesList
-        .filter(({ appTrack }) => appTrack.status === 'Bookmarked' || appTrack.status === 'Applied')
-        .map(({ vacancy, appTrack }) => ({ vacancy, sub: stageText(appTrack.status, appTrack.feePaid) }))
+        .map(({ vacancy }) => ({ vacancy, sub: vacancy.shortOrg || vacancy.organization }))
     : closingSoonList.map(({ vacancy }) => ({ vacancy, sub: vacancy.shortOrg || vacancy.organization }))
   )
     .map((x) => ({ ...x, dl: daysLeft(x.vacancy.application_deadline || x.vacancy.deadline) }))
@@ -417,7 +395,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <section className={`${panel} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between`}>
           <div className="min-w-0">
             <p className="text-[15px] font-semibold text-slate-900 dark:text-white">
-              {tr('Track your mocks, streak and applications in one place', 'नमुना परीक्षा, अभ्यास र आवेदन एकै ठाउँमा')}
+              {tr('Track your mocks, streak and saved vacancies in one place', 'नमुना परीक्षा, अभ्यास र सुरक्षित विज्ञापन एकै ठाउँमा')}
             </p>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               {tr(
@@ -527,11 +505,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <section className={`${panel} flex-[1_1_300px] min-w-0 p-4 sm:p-5 flex flex-col gap-1`}>
               <div className="flex justify-between items-baseline mb-1">
                 <h2 className="font-semibold text-slate-900 dark:text-white">{tr('Closing soon', 'चाँडै सकिने')}</h2>
-                {onNavigateTab && !isGuest && (
-                  <button onClick={() => onNavigateTab('tracker')} className="text-[13px] text-sky-700 dark:text-sky-400 hover:underline">
-                    {tr('All applications', 'सबै आवेदन')}
-                  </button>
-                )}
               </div>
               {upcoming.length === 0 ? (
                 <p className="py-6 text-sm text-slate-500">{tr('No open deadlines right now.', 'अहिले कुनै खुला अन्तिम मिति छैन।')}</p>
@@ -588,7 +561,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div className="flex items-center space-x-2">
                 <Bookmark className="w-5 h-5 fill-indigo-600 text-indigo-600" />
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
-                  {lang === 'np' ? 'सुरक्षित विज्ञापनहरू' : 'Saved Vacancies & Applications'}
+                  {lang === 'np' ? 'सुरक्षित विज्ञापनहरू' : 'Saved Vacancies'}
                 </h2>
                 <span className="bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-bold px-2 py-0.5 rounded-full">
                   {savedVacanciesList.length}
@@ -723,74 +696,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
                   </div>
 
-                  {/* Status update & Notes selector */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700 dark:text-slate-300">
-                        {lang === 'np' ? 'आवेदन स्थिति बदल्नुहोस्:' : 'Update Pipeline Status:'}
-                      </span>
-                      <select
-                        value={appTrack.status}
-                        onChange={(e) =>
-                          onUpdateApplicationStatus?.(
-                            appTrack.id,
-                            e.target.value as ApplicationStatus,
-                            appTrack.notes,
-                            appTrack.feePaid
-                          )
-                        }
-                        className="px-2.5 py-1 rounded-full text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-200"
-                      >
-                        <option value="Bookmarked">Bookmarked</option>
-                        <option value="Applied">Applied</option>
-                        <option value="Admit Card Issued">Admit Card Issued</option>
-                        <option value="Exam Attended">Exam Attended</option>
-                        <option value="Interview">Interview</option>
-                        <option value="Selected">Selected</option>
-                      </select>
-                    </div>
-
-                    {/* Candidate Private Notes */}
-                    {editingNotesId === appTrack.id ? (
-                      <div className="space-y-2">
-                        <textarea
-                          value={noteDraft}
-                          onChange={(e) => setNoteDraft(e.target.value)}
-                          placeholder={lang === 'np' ? 'यस विज्ञापन बारे निजी टिपोट (उदा. भौचर नं, तयारी स्थिति)...' : 'Private notes (e.g. Voucher no, exam date, documents)...'}
-                          className="w-full text-xs p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                          rows={2}
-                        />
-                        <div className="flex justify-end space-x-2">
-                          <button
-                            onClick={() => setEditingNotesId(null)}
-                            className="px-2.5 py-1 rounded text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            onClick={() => handleSaveNotes(appTrack.id, appTrack.status, appTrack.feePaid)}
-                            className="px-3 py-1 rounded text-xs font-bold bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
-                          >
-                            Save Note
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div
-                        onClick={() => {
-                          setEditingNotesId(appTrack.id);
-                          setNoteDraft(appTrack.notes || '');
-                        }}
-                        className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-dashed border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 cursor-pointer hover:border-blue-400 transition flex items-center justify-between"
-                      >
-                        <span className="truncate italic">
-                          {appTrack.notes || (lang === 'np' ? '+ निजी टिपोट थप्नुहोस्...' : '+ Add private notes...')}
-                        </span>
-                        <Edit3 className="w-3 h-3 text-slate-400 shrink-0 ml-2" />
-                      </div>
-                    )}
-                  </div>
-
                   {/* Card Action Buttons */}
                   <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 dark:border-slate-700">
                     <button
@@ -801,9 +706,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
 
-                    {(vacancy.official_source_url || vacancy.applyUrl) && (
+                    {(vacancy.applyUrl || vacancy.official_source_url) && (
                       <a
-                        href={vacancy.official_source_url || vacancy.applyUrl}
+                        href={vacancy.applyUrl || vacancy.official_source_url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-full text-xs font-bold transition shadow-xs bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
@@ -915,9 +820,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       {lang === 'np' ? 'हेर्नुहोस्' : 'View Notice'}
                     </button>
 
-                    {(vacancy.official_source_url || vacancy.applyUrl) && (
+                    {(vacancy.applyUrl || vacancy.official_source_url) && (
                       <a
-                        href={vacancy.official_source_url || vacancy.applyUrl}
+                        href={vacancy.applyUrl || vacancy.official_source_url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full text-xs font-bold transition shadow-xs bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"

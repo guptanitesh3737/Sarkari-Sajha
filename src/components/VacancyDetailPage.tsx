@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Share2, CalendarPlus, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowLeft, Check, Share2, CalendarPlus, ShieldCheck, UserRound, FileText } from 'lucide-react';
 import { Vacancy, UserProfile, Language } from '../types';
 import { NOT_SPECIFIED } from '../utils/vacancyUtils';
 import { setPageSEO, setJobPostingSchema } from '../utils/seo';
@@ -52,7 +52,6 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
   const tr = L(lang);
   const np = lang === 'np';
   const [copied, setCopied] = useState(false);
-  const [checks, setChecks] = useState<boolean[]>([false, false, false, false, false]);
 
   useEffect(() => {
     const slug = vacancy.slug || vacancy.id;
@@ -63,16 +62,10 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
       ogType: 'article'
     });
     setJobPostingSchema(vacancy);
-    setChecks([false, false, false, false, false]);
   }, [vacancy]);
 
-  // Pre-tick age and qualification when the saved profile already satisfies them.
   const canSeeMatch = useCanSeeMatch(userProfile);
   const m = canSeeMatch && userProfile ? matchScore(vacancy, userProfile) : null;
-  useEffect(() => {
-    if (m) setChecks((c) => [m.ageOk || c[0], m.qualOk || c[1], c[2], c[3], c[4]]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vacancy.id, userProfile?.age, userProfile?.qualificationLevel, canSeeMatch]);
 
   const share = async () => {
     const url = window.location.href;
@@ -97,7 +90,9 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
     window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}${dates}`, '_blank', 'noopener,noreferrer');
   };
 
-  const applyHref = vacancy.official_source_url || vacancy.applyUrl;
+  // Apply goes straight to the official application portal; the notice PDF is linked separately.
+  const applyHref = vacancy.applyUrl || vacancy.official_source_url;
+  const noticeHref = vacancy.official_source_url && vacancy.official_source_url !== applyHref ? vacancy.official_source_url : undefined;
   const posts = vacancy.number_of_posts || vacancy.posts || 1;
   const fee = vacancy.application_fee ?? vacancy.fee ?? 0;
   const st = getVacancyStatus(vacancy);
@@ -129,15 +124,23 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
     { label: tr('Interview & final result', 'अन्तर्वार्ता र नतिजा'), date: undefined }
   ].map((s) => ({ ...s, done: !!s.date && s.date.slice(0, 10) <= today }));
 
-  const questions: [string, string][] = [
-    [tr(`I'm between ${minAge} and ${maxAge} years old`, `मेरो उमेर ${num(minAge, lang)}–${num(maxAge, lang)} वर्षभित्र छ`), tr('Age counted on the last date of application', 'दरखास्तको अन्तिम मितिमा गणना')],
-    [tr(`I hold: ${qual}`, `मसँग: ${qual}`), tr('From a recognised university or board', 'मान्यताप्राप्त विश्वविद्यालयबाट')],
-    [tr('I am a Nepali citizen', 'म नेपाली नागरिक हुँ'), tr('Citizenship certificate copy required', 'नागरिकता प्रमाणपत्र आवश्यक')],
-    [tr(`I can pay Rs ${fee} online`, `म रु ${num(fee, lang)} अनलाइन तिर्न सक्छु`), tr('eSewa, Khalti or ConnectIPS', 'ई-सेवा, खल्ती वा कनेक्टआइपिएस')],
-    [tr('My photo and signature are scanned', 'फोटो र हस्ताक्षर स्क्यान छ'), tr('JPG under 300 KB each', 'प्रत्येक ३०० KB भन्दा कम')]
+  // Eligibility criteria, straight from the notice.
+  const maxFemale = vacancy.age_requirement?.maxFemale;
+  const fields = (vacancy.eligibleFields || vacancy.qualifications?.fields || []).filter(
+    (f) => has(f) && !/^(as per notice|any discipline)$/i.test(f)
+  );
+  const qualText = (vacancy as { qualificationText?: string }).qualificationText || vacancy.required_field;
+  const eligibility: [string, string][] = [
+    [tr('Minimum qualification', 'न्यूनतम योग्यता'), has(qualText) && qualText !== qual ? `${qual} — ${qualText}` : String(qual)],
+    ...(fields.length ? [[tr('Subjects accepted', 'मान्य विषय'), fields.join(', ')] as [string, string]] : []),
+    [
+      tr('Age', 'उमेर'),
+      vacancy.age_requirement?.description ||
+        `${minAge}–${maxAge} ${tr('years', 'वर्ष')}${maxFemale && maxFemale !== maxAge ? tr(` (women up to ${maxFemale})`, ` (महिलाको हकमा ${maxFemale})`) : ''}`
+    ],
+    ...(has(vacancy.experience) ? [[tr('Experience', 'अनुभव'), String(vacancy.experience)] as [string, string]] : []),
+    [tr('Citizenship', 'नागरिकता'), tr('Nepali citizen', 'नेपाली नागरिक')]
   ];
-  const done = checks.filter(Boolean).length;
-  const allDone = done === 5;
 
   const syllabus = vacancy.syllabusPoints?.length ? vacancy.syllabusPoints : vacancy.syllabusSummary || [];
   const quotas = vacancy.category_requirements
@@ -209,78 +212,39 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
             </dl>
           </section>
 
-          {/* Eligibility checklist (variation B feature) */}
+          {/* Eligibility criteria */}
           <section className={`${CARD} p-4 sm:p-5 flex flex-col gap-4`}>
-            <div className="flex justify-between items-center gap-3 flex-wrap">
-              <div>
-                <h2 className="text-[18px] font-semibold text-slate-900 dark:text-slate-100">{tr('Can you apply?', 'के तपाईं योग्य हुनुहुन्छ?')}</h2>
-                <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">{tr("Tick what applies to you — we'll tell you if you're ready.", 'आफूलाई लागू हुने छान्नुहोस्।')}</p>
-              </div>
-              <div className="text-[22px] font-semibold text-slate-900 dark:text-slate-100" aria-live="polite">
-                {num(done, lang)}/{num(5, lang)}
-              </div>
+            <div>
+              <h2 className="text-[18px] font-semibold text-slate-900 dark:text-slate-100">{tr('Eligibility criteria', 'योग्यताका आधार')}</h2>
+              <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">{tr('As given in the official notice.', 'आधिकारिक सूचनाअनुसार।')}</p>
             </div>
-            <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div className="h-full transition-[width] duration-300" style={{ width: `${done * 20}%`, background: allDone ? '#059669' : '#64748b' }} />
-            </div>
-            <div className="flex flex-col gap-2">
-              {questions.map(([q, hint], i) => {
-                const on = checks[i];
-                return (
-                  <button
-                    key={i}
-                    role="checkbox"
-                    aria-checked={on}
-                    onClick={() => setChecks((c) => c.map((x, j) => (j === i ? !x : x)))}
-                    className={`flex items-start gap-3 text-left rounded-lg px-3.5 py-3 min-h-12 border transition ${
-                      on
-                        ? 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-500/30 dark:bg-emerald-500/10'
-                        : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/60'
-                    }`}
-                  >
-                    <span
-                      className={`w-5 h-5 mt-px flex-none rounded-md border-[1.5px] text-white flex items-center justify-center ${
-                        on ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900'
-                      }`}
-                    >
-                      {on && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
-                    </span>
-                    <span className="flex flex-col gap-0.5 min-w-0">
-                      <span className="font-medium text-[14px] text-slate-900 dark:text-slate-100">{q}</span>
-                      <span className="text-[12.5px] text-slate-500 dark:text-slate-400">{hint}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex gap-2.5 flex-wrap">
-              {allDone && applyHref && !closed ? (
-                <a
-                  href={applyHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-[1_1_200px] min-h-11 px-4 py-2 text-center rounded-lg bg-slate-900 text-white text-[14px] font-medium inline-flex items-center justify-center hover:bg-black transition dark:bg-slate-100 dark:text-slate-900"
-                >
-                  {tr("You're eligible — apply officially ↗", 'तपाईं योग्य हुनुहुन्छ — दरखास्त दिनुहोस् ↗')}
-                </a>
-              ) : (
-                <button disabled className="flex-[1_1_200px] min-h-11 px-4 rounded-lg bg-slate-100 text-slate-400 text-[14px] font-medium cursor-not-allowed dark:bg-slate-800 dark:text-slate-500">
-                  {closed
-                    ? tr('Applications closed', 'दरखास्त बन्द भयो')
-                    : allDone
-                      ? tr('Official link not available', 'आधिकारिक लिंक उपलब्ध छैन')
-                      : tr(`${5 - done} more to check`, `थप ${num(5 - done, lang)} जाँच बाँकी`)}
-                </button>
-              )}
-              {onOpenMatchModal && (
-                <button
-                  onClick={onOpenMatchModal}
-                  className="flex-[1_1_160px] min-h-11 px-4 rounded-lg border border-slate-200 bg-white text-[14px] text-slate-700 hover:bg-slate-50 transition dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                >
-                  {tr('Check with AI', 'एआईसँग जाँच्नुहोस्')}
-                </button>
-              )}
-            </div>
+            <ul className="flex flex-col">
+              {eligibility.map(([k, v]) => (
+                <li key={k} className="flex items-start gap-3 py-2.5 border-t border-slate-100 first:border-t-0 dark:border-slate-800">
+                  <span className="w-5 h-5 mt-px flex-none rounded-md bg-emerald-50 text-emerald-700 inline-flex items-center justify-center dark:bg-emerald-500/10 dark:text-emerald-300">
+                    <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                  </span>
+                  <span className="flex flex-col gap-0.5 min-w-0">
+                    <span className="text-[12.5px] text-slate-500 dark:text-slate-400">{k}</span>
+                    <span className="text-[14px] font-medium text-slate-900 dark:text-slate-100">{v}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {closed ? (
+              <button disabled className="min-h-11 px-4 rounded-lg bg-slate-100 text-slate-400 text-[14px] font-medium cursor-not-allowed dark:bg-slate-800 dark:text-slate-500">
+                {tr('Applications closed', 'दरखास्त बन्द भयो')}
+              </button>
+            ) : applyHref ? (
+              <a
+                href={applyHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-11 px-4 py-2 text-center rounded-lg bg-slate-900 text-white text-[14px] font-medium inline-flex items-center justify-center hover:bg-black transition dark:bg-slate-100 dark:text-slate-900"
+              >
+                {tr('Apply on the official site', 'आधिकारिक साइटमा दरखास्त दिनुहोस्')} ↗
+              </a>
+            ) : null}
           </section>
 
           {syllabus.length > 0 && (
@@ -402,27 +366,27 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
                   ? tr(`Closes ${fmtDate(deadline)} · ${dl} days left`, `${num(fmtDate(deadline), lang)} मा बन्द · ${num(dl, lang)} दिन बाँकी`)
                   : tr('Open until filled', 'पद पूर्ति नभएसम्म खुला')}
             </div>
-            {applyHref ? (
+            {applyHref && !closed ? (
               <a
                 href={applyHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-11 rounded-lg bg-slate-900 text-white text-[14px] font-medium inline-flex items-center justify-center hover:bg-black transition dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
               >
-                {tr('Official apply', 'आधिकारिक फाराम भर्नुहोस्')} ↗
+                {tr('Apply now', 'अहिले दरखास्त दिनुहोस्')} ↗
               </a>
             ) : null}
-            <button
-              onClick={() => onBookmark(vacancy)}
-              aria-pressed={isBookmarked}
-              className={`h-11 rounded-lg border text-[14px] transition ${
-                isBookmarked
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
-              }`}
-            >
-              {isBookmarked ? tr('✓ Saved to tracker', '✓ ट्र्याकरमा राखियो') : tr('Track this application', 'यो आवेदन ट्र्याक गर्नुहोस्')}
-            </button>
+            {noticeHref && (
+              <a
+                href={noticeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-10 rounded-lg border border-slate-200 text-[13px] text-slate-700 inline-flex items-center justify-center gap-1.5 hover:bg-slate-50 transition dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                {tr('Official notice', 'आधिकारिक सूचना')} ↗
+              </a>
+            )}
             <div className="flex gap-2">
               <button onClick={share} className="flex-1 h-10 rounded-lg border border-slate-200 text-[13px] text-slate-700 inline-flex items-center justify-center gap-1.5 hover:bg-slate-50 transition dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 <Share2 className="w-3.5 h-3.5" />

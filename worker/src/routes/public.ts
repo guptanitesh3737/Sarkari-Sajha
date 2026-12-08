@@ -142,6 +142,8 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
     list = [...list];
     if (sort === 'deadline_soonest') {
       list.sort((a, b) => String(a.application_deadline || a.deadline || '9999-12-31').localeCompare(String(b.application_deadline || b.deadline || '9999-12-31')));
+      // Closed notices: most recently closed first.
+      if (q.deadline === 'expired') list.reverse();
     } else if (sort === 'most_viewed') list.sort((a, b) => views(b) - views(a));
     else if (sort === 'most_saved') list.sort((a, b) => saves(b) - saves(a));
     else list.sort((a, b) => String(b.published_at || b.createdAt || '2026-01-01').localeCompare(String(a.published_at || a.createdAt || '2026-01-01')));
