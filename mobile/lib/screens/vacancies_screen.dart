@@ -100,7 +100,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
         titleSpacing: 16,
         title: Row(children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             child: Image.asset('assets/logo.png', width: 30, height: 30),
           ),
           const SizedBox(width: 10),

@@ -309,7 +309,7 @@ class _FactsGrid extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Brand.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -384,7 +384,7 @@ class _SourceNote extends StatelessWidget {
     ];
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(18)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Icon(Icons.shield_outlined, size: 18, color: Brand.inkSoft),
         const SizedBox(width: 10),

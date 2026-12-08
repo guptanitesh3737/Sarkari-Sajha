@@ -261,7 +261,7 @@ class _ReviewCard extends StatelessWidget {
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(16)),
                 child: Text(q.explanation!, style: const TextStyle(color: Brand.ink, height: 1.45)),
               ),
             ],

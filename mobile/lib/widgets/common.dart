@@ -50,7 +50,7 @@ class Pill extends StatelessWidget {
 
 /// Grey placeholder block with a gentle pulse.
 class SkeletonBox extends StatefulWidget {
-  const SkeletonBox({super.key, this.width, this.height = 14, this.radius = 8});
+  const SkeletonBox({super.key, this.width, this.height = 14, this.radius = 12});
   final double? width;
   final double height;
   final double radius;

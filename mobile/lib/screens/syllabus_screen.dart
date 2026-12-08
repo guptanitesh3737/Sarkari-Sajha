@@ -91,7 +91,7 @@ class _PostCard extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(16)),
               child: const Icon(Icons.menu_book_rounded, color: Brand.ink),
             ),
             const SizedBox(width: 14),

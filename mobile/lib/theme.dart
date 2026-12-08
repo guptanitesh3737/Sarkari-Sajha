@@ -22,6 +22,29 @@ class Brand {
   static const redBg = Color(0xFFFEF3F2);
   static const grey = Color(0xFF667085);
   static const greyBg = Color(0xFFF2F4F7);
+
+  // Bubble UI (AI chat + profile), from the design system.
+  static const accentInk = Color(0xFF1F6FB2);
+  static const inkFaint = Color(0xFF667085);
+  static const bubbleUser = ink;
+  static const bubbleAi = Colors.white;
+
+  /// Soft lift used instead of hard borders on cards and bubbles.
+  static const softShadow = [
+    BoxShadow(color: Color(0x0F0B1220), blurRadius: 2, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x140B1220), blurRadius: 32, spreadRadius: -12, offset: Offset(0, 12)),
+  ];
+}
+
+/// Corner sizes. Everything is rounded; nothing is a sharp box.
+class Radii {
+  Radii._();
+  static const double tail = 6;
+  static const double md = 16;
+  static const double card = 24;
+  static const double bubble = 20;
+  static const double sheet = 28;
+  static const double pill = 999;
 }
 
 ThemeData buildTheme() {
@@ -61,13 +84,35 @@ ThemeData buildTheme() {
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
-      elevation: 0,
+      elevation: 2,
+      shadowColor: const Color(0x330B1220),
       margin: EdgeInsets.zero,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Brand.border),
+        borderRadius: BorderRadius.circular(Radii.card),
+        side: const BorderSide(color: Color(0x0A0B1220)),
       ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sheet)),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+      dragHandleColor: Brand.border,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet))),
+    ),
+    listTileTheme: ListTileThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: Brand.ink,
+      foregroundColor: Colors.white,
+      elevation: 3,
+      shape: StadiumBorder(),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -101,19 +146,27 @@ ThemeData buildTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      fillColor: Brand.canvas,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(Radii.bubble + 6),
         borderSide: const BorderSide(color: Brand.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(Radii.bubble + 6),
         borderSide: const BorderSide(color: Brand.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(Radii.bubble + 6),
         borderSide: const BorderSide(color: Brand.sky500, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.bubble + 6),
+        borderSide: const BorderSide(color: Brand.red),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.bubble + 6),
+        borderSide: const BorderSide(color: Brand.red, width: 1.5),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(

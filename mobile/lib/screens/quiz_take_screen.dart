@@ -260,14 +260,14 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? Brand.sky50 : Colors.white,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(color: selected ? Brand.sky500 : Brand.border, width: selected ? 1.6 : 1),
           ),
           child: Row(children: [

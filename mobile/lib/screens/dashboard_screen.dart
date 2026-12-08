@@ -123,7 +123,7 @@ class _SignedInDashboardState extends State<_SignedInDashboard> {
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(18)),
                   child: Row(children: [
                     const Icon(Icons.notifications_active_outlined, color: Brand.ink, size: 20),
                     const SizedBox(width: 10),
@@ -183,7 +183,7 @@ class _StatTile extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: highlight ? Brand.amberBg : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: Brand.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

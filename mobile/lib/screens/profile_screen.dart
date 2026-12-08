@@ -5,6 +5,7 @@ import '../models/user.dart';
 import '../services/api.dart';
 import '../services/auth.dart';
 import '../theme.dart';
+import '../widgets/bubbles.dart';
 import '../widgets/common.dart';
 import 'auth_screen.dart';
 
@@ -59,14 +60,27 @@ class _SignedInProfileState extends State<_SignedInProfile> {
     }
   }
 
-  Future<void> _edit() async {
-    final updated = await Navigator.of(context).push<UserProfile>(
-      MaterialPageRoute(builder: (_) => _EditProfileScreen(profile: _profile!)),
+  static const _provinces = ['Koshi', 'Madhesh', 'Bagmati', 'Gandaki', 'Lumbini', 'Karnali', 'Sudurpashchim'];
+  static const _qualifications = ['SEE/SLC', '+2 High School', 'Bachelor Degree', 'Master Degree', 'MPhil/PhD'];
+
+  /// Opens a bottom sheet that edits one field, then saves just that key.
+  Future<void> _editField(_Field f) async {
+    final p = _profile;
+    if (p == null) return;
+    final value = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _FieldSheet(field: f, initial: f.read(p)),
     );
-    if (updated != null && mounted) {
+    if (value == null || !mounted) return;
+    try {
+      final updated = await Api.instance.updateProfile({f.key: value});
+      if (!mounted) return;
       setState(() => _profile = updated);
-      AuthService.instance.updateDisplayName(updated.name);
-      showSnack(context, 'Profile updated');
+      if (f.key == 'name') AuthService.instance.updateDisplayName(updated.name);
+      showSnack(context, 'Saved');
+    } catch (e) {
+      if (mounted) showSnack(context, e.toString());
     }
   }
 
@@ -89,105 +103,312 @@ class _SignedInProfileState extends State<_SignedInProfile> {
     final user = AuthService.instance.user!;
     final p = _profile;
     final name = p?.name ?? user.displayName;
-    final initials = (name ?? user.email).trim().isEmpty ? '?' : (name ?? user.email).trim()[0].toUpperCase();
+    final source = (name ?? user.email).trim();
+    final initials = source.isEmpty
+        ? '?'
+        : source.split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w[0].toUpperCase()).join();
+
+    final fields = [
+      p?.name,
+      p?.phone,
+      p?.province,
+      p?.district,
+      p?.qualificationLevel,
+      p?.fieldOfStudy,
+      p?.preferredExam,
+    ];
+    final pct = p == null
+        ? null
+        : (fields.where((v) => v != null && v.trim().isNotEmpty).length * 100 / fields.length).round();
+    final nudge = p == null
+        ? null
+        : _Field.all
+              .where((f) => f.nudge != null)
+              .firstWhere((f) => (f.read(p) ?? '').trim().isEmpty, orElse: () => _Field.none);
+    final facts = [
+      p?.fieldOfStudy ?? _shortQual(p?.qualificationLevel),
+      p?.province,
+      p?.district,
+    ].whereType<String>().where((s) => s.trim().isNotEmpty).toList();
 
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: Brand.ink,
-                  child: Text(initials,
-                      style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(name ?? 'Add your name',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.ink)),
-                    const SizedBox(height: 2),
-                    Text(user.email, style: const TextStyle(color: Brand.inkSoft)),
-                  ]),
-                ),
-              ]),
-            ),
+          Center(
+            child: ProfileRing(initials: initials, percent: pct, onTap: () => _editField(_Field.name)),
           ),
           const SizedBox(height: 12),
+          Text(
+            name ?? 'Your name',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: Brand.ink),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            user.email,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Brand.inkSoft, fontSize: 13),
+          ),
+          if (facts.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [for (final f in facts) BubbleChip(f, soft: true)],
+            ),
+          ],
+          if (nudge != null && nudge != _Field.none) ...[
+            const SizedBox(height: 16),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ChatBubble(text: nudge.nudge!, maxWidthFactor: 1, onTap: () => _editField(nudge)),
+            ),
+          ],
+          const SizedBox(height: 24),
           if (p == null && _error == null)
-            const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            ),
           if (_error != null)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.cloud_off_rounded),
-                title: const Text('Could not load profile'),
-                subtitle: Text(_error.toString()),
-                trailing: TextButton(onPressed: _load, child: const Text('Retry')),
-              ),
-            ),
-          if (p != null)
-            SectionCard(
-              title: 'Details',
-              icon: Icons.badge_outlined,
-              child: Column(children: [
-                _Row('Phone', p.phone),
-                _Row('Province', p.province),
-                _Row('District', p.district),
-                _Row('Qualification', p.qualificationLevel),
-                _Row('Field of study', p.fieldOfStudy),
-                _Row('Preferred exam', p.preferredExam),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _edit,
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('Edit profile'),
-                  ),
+            RowGroup(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.cloud_off_rounded),
+                  title: const Text('Could not load profile'),
+                  subtitle: Text(_error.toString()),
+                  trailing: TextButton(onPressed: _load, child: const Text('Retry')),
                 ),
-              ]),
+              ],
             ),
-          const SizedBox(height: 12),
+          if (_error != null) const SizedBox(height: 24),
+          if (p != null) ...[
+            for (final group in _Field.groups) ...[
+              RowGroup(
+                label: group.$1,
+                children: [
+                  for (final f in group.$2) ValueRow(label: f.label, value: f.display(p), onTap: () => _editField(f)),
+                ],
+              ),
+              const SizedBox(height: 24),
+            ],
+          ],
           const _Links(padded: false),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(foregroundColor: Brand.red),
-            onPressed: _signOut,
-            icon: const Icon(Icons.logout_rounded, size: 18),
-            label: const Text('Sign out'),
+          const SizedBox(height: 24),
+          RowGroup(
+            children: [ValueRow(label: 'Sign out', danger: true, onTap: _signOut)],
           ),
         ],
       ),
     );
   }
+
+  static String? _shortQual(String? q) => switch (q) {
+    'Bachelor Degree' => "Bachelor's",
+    'Master Degree' => "Master's",
+    '+2 High School' => '+2',
+    _ => q,
+  };
 }
 
-class _Row extends StatelessWidget {
-  const _Row(this.label, this.value);
+/// An editable profile field: its API key, label, and how it is edited.
+class _Field {
+  const _Field(
+    this.key,
+    this.label,
+    this.read, {
+    this.why,
+    this.nudge,
+    this.options,
+    this.keyboard,
+    this.required = false,
+  });
+  final String key;
   final String label;
-  final String? value;
+  final String? Function(UserProfile) read;
+  final String? why;
+  final String? nudge;
+  final List<String>? options;
+  final TextInputType? keyboard;
+  final bool required;
+
+  String? display(UserProfile p) {
+    final v = read(p);
+    if (key == 'qualificationLevel') return _SignedInProfileState._shortQual(v);
+    if (key == 'preferredExam' && v != null) return v.replaceFirst(RegExp(r'^Lok Sewa \(PSC\) - '), '');
+    return v;
+  }
+
+  static final none = _Field('', '', (_) => null);
+  static final name = _Field(
+    'name',
+    'Full name',
+    (p) => p.name,
+    why: 'As it appears on your certificates.',
+    required: true,
+  );
+  static final phone = _Field(
+    'phone',
+    'Phone number',
+    (p) => p.phone,
+    why: 'Only you and our team can see it.',
+    nudge: 'Add your phone number so we can reach you about deadlines.',
+    keyboard: TextInputType.phone,
+  );
+  static final province = _Field(
+    'province',
+    'Province',
+    (p) => p.province,
+    why: 'Pradesh Lok Sewa vacancies favour permanent residents.',
+    options: _SignedInProfileState._provinces,
+  );
+  static final district = _Field(
+    'district',
+    'District',
+    (p) => p.district,
+    why: 'We use this to show vacancies posted near you.',
+    nudge: 'Add your district so I can show vacancies posted near you.',
+  );
+  static final qualification = _Field(
+    'qualificationLevel',
+    'Qualification',
+    (p) => p.qualificationLevel,
+    why: 'Decides which vacancies you are eligible for.',
+    options: _SignedInProfileState._qualifications,
+  );
+  static final field = _Field(
+    'fieldOfStudy',
+    'Field of study',
+    (p) => p.fieldOfStudy,
+    why: 'For example Statistics, Management, Civil Engineering.',
+    nudge: 'Add your field of study to see jobs that match your degree.',
+  );
+  static final exam = _Field(
+    'preferredExam',
+    'Target exam',
+    (p) => p.preferredExam,
+    why: 'For example Nayab Subba or Section Officer.',
+    nudge: 'Tell me which exam you are preparing for.',
+  );
+
+  static final all = [district, field, phone, exam, name, province, qualification];
+  static final groups = <(String, List<_Field>)>[
+    ('Personal', [name, phone]),
+    ('Address', [province, district]),
+    ('Education', [qualification, field]),
+    ('Exam goals', [exam]),
+  ];
+}
+
+class _FieldSheet extends StatefulWidget {
+  const _FieldSheet({required this.field, this.initial});
+  final _Field field;
+  final String? initial;
+
+  @override
+  State<_FieldSheet> createState() => _FieldSheetState();
+}
+
+class _FieldSheetState extends State<_FieldSheet> {
+  late final _text = TextEditingController(text: widget.initial);
+  late String? _choice = widget.field.options?.contains(widget.initial) == true ? widget.initial : null;
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final f = widget.field;
+    final v = f.options != null ? _choice : _text.text.trim();
+    if ((v == null || v.isEmpty) && (f.required || f.options != null)) {
+      setState(() => _error = f.options != null ? 'Choose one.' : 'Enter your ${f.label.toLowerCase()}.');
+      return;
+    }
+    Navigator.pop(context, v ?? '');
+  }
 
   @override
   Widget build(BuildContext context) {
+    final f = widget.field;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(children: [
-        SizedBox(width: 120, child: Text(label, style: const TextStyle(color: Brand.inkSoft))),
-        Expanded(
-          child: Text(value ?? 'Not set',
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                color: value == null ? Brand.inkSoft : Brand.ink,
-                fontWeight: value == null ? FontWeight.w400 : FontWeight.w600,
-              )),
-        ),
-      ]),
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            f.label,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: Brand.ink),
+          ),
+          if (f.why != null) ...[
+            const SizedBox(height: 4),
+            Text(f.why!, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
+          ],
+          const SizedBox(height: 16),
+          if (f.options != null)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final o in f.options!)
+                  BubbleChip(
+                    _SignedInProfileState._shortQual(o) ?? o,
+                    selected: _choice == o,
+                    icon: _choice == o ? Icons.check_rounded : null,
+                    onTap: () => setState(() => _choice = o),
+                  ),
+              ],
+            )
+          else
+            TextField(
+              controller: _text,
+              autofocus: true,
+              keyboardType: f.keyboard,
+              textCapitalization: f.keyboard == null ? TextCapitalization.words : TextCapitalization.none,
+              onSubmitted: (_) => _save(),
+              decoration: InputDecoration(hintText: f.label),
+            ),
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: const BoxDecoration(
+                color: Brand.redBg,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(Radii.bubble),
+                  topRight: Radius.circular(Radii.bubble),
+                  bottomRight: Radius.circular(Radii.bubble),
+                  bottomLeft: Radius.circular(Radii.tail),
+                ),
+              ),
+              child: Text(_error!, style: const TextStyle(color: Brand.red, fontSize: 13)),
+            ),
+          ],
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: Brand.sky100, foregroundColor: Brand.ink),
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton(onPressed: _save, child: const Text('Save')),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -198,136 +419,24 @@ class _Links extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = Card(
-      child: Column(children: [
+    final group = RowGroup(
+      label: 'About',
+      children: [
         _link(context, Icons.public_rounded, 'Open the website', AppConfig.siteUrl),
-        const Divider(height: 1),
         _link(context, Icons.info_outline_rounded, 'About SarkariSajha', AppConfig.aboutUrl),
-        const Divider(height: 1),
         _link(context, Icons.privacy_tip_outlined, 'Privacy policy', AppConfig.privacyUrl),
-        const Divider(height: 1),
         _link(context, Icons.gavel_outlined, 'Terms of use', AppConfig.termsUrl),
-        const Divider(height: 1),
         _link(context, Icons.mail_outline_rounded, 'Contact', AppConfig.contactUrl),
-      ]),
+      ],
     );
-    return padded ? Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), child: card) : card;
+    return padded ? Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), child: group) : group;
   }
 
   Widget _link(BuildContext context, IconData icon, String label, String url) => ListTile(
-        leading: Icon(icon, color: Brand.inkSoft),
-        title: Text(label),
-        trailing: const Icon(Icons.open_in_new_rounded, size: 18, color: Brand.inkSoft),
-        onTap: () => openUrl(context, url),
-      );
-}
-
-class _EditProfileScreen extends StatefulWidget {
-  const _EditProfileScreen({required this.profile});
-  final UserProfile profile;
-
-  @override
-  State<_EditProfileScreen> createState() => _EditProfileScreenState();
-}
-
-class _EditProfileScreenState extends State<_EditProfileScreen> {
-  final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.profile.name);
-  late final _phone = TextEditingController(text: widget.profile.phone);
-  late final _district = TextEditingController(text: widget.profile.district);
-  late final _field = TextEditingController(text: widget.profile.fieldOfStudy);
-  late final _exam = TextEditingController(text: widget.profile.preferredExam);
-  late String? _province = _provinces.contains(widget.profile.province) ? widget.profile.province : null;
-  late String? _qual = _qualifications.contains(widget.profile.qualificationLevel) ? widget.profile.qualificationLevel : null;
-  bool _busy = false;
-
-  static const _provinces = [
-    'Koshi', 'Madhesh', 'Bagmati', 'Gandaki', 'Lumbini', 'Karnali', 'Sudurpashchim',
-  ];
-  static const _qualifications = [
-    'SEE/SLC', '+2 High School', 'Bachelor Degree', 'Master Degree', 'MPhil/PhD',
-  ];
-
-  @override
-  void dispose() {
-    for (final c in [_name, _phone, _district, _field, _exam]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
-    setState(() => _busy = true);
-    try {
-      final updated = await Api.instance.updateProfile({
-        'name': _name.text.trim(),
-        'phone': _phone.text.trim(),
-        'district': _district.text.trim(),
-        'fieldOfStudy': _field.text.trim(),
-        'preferredExam': _exam.text.trim(),
-        if (_province != null) 'province': _province,
-        if (_qual != null) 'qualificationLevel': _qual,
-      });
-      if (mounted) Navigator.of(context).pop(updated);
-    } catch (e) {
-      if (mounted) showSnack(context, e.toString());
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
-      body: Form(
-        key: _form,
-        child: ListView(padding: const EdgeInsets.all(16), children: [
-          TextFormField(
-            controller: _name,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Full name'),
-            validator: (v) => (v ?? '').trim().isEmpty ? 'Enter your name' : null,
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Phone'),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _province,
-            decoration: const InputDecoration(labelText: 'Province'),
-            items: [for (final p in _provinces) DropdownMenuItem(value: p, child: Text(p))],
-            onChanged: (v) => setState(() => _province = v),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(controller: _district, decoration: const InputDecoration(labelText: 'District')),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _qual,
-            decoration: const InputDecoration(labelText: 'Highest qualification'),
-            items: [for (final q in _qualifications) DropdownMenuItem(value: q, child: Text(q))],
-            onChanged: (v) => setState(() => _qual = v),
-          ),
-          const SizedBox(height: 12),
-          TextFormField(controller: _field, decoration: const InputDecoration(labelText: 'Field of study')),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _exam,
-            decoration: const InputDecoration(labelText: 'Preferred exam (e.g. Nayab Subba)'),
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _busy ? null : _save,
-            child: _busy
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-                : const Text('Save changes'),
-          ),
-        ]),
-      ),
-    );
-  }
+    shape: const RoundedRectangleBorder(),
+    leading: Icon(icon, color: Brand.inkSoft, size: 20),
+    title: Text(label, style: const TextStyle(fontSize: 14, color: Brand.ink)),
+    trailing: const Icon(Icons.open_in_new_rounded, size: 16, color: Brand.inkFaint),
+    onTap: () => openUrl(context, url),
+  );
 }

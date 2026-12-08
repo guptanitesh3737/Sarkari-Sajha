@@ -118,7 +118,7 @@ class _DailyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(26),
         gradient: const LinearGradient(
           colors: [Color(0xFF0B1220), Color(0xFF1D3A5F)],
           begin: Alignment.topLeft,
@@ -169,7 +169,7 @@ class _SetCard extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(16)),
               child: const Icon(Icons.quiz_rounded, color: Brand.ink),
             ),
             const SizedBox(width: 14),

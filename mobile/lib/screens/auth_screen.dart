@@ -118,7 +118,7 @@ class _AuthFormState extends State<AuthForm> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Center(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(22),
               child: Image.asset('assets/logo.png', width: 64, height: 64),
             ),
           ),
@@ -223,7 +223,7 @@ class _Banner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: ok ? Brand.greenBg : Brand.redBg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(ok ? Icons.check_circle_outline : Icons.error_outline,
