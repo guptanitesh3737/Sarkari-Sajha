@@ -616,7 +616,8 @@ export default function App() {
   };
 
   const handleRefreshVacancies = async () => {
-    const res = await fetch('/api/vacancies?flat=true');
+    // Called after admin changes: skip the browser's short HTTP cache.
+    const res = await fetch('/api/vacancies?flat=true', { cache: 'no-store' });
     const data = await res.json();
     if (Array.isArray(data)) setVacancies(data);
   };

@@ -6,7 +6,6 @@ import {
   BookmarkCheck,
   ExternalLink,
   Award,
-  Bot,
   AlertTriangle,
   CheckCircle2,
   Clock,
@@ -34,7 +33,6 @@ import {
   BetaObservabilityMetrics,
   BetaFeedbackItem,
   VacancyReportItem,
-  AiFeedbackItem,
   BetaSurveySubmission,
   ErrorLogItem,
   BetaFeedbackType
@@ -50,14 +48,14 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
   onOpenVacancyEditor
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'feedback' | 'vacancy_reports' | 'ai_feedback' | 'surveys' | 'errors'
+    'overview' | 'feedback' | 'vacancy_reports' | 'surveys' | 'errors'
   >('overview');
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [metrics, setMetrics] = useState<BetaObservabilityMetrics | null>(null);
   const [feedbackList, setFeedbackList] = useState<BetaFeedbackItem[]>([]);
   const [vacancyReports, setVacancyReports] = useState<VacancyReportItem[]>([]);
-  const [aiFeedbackList, setAiFeedbackList] = useState<AiFeedbackItem[]>([]);
   const [surveys, setSurveys] = useState<BetaSurveySubmission[]>([]);
   const [errorLogs, setErrorLogs] = useState<ErrorLogItem[]>([]);
 
@@ -76,21 +74,27 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
   const fetchAllBetaData = async () => {
     setLoading(true);
     try {
-      const [mRes, fRes, vrRes, aiRes, sRes, eRes] = await Promise.all([
-        fetch('/api/admin/beta-observability').then(r => r.json()),
-        fetch('/api/admin/beta/feedback').then(r => r.json()),
-        fetch('/api/admin/vacancy-reports').then(r => r.json()),
-        fetch('/api/admin/ai-feedback').then(r => r.json()),
-        fetch('/api/admin/beta/survey').then(r => r.json()),
-        fetch('/api/admin/errors').then(r => r.json())
+      // Each section loads on its own, so one failing request does not blank the whole page.
+      const get = (url: string) => fetch(url).then(async (r) => {
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+        return j;
+      });
+      const [mRes, fRes, vrRes, sRes, eRes] = await Promise.allSettled([
+        get('/api/admin/beta-observability'),
+        get('/api/admin/beta/feedback'),
+        get('/api/admin/vacancy-reports'),
+        get('/api/admin/beta/survey'),
+        get('/api/admin/errors')
       ]);
-
-      setMetrics(mRes);
-      setFeedbackList(fRes.feedback || []);
-      setVacancyReports(vrRes.reports || []);
-      setAiFeedbackList(aiRes.feedback || []);
-      setSurveys(sRes.submissions || []);
-      setErrorLogs(eRes.errors || []);
+      const val = (r: PromiseSettledResult<any>) => (r.status === 'fulfilled' ? r.value : null);
+      setMetrics(val(mRes));
+      setFeedbackList(val(fRes)?.feedback || []);
+      setVacancyReports(val(vrRes)?.reports || []);
+      setSurveys(val(sRes)?.submissions || []);
+      setErrorLogs(val(eRes)?.errors || []);
+      const failed = [mRes, fRes, vrRes, sRes, eRes].filter((r) => r.status === 'rejected').length;
+      setLoadError(failed ? `${failed} section(s) could not load. Try Refresh.` : null);
     } catch (err) {
       console.error('Error fetching beta observability data:', err);
     } finally {
@@ -212,6 +216,10 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
         </button>
       </div>
 
+      {loadError && (
+        <div className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-200 text-xs">{loadError}</div>
+      )}
+
       {/* Primary KPI Metrics Deck */}
       {metrics && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -248,7 +256,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           {/* Mock Exam Sets */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl space-y-1 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
             <div className="flex items-center justify-between text-slate-500">
-              <span className="text-[11px] font-bold">Quiz Starts</span>
+              <span className="text-[11px] font-bold">Quiz attempts</span>
               <Award className="w-4 h-4 text-amber-500" />
             </div>
             <p className="text-2xl font-black text-slate-900 dark:text-white">{metrics.quizStarts}</p>
@@ -258,13 +266,13 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           {/* System Health / Error Rate */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl space-y-1 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
             <div className="flex items-center justify-between text-slate-500">
-              <span className="text-[11px] font-bold">Error Rate</span>
+              <span className="text-[11px] font-bold">App errors</span>
               <Activity className="w-4 h-4 text-rose-500" />
             </div>
-            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-              {metrics.errorRatePercent}%
+            <p className={`text-2xl font-black ${errorLogs.some((e) => !e.resolved) ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+              {metrics.totalErrorCount ?? errorLogs.length}
             </p>
-            <p className="text-[10px] text-slate-500">API avg {metrics.apiAvgLatencyMs}ms</p>
+            <p className="text-[10px] text-slate-500">{errorLogs.filter((e) => !e.resolved).length} unresolved</p>
           </div>
         </div>
       )}
@@ -308,18 +316,6 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
         </button>
 
         <button
-          onClick={() => setActiveTab('ai_feedback')}
-          className={`pb-3 px-3.5 transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
-            activeTab === 'ai_feedback'
-              ? 'border-rose-600 text-rose-600 dark:text-rose-400'
-              : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-          }`}
-        >
-          <Bot className="w-4 h-4" />
-          <span>AI ratings ({aiFeedbackList.length})</span>
-        </button>
-
-        <button
           onClick={() => setActiveTab('surveys')}
           className={`pb-3 px-3.5 transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
             activeTab === 'surveys'
@@ -355,7 +351,6 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
               { label: 'New feedback', value: feedbackList.filter(f => f.status === 'new').length, tab: 'feedback' },
               { label: 'Notice reports to check', value: vacancyReports.filter(r => r.status === 'pending').length, tab: 'vacancy_reports' },
               { label: 'Unresolved app errors', value: errorLogs.filter(e => !e.resolved).length, tab: 'errors' },
-              { label: 'AI answer ratings', value: aiFeedbackList.length, tab: 'ai_feedback' },
               { label: 'Survey responses', value: surveys.length, tab: 'surveys' }
             ].map((row) => (
               <button
@@ -633,82 +628,6 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
       )}
 
       {/* ---------------------------------------------------- */}
-      {/* SUB-VIEW 4: AI QUALITY & FEEDBACK RATINGS */}
-      {/* ---------------------------------------------------- */}
-      {activeTab === 'ai_feedback' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-emerald-50 dark:bg-emerald-950/40 p-4 rounded-2xl flex items-center gap-3">
-              <ThumbsUp className="w-6 h-6 text-emerald-600" />
-              <div>
-                <p className="text-xl font-black text-emerald-900 dark:text-emerald-200">
-                  {aiFeedbackList.filter(f => f.rating === 'helpful').length}
-                </p>
-                <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Helpful / Accurate</p>
-              </div>
-            </div>
-
-            <div className="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-2xl flex items-center gap-3">
-              <ThumbsDown className="w-6 h-6 text-amber-600" />
-              <div>
-                <p className="text-xl font-black text-amber-900 dark:text-amber-200">
-                  {aiFeedbackList.filter(f => f.rating === 'not_helpful').length}
-                </p>
-                <p className="text-xs text-amber-700 dark:text-amber-400 font-semibold">Not Helpful</p>
-              </div>
-            </div>
-
-            <div className="bg-rose-50 dark:bg-rose-950/40 p-4 rounded-2xl flex items-center gap-3">
-              <AlertTriangle className="w-6 h-6 text-rose-600" />
-              <div>
-                <p className="text-xl font-black text-rose-900 dark:text-rose-200">
-                  {aiFeedbackList.filter(f => f.rating === 'incorrect').length}
-                </p>
-                <p className="text-xs text-rose-700 dark:text-rose-400 font-semibold">Flagged Incorrect</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {aiFeedbackList.map(item => (
-              <div
-                key={item.id}
-                className="bg-white dark:bg-slate-900 p-4 rounded-2xl space-y-2 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200">
-                    Query: "{item.userQuery}"
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                      item.rating === 'helpful'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : item.rating === 'not_helpful'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-rose-100 text-rose-800'
-                    }`}
-                  >
-                    {item.rating.toUpperCase()}
-                  </span>
-                </div>
-
-                <div className="p-3 bg-sky-50/70 dark:bg-slate-950/60 rounded-xl text-xs text-slate-600 dark:text-slate-400">
-                  <p className="italic">AI Response Snippet:</p>
-                  <p className="mt-1">{item.aiResponseSnippet}</p>
-                </div>
-
-                {item.feedbackText && (
-                  <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">
-                    Candidate remark: {item.feedbackText}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ---------------------------------------------------- */}
       {/* SUB-VIEW 5: 10-QUESTION BETA SURVEYS */}
       {/* ---------------------------------------------------- */}
       {activeTab === 'surveys' && (
@@ -832,7 +751,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
               >
                 <option value="ALL">All Sources</option>
                 <option value="frontend">Frontend / React</option>
-                <option value="backend">Backend / Express</option>
+                <option value="backend">Backend / Worker</option>
                 <option value="ai">AI / Gemini</option>
                 <option value="auth">Firebase Auth</option>
                 <option value="android">Android Client</option>

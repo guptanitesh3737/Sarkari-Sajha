@@ -1200,17 +1200,13 @@ export async function logAdminActivity(
       timestamp: new Date().toISOString()
     };
 
-    // 1. Record to Firestore
-    await addDoc(collection(db, 'admin_activity'), payload);
-
-    // 2. Also forward to Express server store for unified in-memory analytics & immediate sync
-    try {
-      await fetch('/api/admin/activity-logs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-    } catch (_) {}
+    // Recorded by the server, which stamps the signed-in admin from the auth token.
+    const res = await fetch('/api/admin/activity-logs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
   } catch (err) {
     console.warn('Could not record admin activity log:', err);
   }
@@ -1753,10 +1749,10 @@ export async function fetchAnnouncementsFromFirestore(): Promise<Announcement[]>
     }
 
 
-    return INITIAL_ANNOUNCEMENTS;
+    return [];
   } catch (err) {
     console.warn('Error fetching announcements from Firestore, falling back to server:', err);
-    return INITIAL_ANNOUNCEMENTS;
+    return [];
   }
 }
 
@@ -2115,10 +2111,10 @@ export async function fetchCouponsFromFirestore(): Promise<Coupon[]> {
       return list;
     }
 
-    return INITIAL_COUPONS;
+    return [];
   } catch (err) {
     console.warn('Error fetching coupons:', err);
-    return INITIAL_COUPONS;
+    return [];
   }
 }
 
@@ -2260,10 +2256,10 @@ export async function fetchAiKnowledgeFromFirestore(): Promise<AiKnowledgeItem[]
       return list;
     }
 
-    return INITIAL_AI_KNOWLEDGE_BASE;
+    return [];
   } catch (err) {
     console.warn('Error fetching AI knowledge items:', err);
-    return INITIAL_AI_KNOWLEDGE_BASE;
+    return [];
   }
 }
 
@@ -2344,9 +2340,25 @@ export async function recordDetailedAuditLog(entry: AuditLogRecord): Promise<voi
       timestamp: entry.timestamp || new Date().toISOString()
     };
 
-    // 1. Write to Firestore `audit_logs`
-    await addDoc(collection(db, 'audit_logs'), payload).catch(() => {});
-
+    // Same activity log as every other admin action (Audit log tab).
+    const category =
+      payload.resource === 'VACANCY' ? 'VACANCY_CHANGE'
+      : payload.resource === 'USER_ROLE' ? 'USER_ROLE_CHANGE'
+      : payload.resource === 'ANNOUNCEMENT' ? 'PUBLISHING'
+      : 'SETTINGS_CHANGE';
+    await fetch('/api/admin/activity-logs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        category,
+        action: payload.action,
+        details: payload.details,
+        targetId: payload.resourceId,
+        targetName: payload.resource,
+        severity: payload.severity || 'info',
+        diff: payload.previousState || payload.newState ? { before: payload.previousState ?? null, after: payload.newState ?? null } : undefined
+      })
+    });
   } catch (err) {
     console.warn('Could not record detailed audit log:', err);
   }
@@ -2376,66 +2388,6 @@ export async function fetchDetailedAuditLogs(): Promise<AuditLogRecord[]> {
 /**
  * Scans database for demo, prototype, or test content
  * Never executes deletion without explicit user inspection and typed confirmation
- */
-export async function scanProductionDataHygiene(): Promise<DataHygieneReport> {
-  try {
-    const res = await fetch('/api/admin/maintenance/audit-data');
-    if (res.ok) {
-      return await res.json();
-    }
-    throw new Error('Server inspection failed');
-  } catch (err) {
-    console.warn('Direct server hygiene scan fallback:', err);
-    return {
-      totalVacancies: 0,
-      demoVacanciesCount: 0,
-      verifiedVacanciesCount: 0,
-      totalAnnouncements: 0,
-      demoAnnouncementsCount: 0,
-      totalQuestions: 0,
-      demoQuestionsCount: 0,
-      totalNotifications: 0,
-      demoNotificationsCount: 0,
-      demoItems: []
-    };
-  }
-}
-
-/**
- * Executes a controlled production cleanup
- * CRITICAL:
- * 1. Checks confirmation code
- * 2. Never deletes production users or real candidate profiles
- * 3. Records full action in Audit Logs
- */
-export async function executeSafeProductionCleanup(
-  confirmationCode: string,
-  adminUid: string,
-  adminEmail: string
-): Promise<{ success: boolean; message: string; report?: DataHygieneReport }> {
-  try {
-    const res = await fetch('/api/admin/maintenance/clean-demo-data', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        confirmationCode,
-        adminUid,
-        adminEmail
-      })
-    });
-
-    const data = await res.json();
-    return data;
-  } catch (err: any) {
-    return {
-      success: false,
-      message: err?.message || 'Production cleanup failed.'
-    };
-  }
-}
-
-/**
- * Exports complete database JSON backup before any maintenance
  */
 export async function exportDatabaseBackup(): Promise<void> {
   try {

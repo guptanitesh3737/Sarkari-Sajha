@@ -8,8 +8,7 @@ import {
   type Doc, batchWrite, countDocs, deleteDoc, getDoc, listDocs, runQuery, setDoc, updateDoc, wDelete, wSet,
 } from '../lib/firestore';
 import {
-  aiExplain, evaluateSubjective, generateQuiz, makeRes, personalizedPractice, regenerateSingleQuestion,
-  validateQuiz, type GeminiFn, type ShimRes,
+  aiExplain, evaluateSubjective, makeRes, personalizedPractice, type GeminiFn, type ShimRes,
 } from '../lib/quiz-ai';
 
 // ------------------------------------------------------------------ helpers
@@ -241,28 +240,6 @@ export function registerQuiz(api: App, _root: App) {
     }
     await bustQuestions(c.env);
     return c.json({ success: true, updatedCount: ids.length });
-  });
-
-  // ===== admin AI quiz tools =====
-  api.post('/ai/generate-quiz', requireAdmin, async (c) => {
-    const res = makeRes();
-    const bank = (await listDocs(c.env, 'quiz_questions', 300)).docs;
-    await generateQuiz({ body: await body(c) }, res, gem(c.env), bank);
-    return send(c, res);
-  });
-
-  api.post('/ai/regenerate-single-question', requireAdmin, async (c) => {
-    const res = makeRes();
-    await regenerateSingleQuestion({ body: await body(c) }, res, gem(c.env));
-    return send(c, res);
-  });
-
-  api.post('/ai/validate-quiz', requireAdmin, async (c) => {
-    const res = makeRes();
-    const b = await body(c);
-    const bank = Array.isArray(b.questions) && b.questions.length ? (await listDocs(c.env, 'quiz_questions', 300)).docs : [];
-    await validateQuiz({ body: b }, res, bank);
-    return send(c, res);
   });
 
   api.post('/ai/personalized-practice', requireUser, aiDailyCap, async (c) => {

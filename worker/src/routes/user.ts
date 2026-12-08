@@ -444,9 +444,9 @@ export function registerUser(api: App, _root: App) {
 
     const notifType = String(type || 'platform_announcement');
     const notifPriority = String(priority || 'normal');
-    const selected: string[] = Array.isArray(channels) && channels.length
-      ? channels.filter((x: string) => ['in_app', 'email', 'push', 'sms'].includes(x))
-      : ['in_app'];
+    // Only in-app delivery is implemented; email / push / SMS broadcast sending is not set up.
+    void channels;
+    const selected: string[] = ['in_app'];
 
     const today = new Date().toISOString().split('T')[0];
     const dedupKey = `admin_broadcast_${notifType}_${vacancyId || quizSetId || 'general'}_${today}`;
@@ -480,8 +480,6 @@ export function registerUser(api: App, _root: App) {
     };
     const logs: Json[] = [];
     const t = Date.now();
-    if (selected.includes('email')) logs.push({ id: `log_email_bcast_${t}`, vacancyTitle: String(title), channel: 'email', recipientPhoneOrEmail: 'broadcast_all_registered_candidates@sarkarisajha.com', sentAt: nowLogStamp(), status: 'failed', triggerType: 'System Test' });
-    if (selected.includes('push')) logs.push({ id: `log_push_bcast_${t}`, vacancyTitle: String(title), channel: 'push', recipientPhoneOrEmail: 'FCM_Topic_Broadcast_All', sentAt: nowLogStamp(), status: 'failed', triggerType: 'System Test' });
     const audit = {
       id: `act_${t}_${crypto.randomUUID().slice(0, 8)}`,
       adminUid: admin.uid,

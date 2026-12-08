@@ -4,7 +4,7 @@ import { revokeRefreshTokens, setCustomClaims } from '../lib/admin-auth';
 import { batchWrite, countDocs, deleteDoc, getDoc, runQuery, setDoc, updateDoc, wDelete, type Doc } from '../lib/firestore';
 import { cached } from '../lib/cache';
 import { buildOverview, parseRangeDays, recentDailyDocs } from '../lib/admin-ops-analytics';
-import { auditData, cleanDemo, BACKUP_COLLECTIONS, BACKUP_LIMIT } from '../lib/admin-ops-maintenance';
+import { BACKUP_COLLECTIONS, BACKUP_LIMIT } from '../lib/admin-ops-maintenance';
 import { lookupAuthUser } from '../lib/admin-ops-users';
 
 const rid = (p: string) => `${p}_${Date.now()}_${crypto.randomUUID().slice(0, 4)}`;
@@ -18,6 +18,39 @@ const ROLES = ['super_admin', 'admin', 'editor', 'candidate'];
 // Routes ported from server.ts (see worker/src/routes/index.ts).
 export function registerAdmin(api: App, _root: App) {
   api.use('/admin/*', requireAdmin);
+
+  // Live status of the services the site depends on (Settings tab).
+  api.get('/admin/system-status', async (c) => {
+    const env = c.env;
+    const t0 = Date.now();
+    const firestore = await countDocs(env, { collection: 'vacancies' })
+      .then((n) => ({ ok: true, detail: `${n} vacancies, ${Date.now() - t0} ms` }))
+      .catch((e) => ({ ok: false, detail: String((e as Error).message || e).slice(0, 160) }));
+    let kv = { ok: false, detail: 'CACHE binding missing' };
+    if (env.CACHE) {
+      try { await env.CACHE.get('status:probe'); kv = { ok: true, detail: 'API cache (60 s)' }; }
+      catch (e) { kv = { ok: false, detail: String(e).slice(0, 160) }; }
+    }
+    let r2 = { ok: false, detail: 'AVATARS binding missing' };
+    if (env.AVATARS) {
+      try { await env.AVATARS.head('avatars/__probe__.webp'); r2 = { ok: true, detail: 'Profile photos bucket' }; }
+      catch (e) { r2 = { ok: false, detail: String(e).slice(0, 160) }; }
+    }
+    const secret = (v?: string) => !!(v && v.trim());
+    return c.json({
+      checkedAt: new Date().toISOString(),
+      projectId: env.FIREBASE_PROJECT_ID,
+      services: {
+        firestore,
+        kv,
+        r2,
+        serviceAccount: { ok: secret(env.FIREBASE_SERVICE_ACCOUNT), detail: secret(env.FIREBASE_SERVICE_ACCOUNT) ? 'Set' : 'Not set' },
+        email: { ok: secret(env.BREVO_API_KEY), detail: secret(env.BREVO_API_KEY) ? `Brevo, from ${env.OTP_FROM_EMAIL || '(sender not set)'}` : 'BREVO_API_KEY not set: sign-in codes cannot be emailed' },
+        turnstile: { ok: secret(env.TURNSTILE_SECRET), detail: secret(env.TURNSTILE_SECRET) ? 'Bot check on' : 'TURNSTILE_SECRET not set' },
+        gemini: { ok: secret(env.GEMINI_API_KEY), detail: secret(env.GEMINI_API_KEY) ? `Quiz explanations, ${env.AI_DAILY_LIMIT || 50}/user/day` : 'GEMINI_API_KEY not set: quiz "Explain" uses a fallback' },
+      },
+    });
+  });
 
   // Most recent docs of a log-style collection, newest first.
   const recent = (env: any, collection: string, field: string, limit: number) =>
@@ -122,8 +155,6 @@ export function registerAdmin(api: App, _root: App) {
   });
 
   // ------------------------------------------------------------ maintenance
-  api.get('/admin/maintenance/audit-data', async (c) => c.json(await auditData(c.env)));
-
   api.get('/admin/maintenance/export-backup', async (c) => {
     const rows = await Promise.all(BACKUP_COLLECTIONS.map(([, col]) => runQuery(c.env, { collection: col, limit: BACKUP_LIMIT })));
     const collections: Record<string, Doc[]> = {};
@@ -154,24 +185,6 @@ export function registerAdmin(api: App, _root: App) {
     }).catch(() => {});
     c.header('Content-Disposition', `attachment; filename=sarkarisajha-prod-backup-${new Date().toISOString().split('T')[0]}.json`);
     return c.json(snapshot);
-  });
-
-  api.post('/admin/maintenance/clean-demo-data', async (c) => {
-    const { confirmationCode } = await body(c);
-    if (confirmationCode !== 'CONFIRM_PRODUCTION_CLEANUP')
-      return c.json({ success: false, message: 'Invalid confirmation code. You must enter CONFIRM_PRODUCTION_CLEANUP.' }, 400);
-    const r = await cleanDemo(c.env);
-    await logActivity(c.env, c.var.user!, {
-      action: 'DATABASE_CLEANUP',
-      severity: 'critical',
-      details: `Safe production cleanup executed. Removed: ${r.removedVacancies} demo vacancies, ${r.removedAlerts} test alerts, ${r.removedQuestions} demo questions. User accounts and real candidate profiles untouched.`,
-    }).catch(() => {});
-    const report = await auditData(c.env);
-    return c.json({
-      success: true,
-      message: `Safe production hygiene complete. ${r.removedVacancies} test vacancies, ${r.removedAlerts} test alerts, and ${r.removedQuestions} test questions cleaned. Real user profiles are 100% protected.`,
-      report,
-    });
   });
 
   // ------------------------------------------------------------ errors
@@ -250,15 +263,6 @@ export function registerAdmin(api: App, _root: App) {
   });
 
   // ------------------------------------------------------------ ai feedback / survey
-  api.get('/admin/ai-feedback', async (c) => {
-    const feedback = await recent(c.env, 'ai_feedback', 'createdAt', 300);
-    const cnt = (rating: string) => countDocs(c.env, { collection: 'ai_feedback', where: [['rating', '==', rating]] });
-    const [totalCount, helpfulCount, notHelpfulCount, incorrectCount] = await Promise.all([
-      countDocs(c.env, { collection: 'ai_feedback' }), cnt('helpful'), cnt('not_helpful'), cnt('incorrect'),
-    ]);
-    return c.json({ feedback, totalCount, helpfulCount, notHelpfulCount, incorrectCount });
-  });
-
   api.get('/admin/beta/survey', async (c) => {
     const [submissions, totalSubmissions] = await Promise.all([
       recent(c.env, 'candidate_surveys', 'submittedAt', 200),
