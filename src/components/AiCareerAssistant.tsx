@@ -370,6 +370,7 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
 
           return (
             <div key={msg.id} className={`ss-run ${isAi ? '' : 'me'} ${isAi && !isLatest ? 'older' : ''}`}>
+              {hello && <img src="/illustrations/laptop.svg" alt="" className="w-28 h-28 -mb-1" />}
               {hello && <div className="ss-bubble hello">{hello}</div>}
               {bubbles.map((b, i) => (
                 <div key={i} className={`ss-bubble ${i === bubbles.length - 1 ? 'tail' : ''}`}>

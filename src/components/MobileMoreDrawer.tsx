@@ -152,7 +152,7 @@ export const MobileMoreDrawer: React.FC<MobileMoreDrawerProps> = ({
           <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mb-3" />
           <div className="w-full flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-sky-100 dark:bg-white/10 flex items-center justify-center shrink-0"><BrandMark className="w-3/5 h-3/5" /></div>
+              <BrandMark className="w-9 h-9 shrink-0" />
               <div>
                 <h3 className="text-base font-black text-slate-900 dark:text-white">
                   {lang === 'np' ? 'थप सुविधाहरू' : 'More Features & Tools'}

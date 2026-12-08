@@ -124,8 +124,12 @@ class MessageView extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.illustration,
   });
   final IconData icon;
+
+  /// Optional character art from assets/illustrations (e.g. 'book').
+  final String? illustration;
   final String title;
   final String? message;
   final String? actionLabel;
@@ -137,12 +141,15 @@ class MessageView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: const BoxDecoration(color: Brand.sky100, shape: BoxShape.circle),
-            child: Icon(icon, color: Brand.ink, size: 30),
-          ),
+          if (illustration != null)
+            Image.asset('assets/illustrations/$illustration.png', width: 150, height: 150)
+          else
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: Brand.softShadow),
+              child: Icon(icon, color: Brand.brand, size: 28),
+            ),
           const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,

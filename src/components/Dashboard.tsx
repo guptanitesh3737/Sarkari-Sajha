@@ -376,18 +376,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
     .sort((a, b) => a.dl - b.dl)
     .slice(0, 4);
 
-  const panel = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800';
+  const panel = 'bg-white dark:bg-slate-900 rounded-[24px] shadow-soft';
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
       {/* HEADER */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
+      <section className="ss-hero p-5 sm:p-7 pr-32 sm:pr-56 min-h-[168px] flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
+        <img src="/illustrations/reader.svg" alt="" className="ss-hero-art" />
         <div className="flex flex-col gap-1 min-w-0">
-          <p className="text-sm text-slate-500 dark:text-slate-400">{greeting}</p>
-          <h1 className="font-display font-semibold tracking-tight leading-tight text-slate-900 dark:text-white text-2xl sm:text-3xl [text-wrap:balance]">
+          <p className="text-[15px] font-medium text-slate-900 dark:text-white">{greeting}! 👋</p>
+          <h1 className="font-display font-semibold tracking-tight leading-tight text-slate-900 dark:text-white text-2xl sm:text-[28px] [text-wrap:balance]">
             {isGuest
               ? tr('Prepare smarter for government exams', 'सरकारी परीक्षाको तयारी अझ सजिलो')
-              : tr('Your preparation at a glance', 'तपाईंको तयारी एक नजरमा')}
+              : tr('What would you like to study today?', 'आज के पढ्ने?')}
           </h1>
         </div>
         {!isGuest && (
@@ -465,11 +466,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {(isGuest || activeSubTab === 'overview') && (
         <div className="flex flex-col gap-4 sm:gap-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-            {kpis.map((k) => (
+            {kpis.map((k, i) => (
               <button
                 key={k.label}
                 onClick={() => (isGuest ? onOpenAuth() : setActiveSubTab(k.tab))}
-                className={`${panel} text-left p-3 sm:p-4 flex flex-col gap-1 min-w-0 hover:border-sky-300 dark:hover:border-sky-700 transition`}
+                className={`ss-tile ${['lav', 'blue', 'peach', 'mint'][i % 4]} text-left p-3.5 sm:p-4 flex flex-col gap-1 min-w-0 hover:brightness-[.98] transition`}
               >
                 <span className="text-xs text-slate-500 dark:text-slate-400 truncate">{k.label}</span>
                 <span className="font-display text-xl sm:text-2xl font-semibold leading-tight text-slate-900 dark:text-white">{k.value}</span>

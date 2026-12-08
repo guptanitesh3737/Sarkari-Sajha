@@ -403,8 +403,9 @@ export const VacancyList: React.FC<VacancyListProps> = ({
   return (
     <div className="flex flex-col gap-6 pt-8 pb-6">
       {/* HERO */}
-      <section className="flex flex-col gap-3.5 pt-3">
-        <h1 className={H1}>
+      <section className="relative flex flex-col gap-3.5 pt-3">
+        <img src="/illustrations/laptop.svg" alt="" className="hidden sm:block absolute right-0 -top-6 w-44 h-44 lg:w-52 lg:h-52 pointer-events-none" />
+        <h1 className={`${H1} sm:pr-48 lg:pr-56`}>
           {tr('Every verified', 'हरेक प्रमाणित')} <span className="marker">{tr('sarkari vacancy', 'सरकारी विज्ञापन')}</span>
         </h1>
         <p className="m-0 max-w-[38rem] text-[15px] leading-relaxed text-ink-soft">
@@ -630,10 +631,8 @@ export const VacancyList: React.FC<VacancyListProps> = ({
       {loading ? (
         <VacancyCardSkeleton count={Math.min(limit, 6)} />
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white py-12 px-6 text-center dark:border-slate-800 dark:bg-slate-900">
-          <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-            <Search className="w-5 h-5 text-slate-600 dark:text-slate-300" />
-          </div>
+        <div className="rounded-[24px] shadow-soft bg-white py-10 px-6 text-center dark:bg-slate-900">
+          <img src="/illustrations/book.svg" alt="" className="w-32 h-32 mx-auto" />
           <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">{tr('No vacancies found', 'कुनै विज्ञापन भेटिएन')}</h3>
           <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">{tr('Try different words or clear your filters.', 'फरक शब्द प्रयोग गर्नुहोस् वा फिल्टर हटाउनुहोस्।')}</p>
           <button onClick={handleResetFilters} className={`mt-5 ${BTN_PRIMARY}`}>

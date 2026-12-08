@@ -78,7 +78,7 @@ export function EnhancedLeaderboard({ lang, userProfile }: EnhancedLeaderboardPr
       <span className="w-10 font-semibold text-ink-soft">#{num(rank, lang)}</span>
       <span
         className="w-[34px] h-[34px] rounded-full flex-none flex items-center justify-center font-semibold text-[13px]"
-        style={{ background: me ? '#0b1220' : TINT_HEX[rank % TINT_HEX.length], color: me ? '#fff' : '#0b1220' }}
+        style={{ background: me ? '#4e1962' : TINT_HEX[rank % TINT_HEX.length], color: me ? '#fff' : '#0f0f19' }}
       >
         {initialOf(r.name)}
       </span>
@@ -135,7 +135,7 @@ export function EnhancedLeaderboard({ lang, userProfile }: EnhancedLeaderboardPr
                 <div className="text-xs text-[#667085]">{pts(r!.score)}</div>
                 <div
                   className="w-full rounded-t-[20px] rounded-b-[6px] flex items-start justify-center pt-3 font-display text-[28px] font-semibold"
-                  style={{ height: h, background: rank === 1 ? '#0b1220' : '#fff', color: rank === 1 ? '#fff' : '#0b1220' }}
+                  style={{ height: h, background: rank === 1 ? '#4e1962' : '#fff', color: rank === 1 ? '#fff' : '#0f0f19' }}
                 >
                   {num(rank, lang)}
                 </div>

@@ -90,7 +90,7 @@ export const AiJobMatcher: React.FC<AiJobMatcherProps> = ({ userProfile, vacanci
     [vacancies, userProfile]
   );
 
-  const color = (s: number) => (s >= 80 ? '#059669' : s >= 60 ? '#5ea9e2' : '#98a2b3');
+  const color = (s: number) => (s >= 80 ? '#059669' : s >= 60 ? '#8a4fa8' : '#98a2b3');
   const profileChips = [
     userProfile.qualificationLevel,
     userProfile.fieldOfStudy,
@@ -126,7 +126,7 @@ export const AiJobMatcher: React.FC<AiJobMatcherProps> = ({ userProfile, vacanci
               if (f) readFile(f);
             }}
             className={`border-2 border-dashed rounded-[22px] px-5 py-11 flex flex-col items-center gap-3 text-center transition ${
-              dragOver ? 'border-[#5ea9e2] bg-sky-100' : 'border-[#b3dbf7] bg-sky-50'
+              dragOver ? 'border-[#8a4fa8] bg-sky-100' : 'border-[#d6bce2] bg-sky-50'
             }`}
           >
             <div className="w-14 h-14 rounded-[18px] bg-white flex items-center justify-center shadow-[0_1px_2px_rgb(11_18_32/0.06)]">
@@ -266,7 +266,7 @@ export const AiJobMatcher: React.FC<AiJobMatcherProps> = ({ userProfile, vacanci
                           className="text-xs px-[9px] py-1 rounded-full"
                           style={
                             w.ok === null
-                              ? { background: '#f3f9fe', color: '#0b1220' }
+                              ? { background: '#f3e9f6', color: '#4e1962' }
                               : w.ok
                                 ? { background: '#ecfdf5', color: '#047857' }
                                 : { background: '#fff1f2', color: '#be123c' }

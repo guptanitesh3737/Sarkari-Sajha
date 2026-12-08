@@ -1,18 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colours from the website's "sky" theme (src/index.css).
+/// Colours from the website's purple + peach theme (src/index.css).
+/// The `sky*` names are kept for compatibility; they now hold lavender tints.
 class Brand {
   Brand._();
-  static const ink = Color(0xFF0B1220);
-  static const inkSoft = Color(0xFF475467);
-  static const sky50 = Color(0xFFF3F9FE);
-  static const sky100 = Color(0xFFE4F2FC);
-  static const sky200 = Color(0xFFCFE8FA);
-  static const sky300 = Color(0xFFA9D4F4);
-  static const sky400 = Color(0xFF5EA9E2);
-  static const sky500 = Color(0xFF3B8FD6);
-  static const canvas = Color(0xFFF7FBFF);
-  static const border = Color(0xFFE6EDF5);
+  static const ink = Color(0xFF0F0F19);
+  static const inkSoft = Color(0xFF5E5E6A);
+  static const sky50 = Color(0xFFFAF5FB);
+  static const sky100 = Color(0xFFF3E9F6);
+  static const sky200 = Color(0xFFE7D5EE);
+  static const sky300 = Color(0xFFD6BCE2);
+  static const sky400 = Color(0xFF9A6BB3);
+  static const sky500 = Color(0xFF8A4FA8);
+  static const canvas = Color(0xFFFBF3EF);
+  static const border = Color(0xFFEFE4E0);
 
   static const green = Color(0xFF12B76A);
   static const greenBg = Color(0xFFECFDF3);
@@ -23,16 +24,28 @@ class Brand {
   static const grey = Color(0xFF667085);
   static const greyBg = Color(0xFFF2F4F7);
 
+  // Brand purple (primary buttons, active tab) and pastel tile tints.
+  static const brand = Color(0xFF4E1962);
+  static const brandDark = Color(0xFF3A1249);
+  static const peach100 = Color(0xFFF7E6DD);
+  static const tileLav = Color(0xFFF1E6F6);
+  static const tileBlue = Color(0xFFE3EEF9);
+  static const tilePeach = Color(0xFFFBE5D8);
+  static const tileMint = Color(0xFFDFF1E1);
+  static const coral = Color(0xFFE06B5F);
+  static const blue = Color(0xFF3E7CC4);
+  static const orange = Color(0xFFE8833A);
+
   // Bubble UI (AI chat + profile), from the design system.
-  static const accentInk = Color(0xFF1F6FB2);
-  static const inkFaint = Color(0xFF667085);
-  static const bubbleUser = ink;
+  static const accentInk = Color(0xFF4E1962);
+  static const inkFaint = Color(0xFF6B6B76);
+  static const bubbleUser = brand;
   static const bubbleAi = Colors.white;
 
   /// Soft lift used instead of hard borders on cards and bubbles.
   static const softShadow = [
-    BoxShadow(color: Color(0x0F0B1220), blurRadius: 2, offset: Offset(0, 1)),
-    BoxShadow(color: Color(0x140B1220), blurRadius: 32, spreadRadius: -12, offset: Offset(0, 12)),
+    BoxShadow(color: Color(0x0D0F0F19), blurRadius: 2, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x294E1962), blurRadius: 36, spreadRadius: -12, offset: Offset(0, 12)),
   ];
 }
 
@@ -49,10 +62,10 @@ class Radii {
 
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
-    seedColor: Brand.sky500,
+    seedColor: Brand.brand,
     brightness: Brightness.light,
   ).copyWith(
-    primary: Brand.ink,
+    primary: Brand.brand,
     onPrimary: Colors.white,
     secondary: Brand.sky500,
     surface: Colors.white,
@@ -109,14 +122,14 @@ ThemeData buildTheme() {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Brand.ink,
+      backgroundColor: Brand.brand,
       foregroundColor: Colors.white,
       elevation: 3,
       shape: StadiumBorder(),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Brand.ink,
+        backgroundColor: Brand.brand,
         foregroundColor: Colors.white,
         minimumSize: const Size(48, 48),
         shape: shape,
@@ -133,11 +146,11 @@ ThemeData buildTheme() {
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: Brand.sky500),
+      style: TextButton.styleFrom(foregroundColor: Brand.brand),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: Colors.white,
-      selectedColor: Brand.ink,
+      selectedColor: Brand.brand,
       labelStyle: const TextStyle(color: Brand.ink, fontWeight: FontWeight.w500),
       secondaryLabelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
       side: const BorderSide(color: Brand.border),
@@ -172,18 +185,18 @@ ThemeData buildTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: Brand.sky100,
+      indicatorColor: Brand.brand,
       elevation: 0,
       height: 68,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
           fontSize: 12,
           fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-          color: s.contains(WidgetState.selected) ? Brand.ink : Brand.inkSoft,
+          color: s.contains(WidgetState.selected) ? Brand.brand : Brand.inkSoft,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? Brand.ink : Brand.inkSoft),
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? Colors.white : Brand.inkSoft),
       ),
     ),
     dividerTheme: const DividerThemeData(color: Brand.border, space: 1, thickness: 1),

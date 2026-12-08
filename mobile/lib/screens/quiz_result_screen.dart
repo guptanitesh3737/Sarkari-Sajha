@@ -99,6 +99,18 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(children: [
+                Image.asset('assets/illustrations/trophy.png', width: 110, height: 110),
+                Text(
+                  s.percentage >= 80
+                      ? 'TREMENDOUS'
+                      : s.percentage >= 60
+                          ? 'GREAT WORK'
+                          : s.percentage >= 40
+                              ? 'GOOD EFFORT'
+                              : 'KEEP GOING',
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 1.6, color: Brand.brand),
+                ),
+                const SizedBox(height: 4),
                 Text(set.title,
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Brand.inkSoft, fontSize: 13.5)),
@@ -111,7 +123,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                       value: s.percentage / 100,
                       strokeWidth: 10,
                       backgroundColor: Brand.sky100,
-                      color: passed == false ? Brand.red : Brand.sky500,
+                      color: passed == false ? Brand.red : Brand.brand,
                     ),
                     Center(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [

@@ -26,6 +26,7 @@ class DashboardScreen extends StatelessWidget {
           body: user == null
               ? MessageView(
                   icon: Icons.bookmarks_outlined,
+                  illustration: 'laptop',
                   title: 'Your exam tracker',
                   message: 'Sign in to save vacancies, track deadlines and keep your quiz history in one place.',
                   actionLabel: 'Sign in or create account',
@@ -102,20 +103,18 @@ class _SignedInDashboardState extends State<_SignedInDashboard> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             children: [
-              Text(name == null ? 'Welcome back' : 'Namaste, ${name.split(' ').first}',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.3)),
-              const SizedBox(height: 4),
-              const Text('Your saved vacancies and deadlines.', style: TextStyle(color: Brand.inkSoft)),
-              const SizedBox(height: 16),
+              _Hero(name: name),
+              const SizedBox(height: 14),
               Row(children: [
-                _StatTile(label: 'Saved', value: '${items.length}', icon: Icons.bookmark_rounded),
+                _StatTile(label: 'Saved', value: '${items.length}', icon: Icons.bookmark_outline_rounded, tint: Brand.tileLav),
                 const SizedBox(width: 10),
-                _StatTile(label: 'Still open', value: '$open', icon: Icons.lock_open_rounded),
+                _StatTile(label: 'Still open', value: '$open', icon: Icons.lock_open_rounded, tint: Brand.tileBlue),
                 const SizedBox(width: 10),
                 _StatTile(
                   label: 'Closing soon',
                   value: '$soon',
                   icon: Icons.hourglass_bottom_rounded,
+                  tint: Brand.tilePeach,
                   highlight: soon > 0,
                 ),
               ]),
@@ -143,6 +142,7 @@ class _SignedInDashboardState extends State<_SignedInDashboard> {
               if (items.isEmpty)
                 MessageView(
                   icon: Icons.bookmark_border_rounded,
+                  illustration: 'book',
                   title: 'Nothing saved yet',
                   message: 'Tap the bookmark on any vacancy to track it here.',
                   actionLabel: 'Browse vacancies',
@@ -169,8 +169,52 @@ class _SignedInDashboardState extends State<_SignedInDashboard> {
   }
 }
 
+/// Greeting card with the reading character, like the web dashboard hero.
+class _Hero extends StatelessWidget {
+  const _Hero({this.name});
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    final first = name?.split(' ').first;
+    return Container(
+      height: 150,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card + 4),
+        boxShadow: Brand.softShadow,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, Color(0xFFFDF3EE), Color(0xFFE3ECFA)],
+        ),
+      ),
+      child: Stack(children: [
+        Positioned(right: -8, bottom: -10, child: Image.asset('assets/illustrations/reader.png', width: 150, height: 150)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 150, 20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(first == null ? 'Hello! 👋' : 'Namaste, $first! 👋',
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Brand.ink)),
+            const SizedBox(height: 6),
+            const Text('What would you like to study today?',
+                style: TextStyle(fontSize: 21, height: 1.2, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.3)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value, required this.icon, this.highlight = false});
+  const _StatTile({
+    required this.label,
+    required this.value,
+    required this.icon,
+    this.tint = Brand.tileLav,
+    this.highlight = false,
+  });
+  final Color tint;
   final String label;
   final String value;
   final IconData icon;
@@ -182,12 +226,16 @@ class _StatTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: highlight ? Brand.amberBg : Colors.white,
+          color: tint,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Brand.border),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, size: 18, color: highlight ? Brand.amber : Brand.sky500),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11)),
+            child: Icon(icon, size: 18, color: highlight ? Brand.orange : Brand.brand),
+          ),
           const SizedBox(height: 10),
           Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Brand.ink)),
           Text(label, style: const TextStyle(fontSize: 12, color: Brand.inkSoft)),

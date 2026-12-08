@@ -40,16 +40,12 @@ interface HeaderProps {
   subscription?: UserSubscription;
 }
 
-/** Four-petal brand mark, echoing the reference logo. */
-export const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-    <g fill="#3b8fd6">
-      <circle cx="16" cy="8.5" r="6.5" />
-      <circle cx="16" cy="23.5" r="6.5" />
-      <circle cx="8.5" cy="16" r="6.5" />
-      <circle cx="23.5" cy="16" r="6.5" />
-    </g>
-    <circle cx="16" cy="16" r="3.2" fill="#fff" />
+/** Brand mark: a single-stroke "S" with a peach dot, on a purple tile. */
+export const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 512 512" className={className} aria-hidden="true">
+    <rect width="512" height="512" rx="120" fill="#4E1962" />
+    <path d="M326 186a70 70 0 1 0-70 70a70 70 0 1 1-70 70" fill="none" stroke="#fff" strokeWidth="50" strokeLinecap="round" />
+    <circle cx="374" cy="404" r="24" fill="#FFB08A" />
   </svg>
 );
 

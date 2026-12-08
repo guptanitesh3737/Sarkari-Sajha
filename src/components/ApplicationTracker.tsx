@@ -120,7 +120,7 @@ export const ApplicationTracker: React.FC<ApplicationTrackerProps> = ({
   const tr = L(lang);
   const np = lang === 'np';
   const STAGES = [tr('Bookmarked', 'बुकमार्क'), tr('Form drafted', 'फाराम तयार'), tr('Fee paid', 'दस्तुर तिरियो'), tr('Submitted', 'बुझाइयो')];
-  const DOTS = ['#98a2b3', '#5ea9e2', '#f59e0b', '#059669'];
+  const DOTS = ['#98a2b3', '#8a4fa8', '#f59e0b', '#059669'];
 
   // Board stage derived from the stored status model:
   // 0 Bookmarked · 1 Applied (fee unpaid) · 2 Applied (fee paid) · 3 admit card issued or later.
@@ -197,7 +197,8 @@ export const ApplicationTracker: React.FC<ApplicationTrackerProps> = ({
       )}
 
       {rows.length === 0 ? (
-        <div className="bg-white rounded-[24px] shadow-soft py-14 px-6 text-center">
+        <div className="bg-white rounded-[24px] shadow-soft py-10 px-6 text-center">
+          <img src="/illustrations/book.svg" alt="" className="w-32 h-32 mx-auto mb-2" />
           <h2 className="font-display text-2xl font-semibold text-ink">{tr('Nothing tracked yet', 'अहिलेसम्म केही ट्र्याक गरिएको छैन')}</h2>
           <p className="mt-2 text-sm text-ink-soft max-w-sm mx-auto">
             {tr('Open a vacancy and tap “Track this application” to add it here.', 'कुनै विज्ञापन खोलेर “यो आवेदन ट्र्याक गर्नुहोस्” थिच्नुहोस्।')}
@@ -246,7 +247,7 @@ export const ApplicationTracker: React.FC<ApplicationTrackerProps> = ({
                                 ? { background: '#eef2f6', color: '#667085' }
                                 : urgent
                                   ? { background: '#ffe4e6', color: '#be123c' }
-                                  : { background: '#f3f9fe', color: '#0b1220' }
+                                  : { background: '#f3e9f6', color: '#4e1962' }
                           }
                         >
                           {due}

@@ -151,7 +151,7 @@ class SyllabusDetailScreen extends StatelessWidget {
           ],
           const SizedBox(height: 16),
           if (p.papers.isEmpty)
-            const MessageView(icon: Icons.article_outlined, title: 'Papers not published yet'),
+            const MessageView(icon: Icons.article_outlined, illustration: 'book', title: 'Papers not published yet'),
           for (final paper in p.papers) ...[
             _PaperCard(paper: paper),
             const SizedBox(height: 12),

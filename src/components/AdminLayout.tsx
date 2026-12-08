@@ -147,9 +147,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         onClick={onExitAdmin}
         className="flex items-center gap-2.5 px-5 h-14 border-b border-slate-200 text-left"
       >
-        <span className="w-7 h-7 rounded-full bg-sky-100 flex items-center justify-center shrink-0">
-          <BrandMark className="w-3/5 h-3/5" />
-        </span>
+        <BrandMark className="w-7 h-7 shrink-0" />
         <span className="text-sm font-semibold text-slate-900">SarkariSajha</span>
         <span className="ml-auto text-[11px] text-slate-500">Admin</span>
       </button>

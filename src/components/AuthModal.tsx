@@ -986,7 +986,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   )}
                   {emailMode === 'login' && (
                     <label className="flex items-center gap-2 text-[13px] text-ink-soft cursor-pointer select-none">
-                      <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded-md accent-[#0b1220]" />
+                      <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded-md accent-[#4e1962]" />
                       {tr('Keep me signed in', 'लगइन राखिराख्नुहोस्')}
                     </label>
                   )}

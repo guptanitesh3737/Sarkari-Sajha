@@ -39,7 +39,7 @@ class ChatBubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: mine ? Brand.bubbleUser : Brand.bubbleAi,
         borderRadius: radius,
-        boxShadow: mine ? null : const [BoxShadow(color: Color(0x0F0B1220), blurRadius: 2, offset: Offset(0, 1))],
+        boxShadow: mine ? null : const [BoxShadow(color: Color(0x0D0F0F19), blurRadius: 2, offset: Offset(0, 1))],
       ),
       child: Text(
         text,
@@ -135,7 +135,7 @@ class BubbleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? Brand.ink : (soft ? Brand.sky100 : Colors.white);
+    final bg = selected ? Brand.brand : (soft ? Brand.sky100 : Colors.white);
     final fg = selected ? Colors.white : Brand.ink;
     return Material(
       color: bg,
@@ -285,7 +285,7 @@ class ProfileRing extends StatelessWidget {
               strokeWidth: 5,
               strokeCap: StrokeCap.round,
               backgroundColor: Brand.sky100,
-              color: Brand.sky500,
+              color: Brand.brand,
             ),
           ),
           Positioned(
@@ -312,7 +312,7 @@ class ProfileRing extends StatelessWidget {
               bottom: 0,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: const ShapeDecoration(color: Brand.ink, shape: StadiumBorder()),
+                decoration: const ShapeDecoration(color: Brand.brand, shape: StadiumBorder()),
                 child: Text(
                   '$percent%',
                   style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
