@@ -25,6 +25,7 @@ import {
   sendPasswordResetEmail,
   sendEmailVerification,
   signInWithPopup,
+  signInWithCustomToken,
   updateProfile,
   setPersistence,
   browserLocalPersistence,
@@ -34,6 +35,8 @@ import {
 import { auth, googleProvider } from '../lib/firebase';
 import { syncUserProfileToFirestore } from '../lib/firestoreService';
 import { Language } from '../types';
+import { EmailCodeStep, EmailCodeResult, OtpApiError, sendEmailOtp } from './EmailCodeStep';
+import { sendLoginLink } from '../lib/emailLink';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -72,6 +75,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [resetEmailTarget, setResetEmailTarget] = useState('');
   const [resetCooldown, setResetCooldown] = useState(0);
 
+  // Email code / sign-in link state
+  const [codeStep, setCodeStep] = useState<null | { mode: 'login' | 'verify'; email: string; cooldown: number; devCode?: string }>(null);
+  const [linkSent, setLinkSent] = useState(false);
+  const [linkTarget, setLinkTarget] = useState('');
+  const [linkCooldown, setLinkCooldown] = useState(0);
+
   // Status & Error handling
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -94,14 +103,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   }, [resetCooldown]);
 
   useEffect(() => {
+    if (linkCooldown > 0) {
+      const timer = setInterval(() => setLinkCooldown((prev) => prev - 1), 1000);
+      return () => clearInterval(timer);
+    }
+  }, [linkCooldown]);
+
+  useEffect(() => {
     setErrorMsg(null);
     setSuccessMsg(null);
     if (emailMode !== 'reset') {
       setResetSent(false);
     }
+    if (emailMode !== 'login') {
+      setLinkSent(false);
+      setCodeStep(null);
+    }
     if (!isOpen) {
       setEmailMode('login');
       setResetSent(false);
+      setLinkSent(false);
+      setCodeStep(null);
     }
   }, [authMethod, emailMode, isOpen]);
 
@@ -305,6 +327,95 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
+  // EMAIL CODE (6-digit OTP) LOGIN
+  const handleStartCodeLogin = async () => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+      setErrorMsg(tr('Please enter a valid email address.', 'कृपया मान्य इमेल हाल्नुहोस्।'));
+      return;
+    }
+    try {
+      setLoading(true);
+      const r = await sendEmailOtp('login', cleanEmail);
+      setCodeStep({ mode: 'login', email: cleanEmail, cooldown: r.resendIn, devCode: r.devCode });
+    } catch (err: any) {
+      const notConfigured = err instanceof OtpApiError && err.code === 'otp_not_configured';
+      setErrorMsg(
+        notConfigured
+          ? `${err.message} ${tr('Please sign in with your password for now.', 'अहिलेलाई पासवर्डबाट लगइन गर्नुहोस्।')}`
+          : err?.message || tr('Could not send the code.', 'कोड पठाउन सकिएन।')
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCodeLoginVerified = async (result: EmailCodeResult) => {
+    if (!result.customToken) throw new Error(tr('Sign-in failed. Please try again.', 'लगइन असफल भयो। फेरि प्रयास गर्नुहोस्।'));
+    try {
+      await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+    } catch (pErr) {
+      console.warn('Persistence config warning:', pErr);
+    }
+    const userCred = await signInWithCustomToken(auth, result.customToken);
+    await syncUserProfileToFirestore(userCred.user.uid, {
+      email: userCred.user.email || codeStep?.email || null,
+      displayName: userCred.user.displayName
+    });
+    setCodeStep(null);
+    setSuccessMsg(tr('Successfully signed in!', 'लगइन सफल भयो!'));
+    if (onAuthSuccess) onAuthSuccess(userCred.user);
+    setTimeout(() => onClose(), 800);
+  };
+
+  const handleCodeVerifyDone = async () => {
+    setCodeStep(null);
+    setSuccessMsg(tr('Email verified. Welcome!', 'इमेल प्रमाणित भयो। स्वागत छ!'));
+    if (onAuthSuccess && auth.currentUser) onAuthSuccess(auth.currentUser);
+    setTimeout(() => onClose(), 1500);
+  };
+
+  // EMAIL SIGN-IN LINK
+  const handleSendLink = async (target?: string) => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    const cleanEmail = (target ?? email).trim();
+    if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+      setErrorMsg(tr('Please enter a valid email address.', 'कृपया मान्य इमेल हाल्नुहोस्।'));
+      return;
+    }
+    try {
+      setLoading(true);
+      await sendLoginLink(cleanEmail);
+      setLinkTarget(cleanEmail);
+      setLinkSent(true);
+      setLinkCooldown(60);
+    } catch (err: any) {
+      console.error('Email link error:', err);
+      let msg = err?.message || 'Could not send the sign-in link.';
+      if (err?.code === 'auth/operation-not-allowed') {
+        msg = tr('Email link sign-in is not enabled yet.', 'इमेल लिङ्क लगइन अहिले सक्रिय छैन।');
+      } else if (err?.code === 'auth/too-many-requests') {
+        msg = tr('Too many requests. Please try again later.', 'धेरै अनुरोध भए। पछि प्रयास गर्नुहोस्।');
+      } else if (err?.code === 'auth/invalid-email') {
+        msg = tr('Please enter a valid email address.', 'कृपया मान्य इमेल हाल्नुहोस्।');
+      }
+      setErrorMsg(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sendVerifyLinkFallback = async (user: FirebaseUser) => {
+    try {
+      await sendEmailVerification(user);
+    } catch (verifErr) {
+      console.error('Error sending email verification:', verifErr);
+    }
+  };
+
   // EMAIL LOGIN / SIGNUP / RESET
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -354,22 +465,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         if (fullName.trim()) {
           await updateProfile(userCred.user, { displayName: fullName.trim() });
         }
-        try {
-          await sendEmailVerification(userCred.user);
-        } catch (verifErr) {
-          console.error('Error sending email verification:', verifErr);
-        }
         await syncUserProfileToFirestore(userCred.user.uid, {
           email: userCred.user.email,
           displayName: fullName.trim() || userCred.user.displayName
         });
-        setSuccessMsg(
-          lang === 'np'
-            ? 'नयाँ खाता सिर्जना भयो! पुष्टीकरण लिङ्क तपाईंको इमेलमा पठाइएको छ।'
-            : `Account created successfully! A verification email has been sent to ${cleanEmail}. Please check your inbox to verify your account.`
-        );
+        let codeSent: { resendIn: number; devCode?: string } | null = null;
+        try {
+          const r = await sendEmailOtp('verify');
+          if (!r.alreadyVerified) codeSent = r;
+        } catch (otpErr) {
+          console.warn('Email code unavailable, falling back to link:', otpErr);
+          await sendVerifyLinkFallback(userCred.user);
+        }
         if (onAuthSuccess) onAuthSuccess(userCred.user);
-        setTimeout(() => onClose(), 2200);
+        if (codeSent) {
+          setCodeStep({ mode: 'verify', email: cleanEmail, cooldown: codeSent.resendIn, devCode: codeSent.devCode });
+        } else {
+          setSuccessMsg(
+            lang === 'np'
+              ? 'नयाँ खाता सिर्जना भयो! पुष्टीकरण लिङ्क तपाईंको इमेलमा पठाइएको छ।'
+              : `Account created successfully! A verification email has been sent to ${cleanEmail}. Please check your inbox to verify your account.`
+          );
+          setTimeout(() => onClose(), 2200);
+        }
       }
     } catch (err: any) {
       console.error('Email Auth Error:', err);
@@ -550,7 +668,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="flex flex-col items-center gap-2.5 text-center">
           <BrandMark className="w-10 h-10" />
           <h1 id="auth-title" className="font-display text-[28px] font-semibold tracking-[-0.02em] text-ink leading-tight">
-            {currentUser
+            {codeStep?.mode === 'verify'
+              ? tr('Verify your email', 'इमेल प्रमाणित गर्नुहोस्')
+              : currentUser
               ? tr('Your account', 'तपाईंको खाता')
               : emailMode === 'signup' && authMethod === 'email'
                 ? tr('Create your account', 'खाता खोल्नुहोस्')
@@ -578,7 +698,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
         )}
 
-        {currentUser ? (
+        {currentUser && !(codeStep && codeStep.mode === 'verify') ? (
           <div className="flex flex-col gap-3.5">
             <div className="p-4 bg-sky-50 rounded-2xl flex items-center gap-3">
               <div className="w-11 h-11 rounded-full bg-ink text-white font-semibold flex items-center justify-center shrink-0">
@@ -726,7 +846,58 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               ))}
 
             {authMethod === 'email' &&
-              (emailMode === 'reset' && resetSent ? (
+              (codeStep ? (
+                <EmailCodeStep
+                  key={`${codeStep.mode}-${codeStep.email}`}
+                  mode={codeStep.mode}
+                  email={codeStep.email}
+                  lang={lang}
+                  initialCooldown={codeStep.cooldown}
+                  devCode={codeStep.devCode}
+                  onVerified={codeStep.mode === 'login' ? handleCodeLoginVerified : handleCodeVerifyDone}
+                  onBack={() => {
+                    if (codeStep.mode === 'verify') {
+                      onClose();
+                    }
+                    setCodeStep(null);
+                  }}
+                  backLabel={codeStep.mode === 'verify' ? tr('Skip for now', 'अहिलेलाई छोड्नुहोस्') : tr('Back to password sign in', 'पासवर्ड लगइनमा फर्कनुहोस्')}
+                  altAction={
+                    codeStep.mode === 'verify' && auth.currentUser
+                      ? {
+                          label: tr('Send a verification link instead', 'बरु पुष्टीकरण लिङ्क पठाउनुहोस्'),
+                          onClick: async () => {
+                            try {
+                              await sendEmailVerification(auth.currentUser!);
+                              setCodeStep(null);
+                              setSuccessMsg(tr(`Verification email sent to ${codeStep.email}.`, `इमेल पुष्टीकरण लिङ्क ${codeStep.email} मा पठाइयो।`));
+                              setTimeout(() => onClose(), 2200);
+                            } catch (err: any) {
+                              setErrorMsg(err?.message || 'Failed to send verification email.');
+                            }
+                          }
+                        }
+                      : undefined
+                  }
+                  classes={{ field, input, primary, linkBtn }}
+                />
+              ) : emailMode === 'login' && linkSent ? (
+                <div className="flex flex-col gap-3.5">
+                  <div className="p-4 bg-[#ecfdf5] rounded-2xl text-[13px] text-ink-soft leading-relaxed">
+                    <div className="font-semibold text-[#047857] mb-1">{tr('Check your inbox', 'इनबक्स जाँच्नुहोस्')}</div>
+                    {tr(
+                      `We sent a sign-in link to ${linkTarget}. Open it on this device. Check Spam too.`,
+                      `हामीले ${linkTarget} मा लगइन लिङ्क पठायौं। यही उपकरणमा खोल्नुहोस्। स्प्याम पनि जाँच्नुहोस्।`
+                    )}
+                  </div>
+                  <button type="button" onClick={() => handleSendLink(linkTarget)} disabled={loading || linkCooldown > 0} className={secondary}>
+                    {linkCooldown > 0 ? tr(`Resend link (${linkCooldown}s)`, `पुनः पठाउनुहोस् (${linkCooldown}s)`) : tr('Resend link', 'पुनः पठाउनुहोस्')}
+                  </button>
+                  <button type="button" onClick={() => { setLinkSent(false); setErrorMsg(null); }} className={primary}>
+                    {tr('Back to sign in', 'लगइनमा फर्कनुहोस्')}
+                  </button>
+                </div>
+              ) : emailMode === 'reset' && resetSent ? (
                 <div className="flex flex-col gap-3.5">
                   <div className="p-4 bg-[#ecfdf5] rounded-2xl text-[13px] text-ink-soft leading-relaxed">
                     <div className="font-semibold text-[#047857] mb-1">{tr('Check your inbox', 'इनबक्स जाँच्नुहोस्')}</div>
@@ -830,6 +1001,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       tr('Send reset link', 'रिसेट लिङ्क पठाउनुहोस्')
                     )}
                   </button>
+                  {emailMode === 'login' && (
+                    <div className="flex flex-col items-center gap-1.5">
+                      <button type="button" onClick={handleStartCodeLogin} disabled={loading} className={linkBtn}>
+                        {tr('Email me a 6-digit code', 'मलाई ६ अङ्कको कोड इमेल गर्नुहोस्')}
+                      </button>
+                      <button type="button" onClick={() => handleSendLink()} disabled={loading} className={linkBtn}>
+                        {tr('Email me a sign-in link', 'मलाई लगइन लिङ्क इमेल गर्नुहोस्')}
+                      </button>
+                    </div>
+                  )}
                   <p className="text-center text-[13px] text-ink-soft">
                     {emailMode === 'login' ? (
                       <>
@@ -864,6 +1045,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </form>
               ))}
 
+            {!codeStep && (<>
             <div className="flex items-center gap-3 text-xs text-[#98a2b3]">
               <span className="flex-1 h-px bg-[#eef2f6]" />
               {tr('or', 'वा')}
@@ -879,6 +1061,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </svg>
               {tr('Continue with Google', 'गुगलबाट अगाडि बढ्नुहोस्')}
             </button>
+            </>)}
 
             <p className="text-[11.5px] text-[#667085] text-center leading-normal">
               {tr(

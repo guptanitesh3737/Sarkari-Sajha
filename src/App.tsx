@@ -22,6 +22,7 @@ import { UnauthorizedAccess } from './components/UnauthorizedAccess';
 import { ProfileModal } from './components/ProfileModal';
 import { AuthModal } from './components/AuthModal';
 import { PAYMENTS_ENABLED } from './config/features';
+import { completeEmailLinkSignIn } from './lib/emailLink';
 import { UnverifiedEmailGuard } from './components/UnverifiedEmailGuard';
 import { Dashboard } from './components/Dashboard';
 import { OfflineStatusBar } from './components/OfflineStatusBar';
@@ -75,6 +76,10 @@ export default function App() {
   // The site is light-only by design. `theme`/`setTheme` stay so existing props keep compiling.
   const theme: Theme = 'light';
   const setTheme = (_newTheme: Theme) => {};
+
+  useEffect(() => {
+    completeEmailLinkSignIn();
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.remove('dark');

@@ -19,7 +19,8 @@
   ],
   "vars": {
     "FIREBASE_PROJECT_ID": "sarkari-sanjha",
-    "AI_DAILY_LIMIT": "50"
+    "AI_DAILY_LIMIT": "50",
+    "OTP_FROM_NAME": "SarkariSajha"
   },
   // Daily maintenance (01:00 UTC) -> worker/src/cron.ts
   "triggers": { "crons": ["0 1 * * *"] }
@@ -27,6 +28,8 @@
   //   FIREBASE_SERVICE_ACCOUNT  (full service-account JSON)
   //   GEMINI_API_KEY            (optional)
   //   TURNSTILE_SECRET          (optional)
+  //   BREVO_API_KEY, OTP_FROM_EMAIL  (email one-time codes; sender verified in Brevo)
+  //   OTP_PEPPER                (optional, extra secret for stored code hashes)
   // Local dev: put them in .dev.vars (gitignored), plus optionally
   //   FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
   //   FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099

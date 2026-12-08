@@ -125,6 +125,15 @@ Main har hissa review karunga, aur `npm run lint` + emulator tests chala kar hi 
 - **Analytics:** real counters only (`analytics_daily`, `vacancy_stats`, `search_terms`); fake/placeholder numbers removed from admin UI.
 - **UI:** admin panel is a light minimal layout (grouped sidebar, `src/admin-theme.css` remaps the old dark tokens inside `.admin-shell`); profile modal simplified.
 
+### Email OTP and email-link sign-in (added 2026-12-08)
+- **Why not SMS:** Firebase phone auth needs the Blaze (paid) plan, so the phone tab stays hidden (`PHONE_AUTH_ENABLED=false`).
+- **6-digit email code** (`worker/src/routes/auth-otp.ts`):
+  - `POST /api/auth/email-otp/send` and `/verify`, with purpose `login` (passwordless; returns a Firebase custom token, creates the account if new) or `verify` (signed-in user; sets Firebase `emailVerified`).
+  - Codes: 10 min expiry, 60 s resend gap, 5 sends/hour per email, 5 attempts, single use. Stored only as salted SHA-256 in `email_otps` (rules deny clients).
+  - If an unverified password account already exists for the email, OTP login drops that password (pre-hijack protection).
+  - Email is sent with Brevo (free plan). Needs secrets `BREVO_API_KEY` and `OTP_FROM_EMAIL` (a sender verified in Brevo). Without them the API answers 503 `otp_not_configured` and the UI falls back to links.
+- **Email link (Firebase built-in, free):** enabled on the project (`scripts/enable-email-link.ts`); the client uses `sendSignInLinkToEmail` and completes the link on app start.
+
 ### Open items
 - Two-factor auth: off (needs Identity Platform upgrade).
 - `GET /api/quizzes/:id` still returns `correctOption` (client scores locally); move scoring display to server response before exams matter.

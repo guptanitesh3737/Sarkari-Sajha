@@ -38,3 +38,20 @@ export async function revokeRefreshTokens(env: Env, uid: string): Promise<void> 
 export async function setDisabled(env: Env, uid: string, disabled: boolean): Promise<void> {
   await itk(env, 'accounts:update', { localId: uid, disableUser: disabled });
 }
+
+/**
+ * Mark the email as verified (and optionally invalidate an unproven password).
+ * The password is replaced with a random one rather than unlinking the provider: unlinking the
+ * only provider also clears the account's email and emailVerified (seen on the Auth emulator),
+ * which would orphan the account.
+ */
+export async function markEmailVerified(env: Env, uid: string, dropPassword = false): Promise<void> {
+  const randomPassword = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  await itk(env, 'accounts:update', { localId: uid, emailVerified: true, ...(dropPassword ? { password: randomPassword } : {}) });
+}
+
+/** Create a passwordless account with a verified email. */
+export async function createVerifiedUser(env: Env, email: string): Promise<string> {
+  const r = await itk(env, 'accounts', { email, emailVerified: true });
+  return String(r.localId);
+}

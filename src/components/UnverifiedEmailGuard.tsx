@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { User as FirebaseUser, sendEmailVerification } from 'firebase/auth';
-import { ShieldAlert, Mail, RefreshCw, LogOut, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { ShieldAlert, Mail, RefreshCw, KeyRound, LogOut, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Language } from '../types';
+import { EmailCodeStep, sendEmailOtp } from './EmailCodeStep';
 
 interface UnverifiedEmailGuardProps {
   firebaseUser: FirebaseUser;
@@ -18,6 +19,27 @@ export const UnverifiedEmailGuard: React.FC<UnverifiedEmailGuardProps> = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const [codeStep, setCodeStep] = useState<{ cooldown: number; devCode?: string } | null>(null);
+
+  const handleStartCode = async () => {
+    try {
+      setLoading(true);
+      setMsg(null);
+      const r = await sendEmailOtp('verify');
+      if (r.alreadyVerified) {
+        await firebaseUser.reload();
+        await firebaseUser.getIdToken(true);
+        await onReloadUser();
+        return;
+      }
+      setCodeStep({ cooldown: r.resendIn, devCode: r.devCode });
+    } catch (err: any) {
+      setMsg({ type: 'error', text: err?.message || 'Could not send the code. Please try again.' });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleResendEmail = async () => {
     try {
@@ -112,7 +134,41 @@ export const UnverifiedEmailGuard: React.FC<UnverifiedEmailGuardProps> = ({
         </div>
       </div>
 
+      {codeStep && (
+        <div className="max-w-sm">
+          <EmailCodeStep
+            mode="verify"
+            email={firebaseUser.email || ''}
+            lang={lang}
+            initialCooldown={codeStep.cooldown}
+            devCode={codeStep.devCode}
+            onVerified={async () => {
+              await onReloadUser();
+              setCodeStep(null);
+            }}
+            onBack={() => setCodeStep(null)}
+            backLabel={lang === 'np' ? 'पछाडि' : 'Back'}
+            classes={{
+              field: 'flex items-center h-[52px] rounded-2xl border-[1.5px] border-[#e4e7ec] px-3.5 gap-2.5 bg-white focus-within:border-ink transition',
+              input: 'flex-1 min-w-0 bg-transparent text-[15px] text-ink placeholder:text-[#98a2b3] focus:outline-none',
+              primary: 'w-full h-[52px] rounded-full bg-ink text-white text-[15px] font-medium hover:bg-black disabled:opacity-50 transition flex items-center justify-center gap-2',
+              linkBtn: 'text-[13px] text-ink underline underline-offset-2 hover:text-black'
+            }}
+          />
+        </div>
+      )}
+
       <div className="pt-2 flex flex-col sm:flex-row gap-3">
+        {!codeStep && (
+          <button
+            onClick={handleStartCode}
+            disabled={loading}
+            className="flex-1 py-3 px-4 font-bold text-xs rounded-full shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 bg-sky-600 hover:bg-sky-700 text-white"
+          >
+            <KeyRound className="w-4 h-4" />
+            <span>{lang === 'np' ? 'कोडबाट पुष्टि गर्नुहोस्' : 'Verify with a code instead'}</span>
+          </button>
+        )}
         <button
           onClick={handleResendEmail}
           disabled={loading}

@@ -9,6 +9,14 @@ export interface Env {
   FIREBASE_SERVICE_ACCOUNT?: string;
   GEMINI_API_KEY?: string;
   TURNSTILE_SECRET?: string;
+  /** Email one-time codes (Brevo). Sender must be verified in Brevo. */
+  BREVO_API_KEY?: string;
+  OTP_FROM_EMAIL?: string;
+  OTP_FROM_NAME?: string;
+  /** Extra secret mixed into stored code hashes. */
+  OTP_PEPPER?: string;
+  /** Local emulator only: return the code in the API response instead of emailing it. */
+  OTP_DEV_ECHO?: string;
   /** Local dev only, e.g. "127.0.0.1:8080". */
   FIRESTORE_EMULATOR_HOST?: string;
   FIREBASE_AUTH_EMULATOR_HOST?: string;
