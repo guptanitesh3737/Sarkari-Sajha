@@ -11,7 +11,6 @@ import {
   Tag
 } from 'lucide-react';
 import { AdminTeamMember, Language } from '../types';
-import { INITIAL_TEAM_MEMBERS } from '../data/seedData';
 
 export type TeamRole = 'super_admin' | 'content_creator' | 'verifier' | 'finance_manager';
 
@@ -22,7 +21,7 @@ interface AdminTeamManagementProps {
 }
 
 export function AdminTeamManagement({ lang, currentRole, userEmail }: AdminTeamManagementProps) {
-  const [team, setTeam] = useState<AdminTeamMember[]>(INITIAL_TEAM_MEMBERS);
+  const [team, setTeam] = useState<AdminTeamMember[]>([]);
   const [loading, setLoading] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [name, setName] = useState('');
@@ -54,7 +53,7 @@ export function AdminTeamManagement({ lang, currentRole, userEmail }: AdminTeamM
         if (Array.isArray(data)) setTeam(data);
       })
       .catch(err => {
-        console.warn('Notice: Using cached initial admin team directory.', err.message);
+        console.warn('Could not load the admin team.', err.message);
       })
       .finally(() => setLoading(false));
   };

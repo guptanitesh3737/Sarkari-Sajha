@@ -669,7 +669,16 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 )}
               </div>
 
-              {filteredSets.length === 0 && (
+              {quizSets.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 py-10 px-6 text-center flex flex-col items-center gap-1.5">
+                  <p className="font-semibold text-ink dark:text-white">{tr('Practice papers coming soon', 'अभ्यास परीक्षा छिट्टै आउँदैछ')}</p>
+                  <p className="max-w-md text-sm text-slate-500">
+                    {tr('We are preparing full PSC-format papers. Check back soon.', 'लोक सेवा ढाँचाका पूर्ण परीक्षा तयार गर्दैछौं। छिट्टै फेरि हेर्नुहोस्।')}
+                  </p>
+                </div>
+              )}
+
+              {quizSets.length > 0 && filteredSets.length === 0 && (
                 <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 py-10 text-center text-sm text-slate-500">
                   {tr('No mock papers match these filters.', 'यी फिल्टरसँग मिल्ने नमुना परीक्षा छैन।')}{' '}
                   <button

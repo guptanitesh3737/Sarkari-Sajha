@@ -19,7 +19,6 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { SyllabusPost, SyllabusPaper, SyllabusChapter, Language, UserSubscription } from '../types';
-import { INITIAL_SYLLABUS_POSTS } from '../data/seedData';
 import { useSpeechToText } from '../hooks/useSpeechToText';
 import { setPageSEO, setSyllabusSchema, setBreadcrumbSchema } from '../utils/seo';
 import { num, L, H1 } from '../utils/ui';
@@ -39,12 +38,10 @@ export function SyllabusBrowser({
   onOpenUpgrade,
   subscription
 }: SyllabusBrowserProps) {
-  const [posts, setPosts] = useState<SyllabusPost[]>(INITIAL_SYLLABUS_POSTS);
-  const [selectedPostId, setSelectedPostId] = useState<string>(
-    INITIAL_SYLLABUS_POSTS[0]?.id || 'post_sakha_adhikrit'
-  );
+  const [posts, setPosts] = useState<SyllabusPost[]>([]);
+  const [selectedPostId, setSelectedPostId] = useState<string>('');
   const [selectedPaperIndex, setSelectedPaperIndex] = useState<number>(0);
-  const [expandedChapterId, setExpandedChapterId] = useState<string | null>('chap_so_1_1');
+  const [expandedChapterId, setExpandedChapterId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null);
@@ -234,6 +231,13 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
               </span>
             </div>
           ))}
+        </div>
+      ) : posts.length === 0 ? (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-6 py-10 text-center flex flex-col items-center gap-2">
+          <p className="font-semibold text-ink dark:text-white">{tr('Syllabus coming soon', 'पाठ्यक्रम छिट्टै आउँदैछ')}</p>
+          <p className="max-w-md text-sm text-ink-soft">
+            {tr('We are adding official PSC syllabi, checked against the commission’s published papers. Meanwhile, each vacancy links to its official notice.', 'लोक सेवा आयोगले प्रकाशित गरेका आधिकारिक पाठ्यक्रम थप्दैछौं। त्यतिन्जेल हरेक विज्ञापनमा आधिकारिक सूचनाको लिङ्क छ।')}
+          </p>
         </div>
       ) : (
         <div className="flex flex-col gap-3">

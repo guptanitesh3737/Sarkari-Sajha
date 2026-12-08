@@ -35,8 +35,11 @@ async function listAll(env: Env, collection: string, max = 1000): Promise<Doc[]>
 }
 
 const newestFirst = (a: Doc, b: Doc) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+/** Old demo sets from the seed data: never shown on the site (real sets are added from the admin panel). */
+const DEMO_SET_IDS = new Set(['quiz_set_001', 'quiz_set_002', 'quiz_set_003', 'quiz_set_004']);
+const isDemoSet = (s: Doc) => DEMO_SET_IDS.has(String(s.id)) || s.isDemo === true || s.status === 'archived';
 const loadSets = (env: Env): Promise<Doc[]> =>
-  cached(env, 'quiz:sets', TTL, async () => (await listAll(env, 'quiz_sets', 300)).sort(newestFirst));
+  cached(env, 'quiz:sets:v2', TTL, async () => (await listAll(env, 'quiz_sets', 300)).filter((s) => !isDemoSet(s)).sort(newestFirst));
 /** Light index of the question bank (used for per-set / per-category counts). */
 const questionIndex = (env: Env) =>
   cached(env, 'quiz:qindex', TTL, async () =>
@@ -232,7 +235,7 @@ export function registerQuiz(api: App, _root: App) {
         if (set) {
           const n = await countDocs(c.env, { collection: 'quiz_questions', where: [['quizSetId', '==', targetQuizSetId]] });
           await updateDoc(c.env, `quiz_sets/${targetQuizSetId}`, { totalQuestions: n });
-          await invalidate(c.env, 'quiz:sets');
+          await invalidate(c.env, 'quiz:sets:v2');
         }
       }
     }
@@ -462,7 +465,7 @@ export function registerQuiz(api: App, _root: App) {
 
   api.get('/quizzes/:id', async (c) => {
     const quizSet = await getDoc(c.env, `quiz_sets/${c.req.param('id')}`);
-    if (!quizSet) return c.json({ error: 'Quiz set not found' }, 404);
+    if (!quizSet || isDemoSet(quizSet)) return c.json({ error: 'Quiz set not found' }, 404);
     return c.json({ quizSet, questions: await questionsOfSet(c.env, quizSet.id) });
   });
 
@@ -514,7 +517,7 @@ export function registerQuiz(api: App, _root: App) {
       });
     }
     await batchWrite(c.env, writes);
-    await invalidate(c.env, 'quiz:sets');
+    await invalidate(c.env, 'quiz:sets:v2');
     await bustQuestions(c.env);
     return c.json({ success: true, quizSet: newSet }, 201);
   });

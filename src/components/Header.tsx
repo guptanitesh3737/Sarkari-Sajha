@@ -235,10 +235,11 @@ export const Header: React.FC<HeaderProps> = ({
           {firebaseUser ? (
             <button
               onClick={onOpenProfile}
-              className="ml-1 w-10 h-10 rounded-full bg-ink dark:bg-white text-white dark:text-ink font-display font-semibold inline-flex items-center justify-center shadow-pill"
+              className="ml-1 w-10 h-10 rounded-full overflow-hidden bg-ink dark:bg-white text-white dark:text-ink font-display font-semibold inline-flex items-center justify-center shadow-pill"
               title={firebaseUser.email || firebaseUser.phoneNumber || 'Profile'}
+              aria-label={lang === 'np' ? 'प्रोफाइल' : 'Profile'}
             >
-              {initial}
+              {userProfile.photoUrl ? <img src={userProfile.photoUrl} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : initial}
             </button>
           ) : (
             <>

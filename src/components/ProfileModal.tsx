@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { X, Check, ChevronRight } from 'lucide-react';
 import { UserProfile, QualificationLevel, Province, VacancyCategory, Language } from '../types';
 import { NEPAL_DISTRICTS, NEPAL_PROVINCES } from '../data/nepalLocations';
+import { compressAvatar } from '../lib/compressAvatar';
 
 interface ProfileModalProps {
   userProfile: UserProfile;
@@ -85,6 +86,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const [saved, setSaved] = useState<UserProfile>(userProfile);
   const [editing, setEditing] = useState<FieldKey | null>(null);
   const [sheetError, setSheetError] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState<null | 'compressing' | 'uploading' | 'removing'>(null);
+  const [photoNote, setPhotoNote] = useState<string | null>(null);
 
   const buildUpdated = (overrides: Partial<UserProfile> = {}): UserProfile => ({
     ...saved,
@@ -168,6 +171,56 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setEditing(null);
   };
 
+  /** Compresses the picked photo to a small WebP in the browser, then uploads it. */
+  const handlePhotoPick = async (file: File | undefined) => {
+    if (!file) return;
+    setSheetError(null);
+    setPhotoNote(null);
+    try {
+      setPhotoBusy('compressing');
+      const webp = await compressAvatar(file);
+      setPhotoBusy('uploading');
+      const res = await fetch('/api/profile/photo', { method: 'POST', headers: { 'Content-Type': 'image/webp' }, body: webp });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.photoUrl) {
+        const msg =
+          res.status === 401
+            ? np ? 'फोटो राख्न पहिले साइन इन गर्नुहोस्।' : 'Sign in to add a photo.'
+            : data.error || (np ? 'फोटो अपलोड भएन। फेरि प्रयास गर्नुहोस्।' : 'Could not upload the photo. Please try again.');
+        throw new Error(msg);
+      }
+      setPhotoUrl(data.photoUrl);
+      commit({ photoUrl: data.photoUrl });
+      const kb = Math.max(1, Math.round(webp.size / 1024));
+      setPhotoNote(np ? `सेभ भयो (${kb} KB)` : `Saved (${kb} KB)`);
+    } catch (err) {
+      const m = (err as Error).message;
+      setSheetError(
+        m === 'not-image' || m === 'bad-image'
+          ? np ? 'यो फोटो खोल्न सकिएन। अर्को फोटो छान्नुहोस्।' : 'That file could not be read as a photo. Try another one.'
+          : m
+      );
+    } finally {
+      setPhotoBusy(null);
+    }
+  };
+
+  const handlePhotoRemove = async () => {
+    setSheetError(null);
+    setPhotoNote(null);
+    setPhotoBusy('removing');
+    try {
+      const res = await fetch('/api/profile/photo', { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+      setPhotoUrl('');
+      commit({ photoUrl: undefined });
+    } catch {
+      setSheetError(np ? 'फोटो हटाउन सकिएन।' : 'Could not remove the photo.');
+    } finally {
+      setPhotoBusy(null);
+    }
+  };
+
   const handleCategoryToggle = (cat: VacancyCategory) => {
     let next = preferredCategories;
     if (preferredCategories.includes(cat)) {
@@ -223,7 +276,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     email: { title: np ? 'इमेल' : 'Email', why: np ? 'म्याद र सूचनाका लागि।' : 'For deadline reminders and notices.' },
     phone: { title: np ? 'फोन नम्बर' : 'Phone number', why: np ? 'तपाईं र हाम्रो टोलीले मात्र देख्छ।' : 'Only you and our team can see it.' },
     dob: { title: np ? 'जन्म मिति' : 'Date of birth', why: np ? 'उमेर हद जाँच गर्न प्रयोग हुन्छ।' : 'Used to check age limits on vacancies.' },
-    photo: { title: np ? 'प्रोफाइल फोटो' : 'Profile photo', why: np ? 'फोटोको लिङ्क राख्नुहोस्।' : 'Paste a link to your photo.' },
+    photo: { title: np ? 'प्रोफाइल फोटो' : 'Profile photo', why: np ? 'फोटो छान्नुहोस्। हामी यसलाई सानो बनाएर सेभ गर्छौं।' : 'Pick a photo. We shrink it to a small file before saving.' },
     province: { title: np ? 'प्रदेश' : 'Province', why: np ? 'प्रदेश लोक सेवाले स्थायी बासिन्दालाई प्राथमिकता दिन्छ।' : 'Pradesh Lok Sewa vacancies favour permanent residents.' },
     district: { title: np ? 'जिल्ला' : 'District', why: np ? 'नजिकका भर्ना देखाउन।' : 'We use this to show vacancies posted near you.' },
     municipality: { title: np ? 'नगरपालिका र वडा' : 'Municipality and ward', why: np ? 'स्थानीय तहका भर्नाका लागि।' : 'For local-level vacancies.' },
@@ -274,7 +327,39 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           </>
         );
       case 'photo':
-        return f('pf-photo', meta.photo.title, <input id="pf-photo" autoFocus type="url" className="ss-input" value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} placeholder="https://…" />);
+        return (
+          <div className="flex items-center gap-4">
+            <span className="ss-avatar flex-none">
+              {photoUrl ? <img src={photoUrl} alt="" referrerPolicy="no-referrer" /> : initials}
+            </span>
+            <div className="flex flex-col items-start gap-2 min-w-0">
+              <label className={`ss-btn ${photoBusy ? 'opacity-60 pointer-events-none' : ''}`} style={{ cursor: 'pointer' }}>
+                {photoBusy === 'compressing'
+                  ? np ? 'सानो बनाउँदै…' : 'Compressing…'
+                  : photoBusy === 'uploading'
+                    ? np ? 'अपलोड हुँदै…' : 'Uploading…'
+                    : photoUrl ? np ? 'अर्को फोटो छान्नुहोस्' : 'Choose another photo' : np ? 'फोटो छान्नुहोस्' : 'Choose a photo'}
+                <input
+                  id="pf-photo"
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  disabled={!!photoBusy}
+                  onChange={(e) => {
+                    void handlePhotoPick(e.target.files?.[0]);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {photoUrl && (
+                <button type="button" className="text-sm text-ink-soft underline disabled:opacity-60" disabled={!!photoBusy} onClick={() => void handlePhotoRemove()}>
+                  {photoBusy === 'removing' ? (np ? 'हटाउँदै…' : 'Removing…') : np ? 'फोटो हटाउनुहोस्' : 'Remove photo'}
+                </button>
+              )}
+              {photoNote && <span className="text-xs text-ink-soft" role="status">{photoNote}</span>}
+            </div>
+          </div>
+        );
       case 'province':
         return f('pf-prov', meta.province.title, (
           <select
@@ -482,7 +567,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               {sheetError && <div className="ss-error">{sheetError}</div>}
               <div className="ss-btns">
                 <button type="button" className="ss-btn quiet" onClick={closeSheet}>{np ? 'रद्द' : 'Cancel'}</button>
-                <button type="submit" className="ss-btn">{np ? 'सेभ' : 'Save'}</button>
+                {editing === 'photo' ? (
+                  <button type="button" className="ss-btn" disabled={!!photoBusy} onClick={() => { setPhotoNote(null); setEditing(null); }}>{np ? 'भयो' : 'Done'}</button>
+                ) : (
+                  <button type="submit" className="ss-btn">{np ? 'सेभ' : 'Save'}</button>
+                )}
               </div>
             </form>
           </div>

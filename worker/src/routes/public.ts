@@ -260,7 +260,11 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
   });
 
   // ------------------------------------------------------------ Syllabus
-  const loadSyllabus = (env: AppEnv['Bindings']) => cached(env, 'syllabus:all', 60, () => listAll(env, 'syllabus_posts'));
+  /** Old demo syllabus pages from the seed data (no official source): never shown. */
+  const DEMO_SYLLABUS_IDS = new Set(['post_kharidar', 'post_nasu', 'post_nrb_bank', 'post_sakha_adhikrit']);
+  const loadSyllabus = (env: AppEnv['Bindings']) =>
+    cached(env, 'syllabus:all:v2', 60, async () =>
+      (await listAll(env, 'syllabus_posts')).filter((p: any) => !DEMO_SYLLABUS_IDS.has(String(p.id)) && p.isDemo !== true && p.status !== 'archived'));
 
   api.get('/syllabus', async (c) => {
     const { search, level } = c.req.query();

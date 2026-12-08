@@ -4,6 +4,8 @@ import type { Hono } from 'hono';
 export interface Env {
   CACHE?: KVNamespace;
   ASSETS?: Fetcher;
+  /** R2 bucket for profile photos (avatars/{uid}.webp). */
+  AVATARS?: R2Bucket;
   FIREBASE_PROJECT_ID: string;
   AI_DAILY_LIMIT?: string;
   FIREBASE_SERVICE_ACCOUNT?: string;
