@@ -28,7 +28,12 @@ async function body(c: Context<AppEnv>): Promise<Json> {
   const j = await c.req.json().catch(() => null);
   return isObj(j) ? j : {};
 }
-const guestProfile = (): Json => JSON.parse(JSON.stringify(INITIAL_USER_PROFILE));
+// Empty defaults (keeps the shape and notification prefs of the demo profile, none of its personal data).
+const guestProfile = (): Json => ({
+  ...JSON.parse(JSON.stringify(INITIAL_USER_PROFILE)),
+  name: '', email: '', phone: '', qualificationLevel: '', fieldOfStudy: '', province: '',
+  age: 0, preferredCategories: [], resumeText: undefined,
+});
 /** Guest default, overlaid with the signed-in user's stored profile (identity from the token). */
 const composeProfile = (data: Json | null, uid: string, email: string): Json =>
   ({ ...guestProfile(), name: '', resumeText: undefined, ...(data || {}), id: uid, email });

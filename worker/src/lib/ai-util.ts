@@ -27,8 +27,12 @@ export async function readBody(c: Context<AppEnv>): Promise<{ body: any; res?: u
 
 /** Candidate profile for the token user, merged over guest defaults exactly like server.ts. */
 export function profileFor(user: AuthUser): any {
-  const base = JSON.parse(JSON.stringify(INITIAL_USER_PROFILE));
-  return { ...base, name: '', resumeText: undefined, ...(user.profile || {}), id: user.uid, email: user.email };
+  const base = {
+    ...JSON.parse(JSON.stringify(INITIAL_USER_PROFILE)),
+    name: '', email: '', phone: '', qualificationLevel: '', fieldOfStudy: '', province: '',
+    age: 0, preferredCategories: [], resumeText: undefined,
+  };
+  return { ...base, ...(user.profile || {}), id: user.uid, email: user.email };
 }
 
 /**
