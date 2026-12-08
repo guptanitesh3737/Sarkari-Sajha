@@ -25,8 +25,7 @@ import {
   ArrowRight,
   ShieldCheck,
   TrendingUp,
-  BrainCircuit,
-  Filter
+  BrainCircuit
 } from 'lucide-react';
 import { QuizSet, QuizQuestion, QuizAttempt, Language, UserProfile, QuizCategoryItem, ExamProfile } from '../types';
 import { t } from '../utils/translations';
@@ -82,6 +81,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const [examProfiles, setExamProfiles] = useState<ExamProfile[]>([]);
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [selectedExamFilter, setSelectedExamFilter] = useState<string>('all');
+  const [showQuizSettings, setShowQuizSettings] = useState(false);
 
   // Candidate Bilingual Toggle
   const [questionLangMode, setQuestionLangMode] = useState<'both' | 'np' | 'en'>('both');
@@ -448,6 +448,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
   const tr = L(lang);
 
+  // Category chips: only categories that actually have mock papers.
+  const setCategoryChips = Array.from(new Set(quizSets.map((qs) => qs.category).filter((c): c is string => !!c)));
+
   return (
     <div className="flex flex-col gap-6 pb-6">
       {/* Header (browse view only) */}
@@ -590,88 +593,118 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           ) : (
             /* STANDARD MODEL SETS BROWSER */
             <div className="space-y-5">
-              {/* Category & Exam Filter Bar */}
-              <div className="bg-white rounded-2xl p-4 space-y-3 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2 text-slate-700 font-bold">
-                    <Filter className="w-4 h-4 text-ink" />
-                    <span>Filter Practice Sets:</span>
+              {/* Category chips + compact settings toggle */}
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1 py-0.5" role="tablist" aria-label={tr('Categories', 'वर्गहरू')}>
+                    {[{ value: 'all', label: tr('All', 'सबै') }, ...setCategoryChips.map((c) => ({ value: c, label: c }))].map((chip) => {
+                      const active = selectedCategoryFilter === chip.value;
+                      return (
+                        <button
+                          key={chip.value}
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setSelectedCategoryFilter(chip.value)}
+                          className={`h-8 px-3 rounded-full text-[13px] whitespace-nowrap border transition ${
+                            active
+                              ? 'bg-sky-600 border-sky-600 text-white'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-300'
+                          }`}
+                        >
+                          {chip.label}
+                        </button>
+                      );
+                    })}
                   </div>
+                  <button
+                    onClick={() => setShowQuizSettings((v) => !v)}
+                    aria-expanded={showQuizSettings}
+                    aria-controls="quiz-settings-panel"
+                    className={`shrink-0 h-8 px-3 rounded-full text-[13px] inline-flex items-center gap-1.5 border transition ${
+                      showQuizSettings || selectedExamFilter !== 'all' || randomizeQuestions || randomizeOptions
+                        ? 'border-sky-300 text-sky-700 bg-sky-50 dark:bg-sky-950/40 dark:border-sky-800 dark:text-sky-300'
+                        : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900'
+                    }`}
+                  >
+                    <Sliders className="w-3.5 h-3.5" />
+                    {tr('Settings', 'सेटिङ')}
+                  </button>
+                </div>
 
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {/* Category Filter */}
-                    <select
-                      value={selectedCategoryFilter}
-                      onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-full px-3 py-2 text-xs text-slate-800 font-medium focus:outline-none focus:ring-1 focus:ring-sky-300"
-                    >
-                      <option value="all">All Categories ({categories.length || '19+'})</option>
-                      {categories.map(c => (
-                        <option key={c.id} value={c.name}>{c.name} ({c.nameNp})</option>
-                      ))}
-                    </select>
-
-                    {/* Exam Profile Filter */}
-                    <select
-                      value={selectedExamFilter}
-                      onChange={(e) => setSelectedExamFilter(e.target.value)}
-                      className="bg-slate-50 border border-slate-200 rounded-full px-3 py-2 text-xs text-slate-800 font-medium focus:outline-none focus:ring-1 focus:ring-sky-300"
-                    >
-                      <option value="all">All Exam Profiles</option>
-                      {examProfiles.map(e => (
-                        <option key={e.id} value={e.name}>{e.name}</option>
-                      ))}
-                    </select>
-
-                    {(selectedCategoryFilter !== 'all' || selectedExamFilter !== 'all') && (
-                      <button
-                        onClick={() => {
-                          setSelectedCategoryFilter('all');
-                          setSelectedExamFilter('all');
-                        }}
-                        className="text-ink hover:text-ink font-bold text-xs underline"
+                {showQuizSettings && (
+                  <div id="quiz-settings-panel" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 flex flex-col gap-3 text-[13px] text-slate-700 dark:text-slate-300">
+                    <label className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                      <span className="text-slate-500 dark:text-slate-400 sm:w-28 shrink-0">{tr('Exam', 'परीक्षा')}</span>
+                      <select
+                        value={selectedExamFilter}
+                        onChange={(e) => setSelectedExamFilter(e.target.value)}
+                        className="w-full sm:w-auto min-w-0 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-[13px] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-300"
                       >
-                        Reset
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Exam Settings Toggles */}
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
-                  <div className="flex items-center gap-4 flex-wrap">
-                    <span className="font-semibold text-slate-700">Quiz Engine Settings:</span>
-                    <label className="flex items-center gap-1.5 cursor-pointer font-medium hover:text-slate-900">
-                      <input
-                        type="checkbox"
-                        checked={randomizeQuestions}
-                        onChange={(e) => setRandomizeQuestions(e.target.checked)}
-                        className="rounded text-ink focus:ring-sky-300 w-3.5 h-3.5"
-                      />
-                      <span>Randomize Questions</span>
+                        <option value="all">{tr('All exams', 'सबै परीक्षा')}</option>
+                        {examProfiles.map((e) => (
+                          <option key={e.id} value={e.name}>{e.name}</option>
+                        ))}
+                      </select>
                     </label>
-
-                    <label className="flex items-center gap-1.5 cursor-pointer font-medium hover:text-slate-900">
-                      <input
-                        type="checkbox"
-                        checked={randomizeOptions}
-                        onChange={(e) => setRandomizeOptions(e.target.checked)}
-                        className="rounded text-ink focus:ring-sky-300 w-3.5 h-3.5"
-                      />
-                      <span>Randomize Options</span>
-                    </label>
+                    <div className="flex flex-wrap gap-x-5 gap-y-2">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={randomizeQuestions}
+                          onChange={(e) => setRandomizeQuestions(e.target.checked)}
+                          className="rounded text-sky-600 focus:ring-sky-300 w-4 h-4"
+                        />
+                        <span>{tr('Shuffle questions', 'प्रश्न मिलाउनुहोस्')}</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={randomizeOptions}
+                          onChange={(e) => setRandomizeOptions(e.target.checked)}
+                          className="rounded text-sky-600 focus:ring-sky-300 w-4 h-4"
+                        />
+                        <span>{tr('Shuffle options', 'विकल्प मिलाउनुहोस्')}</span>
+                      </label>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                      <span className="text-xs text-slate-500">{tr('20% negative marking, as in Lok Sewa', 'लोक सेवा जस्तै २०% नेगेटिभ मार्किङ')}</span>
+                      {(selectedCategoryFilter !== 'all' || selectedExamFilter !== 'all' || randomizeQuestions || randomizeOptions) && (
+                        <button
+                          onClick={() => {
+                            setSelectedCategoryFilter('all');
+                            setSelectedExamFilter('all');
+                            setRandomizeQuestions(false);
+                            setRandomizeOptions(false);
+                          }}
+                          className="text-xs font-medium text-sky-700 dark:text-sky-400 hover:underline shrink-0"
+                        >
+                          {tr('Reset', 'रिसेट')}
+                        </button>
+                      )}
+                    </div>
                   </div>
-
-                  <span className="text-[11px] text-slate-500 font-mono">
-                    Official 20% Negative Marking • Real Lok Sewa Standard
-                  </span>
-                </div>
+                )}
               </div>
 
+              {filteredSets.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 py-10 text-center text-sm text-slate-500">
+                  {tr('No mock papers match these filters.', 'यी फिल्टरसँग मिल्ने नमुना परीक्षा छैन।')}{' '}
+                  <button
+                    onClick={() => {
+                      setSelectedCategoryFilter('all');
+                      setSelectedExamFilter('all');
+                    }}
+                    className="font-medium text-sky-700 dark:text-sky-400 hover:underline"
+                  >
+                    {tr('Show all', 'सबै देखाउनुहोस्')}
+                  </button>
+                </div>
+              )}
+
               {/* Quiz Sets Grid */}
-              <div className="grid gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+              <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]">
                 {filteredSets.map((qs) => (
-                  <article key={qs.id} className="bg-white rounded-[24px] overflow-hidden shadow-soft flex flex-col transition hover:-translate-y-0.5">
+                  <article key={qs.id} className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col min-w-0 transition hover:border-sky-300 dark:hover:border-sky-700">
                     <div className="pt-4 px-[18px] pb-[30px] flex items-center justify-between gap-2" style={tintBand(qs.category || qs.id)}>
                       <span className="text-xs font-semibold text-ink bg-white/75 px-2.5 py-[5px] rounded-full truncate">{qs.category}</span>
                       <span className="text-xs font-semibold px-2.5 py-[5px] rounded-full bg-white/75 text-ink shrink-0">
@@ -693,7 +726,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                       </div>
                       <button
                         onClick={() => handleStartQuiz(qs)}
-                        className="mt-auto h-11 rounded-full bg-ink text-white text-sm font-medium shadow-pill hover:bg-black transition"
+                        className="mt-auto h-11 rounded-full bg-sky-600 text-white text-sm font-medium hover:bg-sky-700 transition"
                       >
                         {tr('Start mock', 'परीक्षा सुरु गर्नुहोस्')} →
                       </button>

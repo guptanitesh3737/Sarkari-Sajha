@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   BookmarkCheck,
   Calendar,
@@ -17,6 +17,7 @@ import { User as FirebaseUser } from 'firebase/auth';
 import { ApplicationTrack, Vacancy, ApplicationStatus, Language } from '../types';
 import { t } from '../utils/translations';
 import { num, L, daysLeft, H1 } from '../utils/ui';
+import { INITIAL_APPLICATIONS } from '../data/seedData';
 
 interface ApplicationTrackerProps {
   applications: ApplicationTrack[];
@@ -30,8 +31,10 @@ interface ApplicationTrackerProps {
   onOpenGoogleSheetsSync?: () => void;
 }
 
+const SEED_APPLICATION_IDS = new Set(INITIAL_APPLICATIONS.map((a) => a.id));
+
 export const ApplicationTracker: React.FC<ApplicationTrackerProps> = ({
-  applications,
+  applications: rawApplications,
   vacancies,
   lang,
   firebaseUser,
@@ -41,6 +44,11 @@ export const ApplicationTracker: React.FC<ApplicationTrackerProps> = ({
   onSelectVacancy,
   onOpenGoogleSheetsSync
 }) => {
+  // Guests get demo applications from App's seed data; never show those as real records.
+  const applications = useMemo(
+    () => (firebaseUser ? rawApplications.filter((a) => !SEED_APPLICATION_IDS.has(a.id)) : []),
+    [firebaseUser, rawApplications]
+  );
   const [activeFilter, setActiveFilter] = useState<string>('All');
 
   const pipelineStatuses: ApplicationStatus[] = [
@@ -178,7 +186,7 @@ export const ApplicationTracker: React.FC<ApplicationTrackerProps> = ({
       {!firebaseUser && (
         <div className="bg-white rounded-[24px] px-5 py-4 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-sm text-ink-soft">
-            {tr('You are browsing as a guest. Sign in to keep your tracker synced across devices.', 'तपाईं गेस्ट मोडमा हुनुहुन्छ। ट्र्याकर सबै उपकरणमा सिंक गर्न साइन इन गर्नुहोस्।')}
+            {tr('Sign in to save vacancies and track your applications across devices.', 'विज्ञापन सुरक्षित गर्न र आवेदन ट्र्याक गर्न साइन इन गर्नुहोस्।')}
           </p>
           {onOpenAuth && (
             <button onClick={onOpenAuth} className="h-10 px-4 rounded-full bg-ink text-white text-sm shrink-0 hover:bg-black transition">

@@ -1,113 +1,140 @@
-// SarkariSajha PWA Service Worker (v2.0.0)
-const CACHE_NAME = 'sarkarisajha-core-v2';
-const DATA_CACHE_NAME = 'sarkarisajha-data-v2';
+// SarkariSajha PWA Service Worker (v3.0.0)
+// Strategy:
+//  - HTML navigations: network-first (fresh index.html after every deploy),
+//    cached shell / offline page only when the network fails.
+//  - Hashed build assets (/assets/*): cache-first (file names change per build).
+//  - Other same-origin static files: stale-while-revalidate.
+//  - Cross-origin requests (Firebase, APIs, analytics): not intercepted,
+//    except Google Fonts (stale-while-revalidate).
+const CACHE_VERSION = 'v3';
+const CACHE_NAME = `sarkarisajha-core-${CACHE_VERSION}`;
+const ASSET_CACHE_NAME = `sarkarisajha-assets-${CACHE_VERSION}`;
+const DATA_CACHE_NAME = `sarkarisajha-data-${CACHE_VERSION}`;
+const KEEP = [CACHE_NAME, ASSET_CACHE_NAME, DATA_CACHE_NAME];
 
 const STATIC_ASSETS = [
   '/',
-  '/index.html',
+  '/offline.html',
   '/favicon.svg',
-  '/icon-192.svg',
-  '/icon-512.svg',
-  '/icon-maskable.svg',
-  '/manifest.webmanifest',
-  '/manifest.json',
-  '/offline.html'
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png',
+  '/manifest.webmanifest'
 ];
 
-// Install Event: Cache Core App Shell
+// Install: pre-cache the shell (best effort, one missing file must not abort install)
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Pre-caching offline application shell');
-      return cache.addAll(STATIC_ASSETS);
-    }).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => Promise.all(STATIC_ASSETS.map((url) => cache.add(url).catch(() => undefined))))
+      .then(() => self.skipWaiting())
   );
 });
 
-// Activate Event: Clean up stale caches
+// Activate: drop every cache from older versions
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keyList) => {
-      return Promise.all(
-        keyList.map((key) => {
-          if (key !== CACHE_NAME && key !== DATA_CACHE_NAME) {
-            console.log('[Service Worker] Removing legacy cache:', key);
-            return caches.delete(key);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => !KEEP.includes(key)).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
   );
 });
 
-// Fetch Event
+const isHtml = (response) => (response.headers.get('content-type') || '').includes('text/html');
+
+function staleWhileRevalidate(event, request, cacheName) {
+  return caches.match(request).then((cached) => {
+    const network = fetch(request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(cacheName).then((cache) => cache.put(request, copy)));
+        }
+        return response;
+      })
+      .catch(() => cached);
+    return cached || network;
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Never intercept non-GET requests or browser extension URLs
+  // Never intercept non-GET requests or non-http(s) URLs
   if (request.method !== 'GET' || !url.protocol.startsWith('http')) {
     return;
   }
 
-  // Never intercept Vite development modules, source files, or internal dependencies
+  // Cross-origin: only Google Fonts are cached; everything else goes straight to the network
+  if (url.origin !== self.location.origin) {
+    if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+      event.respondWith(staleWhileRevalidate(event, request, ASSET_CACHE_NAME));
+    }
+    return;
+  }
+
+  // Never intercept Vite dev modules / source files
   if (
     url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/node_modules/') ||
-    url.pathname.includes('vite') ||
-    url.pathname.includes('.tsx') ||
-    url.pathname.includes('.ts') ||
-    url.searchParams.has('v')
+    url.pathname.endsWith('.tsx') ||
+    url.pathname.endsWith('.ts')
   ) {
     return;
   }
 
-  // 1. API CACHING STRATEGY (Network-First with offline Cache fallback)
-  if (url.pathname.startsWith('/api/vacancies') || 
-      url.pathname.startsWith('/api/quizzes') || 
-      url.pathname.startsWith('/api/syllabuses') ||
-      url.pathname.startsWith('/api/notifications/in-app')) {
+  // 1. API: network-first with offline cache fallback (read-only public endpoints)
+  if (
+    url.pathname.startsWith('/api/vacancies') ||
+    url.pathname.startsWith('/api/quizzes') ||
+    url.pathname.startsWith('/api/syllabuses') ||
+    url.pathname.startsWith('/api/notifications/in-app')
+  ) {
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response && response.status === 200) {
-            const responseClone = response.clone();
-            caches.open(DATA_CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
-            });
+            const copy = response.clone();
+            event.waitUntil(caches.open(DATA_CACHE_NAME).then((cache) => cache.put(request, copy)));
           }
           return response;
         })
         .catch(async () => {
-          const cachedResponse = await caches.match(request);
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          return new Response(JSON.stringify({ offline: true, error: 'Device is offline' }), {
-            headers: { 'Content-Type': 'application/json' }
-          });
+          const cached = await caches.match(request);
+          return (
+            cached ||
+            new Response(JSON.stringify({ offline: true, error: 'Device is offline' }), {
+              headers: { 'Content-Type': 'application/json' }
+            })
+          );
         })
     );
     return;
   }
+  if (url.pathname.startsWith('/api/')) {
+    return; // other API calls (user data, auth) are never cached
+  }
 
-  // 2. HTML NAVIGATION STRATEGY (Network-First with App Shell Cache & Offline page fallback)
-  if (request.mode === 'navigate') {
+  // 2. HTML navigations: network-first so a new deploy is picked up immediately
+  if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, responseClone);
-          });
+          if (response && response.status === 200 && isHtml(response)) {
+            const copy = response.clone();
+            // Keep a single copy of the shell for offline use
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)));
+          }
           return response;
         })
         .catch(async () => {
-          const cachedResponse = await caches.match(request);
-          if (cachedResponse) {
-            return cachedResponse;
-          }
+          const cachedShell = await caches.match('/');
+          if (cachedShell) return cachedShell;
           const offlinePage = await caches.match('/offline.html');
           return offlinePage || new Response('Offline', { status: 503, statusText: 'Offline' });
         })
@@ -115,24 +142,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. STATIC ASSETS STRATEGY (Stale-While-Revalidate)
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const fetchPromise = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseToCache);
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
+  // 3. Hashed build assets: cache-first (immutable per build)
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((response) => {
+            // Don't cache an SPA fallback (index.html) served for a missing chunk
+            if (response && response.status === 200 && !isHtml(response)) {
+              const copy = response.clone();
+              event.waitUntil(caches.open(ASSET_CACHE_NAME).then((cache) => cache.put(request, copy)));
+            }
+            return response;
+          })
+      )
+    );
+    return;
+  }
 
-      return cachedResponse || fetchPromise;
-    })
-  );
+  // 4. Other same-origin static files (icons, manifest): stale-while-revalidate
+  event.respondWith(staleWhileRevalidate(event, request, CACHE_NAME));
 });
 
 // Push Notification Event Listener (for future backend web push)
@@ -148,7 +178,7 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: data.body,
-    icon: '/icon-192.svg',
+    icon: '/icon-192.png',
     badge: '/favicon.svg',
     vibrate: [100, 50, 100],
     data: {

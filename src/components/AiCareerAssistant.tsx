@@ -41,6 +41,8 @@ import {
 } from '../types';
 import { t } from '../utils/translations';
 import { apiAuthOrLimitMessage } from '../lib/apiErrors';
+import { auth } from '../lib/firebase';
+import { INITIAL_USER_PROFILE } from '../data/seedData';
 
 interface AiCareerAssistantProps {
   userProfile: UserProfile;
@@ -59,67 +61,20 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
   onStartQuiz,
   onNavigateTab
 }) => {
+  // Guests (signed out) still get the seed/demo profile from App; never greet them with that name.
+  const isGuest = !auth.currentUser || userProfile.id === INITIAL_USER_PROFILE.id;
+  const displayName = isGuest ? '' : (userProfile.name || '').split(' ')[0];
+
   const [messages, setMessages] = useState<AiAssistantMessage[]>(() => {
-    // Initial welcome message
+    // Short welcome only; suggested prompts are shown as chips below it.
+    const hi = displayName ? (lang === 'np' ? `नमस्ते ${displayName}!` : `Namaste ${displayName}!`) : lang === 'np' ? 'नमस्ते!' : 'Namaste!';
     const initialWelcome: AiAssistantMessage = {
       id: 'msg_welcome',
       sender: 'assistant',
       text: lang === 'np'
-        ? `नमस्ते ${userProfile.name}! म सरकारी साझा एआई क्यारियर सहायक हुँ। तपाईं योग्यता अनुसार सरकारी भर्ना, लोक सेवा/शिक्षक सेवा पाठ्यक्रम, कमजोर विषय पहिचान तथा ३० दिने तयारी योजना सोध्न सक्नुहुन्छ।`
-        : `Namaste ${userProfile.name}! I am your SarkariSajha AI Career & Examination Assistant. Ask me about verified government vacancies matching your qualification, closing deadlines, Lok Sewa syllabus, weak subject diagnosis, and customized 30-day study plans.`,
-      structuredData: {
-        replySummary: `I query the live SarkariSajha database and official PSC curriculum to provide verified vacancy matches, examination structures, and personalized study roadmaps.`,
-        replySummaryNp: `म सरकारी साझाको प्रत्यक्ष डाटाबेस र आधिकारिक लोक सेवा पाठ्यक्रम अध्ययन गरी प्रमाणिक भर्ना सूचना, परीक्षा संरचना र व्यक्तिगत अध्ययन कार्ययोजना प्रदान गर्दछु।`,
-        queryIntent: 'general_advice',
-        databaseMatches: vacancies.slice(0, 3).map(v => ({
-          vacancyId: v.id,
-          title: v.title,
-          titleNp: v.titleNp,
-          organization: v.organization || v.org || '',
-          deadline: v.application_deadline || v.deadline || '',
-          posts: v.number_of_posts || v.posts || 1,
-          qualification: v.qualification || v.minQualification || 'Bachelor Degree',
-          level: v.job_level || v.level || 'Gazetted / Non-Gazetted',
-          matchReason: 'Currently active recruitment in database.'
-        })),
-        officialSourceInfo: [
-          {
-            topic: 'Lok Sewa Aayog (PSC) Gazetted Class 3 Standard Scheme',
-            rules: [
-              'Phase 1: GK & Mental Ability Test (100 Marks MCQ with -20% negative marking).',
-              'Phase 2: Written Examination in Governance & Contemporary Issues (200 Marks).',
-              'Phase 3: Service-Specific Subject Paper & Interview (130 Marks).'
-            ],
-            officialReference: 'PSC Examination Regulation 2079 & Syllabus 2083'
-          }
-        ],
-        aiRecommendations: [
-          {
-            title: 'Start with Diagnostic Practice',
-            points: [
-              'Take a 20-minute diagnostic quiz to identify your current accuracy in Constitution and Nepal Geography.',
-              'Check your eligibility for active notices closing in the next 10 days.'
-            ],
-            recommendedQuizId: 'quiz_sec_officer_gk_01',
-            recommendedQuizTitle: 'Section Officer Model Exam (Paper 1)'
-          }
-        ],
-        generalGuidance: {
-          studyTips: [
-            'Maintain a regular study routine of 3-4 hours daily.',
-            'Read the Gorkhapatra Wednesday supplement for authentic weekly PSC updates.'
-          ]
-        },
-        suggestedNextQuestions: [
-          'What jobs are available for BSc Statistics?',
-          'Which vacancies close this week?',
-          'What should I study for Lok Sewa?',
-          'Give me a 30-day preparation plan.'
-        ],
-        disclaimer: 'AI recommendations and search results are for study planning and search assistance only. Official recruitment rules are governed solely by the Public Service Commission.'
-      },
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      isGroundingVerified: true
+        ? `${hi} सरकारी जागिर, लोक सेवा पाठ्यक्रम वा तयारी योजनाबारे सोध्नुहोस्।`
+        : `${hi} Ask me about government jobs, Lok Sewa syllabus or a study plan.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
     return [initialWelcome];
   });
@@ -198,13 +153,10 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
     }
   ];
 
-  // Follow new messages, but not on first load: scrolling then dragged the whole page down to the footer.
-  const hasMountedRef = useRef(false);
+  // Auto-scroll only after the user has sent a message (never on first load).
+  const shouldAutoScrollRef = useRef(false);
   useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
-      return;
-    }
+    if (!shouldAutoScrollRef.current) return;
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, loading]);
 
@@ -219,6 +171,7 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
+    shouldAutoScrollRef.current = true;
     setMessages(prev => [...prev, userMessage]);
     if (!textToSend) setInputQuery('');
     setLoading(true);
@@ -235,7 +188,7 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
         body: JSON.stringify({
           message: query,
           conversationHistory: historyPayload,
-          userProfile: userProfile
+          userProfile: isGuest ? undefined : userProfile
         })
       });
 
@@ -288,62 +241,28 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
     setTimeout(() => setCopiedMsgId(null), 2000);
   };
 
+  const onlyWelcome = messages.length === 1 && messages[0].id === 'msg_welcome';
+
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12">
-      {/* Header Banner */}
-      <div className="hero-panel p-6 sm:p-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mt-8 -mr-8 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5 text-blue-300 animate-pulse" />
-              <span>Phase 9 • Live Database-Grounded AI</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              {lang === 'np' ? 'सरकारी साझा एआई क्यारियर सहायक' : 'SarkariSajha AI Career Assistant'}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              {lang === 'np'
-                ? 'वास्तविक सरकारी भर्ना डाटाबेस, लोक सेवा/शिक्षक सेवा आयोगको पाठ्यक्रम, योग्यता अनुसार अवसर र ३० दिने नमुना अध्ययन योजना।'
-                : 'Directly queries the SarkariSajha vacancy database, official PSC syllabi, and your profile to deliver accurate, non-hallucinated career intelligence.'}
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="bg-white/10 backdrop-blur-md border border-white/10 p-3.5 rounded-2xl flex items-center gap-3 text-xs">
-              <Shield className="w-5 h-5 text-emerald-400 shrink-0" />
-              <div>
-                <div className="font-bold text-white">Zero-Hallucination Policy</div>
-                <div className="text-[11px] text-slate-300">Verified DB queries only</div>
-              </div>
-            </div>
-          </div>
+    <div className="max-w-4xl mx-auto w-full min-w-0 flex flex-col gap-4 sm:gap-5 pt-5 sm:pt-7 pb-4">
+      {/* Header */}
+      <div className="flex flex-col gap-1.5 min-w-0">
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 dark:text-sky-400">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>{lang === 'np' ? 'डाटाबेसमा आधारित एआई' : 'Answers grounded in live vacancy data'}</span>
         </div>
-      </div>
-
-      {/* Suggested Quick Prompt Chips */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-        <div className="flex items-center gap-2 mb-3 text-xs font-bold text-slate-600 dark:text-slate-400">
-          <Zap className="w-3.5 h-3.5 text-amber-500" />
-          <span>{lang === 'np' ? 'सुझाव गरिएका त्वरित प्रश्नहरू (Suggested Prompts):' : 'Suggested Prompts (1-Click Query):'}</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {suggestedPrompts.map((sp, idx) => (
-            <button
-              key={idx}
-              onClick={() => handleSendMessage(sp.prompt)}
-              disabled={loading}
-              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800/80 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-slate-700 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition flex items-center gap-1.5 shadow-2xs"
-            >
-              <span>{sp.label}</span>
-              <ArrowRight className="w-3 h-3 opacity-60" />
-            </button>
-          ))}
-        </div>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          {lang === 'np' ? 'एआई क्यारियर सहायक' : 'AI Career Assistant'}
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
+          {lang === 'np'
+            ? 'योग्यता अनुसार जागिर, लोक सेवा पाठ्यक्रम र तयारी योजनाबारे सोध्नुहोस्।'
+            : 'Find jobs that match your qualification, check deadlines and plan your Lok Sewa preparation.'}
+        </p>
       </div>
 
       {/* Conversation Thread */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6 min-w-0">
         {messages.map((msg) => {
           const isAi = msg.sender === 'assistant';
           const structured = msg.structuredData;
@@ -351,11 +270,11 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
           return (
             <div
               key={msg.id}
-              className={`flex gap-3 sm:gap-4 ${isAi ? 'items-start' : 'items-start flex-row-reverse'}`}
+              className={`flex gap-2.5 sm:gap-4 min-w-0 ${isAi ? 'items-start' : 'items-start flex-row-reverse'}`}
             >
               {/* Avatar */}
               <div
-                className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 ${
                   isAi
                     ? 'bg-blue-600 text-white'
                     : 'bg-emerald-600 text-white'
@@ -366,21 +285,21 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
 
               {/* Message Card */}
               <div
-                className={`space-y-4 max-w-4xl w-full rounded-3xl p-5 sm:p-6 shadow-xs border ${
+                className={`space-y-3 sm:space-y-4 min-w-0 flex-1 max-w-full rounded-2xl p-3.5 sm:p-5 border break-words [overflow-wrap:anywhere] [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_pre]:max-w-full [&_pre]:overflow-x-auto ${
                   isAi
                     ? 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100'
-                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 ml-auto'
+                    : 'bg-sky-50 dark:bg-sky-950/40 border-sky-100 dark:border-sky-900 text-slate-900 dark:text-sky-50'
                 }`}
               >
                 {/* Header info */}
-                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
                     <span className="text-xs font-black">
                       {isAi
                         ? (lang === 'np' ? 'सरकारी साझा क्यारियर एआई' : 'SarkariSajha Career AI')
-                        : userProfile.name || 'Candidate'}
+                        : displayName || (lang === 'np' ? 'तपाईं' : 'You')}
                     </span>
-                    {isAi && (
+                    {isAi && structured && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
                         <CheckCircle2 className="w-3 h-3 text-blue-600" />
                         Grounded Database Output
@@ -388,7 +307,7 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <span className="text-[11px] text-slate-400 font-mono">{msg.timestamp}</span>
                     {isAi && (
                       <button
@@ -407,7 +326,7 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
                 </div>
 
                 {/* Primary Text */}
-                <div className="text-sm leading-relaxed whitespace-pre-wrap font-medium">
+                <div className="text-sm leading-relaxed whitespace-pre-wrap break-words">
                   {lang === 'np' && structured?.replySummaryNp
                     ? structured.replySummaryNp
                     : msg.text}
@@ -687,7 +606,7 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
                 )}
 
                 {/* AI RESPONSE QUALITY FEEDBACK ACTIONS */}
-                {isAi && (
+                {isAi && msg.id !== 'msg_welcome' && (
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-semibold text-slate-500">
@@ -774,30 +693,46 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
         })}
 
         {loading && (
-          <div className="flex gap-3 sm:gap-4 items-start">
-            <div className="w-9 h-9 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 animate-pulse">
+          <div className="flex gap-2.5 sm:gap-4 items-start min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 animate-pulse">
               <Bot className="w-5 h-5" />
             </div>
-            <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-5 max-w-md shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-600 dark:text-blue-400">
-                <RefreshCw className="w-4 h-4 animate-spin" />
-                <span>Querying SarkariSajha Database & Analyzing Syllabus...</span>
+            <div className="min-w-0 bg-white dark:bg-slate-900 rounded-2xl px-4 py-3 border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2 text-xs font-medium text-sky-700 dark:text-sky-400">
+                <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+                <span>{lang === 'np' ? 'खोजी गर्दै...' : 'Searching vacancies and syllabus...'}</span>
               </div>
             </div>
           </div>
         )}
 
-        <div ref={messagesEndRef} />
+        {onlyWelcome && (
+          <div className="flex flex-wrap gap-2 pl-10 sm:pl-[52px]">
+            {suggestedPrompts.map((sp, idx) => (
+              <button
+                key={idx}
+                onClick={() => handleSendMessage(sp.prompt)}
+                disabled={loading}
+                className="max-w-full px-3 py-1.5 rounded-full text-[13px] text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-300 hover:text-sky-700 dark:hover:border-sky-700 dark:hover:text-sky-300 transition inline-flex items-center gap-1.5"
+              >
+                <span className="truncate">{sp.label}</span>
+                <ArrowRight className="w-3 h-3 opacity-60 shrink-0" />
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div ref={messagesEndRef} className="scroll-mb-[calc(160px+env(safe-area-inset-bottom))] md:scroll-mb-24" />
       </div>
 
-      {/* Query Input Bar */}
-      <div className="sticky bottom-4 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-lg">
+      {/* Query Input Bar: sits above the mobile bottom nav (~88px + safe area); single solid layer. */}
+      <div className="sticky z-20 bottom-[calc(88px+env(safe-area-inset-bottom))] md:bottom-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-[0_4px_16px_rgb(15_23_42/0.06)]">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSendMessage();
           }}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 min-w-0"
         >
           <input
             type="text"
@@ -805,16 +740,17 @@ export const AiCareerAssistant: React.FC<AiCareerAssistantProps> = ({
             onChange={(e) => setInputQuery(e.target.value)}
             placeholder={
               lang === 'np'
-                ? 'जस्तै: "What jobs are available for BSc Statistics?", "Which vacancies close this week?"'
-                : 'Ask about government jobs, closing deadlines, Lok Sewa syllabus, 30-day prep plan...'
+                ? 'सरकारी जागिर, पाठ्यक्रम वा तयारीबारे सोध्नुहोस्...'
+                : 'Ask about jobs, deadlines or syllabus...'
             }
-            className="flex-1 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-sky-300 placeholder:text-slate-400"
+            className="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-sky-300 placeholder:text-slate-400"
             disabled={loading}
           />
           <button
             type="submit"
             disabled={!inputQuery.trim() || loading}
-            className="px-5 py-2.5 rounded-full disabled:opacity-50 text-xs font-bold transition flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
+            aria-label={lang === 'np' ? 'पठाउनुहोस्' : 'Send'}
+            className="h-10 px-4 rounded-full disabled:opacity-50 text-sm font-medium transition flex items-center gap-1.5 shrink-0 cursor-pointer bg-sky-600 hover:bg-sky-700 text-white"
           >
             <Send className="w-4 h-4" />
             <span className="hidden sm:inline">{lang === 'np' ? 'पठाउनुहोस्' : 'Send'}</span>

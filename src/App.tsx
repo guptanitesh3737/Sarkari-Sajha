@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from './lib/firebase';
 import { Header } from './components/Header';
@@ -17,7 +17,7 @@ import { SyllabusBrowser } from './components/SyllabusBrowser';
 import { AiCareerAssistant } from './components/AiCareerAssistant';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { UserNotificationCenterModal } from './components/UserNotificationCenterModal';
-import { AdminLayout } from './components/AdminLayout';
+const AdminLayout = lazy(() => import('./components/AdminLayout').then((m) => ({ default: m.AdminLayout })));
 import { UnauthorizedAccess } from './components/UnauthorizedAccess';
 import { ProfileModal } from './components/ProfileModal';
 import { AuthModal } from './components/AuthModal';
@@ -29,7 +29,7 @@ import { OfflineStatusBar } from './components/OfflineStatusBar';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
 import { MobileNavigationBar } from './components/MobileNavigationBar';
 import { MobileMoreDrawer } from './components/MobileMoreDrawer';
-import { TabLoadingFallback, VacancyDetailSkeleton } from './components/Skeletons';
+import { VacancyDetailSkeleton, PageSkeleton } from './components/Skeletons';
 import { setPageSEO } from './utils/seo';
 import { AboutPage } from './components/AboutPage';
 import { PrivacyPage } from './components/PrivacyPage';
@@ -40,12 +40,12 @@ import { NotFoundPage } from './components/NotFoundPage';
 import { Footer } from './components/Footer';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { BetaFeedbackModal } from './components/BetaFeedbackModal';
-import { AdminPortal } from './components/AdminPortal';
-import { AiSubjectiveEvaluator } from './components/AiSubjectiveEvaluator';
-import { AiJobMatcher } from './components/AiJobMatcher';
-import { EnhancedLeaderboard } from './components/EnhancedLeaderboard';
-import { AdministrativeAlertsCenter } from './components/AdministrativeAlertsCenter';
-import { GoogleSheetsSyncModal } from './components/GoogleSheetsSyncModal';
+const AdminPortal = lazy(() => import('./components/AdminPortal').then((m) => ({ default: m.AdminPortal })));
+const AiSubjectiveEvaluator = lazy(() => import('./components/AiSubjectiveEvaluator').then((m) => ({ default: m.AiSubjectiveEvaluator })));
+const AiJobMatcher = lazy(() => import('./components/AiJobMatcher').then((m) => ({ default: m.AiJobMatcher })));
+const EnhancedLeaderboard = lazy(() => import('./components/EnhancedLeaderboard').then((m) => ({ default: m.EnhancedLeaderboard })));
+const AdministrativeAlertsCenter = lazy(() => import('./components/AdministrativeAlertsCenter').then((m) => ({ default: m.AdministrativeAlertsCenter })));
+const GoogleSheetsSyncModal = lazy(() => import('./components/GoogleSheetsSyncModal').then((m) => ({ default: m.GoogleSheetsSyncModal })));
 import { AnnouncementPopupModal } from './components/AnnouncementPopupModal';
 import {
   syncUserProfileToFirestore,
@@ -69,7 +69,21 @@ import {
   Theme,
   UserSubscription
 } from './types';
-import { INITIAL_USER_PROFILE, INITIAL_APPLICATIONS, INITIAL_QUIZ_ATTEMPTS } from './data/seedData';
+import { INITIAL_USER_PROFILE } from './data/seedData';
+
+// Signed-out visitors get an empty profile (same id as the old demo profile so guest checks keep working).
+const GUEST_PROFILE: UserProfile = {
+  ...INITIAL_USER_PROFILE,
+  name: '',
+  email: '',
+  phone: '',
+  qualificationLevel: '' as UserProfile['qualificationLevel'],
+  fieldOfStudy: '',
+  province: '' as UserProfile['province'],
+  age: 0,
+  preferredCategories: [],
+  resumeText: '',
+};
 import { recordRecentlyViewed } from './utils/userDashboardUtils';
 
 export default function App() {
@@ -365,9 +379,9 @@ export default function App() {
 
   // Data Stores
   const [vacancies, setVacancies] = useState<Vacancy[]>([]);
-  const [userProfile, setUserProfile] = useState<UserProfile>(INITIAL_USER_PROFILE);
+  const [userProfile, setUserProfile] = useState<UserProfile>(GUEST_PROFILE);
   const [quizSets, setQuizSets] = useState<QuizSet[]>([]);
-  const [quizAttempts, setQuizAttempts] = useState<QuizAttempt[]>(INITIAL_QUIZ_ATTEMPTS);
+  const [quizAttempts, setQuizAttempts] = useState<QuizAttempt[]>([]);
   const [notifications, setNotifications] = useState<NotificationLog[]>([]);
   const [applications, setApplications] = useState<ApplicationTrack[]>([]);
 
@@ -475,9 +489,9 @@ export default function App() {
         setQuizAttempts(userAttempts || []);
       } else {
         setUserRole('candidate');
-        setUserProfile(INITIAL_USER_PROFILE);
-        setApplications(INITIAL_APPLICATIONS);
-        setQuizAttempts(INITIAL_QUIZ_ATTEMPTS);
+        setUserProfile(GUEST_PROFILE);
+        setApplications([]);
+        setQuizAttempts([]);
       }
       setCheckingRole(false);
     });
@@ -726,18 +740,25 @@ export default function App() {
         </div>
       )}
 
+      {/* Published announcement: slim, dismissible strip (not a modal) */}
+      {activeTab !== 'admin' && <AnnouncementPopupModal lang={lang} />}
+
       {/* Main Content Area */}
-      <main className={activeTab === 'admin' ? '' : 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:pb-12'}>
+      <main
+        className={
+          activeTab === 'admin'
+            ? ''
+            : 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pb-12'
+        }
+      >
         {loading ? (
-          <div className="py-32 text-center space-y-3">
-            <div className="w-7 h-7 border-2 border-ink/80 dark:border-white/80 border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-ink-soft dark:text-slate-400">Loading…</p>
-          </div>
+          activeTab === 'vacancy_detail' ? <VacancyDetailSkeleton /> : <PageSkeleton label={lang === 'np' ? 'लोड हुँदैछ' : 'Loading'} />
         ) : (
           <>
             {activeTab === 'vacancy_detail' && (
               activeDetailVacancy ? (
                 <VacancyDetailPage
+                  onOpenAuth={() => setShowAuthModal(true)}
                   vacancy={activeDetailVacancy}
                   userProfile={userProfile}
                   lang={lang}
@@ -837,7 +858,7 @@ export default function App() {
             )}
 
             {activeTab === 'subjective' && (
-              <Suspense fallback={<TabLoadingFallback label="Loading AI Subjective Paper Evaluator..." />}>
+              <Suspense fallback={<PageSkeleton label="Loading AI Subjective Paper Evaluator..." />}>
                 <AiSubjectiveEvaluator
                   lang={lang}
                   userProfile={userProfile}
@@ -848,7 +869,7 @@ export default function App() {
             )}
 
             {activeTab === 'matcher' && (
-              <Suspense fallback={<TabLoadingFallback label="Loading AI Job Matcher..." />}>
+              <Suspense fallback={<PageSkeleton label="Loading AI Job Matcher..." />}>
                 <AiJobMatcher
                   userProfile={userProfile}
                   vacancies={vacancies}
@@ -870,7 +891,7 @@ export default function App() {
             )}
 
             {activeTab === 'leaderboard' && (
-              <Suspense fallback={<TabLoadingFallback label="Loading National Candidate Leaderboard..." />}>
+              <Suspense fallback={<PageSkeleton label="Loading National Candidate Leaderboard..." />}>
                 <EnhancedLeaderboard
                   lang={lang}
                   userProfile={userProfile}
@@ -880,7 +901,7 @@ export default function App() {
             )}
 
             {activeTab === 'alerts' && (
-              <Suspense fallback={<TabLoadingFallback label="Loading Official Administrative Notices..." />}>
+              <Suspense fallback={<PageSkeleton label="Loading Official Administrative Notices..." />}>
                 <AdministrativeAlertsCenter lang={lang} />
               </Suspense>
             )}
@@ -953,10 +974,10 @@ export default function App() {
             )}
 
             {activeTab === 'admin' && (
-              checkingRole ? (
-                <div className="py-20 text-center space-y-3 bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
-                  <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto" />
-                  <p className="text-xs text-slate-500 font-mono">Verifying Firebase Auth security credentials & role privileges...</p>
+              <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"><PageSkeleton label="Loading admin" /></div>}>
+              {checkingRole ? (
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                  <PageSkeleton label="Checking access" />
                 </div>
               ) : !firebaseUser ? (
                 <AdminLayout
@@ -1002,7 +1023,7 @@ export default function App() {
                   activeTab={adminSubTab}
                   setActiveTab={setAdminSubTab}
                 >
-                  <Suspense fallback={<TabLoadingFallback label="Loading Editorial Management Console..." />}>
+                  <Suspense fallback={<PageSkeleton label="Loading Editorial Management Console..." />}>
                     <AdminPortal
                       vacancies={vacancies}
                       lang={lang}
@@ -1017,14 +1038,15 @@ export default function App() {
                     />
                   </Suspense>
                 </AdminLayout>
-              )
+              )}
+              </Suspense>
             )}
           </>
         )}
       </main>
 
-      {/* Footer (User facing) */}
-      {activeTab !== 'admin' && (
+      {/* Footer (User facing) — hidden while the page is still in its initial loading state */}
+      {activeTab !== 'admin' && !loading && (
         <Footer
           lang={lang}
           setLang={setLang}
@@ -1101,10 +1123,11 @@ export default function App() {
         onNavigateTab={(tab) => setActiveTab(tab)}
       />
 
-      {/* PWA Install Prompt Banner & Modal */}
+      {/* PWA Install Prompt Banner & Modal (banner suppressed on the AI chat page) */}
       {activeTab !== 'admin' && (
         <PwaInstallPrompt
           lang={lang}
+          showBanner={activeTab !== 'ai_assistant' && !loading}
           isOpenModal={showInstallModal}
           onCloseModal={() => setShowInstallModal(false)}
         />
@@ -1154,8 +1177,6 @@ export default function App() {
         userId={userProfile.id}
       />
 
-      {/* Production Announcement Interactive Popup Modal */}
-      <AnnouncementPopupModal />
     </div>
   );
 }

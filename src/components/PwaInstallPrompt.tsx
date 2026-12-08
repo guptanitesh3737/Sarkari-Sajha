@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, X, Share, PlusSquare, Smartphone, CheckCircle, Sparkles, ShieldCheck } from 'lucide-react';
+import { Download, X, Share, PlusSquare, Smartphone, CheckCircle } from 'lucide-react';
 import { BrandMark } from './Header';
 import { Language } from '../types';
 import { isPwaInstalled, isIosDevice } from '../lib/pwa';
@@ -8,29 +8,66 @@ interface PwaInstallPromptProps {
   lang: Language;
   isOpenModal?: boolean;
   onCloseModal?: () => void;
+  /** Parent can suppress the floating banner (e.g. on the AI chat page). The modal still works. */
+  showBanner?: boolean;
+}
+
+const DISMISS_KEY = 'sarkarisajha_pwa_banner_dismissed_at';
+const VISITS_KEY = 'sarkarisajha_visit_count';
+const SESSION_KEY = 'sarkarisajha_visit_counted';
+const DISMISS_MS = 14 * 24 * 60 * 60 * 1000;
+const ENGAGEMENT_DELAY_MS = 60 * 1000;
+/** Vertical space reserved (CSS var read by the Footer) while the banner is visible. */
+const BANNER_SPACE = '4rem';
+
+/** Counts one visit per browser session and returns the running total. */
+function countVisit(): number {
+  try {
+    let visits = parseInt(localStorage.getItem(VISITS_KEY) || '0', 10) || 0;
+    if (!sessionStorage.getItem(SESSION_KEY)) {
+      visits += 1;
+      localStorage.setItem(VISITS_KEY, String(visits));
+      sessionStorage.setItem(SESSION_KEY, '1');
+    }
+    return visits;
+  } catch {
+    return 1;
+  }
+}
+
+function recentlyDismissed(): boolean {
+  try {
+    const at = parseInt(localStorage.getItem(DISMISS_KEY) || '0', 10);
+    return !!at && Date.now() - at < DISMISS_MS;
+  } catch {
+    return false;
+  }
 }
 
 export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
   lang,
   isOpenModal = false,
-  onCloseModal
+  onCloseModal,
+  showBanner = true
 }) => {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState<boolean>(false);
   const [isDismissed, setIsDismissed] = useState<boolean>(false);
   const [showIosGuide, setShowIosGuide] = useState<boolean>(false);
   const [isInstalling, setIsInstalling] = useState<boolean>(false);
+  const [isEngaged, setIsEngaged] = useState<boolean>(false);
 
   useEffect(() => {
     setIsInstalled(isPwaInstalled());
 
-    try {
-      const dismissed = localStorage.getItem('sarkarisajha_pwa_banner_dismissed');
-      if (dismissed === 'true') {
-        setIsDismissed(true);
-      }
-    } catch (e) {
-      console.warn('LocalStorage access error:', e);
+    setIsDismissed(recentlyDismissed());
+
+    // Only offer the banner to engaged users: a returning visit, or 60s on site.
+    let engagementTimer: number | undefined;
+    if (countVisit() >= 2) {
+      setIsEngaged(true);
+    } else {
+      engagementTimer = window.setTimeout(() => setIsEngaged(true), ENGAGEMENT_DELAY_MS);
     }
 
     const handleBeforeInstallPrompt = (e: any) => {
@@ -50,8 +87,23 @@ export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('appinstalled', handleAppInstalled);
+      if (engagementTimer) window.clearTimeout(engagementTimer);
     };
   }, []);
+
+  // Banner is useful only where installing is actually possible.
+  const bannerVisible =
+    showBanner && isEngaged && !isInstalled && !isDismissed && !isOpenModal && !showIosGuide && (!!deferredPrompt || isIosDevice());
+
+  // Reserve space at the page bottom (Footer reads --pwa-banner-space) so the banner never covers content.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (bannerVisible) root.style.setProperty('--pwa-banner-space', BANNER_SPACE);
+    else root.style.removeProperty('--pwa-banner-space');
+    return () => {
+      root.style.removeProperty('--pwa-banner-space');
+    };
+  }, [bannerVisible]);
 
   const handleInstallClick = async () => {
     if (isIosDevice()) {
@@ -86,7 +138,7 @@ export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
   const handleDismissBanner = () => {
     setIsDismissed(true);
     try {
-      localStorage.setItem('sarkarisajha_pwa_banner_dismissed', 'true');
+      localStorage.setItem(DISMISS_KEY, String(Date.now()));
     } catch (e) {
       console.warn('LocalStorage write error:', e);
     }
@@ -216,36 +268,35 @@ export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
     );
   }
 
-  // If already installed or dismissed, do not render the floating banner
-  if (isInstalled || isDismissed) {
+  if (!bannerVisible) {
     return null;
   }
 
-  // Floating bottom pill for mobile and desktop
+  // Compact single-row banner. On mobile it sits just above the bottom nav
+  // (nav: 0.75rem gap + 3.75rem bar + safe-area inset); on desktop bottom-right.
   return (
-    <div className="fixed bottom-24 lg:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-40 sm:max-w-sm flex items-center gap-3 pl-2 pr-2 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-soft ring-1 ring-black/[0.05] dark:ring-white/10 text-ink dark:text-white">
-      <span className="w-10 h-10 rounded-full bg-sky-100 dark:bg-white/10 inline-flex items-center justify-center shrink-0">
-        <BrandMark className="w-6 h-6" />
+    <div
+      role="complementary"
+      aria-label={lang === 'np' ? 'एप इन्स्टल' : 'Install app'}
+      className="fixed z-30 left-3 right-3 sm:left-auto sm:right-5 sm:w-80 bottom-[calc(env(safe-area-inset-bottom)_+_5rem)] lg:bottom-5 flex items-center gap-2.5 h-12 pl-1.5 pr-1 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-soft ring-1 ring-black/[0.05] dark:ring-white/10 text-ink dark:text-white"
+    >
+      <span className="w-9 h-9 rounded-full bg-sky-100 dark:bg-white/10 inline-flex items-center justify-center shrink-0">
+        <BrandMark className="w-5 h-5" />
       </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium leading-tight truncate">
-          {lang === 'np' ? 'एप इन्स्टल गर्नुहोस्' : 'Get the app'}
-        </p>
-        <p className="text-xs text-ink-soft dark:text-slate-400 truncate">
-          {lang === 'np' ? 'अफलाइन क्विज र तुरुन्त सूचना' : 'Offline quizzes & instant alerts'}
-        </p>
-      </div>
+      <p className="min-w-0 flex-1 text-[13px] font-medium truncate">
+        {lang === 'np' ? 'सरकारी साझा एप इन्स्टल गर्नुहोस्' : 'Install the SarkariSajha app'}
+      </p>
       <button
         onClick={handleInstallClick}
-        className="h-9 px-4 rounded-full bg-ink dark:bg-white text-white dark:text-ink text-[13px] font-medium shrink-0"
+        className="h-8 px-3.5 rounded-full bg-ink dark:bg-white text-white dark:text-ink text-xs font-medium shrink-0"
       >
         {lang === 'np' ? 'इन्स्टल' : 'Install'}
       </button>
       <button
         onClick={handleDismissBanner}
-        className="w-9 h-9 inline-flex items-center justify-center rounded-full text-ink-soft hover:text-ink hover:bg-slate-100 dark:hover:bg-white/10 shrink-0"
+        className="w-8 h-8 inline-flex items-center justify-center rounded-full text-ink-soft hover:text-ink hover:bg-slate-100 dark:hover:bg-white/10 shrink-0"
         title={lang === 'np' ? 'पछि' : 'Later'}
-        aria-label="Dismiss"
+        aria-label={lang === 'np' ? 'बन्द गर्नुहोस्' : 'Dismiss'}
       >
         <X className="w-4 h-4" />
       </button>

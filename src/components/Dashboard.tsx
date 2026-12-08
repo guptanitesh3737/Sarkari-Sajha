@@ -66,7 +66,11 @@ import {
 } from '../lib/firestoreService';
 import { JobAlertsCenter } from './JobAlertsCenter';
 import { num, L, daysLeft } from '../utils/ui';
-import { tintHex } from '../utils/tints';
+import { INITIAL_USER_PROFILE, INITIAL_APPLICATIONS, INITIAL_QUIZ_ATTEMPTS } from '../data/seedData';
+
+// IDs of the demo/seed records. These must never be shown as a real user's stats.
+const SEED_ATTEMPT_IDS = new Set(INITIAL_QUIZ_ATTEMPTS.map((a) => a.id));
+const SEED_APPLICATION_IDS = new Set(INITIAL_APPLICATIONS.map((a) => a.id));
 
 interface DashboardProps {
   userProfile: UserProfile;
@@ -98,8 +102,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   firebaseUser,
   vacancies,
   quizSets,
-  quizAttempts = [],
-  applications,
+  quizAttempts: rawQuizAttempts = [],
+  applications: rawApplications,
   notifications,
   subscription,
   lang,
@@ -116,6 +120,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onSendTestNotification,
   onUpdateProfile
 }) => {
+  // Guests (signed out) never see the demo profile, attempts or applications.
+  // Signed-in users only see their own records (seed records are filtered out defensively).
+  const isGuest = !firebaseUser;
+  const quizAttempts = useMemo(
+    () => (isGuest ? [] : rawQuizAttempts.filter((a) => !SEED_ATTEMPT_IDS.has(a.id))),
+    [isGuest, rawQuizAttempts]
+  );
+  const applications = useMemo(
+    () => (isGuest ? [] : rawApplications.filter((a) => !SEED_APPLICATION_IDS.has(a.id))),
+    [isGuest, rawApplications]
+  );
+  const isSeedProfile = userProfile.id === INITIAL_USER_PROFILE.id;
+  const realName = isGuest || isSeedProfile ? '' : (userProfile.name || firebaseUser?.displayName || '').trim();
+
   const [activeSubTab, setActiveSubTab] = useState<DashboardSubTab>('overview');
   const [savedSearchQuery, setSavedSearchQuery] = useState('');
   const [savedStatusFilter, setSavedStatusFilter] = useState<string>('All');
@@ -123,6 +141,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [noteDraft, setNoteDraft] = useState<string>('');
   const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
   const [preferencesSavedMessage, setPreferencesSavedMessage] = useState<string | null>(null);
+
+  // A guest only ever sees the overview (e.g. after signing out on another sub-tab).
+  useEffect(() => {
+    if (isGuest) setActiveSubTab('overview');
+  }, [isGuest]);
 
   // Load recently viewed from localStorage
   useEffect(() => {
@@ -171,8 +194,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   // Compute Recommended Vacancies
   const recommendedList = useMemo(() => {
+    if (isGuest || isSeedProfile) return [];
     return getRecommendedVacanciesForUser(vacancies, userProfile);
-  }, [vacancies, userProfile]);
+  }, [vacancies, userProfile, isGuest, isSeedProfile]);
 
   // Compute Preparation Summary (Streak, Accuracy, Weak Subjects)
   const prepSummary: UserPreparationSummary = useMemo(() => {
@@ -274,7 +298,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
   ];
 
   const tr = L(lang);
-  const firstName = (userProfile.name || '').split(' ')[0] || tr('there', 'साथी');
+  const firstName = realName.split(' ')[0] || '';
+  const greeting = firstName ? tr(`Namaste, ${firstName}`, `नमस्ते, ${firstName}`) : tr('Namaste', 'नमस्ते');
+  const hasPrepData = quizAttempts.length > 0;
 
   // Mock accuracy for the last 8 weeks (average percentage per week).
   const weekly = useMemo(() => {
@@ -293,32 +319,38 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const thisWeekMocks = quizAttempts.filter((a) => Date.now() - new Date(a.attemptedAt).getTime() < 7 * 864e5).length;
   const inProgress = applications.filter((a) => a.status === 'Bookmarked' || a.status === 'Applied').length;
 
+  const dash = '—';
   const kpis = [
     {
       label: tr('Accuracy', 'शुद्धता'),
-      value: `${num(prepSummary.overallAccuracy, lang)}%`,
-      delta: tr(`${prepSummary.totalQuestionsAnswered} questions answered`, `${num(prepSummary.totalQuestionsAnswered, lang)} प्रश्न हल`),
+      value: isGuest || !hasPrepData ? dash : `${num(prepSummary.overallAccuracy, lang)}%`,
+      delta: isGuest
+        ? tr('Sign in to track', 'ट्र्याक गर्न लगइन')
+        : tr(`${prepSummary.totalQuestionsAnswered} questions answered`, `${num(prepSummary.totalQuestionsAnswered, lang)} प्रश्न हल`),
       good: false,
       tab: 'preparation' as DashboardSubTab
     },
     {
       label: tr('Mocks taken', 'नमुना परीक्षा'),
-      value: num(prepSummary.totalAttempts, lang),
-      delta: tr(`${thisWeekMocks} this week`, `यो हप्ता ${num(thisWeekMocks, lang)}`),
-      good: thisWeekMocks > 0,
+      value: isGuest ? dash : num(prepSummary.totalAttempts, lang),
+      delta: isGuest ? tr('No mocks yet', 'अहिलेसम्म छैन') : tr(`${thisWeekMocks} this week`, `यो हप्ता ${num(thisWeekMocks, lang)}`),
+      good: !isGuest && thisWeekMocks > 0,
       tab: 'preparation' as DashboardSubTab
     },
     {
       label: tr('Practice streak', 'लगातार अभ्यास'),
-      value: tr(`${prepSummary.streakDays}d`, `${num(prepSummary.streakDays, lang)} दिन`),
-      delta: prepSummary.streakDays > 0 ? tr('Keep it going', 'जारी राख्नुहोस्') : tr('Take a quiz today', 'आज क्विज दिनुहोस्'),
-      good: prepSummary.streakDays > 0,
+      value: isGuest ? dash : tr(`${prepSummary.streakDays}d`, `${num(prepSummary.streakDays, lang)} दिन`),
+      delta:
+        !isGuest && prepSummary.streakDays > 0 ? tr('Keep it going', 'जारी राख्नुहोस्') : tr('Take a quiz today', 'आज क्विज दिनुहोस्'),
+      good: !isGuest && prepSummary.streakDays > 0,
       tab: 'preparation' as DashboardSubTab
     },
     {
       label: tr('Applications', 'आवेदन'),
-      value: num(inProgress, lang),
-      delta: tr(`${savedVacanciesList.length} tracked in total`, `जम्मा ${num(savedVacanciesList.length, lang)} ट्र्याकमा`),
+      value: isGuest ? dash : num(inProgress, lang),
+      delta: isGuest
+        ? tr('Track your forms', 'आवेदन ट्र्याक गर्नुहोस्')
+        : tr(`${savedVacanciesList.length} tracked in total`, `जम्मा ${num(savedVacanciesList.length, lang)} ट्र्याकमा`),
       good: false,
       tab: 'saved' as DashboardSubTab
     }
@@ -344,129 +376,173 @@ export const Dashboard: React.FC<DashboardProps> = ({
     .sort((a, b) => a.dl - b.dl)
     .slice(0, 4);
 
+  const panel = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800';
+
   return (
-    <div className="flex flex-col gap-5 pt-7 pb-6">
+    <div className="flex flex-col gap-4 sm:gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
       {/* HEADER */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
-          <p className="text-sm text-ink-soft">{tr(`Namaste, ${firstName}`, `नमस्ते, ${firstName}`)}</p>
-          <h1 className="font-display font-semibold tracking-[-0.025em] leading-[1.05] text-ink text-[30px] sm:text-[48px] [text-wrap:balance]">
-            {tr('Your preparation at a glance', 'तपाईंको तयारी एक नजरमा')}
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
+        <div className="flex flex-col gap-1 min-w-0">
+          <p className="text-sm text-slate-500 dark:text-slate-400">{greeting}</p>
+          <h1 className="font-display font-semibold tracking-tight leading-tight text-slate-900 dark:text-white text-2xl sm:text-3xl [text-wrap:balance]">
+            {isGuest
+              ? tr('Prepare smarter for government exams', 'सरकारी परीक्षाको तयारी अझ सजिलो')
+              : tr('Your preparation at a glance', 'तपाईंको तयारी एक नजरमा')}
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {!isPro && onOpenSubscription && (
-            <button onClick={onOpenSubscription} className="h-11 px-4 rounded-full bg-white text-sm text-ink inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgb(11_18_32/0.05)] hover:bg-sky-50 transition">
-              <Crown className="w-4 h-4 text-[#f59e0b]" />
-              {tr('Go Pro', 'प्रो लिनुहोस्')}
-            </button>
-          )}
-          {!firebaseUser ? (
-            <button onClick={onOpenAuth} className="h-11 px-4 rounded-full bg-white text-sm text-ink shadow-[0_1px_2px_rgb(11_18_32/0.05)] hover:bg-sky-50 transition">
-              {tr('Sign in to sync', 'सिंक गर्न लगइन')}
-            </button>
-          ) : (
-            <button onClick={onOpenProfile} className="h-11 px-4 rounded-full bg-white text-sm text-ink inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgb(11_18_32/0.05)] hover:bg-sky-50 transition">
+        {!isGuest && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {!isPro && onOpenSubscription && (
+              <button onClick={onOpenSubscription} className="h-10 px-4 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                <Crown className="w-4 h-4 text-amber-500" />
+                {tr('Go Pro', 'प्रो लिनुहोस्')}
+              </button>
+            )}
+            <button onClick={onOpenProfile} className="h-10 px-4 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
               <Settings className="w-4 h-4" />
               {tr('Profile', 'प्रोफाइल')}
             </button>
-          )}
-          {onNavigateTab && (
-            <button onClick={() => onNavigateTab('quizzes')} className="h-11 px-5 rounded-full bg-ink text-white text-sm font-medium shadow-pill hover:bg-black transition">
-              {tr('Take a mock', 'नमुना परीक्षा दिनुहोस्')}
-            </button>
-          )}
-        </div>
+            {onNavigateTab && (
+              <button onClick={() => onNavigateTab('quizzes')} className="h-10 px-5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium transition">
+                {tr('Take a mock', 'नमुना परीक्षा दिनुहोस्')}
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
-      {/* SUB-NAV */}
-      <nav className="flex items-center gap-1 p-1 rounded-full bg-white shadow-[0_1px_2px_rgb(11_18_32/0.05)] overflow-x-auto no-scrollbar max-w-full w-fit">
-        {subTabs.map((tab) => {
-          const active = activeSubTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveSubTab(tab.id)}
-              aria-current={active ? 'page' : undefined}
-              className={`h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap inline-flex items-center gap-1.5 transition ${active ? 'bg-ink text-white' : 'text-ink-soft hover:text-ink'}`}
-            >
-              {np ? tab.labelNp : tab.labelEn}
-              {tab.count ? <span className="text-xs opacity-60">{num(tab.count, lang)}</span> : null}
+      {/* GUEST PITCH */}
+      {isGuest && (
+        <section className={`${panel} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between`}>
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold text-slate-900 dark:text-white">
+              {tr('Track your mocks, streak and applications in one place', 'नमुना परीक्षा, अभ्यास र आवेदन एकै ठाउँमा')}
+            </p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {tr(
+                'Sign in to save vacancies, see your accuracy and get deadline reminders. Mocks are free.',
+                'विज्ञापन सुरक्षित गर्न, आफ्नो शुद्धता हेर्न र म्याद सम्झना पाउन लगइन गर्नुहोस्। नमुना परीक्षा निःशुल्क छ।'
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <button onClick={onOpenAuth} className="h-10 px-5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium transition">
+              {tr('Sign in', 'लगइन')}
             </button>
-          );
-        })}
-      </nav>
+            {onNavigateTab && (
+              <button
+                onClick={() => onNavigateTab('quizzes')}
+                className="h-10 px-5 rounded-full border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              >
+                {tr('Take a free mock', 'निःशुल्क नमुना परीक्षा')}
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
-      {/* OVERVIEW (design A) */}
-      {activeSubTab === 'overview' && (
-        <div className="flex flex-col gap-5">
-          <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))]">
+      {/* SUB-NAV (signed-in only; guests have no personal data to browse) */}
+      {!isGuest && (
+        <nav className="flex items-center gap-1 p-1 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto no-scrollbar max-w-full w-fit">
+          {subTabs.map((tab) => {
+            const active = activeSubTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveSubTab(tab.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`h-8 px-3 rounded-full text-[13px] whitespace-nowrap inline-flex items-center gap-1.5 transition ${active ? 'bg-sky-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+              >
+                {np ? tab.labelNp : tab.labelEn}
+                {tab.count ? <span className="text-xs opacity-70">{num(tab.count, lang)}</span> : null}
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
+      {/* OVERVIEW */}
+      {(isGuest || activeSubTab === 'overview') && (
+        <div className="flex flex-col gap-4 sm:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {kpis.map((k) => (
               <button
                 key={k.label}
-                onClick={() => setActiveSubTab(k.tab)}
-                className="text-left bg-white rounded-[22px] p-[18px] flex flex-col gap-1.5 shadow-soft hover:-translate-y-0.5 transition"
+                onClick={() => (isGuest ? onOpenAuth() : setActiveSubTab(k.tab))}
+                className={`${panel} text-left p-3 sm:p-4 flex flex-col gap-1 min-w-0 hover:border-sky-300 dark:hover:border-sky-700 transition`}
               >
-                <span className="text-[12.5px] text-[#667085]">{k.label}</span>
-                <span className="font-display text-[32px] font-semibold leading-none text-ink">{k.value}</span>
-                <span className="text-[12.5px]" style={{ color: k.good ? '#047857' : '#475467' }}>{k.delta}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 truncate">{k.label}</span>
+                <span className="font-display text-xl sm:text-2xl font-semibold leading-tight text-slate-900 dark:text-white">{k.value}</span>
+                <span className={`text-[11.5px] sm:text-xs truncate ${k.good ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}`}>{k.delta}</span>
               </button>
             ))}
           </div>
 
           <div className="flex flex-wrap gap-4 items-stretch">
-            <section className="flex-[2_1_420px] min-w-0 bg-white rounded-[24px] p-[22px] shadow-soft flex flex-col gap-3.5">
-              <div className="flex justify-between items-baseline">
-                <h2 className="font-semibold text-ink">{tr('Mock accuracy', 'नमुना परीक्षा शुद्धता')}</h2>
-                <span className="text-xs text-[#667085]">{tr('Last 8 weeks', 'पछिल्ला ८ हप्ता')}</span>
-              </div>
-              <div className="flex items-end gap-2.5 h-[150px]" role="img" aria-label={tr('Weekly mock accuracy', 'साप्ताहिक शुद्धता')}>
-                {weekly.map((a, i) => (
-                  <div key={i} className="flex-1 flex flex-col items-center justify-end gap-1.5 h-full">
-                    <span className="text-[11px] text-ink-soft">{a === null ? '' : num(a, lang)}</span>
-                    <div
-                      className="w-full rounded-t-[10px] rounded-b-[4px] transition-[height] duration-300"
-                      style={{
-                        height: a === null ? 4 : Math.max(6, a * 1.1),
-                        background: a === null ? '#eef2f6' : i === 7 ? '#0b1220' : a >= 70 ? '#5ea9e2' : '#cfe8fa'
-                      }}
-                    />
-                    <span className="text-[10.5px] text-[#98a2b3]">{tr('W', 'ह')}{num(i + 1, lang)}</span>
+            {!isGuest && (
+              <section className={`${panel} flex-[2_1_420px] min-w-0 p-4 sm:p-5 flex flex-col gap-3`}>
+                <div className="flex justify-between items-baseline">
+                  <h2 className="font-semibold text-slate-900 dark:text-white">{tr('Mock accuracy', 'नमुना परीक्षा शुद्धता')}</h2>
+                  <span className="text-xs text-slate-500">{tr('Last 8 weeks', 'पछिल्ला ८ हप्ता')}</span>
+                </div>
+                {hasPrepData ? (
+                  <div className="flex items-end gap-2 h-[130px]" role="img" aria-label={tr('Weekly mock accuracy', 'साप्ताहिक शुद्धता')}>
+                    {weekly.map((a, i) => (
+                      <div key={i} className="flex-1 flex flex-col items-center justify-end gap-1 h-full">
+                        <span className="text-[11px] text-slate-500">{a === null ? '' : num(a, lang)}</span>
+                        <div
+                          className={`w-full rounded-t-md rounded-b-sm transition-[height] duration-300 ${a === null ? 'bg-slate-100 dark:bg-slate-800' : a >= 70 ? 'bg-sky-500' : 'bg-sky-200 dark:bg-sky-900'}`}
+                          style={{ height: a === null ? 4 : Math.max(6, a * 0.95) }}
+                        />
+                        <span className="text-[10.5px] text-slate-400">{tr('W', 'ह')}{num(i + 1, lang)}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-              <div className="flex gap-2 flex-wrap items-center pt-1">
-                <span className="text-[12.5px] text-ink-soft">{tr('Weak areas:', 'कमजोर विषय:')}</span>
-                {prepSummary.weakTopics.length ? (
-                  prepSummary.weakTopics.slice(0, 3).map((w) => (
-                    <span key={w.topic} className="text-xs px-2.5 py-1 rounded-full bg-[#fff1f2] text-[#be123c]">{w.topic}</span>
-                  ))
                 ) : (
-                  <span className="text-xs text-[#98a2b3]">{tr('Take a mock to find them', 'पत्ता लगाउन नमुना परीक्षा दिनुहोस्')}</span>
+                  <div className="py-8 text-center">
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{tr('No mocks yet. Your weekly accuracy will appear here.', 'अहिलेसम्म कुनै नमुना परीक्षा छैन। साप्ताहिक शुद्धता यहाँ देखिनेछ।')}</p>
+                    {onNavigateTab && (
+                      <button onClick={() => onNavigateTab('quizzes')} className="mt-3 text-sm font-medium text-sky-700 dark:text-sky-400 hover:underline">
+                        {tr('Take your first mock', 'पहिलो नमुना परीक्षा दिनुहोस्')}
+                      </button>
+                    )}
+                  </div>
                 )}
-              </div>
-            </section>
+                {hasPrepData && (
+                  <div className="flex gap-2 flex-wrap items-center pt-1">
+                    <span className="text-[12.5px] text-slate-500">{tr('Weak areas:', 'कमजोर विषय:')}</span>
+                    {prepSummary.weakTopics.length ? (
+                      prepSummary.weakTopics.slice(0, 3).map((w) => (
+                        <span key={w.topic} className="text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">{w.topic}</span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-slate-400">{tr('None so far', 'अहिलेसम्म छैन')}</span>
+                    )}
+                  </div>
+                )}
+              </section>
+            )}
 
-            <section className="flex-[1_1_300px] bg-white rounded-[24px] p-[22px] shadow-soft flex flex-col gap-1">
-              <div className="flex justify-between items-baseline mb-2">
-                <h2 className="font-semibold text-ink">{tr('Closing soon', 'चाँडै सकिने')}</h2>
-                {onNavigateTab && (
-                  <button onClick={() => onNavigateTab('tracker')} className="text-[13px] underline underline-offset-2 text-ink">
+            <section className={`${panel} flex-[1_1_300px] min-w-0 p-4 sm:p-5 flex flex-col gap-1`}>
+              <div className="flex justify-between items-baseline mb-1">
+                <h2 className="font-semibold text-slate-900 dark:text-white">{tr('Closing soon', 'चाँडै सकिने')}</h2>
+                {onNavigateTab && !isGuest && (
+                  <button onClick={() => onNavigateTab('tracker')} className="text-[13px] text-sky-700 dark:text-sky-400 hover:underline">
                     {tr('All applications', 'सबै आवेदन')}
                   </button>
                 )}
               </div>
               {upcoming.length === 0 ? (
-                <p className="py-6 text-sm text-[#667085]">{tr('No open deadlines right now.', 'अहिले कुनै खुला अन्तिम मिति छैन।')}</p>
+                <p className="py-6 text-sm text-slate-500">{tr('No open deadlines right now.', 'अहिले कुनै खुला अन्तिम मिति छैन।')}</p>
               ) : (
                 upcoming.map(({ vacancy, sub, dl }) => (
-                  <button key={vacancy.id} onClick={() => onSelectVacancy(vacancy)} className="flex gap-3 items-center py-2.5 border-t border-[#eef2f6] text-left">
-                    <span className="w-11 flex-none text-center font-display font-semibold text-xl" style={{ color: dl <= 10 ? '#be123c' : '#b45309' }}>
+                  <button key={vacancy.id} onClick={() => onSelectVacancy(vacancy)} className="flex gap-3 items-center py-2.5 border-t border-slate-100 dark:border-slate-800 text-left min-w-0">
+                    <span className={`w-11 flex-none text-center font-display font-semibold text-lg ${dl <= 10 ? 'text-rose-700 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400'}`}>
                       {num(dl, lang)}{tr('d', 'दि')}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[13.5px] font-semibold leading-[1.3] text-ink line-clamp-1">{np && vacancy.titleNp ? vacancy.titleNp : vacancy.title}</span>
-                      <span className="block text-xs text-[#667085] truncate">{sub}</span>
+                      <span className="block text-[13.5px] font-semibold leading-[1.3] text-slate-900 dark:text-white line-clamp-1">{np && vacancy.titleNp ? vacancy.titleNp : vacancy.title}</span>
+                      <span className="block text-xs text-slate-500 truncate">{sub}</span>
                     </span>
                   </button>
                 ))
@@ -474,29 +550,30 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </section>
           </div>
 
-          <section className="flex flex-col gap-3">
-            <h2 className="font-display text-xl font-semibold text-ink">{tr('Recommended for you', 'तपाईंका लागि सिफारिस')}</h2>
-            {recommendedList.length === 0 ? (
-              <p className="text-sm text-[#667085]">{tr('Update your profile to get recommendations.', 'सिफारिसका लागि प्रोफाइल अपडेट गर्नुहोस्।')}</p>
-            ) : (
-              <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]">
-                {recommendedList.slice(0, 3).map(({ vacancy, matchScore: ms }) => (
-                  <button
-                    key={vacancy.id}
-                    onClick={() => onSelectVacancy(vacancy)}
-                    className="text-left rounded-[22px] p-[18px] flex flex-col gap-2.5 shadow-soft hover:-translate-y-0.5 transition"
-                    style={{ background: `linear-gradient(180deg, ${tintHex(vacancy.category || '')}, #fff 70%)` }}
-                  >
-                    <span className="self-start text-xs font-semibold px-[9px] py-1 rounded-full bg-white text-[#047857]">
-                      {tr(`${ms}% match`, `${num(ms, lang)}% मिलान`)}
-                    </span>
-                    <span className="font-semibold text-[15px] leading-[1.3] text-ink">{np && vacancy.titleNp ? vacancy.titleNp : vacancy.title}</span>
-                    <span className="text-[12.5px] text-ink-soft">{vacancy.shortOrg || vacancy.organization}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </section>
+          {!isGuest && (
+            <section className="flex flex-col gap-3">
+              <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">{tr('Recommended for you', 'तपाईंका लागि सिफारिस')}</h2>
+              {recommendedList.length === 0 ? (
+                <p className="text-sm text-slate-500">{tr('Update your profile to get recommendations.', 'सिफारिसका लागि प्रोफाइल अपडेट गर्नुहोस्।')}</p>
+              ) : (
+                <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))]">
+                  {recommendedList.slice(0, 3).map(({ vacancy, matchScore: ms }) => (
+                    <button
+                      key={vacancy.id}
+                      onClick={() => onSelectVacancy(vacancy)}
+                      className={`${panel} text-left p-4 flex flex-col gap-2 min-w-0 hover:border-sky-300 dark:hover:border-sky-700 transition`}
+                    >
+                      <span className="self-start text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                        {tr(`${ms}% match`, `${num(ms, lang)}% मिलान`)}
+                      </span>
+                      <span className="font-semibold text-[15px] leading-[1.3] text-slate-900 dark:text-white">{np && vacancy.titleNp ? vacancy.titleNp : vacancy.title}</span>
+                      <span className="text-[12.5px] text-slate-500 dark:text-slate-400">{vacancy.shortOrg || vacancy.organization}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
         </div>
       )}
 

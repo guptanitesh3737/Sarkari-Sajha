@@ -38,8 +38,11 @@ import {
   PaginatedVacancyResponse
 } from '../types';
 import { t } from '../utils/translations';
-import { tintBand } from '../utils/tints';
-import { num, L, daysLeft, urgency, fmtDate, matchScore, CARD, BTN_PRIMARY, H1, H2 } from '../utils/ui';
+import { num, L, matchScore, CARD, BTN_PRIMARY, H1, H2 } from '../utils/ui';
+import { VacancyCardSkeleton } from './Skeletons';
+import { VacancyCard } from './vacancy/VacancyCard';
+import { countByStatus, getVacancyStatus } from './vacancy/status';
+import { useCanSeeMatch } from './vacancy/useCanSeeMatch';
 import { useSpeechToText } from '../hooks/useSpeechToText';
 import { setPageSEO, setWebSiteSearchSchema } from '../utils/seo';
 
@@ -373,6 +376,28 @@ export const VacancyList: React.FC<VacancyListProps> = ({
   ];
 
   const tr = L(lang);
+  const canSeeMatch = useCanSeeMatch(userProfile);
+
+  // Open / closing / closed all come from one helper (real deadline vs today).
+  const hasQuery = activeFiltersCount > 0 || debouncedSearch.trim() !== '';
+  const statusCounts = useMemo(
+    () => countByStatus(!hasQuery && initialVacancies.length > 0 ? initialVacancies : items),
+    [hasQuery, initialVacancies, items]
+  );
+  const visibleOpenCount = useMemo(() => items.filter((v) => getVacancyStatus(v).isOpen).length, [items]);
+
+  // When sorting by closing date, keep still-open notices first (soonest deadline),
+  // then closed ones (most recently closed first).
+  const orderedItems = useMemo(() => {
+    if (sortBy !== 'deadline_soonest') return items;
+    return [...items].sort((a, b) => {
+      const sa = getVacancyStatus(a);
+      const sb = getVacancyStatus(b);
+      if (sa.isOpen !== sb.isOpen) return sa.isOpen ? -1 : 1;
+      return sa.isOpen ? sa.days - sb.days : sb.days - sa.days;
+    });
+  }, [items, sortBy]);
+
   const chipCats = ['All', ...VACANCY_TYPES.map((t) => t.id).filter((id) => (typeCounts[id] || 0) > 0)];
 
   return (
@@ -465,9 +490,18 @@ export const VacancyList: React.FC<VacancyListProps> = ({
 
       {/* SECTION HEADING */}
       <div ref={listTopRef} className="scroll-mt-28 flex items-baseline justify-between gap-3 flex-wrap">
-        <h2 className={H2}>
-          {tr('Open notices', 'खुला विज्ञापनहरू')} <span className="text-[#667085] font-medium">{num(totalCount, lang)}</span>
-        </h2>
+        <div className="min-w-0">
+          <h2 className={H2}>
+            {tr('Notices', 'विज्ञापनहरू')} <span className="text-[#667085] font-medium">{num(totalCount, lang)}</span>
+          </h2>
+          {statusCounts.open > 0 && (
+            <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
+              {tr(`${statusCounts.open} open now`, `${num(statusCounts.open, lang)} अहिले खुला`)}
+              {statusCounts.closing > 0 &&
+                ` · ${tr(`${statusCounts.closing} closing this week`, `${num(statusCounts.closing, lang)} यो हप्ता बन्द हुँदै`)}`}
+            </p>
+          )}
+        </div>
         <div className="flex items-center gap-3">
           <span className="hidden sm:inline text-[13px] text-ink-soft">
             {sortBy === 'deadline_soonest' ? tr('Sorted by closing date', 'अन्तिम मितिअनुसार') : SORTS.find((s) => s.id === sortBy)?.[np ? 'labelNp' : 'labelEn']}
@@ -594,114 +628,43 @@ export const VacancyList: React.FC<VacancyListProps> = ({
 
       {/* GRID */}
       {loading ? (
-        <div className="grid gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className={`${CARD} overflow-hidden animate-pulse`}>
-              <div className="h-[58px] bg-sky-50" />
-              <div className="p-[18px] space-y-3">
-                <div className="h-5 bg-sky-50 rounded-full w-4/5" />
-                <div className="h-4 bg-sky-50 rounded-full w-2/5" />
-                <div className="grid grid-cols-3 gap-2"><div className="h-14 bg-sky-50 rounded-[14px]" /><div className="h-14 bg-sky-50 rounded-[14px]" /><div className="h-14 bg-sky-50 rounded-[14px]" /></div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <VacancyCardSkeleton count={Math.min(limit, 6)} />
       ) : items.length === 0 ? (
-        <div className={`${CARD} py-16 px-6 text-center`}>
-          <div className="w-14 h-14 mx-auto rounded-full bg-sky-100 flex items-center justify-center">
-            <Search className="w-6 h-6 text-ink" />
+        <div className="rounded-xl border border-slate-200 bg-white py-12 px-6 text-center dark:border-slate-800 dark:bg-slate-900">
+          <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+            <Search className="w-5 h-5 text-slate-600 dark:text-slate-300" />
           </div>
-          <h3 className="mt-5 font-display text-2xl font-semibold text-ink">{tr('No vacancies found', 'कुनै विज्ञापन भेटिएन')}</h3>
-          <p className="mt-2 text-sm text-ink-soft max-w-sm mx-auto">{tr('Try different words or clear your filters.', 'फरक शब्द प्रयोग गर्नुहोस् वा फिल्टर हटाउनुहोस्।')}</p>
-          <button onClick={handleResetFilters} className={`mt-6 ${BTN_PRIMARY}`}>
+          <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">{tr('No vacancies found', 'कुनै विज्ञापन भेटिएन')}</h3>
+          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">{tr('Try different words or clear your filters.', 'फरक शब्द प्रयोग गर्नुहोस् वा फिल्टर हटाउनुहोस्।')}</p>
+          <button onClick={handleResetFilters} className={`mt-5 ${BTN_PRIMARY}`}>
             {tr('Clear filters', 'फिल्टर हटाउनुहोस्')}
           </button>
         </div>
       ) : (
-        <div className="grid gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]">
-          {items.map((vacancy) => {
-            const isBookmarked = bookmarkedIds.includes(vacancy.id);
-            const posts = vacancy.number_of_posts || vacancy.posts || 1;
-            const fee = vacancy.application_fee ?? vacancy.fee ?? 0;
-            const deadline = vacancy.application_deadline || vacancy.deadline;
-            const dl = daysLeft(deadline);
-            const u = urgency(dl);
-            const closed = dl < 0 || vacancy.status === 'expired';
-            const match = matchScore(vacancy, userProfile).score;
-            const type = VACANCY_TYPES.find((t) => t.id === vacancy.category);
-            const catLabel = np ? type?.np || vacancy.category : vacancy.category;
-            const due = closed
-              ? tr('Closed', 'बन्द')
-              : !Number.isFinite(dl)
-                ? tr('Ongoing', 'चालु')
-                : dl <= 10
-                  ? tr(`${dl} days left`, `${num(dl, lang)} दिन बाँकी`)
-                  : tr(`${dl} days`, `${num(dl, lang)} दिन`);
-
-            return (
-              <article
-                key={vacancy.id}
-                onClick={() => onSelectVacancy(vacancy)}
-                className={`${CARD} group cursor-pointer overflow-hidden flex flex-col transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_1px_2px_rgb(11_18_32/0.04),0_20px_40px_-16px_rgb(11_18_32/0.2)]`}
-              >
-                <div className="pt-4 px-[18px] pb-[30px] flex items-center justify-between gap-2" style={tintBand(vacancy.category || '')}>
-                  <span className="text-xs font-semibold text-ink bg-white/75 px-2.5 py-[5px] rounded-full truncate">{catLabel}</span>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span
-                      className="text-xs font-semibold px-2.5 py-[5px] rounded-full"
-                      style={closed ? { background: '#eef2f6', color: '#667085' } : { background: u.bg, color: u.fg }}
-                    >
-                      {due}
-                    </span>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onBookmark(vacancy);
-                      }}
-                      aria-label={tr('Save vacancy', 'सुरक्षित गर्नुहोस्')}
-                      aria-pressed={isBookmarked}
-                      className={`w-7 h-7 inline-flex items-center justify-center rounded-full transition ${isBookmarked ? 'bg-ink text-white' : 'bg-white/75 text-ink hover:bg-white'}`}
-                    >
-                      <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="px-[18px] pb-[18px] -mt-3.5 flex flex-col gap-2.5 flex-1">
-                  <h3 className="font-display text-[18px] font-semibold leading-[1.25] tracking-[-0.01em] text-ink [text-wrap:pretty] line-clamp-2">
-                    {np && vacancy.titleNp ? vacancy.titleNp : vacancy.title}
-                  </h3>
-                  <p className="text-[13px] text-ink-soft flex items-center gap-1.5 min-w-0">
-                    <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#059669]" aria-label={tr('Verified', 'प्रमाणित')} />
-                    <span className="truncate">{vacancy.shortOrg || vacancy.organization || vacancy.org}</span>
-                  </p>
-                  <div className="grid grid-cols-3 gap-2 mt-1">
-                    {[
-                      [tr('Posts', 'पद'), num(posts, lang)],
-                      [tr('Fee', 'दस्तुर'), `${tr('Rs ', 'रु ')}${num(fee.toLocaleString(), lang)}`],
-                      [tr('Closes', 'अन्तिम मिति'), num(fmtDate(deadline), lang)]
-                    ].map(([k, val]) => (
-                      <div key={k} className="bg-sky-50 rounded-[14px] p-2.5 min-w-0">
-                        <div className="text-[11px] text-[#667085]">{k}</div>
-                        <div className="font-semibold text-[15px] mt-0.5 text-ink truncate">{val}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex items-center justify-between gap-2 mt-auto pt-2">
-                    <div className="flex items-center gap-2 text-[12.5px] text-ink-soft">
-                      <div className="w-14 h-1.5 rounded-full bg-sky-100 overflow-hidden">
-                        <div className="h-full transition-[width] duration-300" style={{ width: `${match}%`, background: match >= 80 ? '#059669' : '#5ea9e2' }} />
-                      </div>
-                      {tr(`${match}% match`, `${num(match, lang)}% मिलान`)}
-                    </div>
-                    <span className="text-[13.5px] font-medium text-ink inline-flex items-center gap-1 group-hover:gap-1.5 transition-all">
-                      {tr('Details', 'विवरण')} →
-                    </span>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        <div className="flex flex-col gap-3">
+          {visibleOpenCount === 0 && (
+            <p className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[13px] text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+              <Clock className="w-4 h-4 shrink-0 text-slate-400" />
+              {tr('No notices open right now — showing recent ones.', 'अहिले कुनै विज्ञापन खुला छैन — हालैका विज्ञापन देखाइएको छ।')}
+            </p>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {orderedItems.map((vacancy) => {
+              const type = VACANCY_TYPES.find((t) => t.id === vacancy.category);
+              return (
+                <VacancyCard
+                  key={vacancy.id}
+                  vacancy={vacancy}
+                  lang={lang}
+                  isBookmarked={bookmarkedIds.includes(vacancy.id)}
+                  onSelect={onSelectVacancy}
+                  onBookmark={onBookmark}
+                  categoryLabel={np ? type?.np || vacancy.category : type?.en || vacancy.category}
+                  match={canSeeMatch ? matchScore(vacancy, userProfile).score : null}
+                />
+              );
+            })}
+          </div>
         </div>
       )}
 

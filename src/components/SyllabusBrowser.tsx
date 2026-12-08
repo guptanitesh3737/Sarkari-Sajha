@@ -173,7 +173,7 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
   const duration = (m: number) => (m >= 60 ? tr(`${m / 60} hr`, `${num(m / 60, lang)} घण्टा`) : tr(`${m} min`, `${num(m, lang)} मिनेट`));
 
   return (
-    <div className="flex flex-col gap-5 pt-7 pb-6">
+    <div className="flex flex-col gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
       <header className="flex flex-col gap-2">
         <h1 className={H1.replace('lg:text-[56px]', 'lg:text-[48px]')}>{tr('Syllabus & papers', 'पाठ्यक्रम र पत्रहरू')}</h1>
         <p className="max-w-[38rem] text-[15px] leading-relaxed text-ink-soft">
@@ -181,8 +181,8 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
         </p>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3 justify-between">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 max-w-full" role="tablist" aria-label={tr('Exam', 'परीक्षा')}>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between min-w-0">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar min-w-0 max-w-full sm:flex-1" role="tablist" aria-label={tr('Exam', 'परीक्षा')}>
           {posts.map((p) => {
             const active = p.id === activePost?.id;
             return (
@@ -195,14 +195,14 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
                   setSelectedPaperIndex(0);
                   setOpenPapers({});
                 }}
-                className={`flex-none h-10 px-4 rounded-full text-[13.5px] whitespace-nowrap transition ${active ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-sky-50'}`}
+                className={`flex-none h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap border transition ${active ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-300'}`}
               >
                 {np ? p.nameNp : p.name}
               </button>
             );
           })}
         </div>
-        <label className="flex items-center gap-2 h-10 pl-4 pr-1.5 rounded-full bg-white shadow-[0_1px_2px_rgb(11_18_32/0.05)] w-full sm:w-72">
+        <label className="flex items-center gap-2 h-10 pl-4 pr-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 w-full sm:w-72 shrink-0">
           <Search className="w-4 h-4 text-[#98a2b3] shrink-0" />
           <input
             type="text"
@@ -210,7 +210,7 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={tr('Search a topic…', 'विषय खोज्नुहोस्…')}
             aria-label={tr('Search a topic', 'विषय खोज्नुहोस्')}
-            className="flex-1 min-w-0 bg-transparent text-sm text-ink placeholder:text-[#98a2b3] focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-ink dark:text-white placeholder:text-[#98a2b3] focus:outline-none"
           />
           <button
             type="button"
@@ -224,7 +224,17 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
       </div>
 
       {loading && posts.length === 0 ? (
-        <div className="bg-white rounded-[24px] h-24 animate-pulse shadow-soft" />
+        <div className="flex flex-col gap-3" aria-busy="true" aria-label={tr('Loading syllabus', 'पाठ्यक्रम लोड हुँदैछ')}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 sm:px-[22px] py-4 flex items-center gap-3.5 animate-pulse">
+              <span className="w-11 h-11 flex-none rounded-xl bg-slate-100 dark:bg-slate-800" />
+              <span className="flex-1 min-w-0 flex flex-col gap-2">
+                <span className="h-3.5 w-2/3 rounded bg-slate-100 dark:bg-slate-800" />
+                <span className="h-3 w-1/2 rounded bg-slate-100 dark:bg-slate-800" />
+              </span>
+            </div>
+          ))}
+        </div>
       ) : (
         <div className="flex flex-col gap-3">
           {(activePost?.papers || []).map((paper, pi) => {
@@ -232,11 +242,11 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
             const open = q ? chapters.length > 0 : openPapers[paper.id] ?? pi === 0;
             if (q && chapters.length === 0) return null;
             return (
-              <section key={paper.id} className="bg-white rounded-[24px] overflow-hidden shadow-soft">
+              <section key={paper.id} className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 min-w-0">
                 <button
                   onClick={() => setOpenPapers((o) => ({ ...o, [paper.id]: !open }))}
                   aria-expanded={open}
-                  className="w-full text-left px-[22px] py-[18px] flex items-center gap-3.5 text-ink"
+                  className="w-full text-left px-4 sm:px-[22px] py-4 sm:py-[18px] flex items-center gap-3 sm:gap-3.5 text-ink dark:text-white"
                 >
                   <span
                     className="w-11 h-11 flex-none rounded-[14px] flex items-center justify-center font-display font-semibold"
@@ -245,7 +255,7 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
                     {ROMAN[pi] || num(pi + 1, lang)}
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block font-semibold text-[15.5px]">{np ? paper.nameNp : paper.name}</span>
+                    <span className="block font-semibold text-[15px] break-words">{np ? paper.nameNp : paper.name}</span>
                     <span className="block text-[12.5px] text-[#667085] mt-0.5">
                       {modeLabel(paper)} · {duration(paper.timeDurationMinutes)} · {num(paper.fullMarks, lang)} {tr('marks', 'अंक')} · {num(paper.chapters.length, lang)}{' '}
                       {tr('units', 'एकाइ')}
@@ -256,10 +266,10 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
                   </span>
                 </button>
                 {open && (
-                  <div className="px-[22px] pb-3.5">
+                  <div className="px-4 sm:px-[22px] pb-3.5">
                     {chapters.map((c) => (
-                      <div key={c.id} className="flex items-center gap-3 py-3 border-t border-[#eef2f6] flex-wrap">
-                        <span className="flex-[1_1_200px] text-sm text-ink">{np ? c.titleNp : c.title}</span>
+                      <div key={c.id} className="flex items-center gap-x-3 gap-y-2 py-3 border-t border-slate-100 dark:border-slate-800 flex-wrap min-w-0">
+                        <span className="flex-[1_1_200px] min-w-0 text-sm text-ink dark:text-slate-100 break-words">{np ? c.titleNp : c.title}</span>
                         <span className="text-[13px] text-ink-soft w-[70px]">
                           {c.weightageMarks ? `${num(c.weightageMarks, lang)} ${tr('marks', 'अंक')}` : '—'}
                         </span>

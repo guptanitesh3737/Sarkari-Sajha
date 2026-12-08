@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Share2, CalendarPlus, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Check, Share2, CalendarPlus, ShieldCheck, UserRound } from 'lucide-react';
 import { Vacancy, UserProfile, Language } from '../types';
 import { NOT_SPECIFIED } from '../utils/vacancyUtils';
 import { setPageSEO, setJobPostingSchema } from '../utils/seo';
-import { tintHex } from '../utils/tints';
-import { num, L, daysLeft, urgency, fmtDate, matchScore, CARD } from '../utils/ui';
+import { num, L, fmtDate, matchScore } from '../utils/ui';
+import { getVacancyStatus, statusChipClass, statusLabel } from './vacancy/status';
+import { useCanSeeMatch } from './vacancy/useCanSeeMatch';
+
+// Calm surface used for every section on this page.
+const CARD = 'bg-white border border-slate-200 rounded-xl dark:bg-slate-900 dark:border-slate-800';
 
 interface VacancyDetailPageProps {
   vacancy: Vacancy;
@@ -15,6 +19,8 @@ interface VacancyDetailPageProps {
   isBookmarked: boolean;
   onOpenMatchModal?: () => void;
   onOpenSyllabus?: () => void;
+  /** Opens the sign-in modal (used by the guest match prompt). */
+  onOpenAuth?: () => void;
 }
 
 const CAT_NP: Record<string, string> = {
@@ -39,7 +45,8 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
   onBookmark,
   isBookmarked,
   onOpenMatchModal,
-  onOpenSyllabus
+  onOpenSyllabus,
+  onOpenAuth
 }) => {
   const tr = L(lang);
   const np = lang === 'np';
@@ -59,11 +66,12 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
   }, [vacancy]);
 
   // Pre-tick age and qualification when the saved profile already satisfies them.
-  const m = userProfile ? matchScore(vacancy, userProfile) : null;
+  const canSeeMatch = useCanSeeMatch(userProfile);
+  const m = canSeeMatch && userProfile ? matchScore(vacancy, userProfile) : null;
   useEffect(() => {
     if (m) setChecks((c) => [m.ageOk || c[0], m.qualOk || c[1], c[2], c[3], c[4]]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vacancy.id, userProfile?.age, userProfile?.qualificationLevel]);
+  }, [vacancy.id, userProfile?.age, userProfile?.qualificationLevel, canSeeMatch]);
 
   const share = async () => {
     const url = window.location.href;
@@ -91,10 +99,10 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
   const applyHref = vacancy.official_source_url || vacancy.applyUrl;
   const posts = vacancy.number_of_posts || vacancy.posts || 1;
   const fee = vacancy.application_fee ?? vacancy.fee ?? 0;
-  const deadline = vacancy.application_deadline || vacancy.deadline;
-  const dl = daysLeft(deadline);
-  const closed = dl < 0 || vacancy.status === 'expired';
-  const u = urgency(dl);
+  const st = getVacancyStatus(vacancy);
+  const deadline = st.deadline;
+  const dl = st.days;
+  const closed = st.state === 'closed';
   const match = m?.score ?? 0;
   const qual = vacancy.qualification || vacancy.qualifications?.minLevel || vacancy.minQualification || NOT_SPECIFIED;
   const minAge = vacancy.age_requirement?.min ?? vacancy.qualifications?.minAge ?? 18;
@@ -143,68 +151,69 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
       ].filter(([, v]) => typeof v === 'number' && (v as number) > 0) as [string, number][])
     : [];
 
-  const cardTitle = 'font-display text-[18px] font-semibold text-ink';
+  const cardTitle = 'text-[16px] font-semibold text-slate-900 dark:text-slate-100';
 
   return (
-    <div className="flex flex-col gap-[22px] pt-7 pb-6">
+    <div className="flex flex-col gap-5 pt-6 pb-6 min-w-0 max-w-full [overflow-wrap:anywhere]">
       <button
         onClick={onBack}
-        className="self-start inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/80 text-[13px] text-ink hover:bg-white transition"
+        className="self-start inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 bg-white text-[13px] text-slate-700 hover:bg-slate-50 transition dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         {tr('All vacancies', 'सबै विज्ञापन')}
       </button>
 
       {/* Shared header */}
-      <header className="flex flex-col gap-2.5">
-        <div className="flex flex-wrap gap-2">
-          <span className="text-xs font-semibold px-2.5 py-[5px] rounded-full text-ink" style={{ background: tintHex(vacancy.category || '') }}>
+      <header className="flex flex-col gap-2 min-w-0">
+        <div className="flex flex-wrap gap-1.5">
+          <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statusChipClass(st.state)}`}>{statusLabel(st, lang)}</span>
+          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
             {np ? CAT_NP[vacancy.category] || vacancy.category : vacancy.category}
           </span>
-          <span className="text-xs font-semibold px-2.5 py-[5px] rounded-full bg-[#d1fae5] text-[#047857]">✓ {tr('Verified notice', 'प्रमाणित सूचना')}</span>
+          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">✓ {tr('Verified notice', 'प्रमाणित सूचना')}</span>
           {has(vacancy.noticeNumber) && (
-            <span className="text-xs px-2.5 py-[5px] rounded-full bg-white text-ink-soft">
+            <span className="text-xs px-2 py-0.5 rounded-full border border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
               {tr('Notice No.', 'विज्ञापन नम्बर')} {vacancy.noticeNumber}
             </span>
           )}
         </div>
-        <h1 className="font-display font-semibold tracking-[-0.025em] leading-[1.08] text-ink text-[28px] sm:text-[44px] [text-wrap:balance] max-w-[820px]">
+        <h1 className="font-display font-semibold tracking-[-0.02em] leading-[1.15] text-slate-900 dark:text-slate-100 text-[22px] sm:text-[32px] [text-wrap:balance] max-w-[820px]">
           {np && vacancy.titleNp ? vacancy.titleNp : vacancy.title}
         </h1>
-        <p className="text-[14.5px] text-ink-soft">
+        <p className="text-[14px] text-slate-600 dark:text-slate-400">
           {vacancy.organization || vacancy.org}
-          {has(vacancy.department) && <span className="text-[#98a2b3]"> · {vacancy.department}</span>}
+          {has(vacancy.department) && <span className="text-slate-400"> · {vacancy.department}</span>}
         </p>
       </header>
 
       <div className="flex flex-wrap gap-5 items-start">
         {/* LEFT */}
         <div className="flex-[1_1_520px] min-w-0 flex flex-col gap-5">
-          <section className={`${CARD} p-[22px]`}>
-            <h2 className={`${cardTitle} mb-3.5`}>{tr('At a glance', 'संक्षेपमा')}</h2>
-            <dl className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr))]">
+          <section className={`${CARD} p-4 sm:p-5`}>
+            <h2 className={`${cardTitle} mb-3`}>{tr('At a glance', 'संक्षेपमा')}</h2>
+            <dl className="grid gap-2 grid-cols-2 sm:[grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]">
               {facts.map(([k, v]) => (
-                <div key={k} className="bg-sky-50 rounded-2xl px-3.5 py-3">
-                  <dt className="text-[11.5px] text-[#667085]">{k}</dt>
-                  <dd className="text-[14.5px] font-semibold mt-[3px] leading-[1.35] text-ink">{v}</dd>
+                <div key={k} className="min-w-0 rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-800/60">
+                  <dt className="text-[11.5px] text-slate-500 dark:text-slate-400">{k}</dt>
+                  <dd className="text-[14px] font-medium mt-0.5 leading-[1.35] text-slate-900 dark:text-slate-100">{v}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
           {/* Eligibility checklist (variation B feature) */}
-          <section className="bg-white rounded-[28px] shadow-soft p-6 flex flex-col gap-[18px]">
+          <section className={`${CARD} p-4 sm:p-5 flex flex-col gap-4`}>
             <div className="flex justify-between items-center gap-3 flex-wrap">
               <div>
-                <h2 className="font-display text-[22px] font-semibold tracking-[-0.01em] text-ink">{tr('Can you apply?', 'के तपाईं योग्य हुनुहुन्छ?')}</h2>
-                <p className="text-[13.5px] text-ink-soft mt-0.5">{tr("Tick what applies to you — we'll tell you if you're ready.", 'आफूलाई लागू हुने छान्नुहोस्।')}</p>
+                <h2 className="text-[18px] font-semibold text-slate-900 dark:text-slate-100">{tr('Can you apply?', 'के तपाईं योग्य हुनुहुन्छ?')}</h2>
+                <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">{tr("Tick what applies to you — we'll tell you if you're ready.", 'आफूलाई लागू हुने छान्नुहोस्।')}</p>
               </div>
-              <div className="font-display text-[28px] font-semibold text-ink" aria-live="polite">
+              <div className="text-[22px] font-semibold text-slate-900 dark:text-slate-100" aria-live="polite">
                 {num(done, lang)}/{num(5, lang)}
               </div>
             </div>
-            <div className="h-2 rounded-full bg-sky-100 overflow-hidden">
-              <div className="h-full transition-[width] duration-300" style={{ width: `${done * 20}%`, background: allDone ? '#059669' : '#5ea9e2' }} />
+            <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="h-full transition-[width] duration-300" style={{ width: `${done * 20}%`, background: allDone ? '#059669' : '#64748b' }} />
             </div>
             <div className="flex flex-col gap-2">
               {questions.map(([q, hint], i) => {
@@ -215,18 +224,22 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
                     role="checkbox"
                     aria-checked={on}
                     onClick={() => setChecks((c) => c.map((x, j) => (j === i ? !x : x)))}
-                    className="flex items-start gap-3.5 text-left rounded-[18px] px-4 py-3.5 min-h-14 border transition"
-                    style={{ borderColor: on ? '#a7f3d0' : '#eef2f6', background: on ? '#f0fdf6' : '#fff' }}
+                    className={`flex items-start gap-3 text-left rounded-lg px-3.5 py-3 min-h-12 border transition ${
+                      on
+                        ? 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-500/30 dark:bg-emerald-500/10'
+                        : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/60'
+                    }`}
                   >
                     <span
-                      className="w-6 h-6 flex-none rounded-lg border-[1.5px] text-white flex items-center justify-center"
-                      style={{ borderColor: on ? '#059669' : '#d0d5dd', background: on ? '#059669' : '#fff' }}
+                      className={`w-5 h-5 mt-px flex-none rounded-md border-[1.5px] text-white flex items-center justify-center ${
+                        on ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900'
+                      }`}
                     >
                       {on && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
                     </span>
-                    <span className="flex flex-col gap-0.5">
-                      <span className="font-semibold text-[14.5px] text-ink">{q}</span>
-                      <span className="text-[12.5px] text-ink-soft">{hint}</span>
+                    <span className="flex flex-col gap-0.5 min-w-0">
+                      <span className="font-medium text-[14px] text-slate-900 dark:text-slate-100">{q}</span>
+                      <span className="text-[12.5px] text-slate-500 dark:text-slate-400">{hint}</span>
                     </span>
                   </button>
                 );
@@ -238,12 +251,12 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
                   href={applyHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-[1_1_200px] h-[52px] rounded-full bg-ink text-white text-[15px] font-medium shadow-pill inline-flex items-center justify-center hover:bg-black transition"
+                  className="flex-[1_1_200px] min-h-11 px-4 py-2 text-center rounded-lg bg-slate-900 text-white text-[14px] font-medium inline-flex items-center justify-center hover:bg-black transition dark:bg-slate-100 dark:text-slate-900"
                 >
                   {tr("You're eligible — apply officially ↗", 'तपाईं योग्य हुनुहुन्छ — दरखास्त दिनुहोस् ↗')}
                 </a>
               ) : (
-                <button disabled className="flex-[1_1_200px] h-[52px] rounded-full bg-[#e4e7ec] text-[#98a2b3] text-[15px] font-medium cursor-not-allowed">
+                <button disabled className="flex-[1_1_200px] min-h-11 px-4 rounded-lg bg-slate-100 text-slate-400 text-[14px] font-medium cursor-not-allowed dark:bg-slate-800 dark:text-slate-500">
                   {closed
                     ? tr('Applications closed', 'दरखास्त बन्द भयो')
                     : allDone
@@ -254,7 +267,7 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
               {onOpenMatchModal && (
                 <button
                   onClick={onOpenMatchModal}
-                  className="flex-[1_1_160px] h-[52px] rounded-full border border-[#d0d5dd] bg-white text-[15px] text-ink hover:bg-sky-50 transition"
+                  className="flex-[1_1_160px] min-h-11 px-4 rounded-lg border border-slate-200 bg-white text-[14px] text-slate-700 hover:bg-slate-50 transition dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   {tr('Check with AI', 'एआईसँग जाँच्नुहोस्')}
                 </button>
@@ -263,19 +276,19 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
           </section>
 
           {syllabus.length > 0 && (
-            <section className={`${CARD} p-[22px]`}>
+            <section className={`${CARD} p-4 sm:p-5`}>
               <div className="flex justify-between items-baseline mb-1.5 gap-3">
                 <h2 className={cardTitle}>{tr('Exam syllabus & papers', 'परीक्षा पाठ्यक्रम र पत्रहरू')}</h2>
                 {onOpenSyllabus && (
-                  <button onClick={onOpenSyllabus} className="text-[13px] text-ink underline underline-offset-2 shrink-0">
+                  <button onClick={onOpenSyllabus} className="text-[13px] text-slate-700 dark:text-slate-300 underline underline-offset-2 shrink-0">
                     {tr('Open syllabus', 'पाठ्यक्रम हेर्नुहोस्')}
                   </button>
                 )}
               </div>
               <ol>
                 {syllabus.map((pt, i) => (
-                  <li key={i} className="flex gap-3 py-3.5 border-t border-[#eef2f6] text-[14.5px] text-ink">
-                    <span className="w-6 shrink-0 font-semibold text-[#98a2b3]">{num(i + 1, lang)}</span>
+                  <li key={i} className="flex gap-3 py-3 border-t border-slate-100 dark:border-slate-800 text-[14px] text-slate-800 dark:text-slate-200">
+                    <span className="w-6 shrink-0 font-medium text-slate-400">{num(i + 1, lang)}</span>
                     <span>{pt}</span>
                   </li>
                 ))}
@@ -283,7 +296,7 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
             </section>
           )}
 
-          <section className={`${CARD} p-[22px]`}>
+          <section className={`${CARD} p-4 sm:p-5`}>
             <h2 className={`${cardTitle} mb-3.5`}>{tr('Selection timeline', 'छनोट प्रक्रिया')}</h2>
             <ol>
               {steps.map((s, i) => (
@@ -291,13 +304,13 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
                   <div className="flex flex-col items-center">
                     <span
                       className="w-3 h-3 rounded-full mt-1"
-                      style={{ background: s.done ? '#059669' : '#fff', boxShadow: `0 0 0 4px ${s.done ? '#d1fae5' : '#cfe8fa'}` }}
+                      style={{ background: s.done ? '#059669' : '#cbd5e1', boxShadow: `0 0 0 3px ${s.done ? '#d1fae5' : 'rgb(203 213 225 / 0.35)'}` }}
                     />
-                    {i < steps.length - 1 && <span className="flex-1 w-0.5 bg-sky-100 min-h-6" />}
+                    {i < steps.length - 1 && <span className="flex-1 w-px bg-slate-200 dark:bg-slate-700 min-h-6" />}
                   </div>
                   <div className="pb-4">
-                    <div className="text-sm font-semibold text-ink">{s.label}</div>
-                    <div className="text-[12.5px] text-[#667085]">{s.date ? num(fmtDate(s.date), lang) : tr('To be announced', 'पछि घोषणा हुने')}</div>
+                    <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{s.label}</div>
+                    <div className="text-[12.5px] text-slate-500 dark:text-slate-400">{s.date ? num(fmtDate(s.date), lang) : tr('To be announced', 'पछि घोषणा हुने')}</div>
                   </div>
                 </li>
               ))}
@@ -305,14 +318,14 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
           </section>
 
           {(has(vacancy.application_instructions) || vacancy.required_documents?.length > 0 || quotas.length > 0) && (
-            <section className={`${CARD} p-[22px]`}>
+            <section className={`${CARD} p-4 sm:p-5`}>
               <h2 className={`${cardTitle} mb-2`}>{tr('How to apply', 'आवेदन कसरी दिने')}</h2>
-              {has(vacancy.application_instructions) && <p className="text-[14.5px] leading-relaxed text-ink-soft">{vacancy.application_instructions}</p>}
+              {has(vacancy.application_instructions) && <p className="text-[14px] leading-relaxed text-slate-600 dark:text-slate-400">{vacancy.application_instructions}</p>}
               {vacancy.required_documents?.length > 0 && (
                 <ul className="mt-4 flex flex-col gap-2">
                   {vacancy.required_documents.map((doc, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-[14px] text-ink">
-                      <span className="mt-0.5 w-5 h-5 rounded-md bg-sky-100 inline-flex items-center justify-center shrink-0">
+                    <li key={i} className="flex items-start gap-2.5 text-[14px] text-slate-800 dark:text-slate-200">
+                      <span className="mt-0.5 w-5 h-5 rounded-md bg-slate-100 dark:bg-slate-800 inline-flex items-center justify-center shrink-0">
                         <Check className="w-3 h-3" />
                       </span>
                       {doc}
@@ -323,9 +336,9 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
               {quotas.length > 0 && (
                 <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {quotas.map(([k, v]) => (
-                    <div key={k} className="bg-sky-50 rounded-[14px] px-3 py-2.5">
-                      <div className="font-display text-xl font-semibold text-ink">{num(v, lang)}</div>
-                      <div className="text-[11.5px] text-[#667085]">{k}</div>
+                    <div key={k} className="rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5">
+                      <div className="text-lg font-semibold text-slate-900 dark:text-slate-100">{num(v, lang)}</div>
+                      <div className="text-[11.5px] text-slate-500 dark:text-slate-400">{k}</div>
                     </div>
                   ))}
                 </div>
@@ -335,21 +348,21 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
         </div>
 
         {/* RIGHT: sticky apply panel */}
-        <aside className="flex-[1_1_300px] max-w-full lg:sticky lg:top-24 flex flex-col gap-3.5">
-          <div className={`${CARD} p-[22px] flex flex-col gap-3.5`}>
-            {m && (
+        <aside className="flex-[1_1_300px] min-w-0 max-w-full lg:sticky lg:top-24 flex flex-col gap-3">
+          <div className={`${CARD} p-4 sm:p-5 flex flex-col gap-3`}>
+            {m ? (
               <div className="flex items-center gap-3.5">
                 <div
                   className="w-16 h-16 rounded-full flex items-center justify-center shrink-0"
-                  style={{ background: `conic-gradient(${match >= 80 ? '#059669' : '#5ea9e2'} ${match * 3.6}deg, #e4f2fc 0)` }}
+                  style={{ background: `conic-gradient(${match >= 80 ? '#059669' : '#64748b'} ${match * 3.6}deg, #e2e8f0 0)` }}
                   role="img"
                   aria-label={tr(`${match}% match`, `${num(match, lang)}% मिलान`)}
                 >
-                  <div className="w-[50px] h-[50px] rounded-full bg-white flex items-center justify-center font-bold text-[15px] text-ink">{num(match, lang)}%</div>
+                  <div className="w-[50px] h-[50px] rounded-full bg-white dark:bg-slate-900 flex items-center justify-center font-semibold text-[14px] text-slate-900 dark:text-slate-100">{num(match, lang)}%</div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#667085]">{tr('Profile match score', 'प्रोफाइल मिलान प्रतिशत')}</div>
-                  <div className="text-sm font-semibold leading-[1.35] text-ink">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{tr('Profile match score', 'प्रोफाइल मिलान प्रतिशत')}</div>
+                  <div className="text-sm font-medium leading-[1.35] text-slate-900 dark:text-slate-100">
                     {match >= 80
                       ? tr('Strong fit for your profile', 'तपाईंको प्रोफाइलसँग राम्रो मेल')
                       : match >= 50
@@ -358,11 +371,23 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
                   </div>
                 </div>
               </div>
+            ) : (
+              <div className="flex items-center gap-3 rounded-lg border border-dashed border-slate-200 px-3 py-2.5 dark:border-slate-700">
+                <UserRound className="w-4 h-4 shrink-0 text-slate-400" />
+                <p className="flex-1 min-w-0 text-[13px] text-slate-600 dark:text-slate-400">
+                  {tr('Sign in to see how well you match', 'तपाईं कति मिल्नुहुन्छ हेर्न साइन इन गर्नुहोस्')}
+                </p>
+                {onOpenAuth && (
+                  <button
+                    onClick={onOpenAuth}
+                    className="shrink-0 h-8 px-3 rounded-lg border border-slate-200 text-[12.5px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    {tr('Sign in', 'साइन इन')}
+                  </button>
+                )}
+              </div>
             )}
-            <div
-              className="rounded-2xl px-3.5 py-3 text-[13.5px] font-semibold"
-              style={closed ? { background: '#eef2f6', color: '#667085' } : { background: u.bg, color: u.fg }}
-            >
+            <div className={`rounded-lg px-3 py-2.5 text-[13.5px] font-medium ${statusChipClass(st.state)}`}>
               {closed
                 ? tr(`Closed on ${fmtDate(deadline)}`, `${num(fmtDate(deadline), lang)} मा बन्द भयो`)
                 : Number.isFinite(dl)
@@ -374,7 +399,7 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
                 href={applyHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-12 rounded-full bg-ink text-white text-[15px] font-medium shadow-pill inline-flex items-center justify-center hover:bg-black transition"
+                className="h-11 rounded-lg bg-slate-900 text-white text-[14px] font-medium inline-flex items-center justify-center hover:bg-black transition dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
               >
                 {tr('Official apply', 'आधिकारिक फाराम भर्नुहोस्')} ↗
               </a>
@@ -382,22 +407,25 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
             <button
               onClick={() => onBookmark(vacancy)}
               aria-pressed={isBookmarked}
-              className="h-12 rounded-full border text-[15px] text-ink transition"
-              style={{ borderColor: isBookmarked ? '#a7f3d0' : '#d0d5dd', background: isBookmarked ? '#f0fdf6' : '#fff' }}
+              className={`h-11 rounded-lg border text-[14px] transition ${
+                isBookmarked
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
+              }`}
             >
               {isBookmarked ? tr('✓ Saved to tracker', '✓ ट्र्याकरमा राखियो') : tr('Track this application', 'यो आवेदन ट्र्याक गर्नुहोस्')}
             </button>
             <div className="flex gap-2">
-              <button onClick={share} className="flex-1 h-10 rounded-full bg-sky-50 text-[13px] text-ink inline-flex items-center justify-center gap-1.5 hover:bg-sky-100 transition">
+              <button onClick={share} className="flex-1 h-10 rounded-lg border border-slate-200 text-[13px] text-slate-700 inline-flex items-center justify-center gap-1.5 hover:bg-slate-50 transition dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 <Share2 className="w-3.5 h-3.5" />
                 {copied ? tr('Link copied', 'लिंक कपी भयो') : tr('Share', 'सेयर')}
               </button>
-              <button onClick={remind} className="flex-1 h-10 rounded-full bg-sky-50 text-[13px] text-ink inline-flex items-center justify-center gap-1.5 hover:bg-sky-100 transition">
+              <button onClick={remind} className="flex-1 h-10 rounded-lg border border-slate-200 text-[13px] text-slate-700 inline-flex items-center justify-center gap-1.5 hover:bg-slate-50 transition dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
                 <CalendarPlus className="w-3.5 h-3.5" />
                 {tr('Remind me', 'रिमाइन्डर')}
               </button>
             </div>
-            <p className="text-[11.5px] text-[#667085] leading-normal flex gap-1.5">
+            <p className="text-[11.5px] text-slate-500 dark:text-slate-400 leading-normal flex gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-px text-[#059669]" />
               <span>
                 {tr(
