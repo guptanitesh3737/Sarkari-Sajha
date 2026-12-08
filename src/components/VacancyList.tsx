@@ -408,7 +408,7 @@ export const VacancyList: React.FC<VacancyListProps> = ({
         <h1 className={`${H1} sm:pr-48 lg:pr-56`}>
           {tr('Every verified', 'हरेक प्रमाणित')} <span className="marker">{tr('sarkari vacancy', 'सरकारी विज्ञापन')}</span>
         </h1>
-        <p className="m-0 max-w-[38rem] text-[15px] leading-relaxed text-ink-soft">
+        <p className="m-0 max-w-[38rem] sm:pr-48 lg:pr-0 text-[15px] leading-relaxed text-ink-soft">
           {tr(
             'Lok Sewa, Shikshak Sewa, provincial PSCs, banks and security forces — checked against the official gazette before it reaches you.',
             'लोक सेवा, शिक्षक सेवा, प्रदेश लोक सेवा, बैंक र सुरक्षा निकाय — आधिकारिक राजपत्रसँग भिडाएर मात्र।'

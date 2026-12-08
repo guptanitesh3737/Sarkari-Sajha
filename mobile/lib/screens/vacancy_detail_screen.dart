@@ -7,6 +7,7 @@ import '../models/vacancy.dart';
 import '../services/api.dart';
 import '../services/auth.dart';
 import '../services/tracker.dart';
+import '../utils/vacancy_role.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import '../widgets/common.dart';
@@ -176,6 +177,8 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
+        Center(child: RoleAvatar(vacancyRole(v), size: 120, dim: status == DeadlineStatus.closed)),
+        const SizedBox(height: 14),
         Wrap(spacing: 8, runSpacing: 8, children: [
           StatusChip(status),
           Pill(deadlineHint(v.deadline), fg: Brand.inkSoft, bg: Colors.white, icon: Icons.schedule_rounded),

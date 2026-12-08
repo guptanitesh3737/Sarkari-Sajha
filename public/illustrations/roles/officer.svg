@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Government officer"><defs>
+<radialGradient id="sk" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#E3A982"/><stop offset="1" stop-color="#B97752"/></radialGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4E5E"/><stop offset="1" stop-color="#2C2F3B"/></linearGradient>
+<linearGradient id="hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2A40"/><stop offset="1" stop-color="#1A1120"/></linearGradient>
+</defs><rect x="69" y="94" width="22" height="26" rx="9" fill="#A86846"/>
+<path d="M22 160c0-26 16-42 40-44h36c24 2 40 18 40 44z" fill="url(#sh)"/>
+<path d="M40 128c6-6 12-9 18-10" stroke="#fff" stroke-opacity=".22" stroke-width="8" stroke-linecap="round"/><path d="M62 118l18 42 18-42z" fill="#F4EEE6"/><path d="M70 122l10 24" stroke="#D8CFC2" stroke-width="2"/><circle cx="92" cy="132" r="2.5" fill="#D8CFC2"/><circle cx="90" cy="142" r="2.5" fill="#D8CFC2"/><circle cx="80" cy="70" r="32" fill="url(#sk)"/>
+<circle cx="48" cy="75" r="6" fill="#A86846"/><circle cx="112" cy="75" r="6" fill="#A86846"/>
+<path d="M47 72c-3-28 15-42 34-42 21 0 35 15 31 42-6-12-18-19-33-19-13 0-25 7-32 19z" fill="url(#hr)"/>
+<circle cx="69" cy="75" r="3.6" fill="#1C1222"/><circle cx="91" cy="75" r="3.6" fill="#1C1222"/>
+<circle cx="70.3" cy="73.7" r="1.2" fill="#fff"/><circle cx="92.3" cy="73.7" r="1.2" fill="#fff"/>
+<ellipse cx="62" cy="84" rx="5.5" ry="3.2" fill="#E8836F" opacity=".45"/><ellipse cx="98" cy="84" rx="5.5" ry="3.2" fill="#E8836F" opacity=".45"/>
+<path d="M73 88q7 6 14 0" fill="none" stroke="#5A2A20" stroke-width="2.6" stroke-linecap="round"/>
+<ellipse cx="68" cy="52" rx="9" ry="4.5" fill="#fff" opacity=".18"/><path d="M50 50l8-22h48l6 22z" fill="#F6EDE2"/><g fill="none" stroke-width="3.2" stroke-linejoin="round"><path d="M54 44l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6" stroke="#E06B5F"/><path d="M57 36l5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5" stroke="#3E7CC4"/></g><path d="M50 50h62" stroke="#C9B9A6" stroke-width="3"/></svg>

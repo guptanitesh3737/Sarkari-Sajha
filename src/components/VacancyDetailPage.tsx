@@ -6,6 +6,7 @@ import { setPageSEO, setJobPostingSchema } from '../utils/seo';
 import { num, L, fmtDate, matchScore } from '../utils/ui';
 import { getVacancyStatus, statusChipClass, statusLabel } from './vacancy/status';
 import { useCanSeeMatch } from './vacancy/useCanSeeMatch';
+import { ROLE_TINT, vacancyRole } from './vacancy/role';
 
 // Calm surface used for every section on this page.
 const CARD = 'bg-white border border-slate-200 rounded-xl dark:bg-slate-900 dark:border-slate-800';
@@ -164,7 +165,14 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
       </button>
 
       {/* Shared header */}
-      <header className="flex flex-col gap-2 min-w-0">
+      <header className="ss-hero relative flex flex-col gap-2 min-w-0 p-5 sm:p-6 pr-[112px] sm:pr-[180px] min-h-[140px] sm:min-h-[176px]">
+        <div
+          className="absolute right-4 bottom-0 w-[92px] h-[92px] sm:w-[150px] sm:h-[150px] rounded-t-[28px] overflow-hidden flex items-end justify-center"
+          style={{ background: ROLE_TINT[vacancyRole(vacancy)] }}
+          aria-hidden
+        >
+          <img src={`/illustrations/roles/${vacancyRole(vacancy)}.svg`} alt="" className="w-full h-full translate-y-[4px]" />
+        </div>
         <div className="flex flex-wrap gap-1.5">
           <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statusChipClass(st.state)}`}>{statusLabel(st, lang)}</span>
           <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
