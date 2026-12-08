@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { MARK_PATH, WORDMARK_PATH } from './brandPaths';
 import {
   Bell,
   ChevronDown,
@@ -39,12 +40,22 @@ interface HeaderProps {
   subscription?: UserSubscription;
 }
 
-/** Brand mark: a single-stroke "S" with a peach dot, on a purple tile. */
-export const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
-  <svg viewBox="0 0 512 512" className={className} aria-hidden="true">
-    <rect width="512" height="512" rx="120" fill="#4E1962" />
-    <path d="M326 186a70 70 0 1 0-70 70a70 70 0 1 1-70 70" fill="none" stroke="#fff" strokeWidth="50" strokeLinecap="round" />
-    <circle cx="374" cy="404" r="24" fill="#FFB08A" />
+/** Brand mark (the SarkariSajha "flag" shape). Purple on light, white in dark mode. */
+export const BrandMark: React.FC<{ className?: string; alwaysBrand?: boolean }> = ({ className = 'w-8 h-8', alwaysBrand = false }) => (
+  <svg viewBox="-24 -48 460 460" className={`${className} text-[#4F063C] ${alwaysBrand ? '' : 'dark:text-white'}`} aria-hidden="true">
+    <path fill="currentColor" d={MARK_PATH} />
+  </svg>
+);
+
+/** Full logo: mark + "SarkariSajha" wordmark. Set the height with className (e.g. h-7). */
+export const BrandLogo: React.FC<{ className?: string; title?: string; alwaysBrand?: boolean }> = ({
+  className = 'h-7',
+  title = 'SarkariSajha',
+  alwaysBrand = false
+}) => (
+  <svg viewBox="0 0 1976 356" className={`${className} w-auto shrink-0 text-[#4F063C] ${alwaysBrand ? '' : 'dark:text-white'}`} role="img" aria-label={title}>
+    <path fill="currentColor" transform="scale(0.966)" d={MARK_PATH} />
+    <path fill="currentColor" fillRule="evenodd" transform="translate(446 78)" d={WORDMARK_PATH} />
   </svg>
 );
 
@@ -128,10 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="flex items-center gap-2 shrink-0"
           aria-label="SarkariSajha home"
         >
-          <BrandMark />
-          <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-ink dark:text-white">
-            {lang === 'np' ? 'सरकारी साझा' : 'SarkariSajha'}
-          </span>
+          <BrandLogo className="h-6 sm:h-7" />
         </button>
 
         {/* Primary nav */}

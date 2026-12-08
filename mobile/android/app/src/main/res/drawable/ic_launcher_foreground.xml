@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Single-stroke "S" with a peach dot; same geometry as public/favicon.svg. -->
+<!-- SarkariSajha mark; same geometry as public/logo-mark.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
-    android:viewportWidth="512" android:viewportHeight="512">
-    <group android:pivotX="256" android:pivotY="256" android:scaleX="0.66" android:scaleY="0.66">
-        <path android:strokeColor="#FFFFFF" android:strokeWidth="50" android:strokeLineCap="round"
-            android:pathData="M326,186a70,70 0,1 0,-70 70a70,70 0,1 1,-70 70"/>
-        <path android:fillColor="#FFB08A" android:pathData="M350,404a24,24 0,1 0,48 0a24,24 0,1 0,-48 0z"/>
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="26.00" android:translateY="29.26" android:scaleX="0.13592" android:scaleY="0.13592">
+        <path android:fillColor="#4F063C" android:pathData="M0 364L0 197C0 92 99 0 154 0L412 0L183 165L364 251L113 364Z"/>
     </group>
 </vector>

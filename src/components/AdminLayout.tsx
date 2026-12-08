@@ -29,7 +29,7 @@ import {
   FileCheck,
   Menu
 } from 'lucide-react';
-import { BrandMark } from './Header';
+import { BrandLogo } from './Header';
 import { User as FirebaseUser } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { Language, Vacancy, QuizSet, NotificationLog } from '../types';
@@ -146,8 +146,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         onClick={onExitAdmin}
         className="flex items-center gap-2.5 px-5 h-14 border-b border-slate-200 text-left"
       >
-        <BrandMark className="w-7 h-7 shrink-0" />
-        <span className="text-sm font-semibold text-slate-900">SarkariSajha</span>
+        <BrandLogo className="h-5" alwaysBrand />
         <span className="ml-auto text-[11px] text-slate-500">Admin</span>
       </button>
 

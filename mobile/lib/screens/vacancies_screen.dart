@@ -99,10 +99,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
       appBar: AppBar(
         titleSpacing: 16,
         title: Row(children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset('assets/logo.png', width: 30, height: 30),
-          ),
+          Image.asset('assets/logo.png', width: 30, height: 30),
           const SizedBox(width: 10),
           const Text('SarkariSajha'),
         ]),

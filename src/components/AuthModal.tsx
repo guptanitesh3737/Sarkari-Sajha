@@ -666,7 +666,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </button>
 
         <div className="flex flex-col items-center gap-2.5 text-center">
-          <BrandMark className="w-10 h-10" />
+          <BrandMark className="w-10 h-10" alwaysBrand />
           <h1 id="auth-title" className="font-display text-[28px] font-semibold tracking-[-0.02em] text-ink leading-tight">
             {codeStep?.mode === 'verify'
               ? tr('Verify your email', 'इमेल प्रमाणित गर्नुहोस्')

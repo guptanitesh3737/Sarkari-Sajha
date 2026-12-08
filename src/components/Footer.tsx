@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Language, Theme } from '../types';
-import { BrandMark } from './Header';
+import { BrandLogo } from './Header';
 
 interface FooterProps {
   lang: Language;
@@ -53,10 +53,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, setLang, setActiveTab, onO
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-8">
           <div className="col-span-2 sm:col-span-1 space-y-3">
             <button onClick={() => go('vacancies')} className="flex items-center gap-2">
-              <BrandMark className="w-6 h-6" />
-              <span className="font-display text-base font-semibold tracking-tight text-ink dark:text-white">
-                {np ? 'सरकारी साझा' : 'SarkariSajha'}
-              </span>
+              <BrandLogo className="h-6" />
             </button>
             <p className="text-xs leading-relaxed text-ink-soft dark:text-slate-400 max-w-xs">
               {np

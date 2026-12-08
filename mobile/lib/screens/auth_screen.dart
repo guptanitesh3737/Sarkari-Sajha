@@ -117,10 +117,7 @@ class _AuthFormState extends State<AuthForm> {
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Image.asset('assets/logo.png', width: 64, height: 64),
-            ),
+            child: Image.asset('assets/logo.png', width: 64, height: 64),
           ),
           const SizedBox(height: 16),
           Text(title,
