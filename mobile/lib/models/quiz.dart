@@ -28,6 +28,20 @@ class QuizSet {
     this.negativeMarkRate = 0,
     this.passThreshold,
     this.isDaily = false,
+    this.examProfile,
+    this.categoryNp,
+    this.examRank,
+    this.examName,
+    this.examNameNp,
+    this.examOrg,
+    this.examLevel,
+    this.paperId,
+    this.paperName,
+    this.paperNameNp,
+    this.paperType,
+    this.paperOrder,
+    this.kind,
+    this.order,
   });
   final String id;
   final String title;
@@ -42,6 +56,29 @@ class QuizSet {
   /// Pass mark as a fraction (0–1) when the set defines one.
   final double? passThreshold;
   final bool isDaily;
+
+  // Question-bank fields (sets whose id starts with `qb-`).
+  final String? examProfile;
+  final String? categoryNp;
+  final int? examRank;
+  final String? examName;
+  final String? examNameNp;
+  final String? examOrg;
+  final String? examLevel;
+  final String? paperId;
+  final String? paperName;
+  final String? paperNameNp;
+
+  /// 'objective_mcq' | 'subjective_written' | 'practical'
+  final String? paperType;
+  final int? paperOrder;
+
+  /// 'mock' | 'subject' | 'topic'
+  final String? kind;
+  final int? order;
+
+  /// A set from the bundled question bank, grouped by exam on the Quiz tab.
+  bool get isBank => id.startsWith('qb-') && examProfile != null;
 
   factory QuizSet.fromJson(Json j) {
     var pass = doubleOf(j['passThreshold'] ?? j['passingPercentage']);
@@ -58,6 +95,20 @@ class QuizSet {
       negativeMarkRate: doubleOf(j['negativeMarkRate']) ?? 0,
       passThreshold: pass,
       isDaily: j['isDailyQuiz'] == true,
+      examProfile: str(j['examProfile']),
+      categoryNp: str(j['categoryNp']),
+      examRank: intOf(j['examRank']),
+      examName: str(j['examName']),
+      examNameNp: str(j['examNameNp']),
+      examOrg: str(j['examOrg']),
+      examLevel: str(j['examLevel']),
+      paperId: str(j['paperId']),
+      paperName: str(j['paperName']),
+      paperNameNp: str(j['paperNameNp']),
+      paperType: str(j['paperType']),
+      paperOrder: intOf(j['paperOrder']),
+      kind: str(j['kind']),
+      order: intOf(j['order']),
     );
   }
 }
@@ -74,6 +125,12 @@ class QuizQuestion {
     this.explanationNp,
     this.topic,
     this.type = 'multiple_choice',
+    this.origin,
+    this.source,
+    this.asOf,
+    this.pyq = false,
+    this.year,
+    this.sourceUrl,
   });
   final String id;
   final String text;
@@ -85,6 +142,26 @@ class QuizQuestion {
   final String? explanationNp;
   final String? topic;
   final String type;
+
+  /// 'past_paper' | 'model'
+  final String? origin;
+
+  /// Where a past-paper question was asked, e.g. "PSC Kharidar 2079 (1st phase)".
+  final String? source;
+  final String? asOf;
+
+  /// A previous-year question (from a PYQ set).
+  final bool pyq;
+  final String? year;
+  final String? sourceUrl;
+
+  /// True when the question was asked in a real exam.
+  bool get isPastPaper => pyq || (origin == 'past_paper' && source != null);
+
+  /// "PSC Kharidar 2079 (1st phase)", or the year alone when that is all we know.
+  String? get askedIn => source ?? year;
+
+  bool get hasOrigin => pyq || origin != null || source != null;
 
   factory QuizQuestion.fromJson(Json j) {
     final type = str(j['questionType']) ?? 'multiple_choice';
@@ -106,6 +183,12 @@ class QuizQuestion {
       explanationNp: str(j['explanationNp']),
       topic: firstStr([j['topic'], j['subject'], j['category']]),
       type: type,
+      origin: str(j['origin']),
+      source: str(j['source']),
+      asOf: str(j['asOf']),
+      pyq: j['pyq'] == true,
+      year: str(j['year']),
+      sourceUrl: str(j['sourceUrl']),
     );
   }
 }

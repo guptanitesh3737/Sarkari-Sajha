@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
+import '../models/quiz_exam.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/exam_art.dart';
+import 'quiz_exam_screen.dart';
 import 'quiz_take_screen.dart';
+
+const _eyebrow = TextStyle(fontSize: 11.5, letterSpacing: 1, fontWeight: FontWeight.w700, color: Brand.sky500);
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});
@@ -46,63 +51,147 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Quiz')),
-      body: FutureBuilder<_QuizData>(
-        future: _future,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const SkeletonList(count: 4);
-          if (snap.hasError) return ErrorView(error: snap.error!, onRetry: _refresh);
-          final data = snap.data!;
-          final categories = <String>{for (final s in data.sets) if (s.category != null) s.category!}.toList()..sort();
-          final sets = data.sets.where((s) => _category == null || s.category == _category).toList();
-          final daily = data.daily;
+      body: SafeArea(
+        bottom: false,
+        child: FutureBuilder<_QuizData>(
+          future: _future,
+          builder: (context, snap) {
+            final loading = snap.connectionState != ConnectionState.done;
+            final data = snap.data;
+            final exams = QuizExam.group(data?.sets ?? const []);
+            // Admin-made sets (and every set on API builds without the bank) keep the flat list.
+            final others = (data?.sets ?? const <QuizSet>[]).where((s) => !s.isBank).toList();
+            final categories = <String>{for (final s in others) if (s.category != null) s.category!}.toList()..sort();
+            final sets = others.where((s) => _category == null || s.category == _category).toList();
+            final daily = data?.daily;
 
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-              children: [
-                if (daily != null && daily.questions.isNotEmpty) _DailyCard(bundle: daily, onStart: () => _open(daily.set, bundle: daily)),
-                const SizedBox(height: 20),
-                const Text('Practice sets',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.ink)),
-                const SizedBox(height: 10),
-                if (categories.length > 1)
-                  SizedBox(
-                    height: 40,
-                    child: ListView(scrollDirection: Axis.horizontal, children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: const Text('All'),
-                          selected: _category == null,
-                          onSelected: (_) => setState(() => _category = null),
-                        ),
-                      ),
-                      for (final c in categories)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(c),
-                            selected: _category == c,
-                            onSelected: (_) => setState(() => _category = c),
-                          ),
-                        ),
-                    ]),
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                children: [
+                  const Text(
+                    'Quiz',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.5),
                   ),
-                const SizedBox(height: 8),
-                if (sets.isEmpty)
-                  const MessageView(icon: Icons.quiz_outlined, illustration: 'book', character: 'think', title: 'No practice sets yet', message: 'New sets are added regularly.'),
-                for (final s in sets) ...[
-                  _SetCard(set: s, onTap: () => _open(s)),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Mock tests, past questions and topic practice for each exam.',
+                    style: TextStyle(fontSize: 14, color: Brand.inkSoft, height: 1.4),
+                  ),
+                  const SizedBox(height: 16),
+                  if (loading)
+                    for (var r = 0; r < 2; r++)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: Row(children: [
+                          Expanded(child: SkeletonBox(height: 236, radius: Radii.card)),
+                          SizedBox(width: 12),
+                          Expanded(child: SkeletonBox(height: 236, radius: Radii.card)),
+                        ]),
+                      )
+                  else if (snap.hasError)
+                    ErrorView(error: snap.error!, onRetry: _refresh)
+                  else ...[
+                    if (daily != null && daily.questions.isNotEmpty) ...[
+                      _DailyCard(bundle: daily, onStart: () => _open(daily.set, bundle: daily)),
+                      const SizedBox(height: 20),
+                    ],
+                    if (exams.isNotEmpty) ...[
+                      const Padding(
+                        padding: EdgeInsets.only(left: 4, bottom: 10),
+                        child: Text('PRACTICE BY EXAM', style: _eyebrow),
+                      ),
+                      _ExamGrid(exams: exams),
+                      if (others.isNotEmpty) const SizedBox(height: 12),
+                    ],
+                    if (others.isNotEmpty || exams.isEmpty) ...[
+                      Text(exams.isEmpty ? 'Practice sets' : 'Other quizzes',
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.ink)),
+                      const SizedBox(height: 10),
+                      if (categories.length > 1)
+                        SizedBox(
+                          height: 40,
+                          child: ListView(scrollDirection: Axis.horizontal, children: [
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: const Text('All'),
+                                selected: _category == null,
+                                onSelected: (_) => setState(() => _category = null),
+                              ),
+                            ),
+                            for (final c in categories)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text(c),
+                                  selected: _category == c,
+                                  onSelected: (_) => setState(() => _category = c),
+                                ),
+                              ),
+                          ]),
+                        ),
+                      const SizedBox(height: 8),
+                      if (sets.isEmpty)
+                        const MessageView(
+                            icon: Icons.quiz_outlined,
+                            illustration: 'book',
+                            character: 'think',
+                            title: 'No practice sets yet',
+                            message: 'New sets are added regularly.'),
+                      for (final s in sets) ...[
+                        _SetCard(set: s, onTap: () => _open(s)),
+                        const SizedBox(height: 12),
+                      ],
+                    ],
+                  ],
                 ],
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
+    );
+  }
+}
+
+/// Two exam cards per row (one on narrow phones); cards in a row share the same height.
+class _ExamGrid extends StatelessWidget {
+  const _ExamGrid({required this.exams});
+  final List<QuizExam> exams;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final cols = c.maxWidth < 328 ? 1 : 2;
+        const gap = 12.0;
+        return Column(
+          children: [
+            for (var r = 0; r < exams.length; r += cols)
+              Padding(
+                padding: const EdgeInsets.only(bottom: gap),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var k = 0; k < cols; k++) ...[
+                        if (k > 0) const SizedBox(width: gap),
+                        Expanded(
+                          child: r + k < exams.length
+                              ? QuizExamCard(exam: exams[r + k], tint: examTint(r + k))
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

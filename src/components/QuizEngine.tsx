@@ -31,6 +31,7 @@ import {
 import { QuizSet, QuizQuestion, QuizAttempt, Language, UserProfile, QuizCategoryItem, ExamProfile } from '../types';
 import { t } from '../utils/translations';
 import { Leaderboard } from './Leaderboard';
+import { QuizBankBrowser } from './QuizBankBrowser';
 import { num, L, H1 } from '../utils/ui';
 import { tintBand } from '../utils/tints';
 import { apiAuthOrLimitMessage } from '../lib/apiErrors';
@@ -441,16 +442,34 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   };
 
   // Filtered Quiz Sets
-  const filteredSets = quizSets.filter(qs => {
+  const SET_GROUPS: Record<string, [string, string]> = {
+    other: ['Quizzes', 'क्विजहरू'],
+    mock: ['Mock tests', 'नमुना परीक्षा'],
+    subject: ['Subject-wise practice', 'विषयगत अभ्यास'],
+    topic: ['Topic-wise practice', 'शीर्षकगत अभ्यास'],
+  };
+  const isBankSet = (qs: QuizSet) => String(qs.id).startsWith('qb-');
+  const bankSets = quizSets.filter(isBankSet);
+  const otherSets = quizSets.filter((qs) => !isBankSet(qs));
+  const filteredSets = otherSets.filter(qs => {
     if (selectedCategoryFilter !== 'all' && qs.category !== selectedCategoryFilter) return false;
     if (selectedExamFilter !== 'all' && qs.examProfile !== selectedExamFilter) return false;
     return true;
   });
 
   const tr = L(lang);
+  const sourceTag = (q: QuizQuestion) => {
+    const src = (q as any).origin === 'past_paper' && q.source ? q.source : '';
+    if (src) return <span className="bg-emerald-50 text-emerald-800 px-2.5 py-[3px] rounded-full truncate" title={src}>{tr(`Asked in ${src}`, `सोधिएको: ${src}`)}</span>;
+    if ((q as any).origin === 'model') return <span className="bg-slate-100 text-slate-600 px-2.5 py-[3px] rounded-full">{tr('Model question', 'नमुना प्रश्न')}</span>;
+    return null;
+  };
 
   // Category chips: only categories that actually have mock papers.
-  const setCategoryChips = Array.from(new Set(quizSets.map((qs) => qs.category).filter((c): c is string => !!c)));
+  const groupedSets = (Object.keys(SET_GROUPS) as string[])
+    .map((g) => [g, filteredSets.filter((qs) => ((qs as any).kind && SET_GROUPS[(qs as any).kind] ? (qs as any).kind : 'other') === g)] as const)
+    .filter(([, list]) => list.length > 0);
+  const setCategoryChips = Array.from(new Set(otherSets.map((qs) => qs.category).filter((c): c is string => !!c)));
 
   return (
     <div className="flex flex-col gap-6 pb-6">
@@ -576,7 +595,10 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             </div>
           ) : (
             /* STANDARD MODEL SETS BROWSER */
+            <QuizBankBrowser sets={bankSets} lang={lang} onStart={handleStartQuiz}>
+            {(otherSets.length > 0 || bankSets.length === 0) && (
             <div className="space-y-5">
+              {bankSets.length > 0 && <h2 className="text-[17px] font-semibold text-ink dark:text-white">{tr('Other quizzes', 'अन्य क्विज')}</h2>}
               {/* Category chips + compact settings toggle */}
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-center gap-2 min-w-0">
@@ -696,8 +718,16 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               )}
 
               {/* Quiz Sets Grid */}
+              {groupedSets.map(([g, groupSets]) => (
+              <section key={g} className="mb-7 last:mb-0">
+                {groupedSets.length > 1 && (
+                  <h2 className="flex items-baseline gap-2 mb-3 text-[17px] font-semibold text-ink dark:text-white">
+                    {tr(SET_GROUPS[g][0], SET_GROUPS[g][1])}
+                    <span className="text-[13px] font-medium text-slate-500">{groupSets.length}</span>
+                  </h2>
+                )}
               <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]">
-                {filteredSets.map((qs) => (
+                {groupSets.map((qs) => (
                   <article key={qs.id} className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col min-w-0 transition hover:border-sky-300 dark:hover:border-sky-700">
                     <div className="pt-4 px-[18px] pb-[30px] flex items-center justify-between gap-2" style={tintBand(qs.category || qs.id)}>
                       <span className="text-xs font-semibold text-ink bg-white/75 px-2.5 py-[5px] rounded-full truncate">{qs.category}</span>
@@ -728,7 +758,11 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   </article>
                 ))}
               </div>
+              </section>
+              ))}
             </div>
+            )}
+            </QuizBankBrowser>
           )}
         </>
       )}
@@ -781,7 +815,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 <div className="flex justify-between items-center gap-2 text-[13px] text-ink-soft">
                   <span>{tr(`Question ${currentQuestionIndex + 1} of ${questions.length}`, `प्रश्न ${num(currentQuestionIndex + 1, lang)} / ${num(questions.length, lang)}`)}</span>
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="bg-sky-50 px-2.5 py-[3px] rounded-full truncate">{q.subject || q.topic || q.category}</span>
+                    <span className="bg-sky-50 px-2.5 py-[3px] rounded-full truncate">{q.topic || q.subject || q.category}</span>
+                    {sourceTag(q)}
                     {q.questionTextNp && (
                       <button
                         onClick={() => setQuestionLangMode(questionLangMode === 'both' ? (lang === 'np' ? 'np' : 'en') : 'both')}
@@ -1033,6 +1068,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                       <div className="font-semibold text-[14.5px] text-ink">
                         {lang === 'np' && qq.questionTextNp ? qq.questionTextNp : qq.questionText}
                       </div>
+                      {sourceTag(qq) && <div className="flex text-[11.5px] font-medium">{sourceTag(qq)}</div>}
                       <div className="text-[13px] text-ink-soft">
                         {tr(`Correct: ${r.correctText}`, `सही उत्तर: ${r.correctText}`)}
                         {r.skipped ? tr(' · Skipped', ' · छोडिएको') : !r.ok ? tr(` · You chose: ${r.yourText}`, ` · तपाईंको: ${r.yourText}`) : ''}

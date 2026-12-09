@@ -7,6 +7,7 @@ import { callGeminiJson } from '../lib/gemini';
 import {
   type Doc, batchWrite, countDocs, deleteDoc, getDoc, listDocs, runQuery, setDoc, updateDoc, wDelete, wSet,
 } from '../lib/firestore';
+import BANK_SETS_RAW from '../data/quizbank/sets.json';
 import {
   aiExplain, evaluateSubjective, makeRes, personalizedPractice, type GeminiFn, type ShimRes,
 } from '../lib/quiz-ai';
@@ -37,15 +38,47 @@ const newestFirst = (a: Doc, b: Doc) => String(b.createdAt || '').localeCompare(
 /** Old demo sets from the seed data: never shown on the site (real sets are added from the admin panel). */
 const DEMO_SET_IDS = new Set(['quiz_set_001', 'quiz_set_002', 'quiz_set_003', 'quiz_set_004']);
 const isDemoSet = (s: Doc) => DEMO_SET_IDS.has(String(s.id)) || s.isDemo === true || s.status === 'archived';
-const loadSets = (env: Env): Promise<Doc[]> =>
-  cached(env, 'quiz:sets:v2', TTL, async () => (await listAll(env, 'quiz_sets', 300)).filter((s) => !isDemoSet(s)).sort(newestFirst));
+// ----- bundled question bank (built by scripts/build-quiz-bank.mjs; questions live in /qbank/<exam>.json)
+const BANK_SETS = BANK_SETS_RAW as unknown as Doc[];
+const BANK_BY_ID = new Map(BANK_SETS.map((s) => [String(s.id), s]));
+const bankQuestionCache = new Map<string, Promise<Map<string, Doc>>>();
+function bankQuestions(env: Env, exam: string): Promise<Map<string, Doc>> {
+  let p = bankQuestionCache.get(exam);
+  if (!p) {
+    p = (async () => {
+      if (!env.ASSETS) return new Map();
+      const r = await env.ASSETS.fetch(new Request(`https://assets.local/qbank/${exam}.json`));
+      if (!r.ok) return new Map();
+      const list = (await r.json()) as Doc[];
+      return new Map(list.map((q) => [String(q.id), q]));
+    })();
+    p.catch(() => bankQuestionCache.delete(exam));
+    bankQuestionCache.set(exam, p);
+  }
+  return p;
+}
+const publicSet = ({ questionIds: _ids, ...rest }: Doc) => rest;
+async function getSet(env: Env, id: string): Promise<Doc | null> {
+  const b = BANK_BY_ID.get(id);
+  return b ? publicSet(b) : getDoc(env, `quiz_sets/${id}`);
+}
+const loadSets = async (env: Env): Promise<Doc[]> => {
+  const own = await cached(env, 'quiz:sets:v2', TTL, async () => (await listAll(env, 'quiz_sets', 300)).filter((s) => !isDemoSet(s)).sort(newestFirst));
+  return [...own, ...BANK_SETS.map(publicSet)];
+};
 /** Light index of the question bank (used for per-set / per-category counts). */
 const questionIndex = (env: Env) =>
   cached(env, 'quiz:qindex', TTL, async () =>
     (await listAll(env, 'quiz_questions', 2000)).map((q) => ({ quizSetId: q.quizSetId, category: q.category, topic: q.topic })));
 const bustQuestions = async (env: Env) => { await invalidate(env, 'quiz:qindex'); await invalidate(env, 'quiz:categories'); };
-const questionsOfSet = (env: Env, setId: string) =>
-  runQuery(env, { collection: 'quiz_questions', where: [['quizSetId', '==', setId]], limit: 500 });
+const questionsOfSet = async (env: Env, setId: string): Promise<Doc[]> => {
+  const b = BANK_BY_ID.get(setId);
+  if (b) {
+    const qs = await bankQuestions(env, String(b.bank));
+    return (b.questionIds as string[]).map((id) => qs.get(id)).filter((q): q is Doc => !!q).map((q) => ({ ...q, quizSetId: setId }));
+  }
+  return runQuery(env, { collection: 'quiz_questions', where: [['quizSetId', '==', setId]], limit: 500 });
+};
 const bustLeaderboards = async (env: Env, setId: string) => {
   for (const k of [`quiz:lb:${setId}`, 'quiz:lb:all', `quiz:lbe:${setId}`, 'quiz:lbe:all']) await invalidate(env, k);
 };
@@ -288,7 +321,7 @@ export function registerQuiz(api: App, _root: App) {
     const { quizSetId, timeTakenSeconds = 0, applyNegativeMarking = true, customNegativeMarkRate, customPassThreshold } = b;
     const answers: Record<string, any> = b.answers && typeof b.answers === 'object' && !Array.isArray(b.answers) ? b.answers : {};
 
-    const quizSet = typeof quizSetId === 'string' && quizSetId ? await getDoc(c.env, `quiz_sets/${quizSetId}`) : null;
+    const quizSet = typeof quizSetId === 'string' && quizSetId ? await getSet(c.env, quizSetId) : null;
     if (!quizSet) return c.json({ error: 'Quiz set not found' }, 404);
 
     const questions = await questionsOfSet(c.env, quizSetId);
@@ -441,7 +474,7 @@ export function registerQuiz(api: App, _root: App) {
   });
 
   api.get('/quizzes/:id', async (c) => {
-    const quizSet = await getDoc(c.env, `quiz_sets/${c.req.param('id')}`);
+    const quizSet = await getSet(c.env, c.req.param('id'));
     if (!quizSet || isDemoSet(quizSet)) return c.json({ error: 'Quiz set not found' }, 404);
     return c.json({ quizSet, questions: await questionsOfSet(c.env, quizSet.id) });
   });

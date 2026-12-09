@@ -7,6 +7,7 @@ import '../services/auth.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/floating_art.dart';
+import '../widgets/question_origin.dart';
 import 'auth_screen.dart';
 
 class QuizResultScreen extends StatefulWidget {
@@ -249,7 +250,15 @@ class _ReviewCard extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600, color: Brand.ink, fontSize: 14.5, height: 1.35)),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Align(alignment: Alignment.centerLeft, child: Pill(status, fg: fg, bg: bg)),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Pill(status, fg: fg, bg: bg),
+                if (q.hasOrigin) QuestionOriginTag(question: q),
+              ],
+            ),
           ),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

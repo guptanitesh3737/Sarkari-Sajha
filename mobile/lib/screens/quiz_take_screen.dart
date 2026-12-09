@@ -6,6 +6,7 @@ import '../models/quiz.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/question_origin.dart';
 import 'quiz_result_screen.dart';
 
 /// One question at a time, with progress and an optional countdown.
@@ -198,6 +199,10 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
             if (q.textNp != null && q.textNp != q.text) ...[
               const SizedBox(height: 6),
               Text(q.textNp!, style: const TextStyle(fontSize: 15, color: Brand.inkSoft, height: 1.4)),
+            ],
+            if (q.hasOrigin) ...[
+              const SizedBox(height: 10),
+              Align(alignment: Alignment.centerLeft, child: QuestionOriginTag(question: q)),
             ],
             const SizedBox(height: 20),
             for (var i = 0; i < q.options.length; i++) ...[
