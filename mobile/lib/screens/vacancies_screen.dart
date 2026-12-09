@@ -6,6 +6,7 @@ import '../models/vacancy.dart';
 import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/floating_art.dart';
 import '../widgets/vacancy_card.dart';
 import 'vacancy_detail_screen.dart';
 
@@ -185,12 +186,11 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         itemCount: _items.length + 2,
-        separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 4 : 12),
+        separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 14 : 12),
         itemBuilder: (context, i) {
           if (i == 0) {
             final kind = _filter == VacancyFilter.closed ? 'closed' : 'open';
-            return Text('$_total $kind ${_total == 1 ? 'vacancy' : 'vacancies'}',
-                style: const TextStyle(color: Brand.inkSoft, fontSize: 13, fontWeight: FontWeight.w500));
+            return _Hero(count: '$_total $kind ${_total == 1 ? 'vacancy' : 'vacancies'}');
           }
           if (i == _items.length + 1) return _footer();
           final v = _items[i - 1];
@@ -237,5 +237,38 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
       );
     }
     return const SizedBox.shrink();
+  }
+}
+
+/// Top of the list: headline, live count and the floating laptop character (matches the website hero).
+class _Hero extends StatelessWidget {
+  const _Hero({required this.count});
+  final String count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 8, 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, Brand.sky100],
+        ),
+        boxShadow: Brand.softShadow,
+      ),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Every verified sarkari vacancy',
+                style: TextStyle(fontSize: 20, height: 1.15, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.4)),
+            const SizedBox(height: 6),
+            Text(count, style: const TextStyle(color: Brand.inkSoft, fontSize: 13, fontWeight: FontWeight.w500)),
+          ]),
+        ),
+        FloatingArt(child: Image.asset('assets/illustrations/laptop.png', width: 96, height: 96)),
+      ]),
+    );
   }
 }

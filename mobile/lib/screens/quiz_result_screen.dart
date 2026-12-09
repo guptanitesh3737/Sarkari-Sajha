@@ -100,7 +100,12 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(children: [
-                FloatingArt(child: Image.asset('assets/illustrations/trophy.png', width: 110, height: 110)),
+                s.percentage >= 50
+                    ? CharacterArt(
+                        pose: 'cheer',
+                        size: 130,
+                        fallback: Image.asset('assets/illustrations/trophy.png', width: 110, height: 110))
+                    : FloatingArt(child: Image.asset('assets/illustrations/trophy.png', width: 110, height: 110)),
                 Text(
                   s.percentage >= 80
                       ? 'TREMENDOUS'

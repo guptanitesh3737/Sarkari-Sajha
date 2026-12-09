@@ -56,11 +56,13 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                 ),
                 const SizedBox(height: 12),
                 if (list.isEmpty)
-                  const MessageView(
+                  MessageView(
                     icon: Icons.menu_book_outlined,
                     character: 'read',
-                    title: 'No syllabus found',
-                    message: 'Try another post name or code.',
+                    title: _query.isEmpty ? 'Syllabus coming soon' : 'No syllabus found',
+                    message: _query.isEmpty
+                        ? 'Verified syllabi are being added. Check back soon.'
+                        : 'Try another post name or code.',
                   ),
                 for (final p in list) ...[
                   _PostCard(post: p),

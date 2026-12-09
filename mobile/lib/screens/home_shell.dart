@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'profile_screen.dart';
@@ -50,15 +51,12 @@ class _HomeShellState extends State<HomeShell> {
         child: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: _select,
+          // Same lucide icons as the website's bottom bar (MobileNavigationBar.tsx).
           destinations: const [
-            NavigationDestination(
-                icon: Icon(Icons.work_outline_rounded), selectedIcon: Icon(Icons.work_rounded), label: 'Vacancies'),
-            NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book_rounded), label: 'Syllabus'),
-            NavigationDestination(
-                icon: Icon(Icons.quiz_outlined), selectedIcon: Icon(Icons.quiz_rounded), label: 'Quiz'),
-            NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profile'),
+            NavigationDestination(icon: Icon(LucideIcons.briefcase), label: 'Vacancies'),
+            NavigationDestination(icon: Icon(LucideIcons.graduationCap), label: 'Syllabus'),
+            NavigationDestination(icon: Icon(LucideIcons.award), label: 'Quiz'),
+            NavigationDestination(icon: Icon(LucideIcons.user), label: 'Profile'),
           ],
         ),
       ),
