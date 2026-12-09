@@ -4,6 +4,7 @@ import type { Language, Vacancy } from '../../types';
 import { L, fmtDate, num } from '../../utils/ui';
 import { getVacancyStatus, statusChipClass, statusLabel } from './status';
 import { ROLE_TINT, vacancyRole } from './role';
+import '../characters/characters.css';
 
 interface VacancyCardProps {
   vacancy: Vacancy;
@@ -48,7 +49,7 @@ export const VacancyCard: React.FC<VacancyCardProps> = ({
           style={{ background: ROLE_TINT[role] }}
           aria-hidden
         >
-          <img src={`/illustrations/roles/${role}.svg`} alt="" loading="lazy" className="w-[60px] h-[60px] translate-y-[3px]" />
+          <img src={`/illustrations/roles/${role}.svg`} alt="" loading="lazy" className="w-[60px] h-[60px] translate-y-[3px] ss-hover-bob" />
         </div>
         <div className="min-w-0 flex-1">
           <h3

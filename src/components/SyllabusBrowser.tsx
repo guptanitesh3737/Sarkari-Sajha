@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Character } from './characters/Character';
 import {
   BookOpen,
   CheckCircle2,
@@ -234,6 +235,7 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
         </div>
       ) : posts.length === 0 ? (
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-6 py-10 text-center flex flex-col items-center gap-2">
+          <Character pose="read" size={132} className="ss-ch-pop" />
           <p className="font-semibold text-ink dark:text-white">{tr('Syllabus coming soon', 'पाठ्यक्रम छिट्टै आउँदैछ')}</p>
           <p className="max-w-md text-sm text-ink-soft">
             {tr('We are adding official PSC syllabi, checked against the commission’s published papers. Meanwhile, each vacancy links to its official notice.', 'लोक सेवा आयोगले प्रकाशित गरेका आधिकारिक पाठ्यक्रम थप्दैछौं। त्यतिन्जेल हरेक विज्ञापनमा आधिकारिक सूचनाको लिङ्क छ।')}

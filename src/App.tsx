@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { Character } from './components/characters/Character';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from './lib/firebase';
 import { Header } from './components/Header';
@@ -717,6 +718,7 @@ export default function App() {
                 />
               ) : (
                 <div className="py-16 text-center space-y-4">
+                  <Character pose="search" size={140} className="mx-auto ss-ch-pop" />
                   <p className="text-slate-500 text-sm">Notice not found or currently under editorial review.</p>
                   <button
                     onClick={() => setActiveTab('vacancies')}

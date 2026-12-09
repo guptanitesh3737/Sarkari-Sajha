@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../theme.dart';
 import '../utils/dates.dart';
+import 'floating_art.dart';
 
 /// Coloured pill for a vacancy's deadline status.
 class StatusChip extends StatelessWidget {
@@ -125,11 +126,16 @@ class MessageView extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.illustration,
+    this.character,
   });
   final IconData icon;
 
   /// Optional character art from assets/illustrations (e.g. 'book').
   final String? illustration;
+
+  /// Optional character pose from assets/characters (e.g. 'search'); takes
+  /// precedence over [illustration], which is shown if the pose image is missing.
+  final String? character;
   final String title;
   final String? message;
   final String? actionLabel;
@@ -141,15 +147,10 @@ class MessageView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (illustration != null)
-            Image.asset('assets/illustrations/$illustration.png', width: 150, height: 150)
+          if (character != null)
+            CharacterArt(pose: character!, size: 140, fallback: _fallback())
           else
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: Brand.softShadow),
-              child: Icon(icon, color: Brand.brand, size: 28),
-            ),
+            FloatingArt(child: _fallback()),
           const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,
@@ -166,6 +167,15 @@ class MessageView extends StatelessWidget {
       ),
     );
   }
+
+  Widget _fallback() => illustration != null
+      ? Image.asset('assets/illustrations/$illustration.png', width: 150, height: 150)
+      : Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: Brand.softShadow),
+          child: Icon(icon, color: Brand.ink, size: 28),
+        );
 }
 
 class ErrorView extends StatelessWidget {

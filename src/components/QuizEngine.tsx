@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Character } from './characters/Character';
 import confetti from 'canvas-confetti';
 import {
   Award,
@@ -670,7 +671,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               </div>
 
               {quizSets.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 py-10 px-6 text-center flex flex-col items-center gap-1.5">
+                <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 py-8 px-6 text-center flex flex-col items-center gap-1.5">
+                  <Character pose="think" size={128} className="mb-1 ss-ch-pop" />
                   <p className="font-semibold text-ink dark:text-white">{tr('Practice papers coming soon', 'अभ्यास परीक्षा छिट्टै आउँदैछ')}</p>
                   <p className="max-w-md text-sm text-slate-500">
                     {tr('We are preparing full PSC-format papers. Check back soon.', 'लोक सेवा ढाँचाका पूर्ण परीक्षा तयार गर्दैछौं। छिट्टै फेरि हेर्नुहोस्।')}
@@ -743,7 +745,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         const negPct = Math.round((selectedSet.negativeMarkRate ?? customNegativeRate ?? 0.2) * 100);
         const optRow = (on: boolean) =>
           `w-full flex items-center gap-3.5 min-h-14 px-4 py-3 rounded-[18px] text-left text-[15px] text-ink border-[1.5px] transition ${
-            on ? 'border-[#4e1962] bg-[#f3e9f6]' : 'border-[#eef2f6] bg-white hover:border-[#d0d5dd]'
+            on ? 'border-[#0b1220] bg-[#e4f2fc]' : 'border-[#eef2f6] bg-white hover:border-[#d0d5dd]'
           }`;
         const keyDot = (on: boolean) =>
           `w-[30px] h-[30px] flex-none rounded-full flex items-center justify-center text-[13px] font-semibold ${on ? 'bg-ink text-white' : 'bg-sky-50 text-ink'}`;
@@ -763,7 +765,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 <span className="text-xs text-[#667085]">{tr('Time remaining', 'बाँकी समय')}</span>
                 <span
                   className="font-display tabular-nums text-xl font-semibold"
-                  style={{ color: timeLeft < 120 ? '#be123c' : '#0f0f19' }}
+                  style={{ color: timeLeft < 120 ? '#be123c' : '#0b1220' }}
                   aria-live="off"
                 >
                   {num(`${mm}:${ss}`, lang)}
@@ -881,9 +883,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                         aria-label={tr(`Question ${k + 1}`, `प्रश्न ${num(k + 1, lang)}`)}
                         className="h-11 rounded-[14px] text-sm font-semibold border-[1.5px] transition"
                         style={{
-                          borderColor: c ? '#4e1962' : f ? '#f59e0b' : a ? '#4e1962' : '#e4e7ec',
-                          background: a ? '#4e1962' : f ? '#fef3c7' : '#fff',
-                          color: a ? '#fff' : '#0f0f19'
+                          borderColor: c ? '#0b1220' : f ? '#f59e0b' : a ? '#0b1220' : '#e4e7ec',
+                          background: a ? '#0b1220' : f ? '#fef3c7' : '#fff',
+                          color: a ? '#fff' : '#0b1220'
                         }}
                       >
                         {num(k + 1, lang)}
@@ -953,7 +955,11 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap gap-5 items-stretch">
               <div className="flex-[1_1_300px] relative overflow-hidden bg-ink text-white rounded-[28px] p-7 pr-36 flex flex-col gap-2.5">
-                <img src="/illustrations/trophy.svg" alt="" className="absolute -right-4 top-4 w-40 h-40 pointer-events-none" />
+                {attemptResult.percentage >= 50 ? (
+                  <Character pose="cheer" size={150} className="absolute -right-3 top-3 ss-ch-pop" />
+                ) : (
+                  <img src="/illustrations/trophy.svg" alt="" className="absolute -right-4 top-4 w-40 h-40 pointer-events-none ss-float" />
+                )}
                 <div className="text-[12px] font-bold tracking-[0.14em] text-[#ffc9ad]">
                   {attemptResult.percentage >= 80 ? tr('TREMENDOUS', 'उत्कृष्ट') : attemptResult.percentage >= 60 ? tr('GREAT WORK', 'राम्रो') : attemptResult.percentage >= 40 ? tr('GOOD EFFORT', 'राम्रो प्रयास') : tr('KEEP GOING', 'अभ्यास जारी राख्नुहोस्')}
                 </div>
@@ -992,7 +998,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                     <div key={s.subject} className="grid grid-cols-[minmax(0,120px)_1fr_44px] items-center gap-3 text-[13.5px]">
                       <span className="truncate text-ink">{s.subject}</span>
                       <div className="h-2.5 rounded-full bg-sky-100 overflow-hidden">
-                        <div className="h-full transition-[width] duration-300" style={{ width: `${p}%`, background: p >= 80 ? '#059669' : p >= 50 ? '#8a4fa8' : '#f43f5e' }} />
+                        <div className="h-full transition-[width] duration-300" style={{ width: `${p}%`, background: p >= 80 ? '#059669' : p >= 50 ? '#3b8fd6' : '#f43f5e' }} />
                       </div>
                       <span className="text-right font-semibold text-ink">{num(p, lang)}%</span>
                     </div>

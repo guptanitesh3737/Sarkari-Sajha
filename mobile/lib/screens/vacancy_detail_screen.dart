@@ -137,7 +137,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        Center(child: RoleAvatar(vacancyRole(v), size: 120, dim: status == DeadlineStatus.closed)),
+        Center(child: RoleAvatar(vacancyRole(v), size: 120, dim: status == DeadlineStatus.closed, animate: true)),
         const SizedBox(height: 14),
         Wrap(spacing: 8, runSpacing: 8, children: [
           StatusChip(status),

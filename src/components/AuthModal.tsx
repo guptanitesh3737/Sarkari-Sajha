@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Character } from './characters/Character';
 import { PHONE_AUTH_ENABLED } from '../config/features';
 import {
   X,
@@ -666,7 +667,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </button>
 
         <div className="flex flex-col items-center gap-2.5 text-center">
-          <BrandMark className="w-10 h-10" alwaysBrand />
+          <div className="relative">
+            <Character pose="wave" size={104} className="ss-ch-pop" />
+            <span className="absolute -right-2 bottom-0 w-8 h-8 rounded-full bg-white shadow-[0_4px_12px_-4px_rgb(11_18_32/0.25)] inline-flex items-center justify-center">
+              <BrandMark className="w-5 h-5" alwaysBrand />
+            </span>
+          </div>
           <h1 id="auth-title" className="font-display text-[28px] font-semibold tracking-[-0.02em] text-ink leading-tight">
             {codeStep?.mode === 'verify'
               ? tr('Verify your email', 'इमेल प्रमाणित गर्नुहोस्')
@@ -986,7 +992,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   )}
                   {emailMode === 'login' && (
                     <label className="flex items-center gap-2 text-[13px] text-ink-soft cursor-pointer select-none">
-                      <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded-md accent-[#4e1962]" />
+                      <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded-md accent-[#0b1220]" />
                       {tr('Keep me signed in', 'लगइन राखिराख्नुहोस्')}
                     </label>
                   )}

@@ -93,7 +93,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   ),
                 const SizedBox(height: 8),
                 if (sets.isEmpty)
-                  const MessageView(icon: Icons.quiz_outlined, illustration: 'book', title: 'No practice sets yet', message: 'New sets are added regularly.'),
+                  const MessageView(icon: Icons.quiz_outlined, illustration: 'book', character: 'think', title: 'No practice sets yet', message: 'New sets are added regularly.'),
                 for (final s in sets) ...[
                   _SetCard(set: s, onTap: () => _open(s)),
                   const SizedBox(height: 12),
@@ -120,7 +120,7 @@ class _DailyCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         gradient: const LinearGradient(
-          colors: [Color(0xFF7A3A96), Color(0xFF4E1962)],
+          colors: [Color(0xFF0B1220), Color(0xFF1D3A5F)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

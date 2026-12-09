@@ -36,7 +36,7 @@ export const daysLeft = (d?: string) => {
 export const urgency = (days: number) => {
   if (days <= 10) return { bg: '#ffe4e6', fg: '#be123c', dot: '#f43f5e' };
   if (days <= 18) return { bg: '#fef3c7', fg: '#b45309', dot: '#f59e0b' };
-  return { bg: '#f3e9f6', fg: '#4e1962', dot: '#8a4fa8' };
+  return { bg: '#e4f2fc', fg: '#0b1220', dot: '#3b8fd6' };
 };
 
 export const CARD = 'bg-white rounded-[24px] shadow-soft';

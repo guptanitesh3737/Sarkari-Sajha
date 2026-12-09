@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Character } from './characters/Character';
 import {
   Bell,
   Mail,
@@ -602,9 +603,7 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
             </div>
           ) : filteredFeed.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-12 text-center space-y-3 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-                <Bell className="w-6 h-6" />
-              </div>
+              <Character pose="sleep" size={124} className="mx-auto ss-ch-pop" />
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
                 {lang === 'np' ? 'कुनै सूचना छैन' : 'No notifications in this filter'}
               </h3>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Character } from './characters/Character';
 import {
   Search,
   MapPin,
@@ -426,7 +427,7 @@ export const VacancyList: React.FC<VacancyListProps> = ({
     <div className="flex flex-col gap-6 pt-8 pb-6">
       {/* HERO */}
       <section className="relative flex flex-col gap-3.5 pt-3">
-        <img src="/illustrations/laptop.svg" alt="" className="hidden sm:block absolute right-0 -top-6 w-44 h-44 lg:w-52 lg:h-52 pointer-events-none" />
+        <img src="/illustrations/laptop.svg" alt="" className="hidden sm:block absolute right-0 -top-6 w-44 h-44 lg:w-52 lg:h-52 pointer-events-none ss-float" />
         <h1 className={`${H1} sm:pr-48 lg:pr-56`}>
           {tr('Every verified', 'हरेक प्रमाणित')} <span className="marker">{tr('sarkari vacancy', 'सरकारी विज्ञापन')}</span>
         </h1>
@@ -675,7 +676,11 @@ export const VacancyList: React.FC<VacancyListProps> = ({
         <VacancyCardSkeleton count={Math.min(limit, 6)} />
       ) : items.length === 0 ? (
         <div className="rounded-[24px] shadow-soft bg-white py-10 px-6 text-center dark:bg-slate-900">
-          <img src="/illustrations/book.svg" alt="" className="w-32 h-32 mx-auto" />
+          {hasQuery ? (
+            <Character pose="search" size={136} className="mx-auto ss-ch-pop" />
+          ) : (
+            <img src="/illustrations/book.svg" alt="" className="w-32 h-32 mx-auto ss-float" />
+          )}
           <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
             {view === 'open' && !hasQuery
               ? tr('No vacancies open right now', 'अहिले कुनै विज्ञापन खुला छैन')

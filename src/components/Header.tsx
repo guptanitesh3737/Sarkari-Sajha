@@ -42,7 +42,7 @@ interface HeaderProps {
 
 /** Brand mark (the SarkariSajha "flag" shape). Purple on light, white in dark mode. */
 export const BrandMark: React.FC<{ className?: string; alwaysBrand?: boolean }> = ({ className = 'w-8 h-8', alwaysBrand = false }) => (
-  <svg viewBox="-24 -48 460 460" className={`${className} text-[#4F063C] ${alwaysBrand ? '' : 'dark:text-white'}`} aria-hidden="true">
+  <svg viewBox="-24 -48 460 460" className={`${className} text-[#3b8fd6] ${alwaysBrand ? '' : 'dark:text-[#5ea9e2]'}`} aria-hidden="true">
     <path fill="currentColor" d={MARK_PATH} />
   </svg>
 );
@@ -53,9 +53,9 @@ export const BrandLogo: React.FC<{ className?: string; title?: string; alwaysBra
   title = 'SarkariSajha',
   alwaysBrand = false
 }) => (
-  <svg viewBox="0 0 1976 356" className={`${className} w-auto shrink-0 text-[#4F063C] ${alwaysBrand ? '' : 'dark:text-white'}`} role="img" aria-label={title}>
-    <path fill="currentColor" transform="scale(0.966)" d={MARK_PATH} />
-    <path fill="currentColor" fillRule="evenodd" transform="translate(446 78)" d={WORDMARK_PATH} />
+  <svg viewBox="0 0 1976 356" className={`${className} w-auto shrink-0`} role="img" aria-label={title}>
+    <path fill="currentColor" className={`text-[#3b8fd6] ${alwaysBrand ? '' : 'dark:text-[#5ea9e2]'}`} transform="scale(0.966)" d={MARK_PATH} />
+    <path fill="currentColor" className={`text-[#0b1220] ${alwaysBrand ? '' : 'dark:text-white'}`} fillRule="evenodd" transform="translate(446 78)" d={WORDMARK_PATH} />
   </svg>
 );
 

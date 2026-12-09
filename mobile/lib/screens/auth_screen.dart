@@ -4,6 +4,7 @@ import '../services/api.dart';
 import '../services/auth.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/floating_art.dart';
 
 /// Full-screen sign in, pushed when an action needs an account.
 /// Pops `true` after a successful sign in / sign up.
@@ -116,9 +117,10 @@ class _AuthFormState extends State<AuthForm> {
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(
-            child: Image.asset('assets/logo.png', width: 64, height: 64),
-          ),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Image.asset('assets/logo.png', width: 56, height: 56),
+            const CharacterArt(pose: 'wave', size: 96),
+          ]),
           const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,

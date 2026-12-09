@@ -6,7 +6,7 @@ export type VacancyRole = 'police' | 'army' | 'bank' | 'nurse' | 'teacher' | 'it
 export const ROLE_TINT: Record<VacancyRole, string> = {
   police: '#E3EEF9',
   army: '#E4EEDA',
-  bank: '#F1E6F6',
+  bank: '#e4f2fc',
   nurse: '#DFF1EC',
   teacher: '#FBE5D8',
   it: '#EDE3F7',

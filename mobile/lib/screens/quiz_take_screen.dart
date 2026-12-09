@@ -140,6 +140,7 @@ class _QuizTakeScreenState extends State<QuizTakeScreen> {
         appBar: AppBar(title: Text(b.set.title)),
         body: const MessageView(
           icon: Icons.quiz_outlined,
+          character: 'sleep',
           title: 'No questions yet',
           message: 'This set has no published questions. Try another set.',
         ),
@@ -259,7 +260,7 @@ class _OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? Brand.sky100 : Colors.white,
+      color: selected ? Brand.sky50 : Colors.white,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -268,7 +269,7 @@ class _OptionTile extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: selected ? Brand.brand : Brand.border, width: selected ? 1.6 : 1),
+            border: Border.all(color: selected ? Brand.sky500 : Brand.border, width: selected ? 1.6 : 1),
           ),
           child: Row(children: [
             Container(
@@ -277,7 +278,7 @@ class _OptionTile extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? Brand.brand : Brand.sky50,
+                color: selected ? Brand.ink : Brand.sky50,
               ),
               child: Text(letter,
                   style: TextStyle(fontWeight: FontWeight.w700, color: selected ? Colors.white : Brand.ink)),

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { Character } from './characters/Character';
 import {
   User,
   Bookmark,
@@ -360,7 +361,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     <div className="flex flex-col gap-4 sm:gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
       {/* HEADER */}
       <section className="ss-hero p-5 sm:p-7 pr-32 sm:pr-56 min-h-[168px] flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
-        <img src="/illustrations/reader.svg" alt="" className="ss-hero-art" />
+        <img src="/illustrations/reader.svg" alt="" className="ss-hero-art ss-float" />
         <div className="flex flex-col gap-1 min-w-0">
           <p className="text-[15px] font-medium text-slate-900 dark:text-white">{greeting}! 👋</p>
           <h1 className="font-display font-semibold tracking-tight leading-tight text-slate-900 dark:text-white text-2xl sm:text-[28px] [text-wrap:balance]">
@@ -393,7 +394,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* GUEST PITCH */}
       {isGuest && (
         <section className={`${panel} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between`}>
-          <div className="min-w-0">
+          <div className="min-w-0 flex items-center gap-4">
+            <Character pose="wave" size={84} className="hidden sm:block shrink-0 -my-3" />
+            <div className="min-w-0">
             <p className="text-[15px] font-semibold text-slate-900 dark:text-white">
               {tr('Track your mocks, streak and saved vacancies in one place', 'नमुना परीक्षा, अभ्यास र सुरक्षित विज्ञापन एकै ठाउँमा')}
             </p>
@@ -403,6 +406,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 'विज्ञापन सुरक्षित गर्न, आफ्नो शुद्धता हेर्न र म्याद सम्झना पाउन लगइन गर्नुहोस्। नमुना परीक्षा निःशुल्क छ।'
               )}
             </p>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
             <button onClick={onOpenAuth} className="h-10 px-5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium transition">
@@ -478,7 +482,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <div className="py-8 text-center">
+                  <div className="py-4 text-center">
+                    <Character pose="think" size={104} className="mx-auto mb-2 ss-ch-pop" />
                     <p className="text-sm text-slate-500 dark:text-slate-400">{tr('No mocks yet. Your weekly accuracy will appear here.', 'अहिलेसम्म कुनै नमुना परीक्षा छैन। साप्ताहिक शुद्धता यहाँ देखिनेछ।')}</p>
                     {onNavigateTab && (
                       <button onClick={() => onNavigateTab('quizzes')} className="mt-3 text-sm font-medium text-sky-700 dark:text-sky-400 hover:underline">

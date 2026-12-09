@@ -165,6 +165,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
           MessageView(
             icon: Icons.search_off_rounded,
             illustration: 'book',
+            character: 'search',
             title: _search.text.isNotEmpty ? 'No matching vacancies' : _emptyTitle(),
             message: _search.text.isNotEmpty
                 ? 'Try a different word, or check the other tabs.'

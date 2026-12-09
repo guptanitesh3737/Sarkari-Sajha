@@ -6,6 +6,7 @@ import '../services/api.dart';
 import '../services/auth.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/floating_art.dart';
 import 'auth_screen.dart';
 
 class QuizResultScreen extends StatefulWidget {
@@ -99,7 +100,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(children: [
-                Image.asset('assets/illustrations/trophy.png', width: 110, height: 110),
+                FloatingArt(child: Image.asset('assets/illustrations/trophy.png', width: 110, height: 110)),
                 Text(
                   s.percentage >= 80
                       ? 'TREMENDOUS'
@@ -123,7 +124,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                       value: s.percentage / 100,
                       strokeWidth: 10,
                       backgroundColor: Brand.sky100,
-                      color: passed == false ? Brand.red : Brand.brand,
+                      color: passed == false ? Brand.red : Brand.sky500,
                     ),
                     Center(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [

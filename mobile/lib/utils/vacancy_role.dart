@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/vacancy.dart';
+import '../widgets/floating_art.dart';
 
 /// Character shown on a vacancy, matching `src/components/vacancy/role.ts` on the web.
 enum VacancyRole {
@@ -21,10 +22,10 @@ extension VacancyRoleArt on VacancyRole {
   Color get tint => switch (this) {
     VacancyRole.police => const Color(0xFFE3EEF9),
     VacancyRole.army => const Color(0xFFE4EEDA),
-    VacancyRole.bank => const Color(0xFFF1E6F6),
+    VacancyRole.bank => const Color(0xFFFFE9F0),
     VacancyRole.nurse => const Color(0xFFDFF1EC),
     VacancyRole.teacher => const Color(0xFFFBE5D8),
-    VacancyRole.it => const Color(0xFFEDE3F7),
+    VacancyRole.it => const Color(0xFFE4F2FC),
     VacancyRole.engineer => const Color(0xFFFBF0CF),
     VacancyRole.agri => const Color(0xFFDFF1E1),
     VacancyRole.officer => const Color(0xFFF7E9E1),
@@ -111,10 +112,13 @@ VacancyRole vacancyRole(Vacancy v) {
 
 /// Rounded tinted tile with the role character peeking up from the bottom.
 class RoleAvatar extends StatelessWidget {
-  const RoleAvatar(this.role, {super.key, this.size = 56, this.dim = false});
+  const RoleAvatar(this.role, {super.key, this.size = 56, this.dim = false, this.animate = false});
   final VacancyRole role;
   final double size;
   final bool dim;
+
+  /// Gently bob the character (detail screen); keep false in busy lists.
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
@@ -131,13 +135,14 @@ class RoleAvatar extends StatelessWidget {
         ),
         child: Transform.translate(
           offset: Offset(0, size * 0.05),
-          child: Image.asset(
-            role.asset,
-            width: size * 1.07,
-            height: size * 1.07,
-          ),
+          child: _art(),
         ),
       ),
     );
+  }
+
+  Widget _art() {
+    final img = Image.asset(role.asset, width: size * 1.07, height: size * 1.07);
+    return animate ? FloatingArt(distance: size * 0.04, child: img) : img;
   }
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Share2, CalendarPlus, ShieldCheck, UserRound, FileText } from 'lucide-react';
 import { Vacancy, UserProfile, Language } from '../types';
 import { NOT_SPECIFIED } from '../utils/vacancyUtils';
+import './characters/characters.css';
 import { setPageSEO, setJobPostingSchema } from '../utils/seo';
 import { num, L, fmtDate, matchScore } from '../utils/ui';
 import { getVacancyStatus, statusChipClass, statusLabel } from './vacancy/status';
@@ -174,7 +175,7 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
           style={{ background: ROLE_TINT[vacancyRole(vacancy)] }}
           aria-hidden
         >
-          <img src={`/illustrations/roles/${vacancyRole(vacancy)}.svg`} alt="" className="w-full h-full translate-y-[4px]" />
+          <img src={`/illustrations/roles/${vacancyRole(vacancy)}.svg`} alt="" className="w-full h-full translate-y-[4px] ss-float-slow" />
         </div>
         <div className="flex flex-wrap gap-1.5">
           <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statusChipClass(st.state)}`}>{statusLabel(st, lang)}</span>
