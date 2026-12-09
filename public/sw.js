@@ -1,4 +1,4 @@
-// SarkariSajha PWA Service Worker (v3.0.0)
+// SarkariSajha PWA Service Worker (v4.0.0)
 // Strategy:
 //  - HTML navigations: network-first (fresh index.html after every deploy),
 //    cached shell / offline page only when the network fails.
@@ -6,7 +6,7 @@
 //  - Other same-origin static files: stale-while-revalidate.
 //  - Cross-origin requests (Firebase, APIs, analytics): not intercepted,
 //    except Google Fonts (stale-while-revalidate).
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE_NAME = `sarkarisajha-core-${CACHE_VERSION}`;
 const ASSET_CACHE_NAME = `sarkarisajha-assets-${CACHE_VERSION}`;
 const DATA_CACHE_NAME = `sarkarisajha-data-${CACHE_VERSION}`;
@@ -15,12 +15,12 @@ const KEEP = [CACHE_NAME, ASSET_CACHE_NAME, DATA_CACHE_NAME];
 const STATIC_ASSETS = [
   '/',
   '/offline.html',
-  '/favicon.svg',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-maskable-512.png',
-  '/apple-touch-icon.png',
-  '/manifest.webmanifest'
+  '/favicon.svg?v=4',
+  '/icon-192.png?v=4',
+  '/icon-512.png?v=4',
+  '/icon-maskable-512.png?v=4',
+  '/apple-touch-icon.png?v=4',
+  '/manifest.webmanifest?v=4'
 ];
 
 // Install: pre-cache the shell (best effort, one missing file must not abort install)
