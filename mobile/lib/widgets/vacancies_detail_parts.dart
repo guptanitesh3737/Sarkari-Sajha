@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../utils/dates.dart';
 import 'report_card.dart';
 import 'vacancies_parts.dart';
+import 'app_icons.dart';
 
 /// Pieces of the redesigned vacancy detail screen.
 
@@ -62,7 +63,7 @@ class DeadlineRing extends StatelessWidget {
 /// One key fact for the picture tiles.
 class KeyFact {
   const KeyFact(this.icon, this.value, this.label);
-  final IconData icon;
+  final Glyph icon;
   final String value;
   final String label;
 }
@@ -99,7 +100,7 @@ class KeyFactTiles extends StatelessWidget {
         width: 48,
         height: 48,
         decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: Icon(f.icon, size: 26, color: _ink[i % _ink.length]),
+        child: AppIcon(f.icon, size: 26, color: _ink[i % _ink.length]),
       ),
       value: f.value,
       label: f.label,
@@ -110,7 +111,7 @@ class KeyFactTiles extends StatelessWidget {
 /// A row of "more details": small icon, label, then the value.
 class DetailRows extends StatelessWidget {
   const DetailRows(this.rows, {super.key});
-  final List<(IconData, String, String)> rows;
+  final List<(Glyph, String, String)> rows;
 
   @override
   Widget build(BuildContext context) => _WhiteCard(
@@ -122,7 +123,7 @@ class DetailRows extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(11)),
-                child: Icon(r.$1, size: 18, color: Brand.ink),
+                child: AppIcon(r.$1, size: 18, color: Brand.ink),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -143,7 +144,7 @@ class TickItem {
   const TickItem(this.title, {this.icon, this.detail});
   final String title;
   final String? detail;
-  final IconData? icon;
+  final Glyph? icon;
 }
 
 /// A checklist the reader ticks themselves ("Can I apply?", "Documents").
@@ -178,7 +179,7 @@ class _TickListState extends State<TickList> {
           child: Row(children: [
             Expanded(child: Text(widget.hint, style: rcHand(size: 16, color: Brand.inkSoft))),
             Text('${_done.length}/$n',
-                style: TextStyle(fontWeight: FontWeight.w800, color: all ? rcGood : Brand.inkSoft)),
+                style: TextStyle(fontWeight: FontWeight.w700, color: all ? rcGood : Brand.inkSoft)),
           ]),
         ),
         for (final (i, it) in widget.items.indexed)
@@ -199,7 +200,7 @@ class _TickListState extends State<TickList> {
                       color: _done.contains(i) ? rcGood : Colors.white,
                       border: Border.all(color: _done.contains(i) ? rcGood : const Color(0xFFB8C0CC), width: 2),
                     ),
-                    child: _done.contains(i) ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : null,
+                    child: _done.contains(i) ? const AppIcon(Glyph.check, size: 18, color: Colors.white) : null,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -208,7 +209,7 @@ class _TickListState extends State<TickList> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           if (it.icon != null) ...[
-                            Icon(it.icon, size: 17, color: Brand.inkSoft),
+                            AppIcon(it.icon!, size: 17, color: Brand.inkSoft),
                             const SizedBox(width: 6),
                           ],
                           Expanded(
@@ -242,11 +243,11 @@ class _TickListState extends State<TickList> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(color: const Color(0xFFECFDF3), borderRadius: BorderRadius.circular(16)),
                   child: Row(children: [
-                    const Icon(Icons.celebration_rounded, color: rcGood),
+                    const AppIcon(Glyph.party, color: rcGood),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(widget.allDone,
-                          style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF027A48))),
+                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF027A48))),
                     ),
                   ]),
                 )
@@ -280,7 +281,7 @@ class NumberedSteps extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: Text('${i + 1}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
                     ),
                     if (i < steps.length - 1)
                       Expanded(
@@ -409,9 +410,9 @@ class DateTrail extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: past ? Brand.ink : Colors.white,
-                        border: Border.all(color: Brand.ink, width: 2),
+                        border: Border.all(color: past ? Brand.ink : Brand.sky300, width: 2),
                       ),
-                      child: past ? const Icon(Icons.check_rounded, size: 11, color: Colors.white) : null,
+                      child: past ? const AppIcon(Glyph.check, size: 11, color: Colors.white) : null,
                     ),
                     if (i < items.length - 1) Expanded(child: Container(width: 2, color: Brand.border)),
                   ]),
@@ -497,14 +498,13 @@ class OfficialLinkCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Brand.ink,
         borderRadius: BorderRadius.circular(Radii.card),
-        boxShadow: const [BoxShadow(color: Color(0x330B1220), offset: Offset(0, 6), blurRadius: 18)],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(closed ? 'Applications have closed' : 'Apply on the official website',
-                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800, height: 1.2)),
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, height: 1.2)),
               const SizedBox(height: 4),
               Text(
                 closed
@@ -528,10 +528,10 @@ class OfficialLinkCard extends StatelessWidget {
               style: FilledButton.styleFrom(
                 backgroundColor: rcOrange,
                 foregroundColor: Colors.white,
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               onPressed: onApply,
-              icon: const Icon(Icons.open_in_new_rounded),
+              icon: const AppIcon(Glyph.external),
               label: const Text('Open official website'),
             ),
           ),
@@ -546,7 +546,7 @@ class OfficialLinkCard extends StatelessWidget {
                 side: const BorderSide(color: Color(0x80FFFFFF), width: 1.4),
               ),
               onPressed: onNotice,
-              icon: const Icon(Icons.description_outlined, size: 20),
+              icon: const AppIcon(Glyph.doc, size: 20),
               label: const Text('Read the official notice'),
             ),
           ),

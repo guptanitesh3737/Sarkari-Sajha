@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/quiz.dart';
 import '../theme.dart';
 import 'report_card.dart';
+import 'app_icons.dart';
 
 /// Small pieces shared by the redesigned Quiz screens (app).
 
@@ -19,7 +20,7 @@ class QuizDoneLine extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check_circle_rounded, size: 15, color: quizGreen),
+          const AppIcon(Glyph.checkCircle, size: 15, color: quizGreen),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
@@ -43,14 +44,14 @@ class QuizReattemptPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: Brand.ink, width: 1.4),
+          border: Border.all(color: Brand.border),
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.replay_rounded, size: 14, color: Brand.ink),
+            AppIcon(Glyph.retry, size: 14, color: Brand.ink),
             SizedBox(width: 4),
-            Text('Reattempt', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Brand.ink)),
+            Text('Reattempt', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.ink)),
           ],
         ),
       );
@@ -67,9 +68,9 @@ class QuizStartPill extends StatelessWidget {
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Start', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white)),
+            Text('Start', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
             SizedBox(width: 2),
-            Icon(Icons.chevron_right_rounded, size: 16, color: Colors.white),
+            AppIcon(Glyph.chevronRight, size: 16, color: Colors.white),
           ],
         ),
       );
@@ -108,12 +109,10 @@ class QuizStepHeader extends StatelessWidget {
             decoration: BoxDecoration(
               color: all ? rcGood : color,
               shape: BoxShape.circle,
-              border: Border.all(color: Brand.ink, width: 2),
-              boxShadow: const [BoxShadow(color: Brand.ink, offset: Offset(2, 2))],
             ),
             child: all
-                ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
-                : Text('$step', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Brand.ink)),
+                ? const AppIcon(Glyph.check, size: 18, color: Colors.white)
+                : Text('$step', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Brand.ink)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -123,7 +122,7 @@ class QuizStepHeader extends StatelessWidget {
                 Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.2)),
+                    style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.2)),
                 Text(hint,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -140,7 +139,7 @@ class QuizStepHeader extends StatelessWidget {
               border: Border.all(color: done > 0 ? quizGreen.withValues(alpha: 0.3) : Brand.border),
             ),
             child: Text('$done/$total',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: done > 0 ? quizGreen : Brand.inkSoft)),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: done > 0 ? quizGreen : Brand.inkSoft)),
           ),
         ],
       ),
@@ -218,7 +217,7 @@ class QuizTimer extends StatelessWidget {
         ),
         const SizedBox(width: 7),
         Text(clock,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: fg, fontFeatures: const [FontFeature.tabularFigures()])),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: fg, fontFeatures: const [FontFeature.tabularFigures()])),
       ]),
     );
   }
@@ -289,7 +288,7 @@ class _QuizPaletteState extends State<QuizPalette> {
                       border: Border.all(color: cur ? rcOrange : (on ? Brand.ink : const Color(0xFFCBD5E1)), width: cur ? 3 : 1.5),
                     ),
                     child: Text('${i + 1}',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: on ? Colors.white : Brand.inkSoft)),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? Colors.white : Brand.inkSoft)),
                   ),
                 ),
               ),
@@ -321,7 +320,7 @@ class QuizScoreBar extends StatelessWidget {
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink)),
           ),
           const SizedBox(width: 8),
-          Text('$right/$total', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: c)),
+          Text('$right/$total', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c)),
         ]),
         const SizedBox(height: 6),
         ClipRRect(

@@ -8,6 +8,7 @@ import '../utils/dates.dart';
 import 'common.dart';
 import 'report_card.dart';
 import 'sign_in_gate.dart';
+import 'app_icons.dart';
 
 /// Shared pieces for the redesigned Vacancies list and detail screens:
 /// the calendar-page "days left" badge, traffic-light tones, fact chips and
@@ -61,12 +62,10 @@ String shortLevel(String level, {int max = 22}) {
   return level.length > max ? '${level.substring(0, max - 1).trim()}…' : level;
 }
 
-/// A small tear-off calendar page: coloured band with the closing date on top,
-/// the number of days left big in the middle.
+/// A small, quiet status pill: "5 days left", "Last day", "Closed · 15 Sep".
 class DaysLeftBadge extends StatelessWidget {
-  const DaysLeftBadge(this.v, {super.key, this.width = 66});
+  const DaysLeftBadge(this.v, {super.key});
   final Vacancy v;
-  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -74,93 +73,52 @@ class DaysLeftBadge extends StatelessWidget {
     final closed = v.statusOn() == DeadlineStatus.closed;
     final left = daysLeftOf(v);
     final d = v.deadline;
-    final String big;
-    final String small;
+    final String text;
     if (closed) {
-      big = '✕';
-      small = 'Closed';
+      text = d == null ? 'Closed' : 'Closed · ${formatDay(d)}';
     } else if (left == null) {
-      big = '?';
-      small = 'No date';
+      text = 'No last date yet';
     } else if (left == 0) {
-      big = 'Today';
-      small = 'last day';
+      text = 'Last day today';
     } else {
-      big = left > 99 ? '99+' : '$left';
-      small = left == 1 ? 'day left' : 'days left';
+      text = left == 1 ? '1 day left' : '$left days left';
     }
-    final band = d == null ? 'DATE' : '${_months[d.month - 1]} ${d.day}';
-
     return Semantics(
       label: closesInWords(v),
       excludeSemantics: true,
-      child: SizedBox(
-        width: width,
-        child: Stack(clipBehavior: Clip.none, children: [
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            decoration: BoxDecoration(
-              color: tone.soft,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: tone.strong, width: 1.6),
-              boxShadow: [BoxShadow(color: tone.strong.withValues(alpha: 0.9), offset: const Offset(2, 3))],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Container(
-                  width: double.infinity,
-                  color: tone.strong,
-                  padding: const EdgeInsets.fromLTRB(4, 6, 4, 3),
-                  alignment: Alignment.center,
-                  child: Text(band,
-                      maxLines: 1,
-                      style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.6)),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 5, 4, 6),
-                  child: Column(children: [
-                    SizedBox(
-                      height: 28,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(big, style: rcBig(28, color: tone.strong)),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(small,
-                        maxLines: 1,
-                        overflow: TextOverflow.fade,
-                        softWrap: false,
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: tone.strong)),
-                  ]),
-                ),
-              ]),
-            ),
-          ),
-          // Two binder rings on top of the calendar page.
-          for (final x in [0.28, 0.72])
-            Positioned(
-              top: 0,
-              left: width * x - 3,
-              child: Container(
-                width: 6,
-                height: 10,
-                decoration: BoxDecoration(color: Brand.ink, borderRadius: BorderRadius.circular(3)),
-              ),
-            ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(color: tone.soft, borderRadius: BorderRadius.circular(99)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 6, height: 6, decoration: BoxDecoration(color: tone.bright, shape: BoxShape.circle)),
+          const SizedBox(width: 6),
+          Text(text, maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: tone.strong)),
         ]),
       ),
     );
   }
-
-  static const _months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 }
 
-/// Small pastel pill with an icon: "5 seats", "Level 5", "Bachelor's".
+/// Plain grey icon + text, for one line of facts under a title.
+class MetaText extends StatelessWidget {
+  const MetaText(this.icon, this.text, {super.key});
+  final Glyph icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        AppIcon(icon, size: 14, color: Brand.inkSoft),
+        const SizedBox(width: 5),
+        Flexible(
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
+        ),
+      ]);
+}
+
+/// Small neutral pill with an icon: "5 seats", "Level 5", "Bachelor's".
 class FactChip extends StatelessWidget {
-  const FactChip(this.icon, this.text, {super.key, this.bg = Brand.sky50, this.fg = Brand.ink});
-  final IconData icon;
+  const FactChip(this.icon, this.text, {super.key, this.bg = Brand.greyBg, this.fg = Brand.ink});
+  final Glyph icon;
   final String text;
   final Color bg;
   final Color fg;
@@ -170,7 +128,7 @@ class FactChip extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 15, color: fg),
+          AppIcon(icon, size: 15, color: fg),
           const SizedBox(width: 5),
           Flexible(
             child: Text(text,
@@ -270,7 +228,7 @@ class SaveVacancyButton extends StatelessWidget {
       builder: (context, _) {
         final saved = store.isSaved(v.id);
         final busy = store.isBusy(v.id);
-        final icon = Icon(saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+        final icon = AppIcon(saved ? Glyph.bookmarked : Glyph.bookmark,
             color: saved ? rcOrange : Brand.ink, size: compact ? 24 : 20);
         if (compact) {
           return IconButton(

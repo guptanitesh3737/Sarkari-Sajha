@@ -10,6 +10,7 @@ import '../widgets/report_card.dart';
 import '../widgets/vacancies_parts.dart';
 import '../widgets/vacancy_card.dart';
 import 'vacancy_detail_screen.dart';
+import '../widgets/app_icons.dart';
 
 class VacanciesScreen extends StatefulWidget {
   const VacanciesScreen({super.key});
@@ -130,12 +131,12 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
             onSubmitted: (_) => _reload(),
             decoration: InputDecoration(
               hintText: 'Search posts, organisations, districts',
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const AppIcon(Glyph.search),
               suffixIcon: _search.text.isEmpty
                   ? null
                   : IconButton(
                       tooltip: 'Clear',
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const AppIcon(Glyph.cross),
                       onPressed: () {
                         _search.clear();
                         _reload();
@@ -175,7 +176,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
         onRefresh: _reload,
         child: ListView(children: [
           MessageView(
-            icon: Icons.search_off_rounded,
+            icon: Glyph.search,
             illustration: 'book',
             character: 'search',
             title: _search.text.isNotEmpty ? 'No matching vacancies' : _emptyTitle(),
@@ -197,7 +198,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
         itemCount: _items.length + 2,
-        separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 18 : 14),
+        separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 10 : 12),
         itemBuilder: (context, i) {
           if (i == 0) {
             return _Hero(
@@ -240,7 +241,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
             setState(() => _error = null);
             _loadMore();
           },
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const AppIcon(Glyph.retry),
           label: const Text('Could not load more. Retry'),
         ),
       );
@@ -296,8 +297,7 @@ class _FilterPill extends StatelessWidget {
       );
 }
 
-/// Top of the list: dotted paper with tape, one big count and a coach who
-/// says what it means in one plain sentence.
+/// Top of the list: one quiet line with the count.
 class _Hero extends StatelessWidget {
   const _Hero({required this.total, required this.filter, required this.search, this.closingSoon});
   final int total;
@@ -308,53 +308,23 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final jobs = total == 1 ? 'job' : 'jobs';
-    final String label;
-    final (String, String) coach;
+    final String line;
     if (search.isNotEmpty) {
-      label = '$jobs found';
-      final q = search.length > 18 ? '${search.substring(0, 17)}…' : search;
-      coach = ('search', 'I found $total $jobs for "$q". Tap one to see if you can apply.');
+      line = '$total $jobs found';
     } else {
       switch (filter) {
         case VacancyFilter.closed:
-          label = 'closed $jobs';
-          coach = ('read', 'These have closed. Read them to get ready for the next one.');
+          line = '$total closed $jobs';
         case VacancyFilter.closingSoon:
-          label = 'close this week';
-          coach = ('think', total == 0 ? 'Nothing closes this week.' : 'Hurry! $total $jobs close in 7 days or less.');
+          line = '$total ${total == 1 ? 'closes' : 'close'} this week';
         case VacancyFilter.open:
-          label = '$jobs open now';
           final c = closingSoon;
-          coach = c != null && c > 0
-              ? ('wave', '$total $jobs open. $c ${c == 1 ? 'closes' : 'close'} this week.')
-              : ('cheer', '$total $jobs open. Tap one to see if you can apply.');
+          line = c != null && c > 0 ? '$total open · $c ${c == 1 ? 'closes' : 'close'} this week' : '$total $jobs open';
       }
     }
-
-    return RcPaper(
-      padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('SARKARI JOBS',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: Brand.inkSoft)),
-        const SizedBox(height: 6),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text('$total', style: rcBig(48)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text(label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.15)),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 2),
-        Text('Checked from official notices', style: rcHand(size: 15, color: Brand.inkSoft)),
-        const SizedBox(height: 14),
-        Coach(pose: coach.$1, text: coach.$2),
-      ]),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 0),
+      child: Text(line, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.inkSoft)),
     );
   }
 }

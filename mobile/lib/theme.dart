@@ -54,7 +54,7 @@ class Radii {
   Radii._();
   static const double tail = 6;
   static const double md = 16;
-  static const double card = 24;
+  static const double card = 16;
   static const double bubble = 20;
   static const double sheet = 28;
   static const double pill = 999;
@@ -97,13 +97,13 @@ ThemeData buildTheme() {
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
-      elevation: 2,
+      elevation: 0,
       shadowColor: const Color(0x330B1220),
       margin: EdgeInsets.zero,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.card),
-        side: const BorderSide(color: Color(0x0A0B1220)),
+        side: const BorderSide(color: Brand.border),
       ),
     ),
     dialogTheme: DialogThemeData(

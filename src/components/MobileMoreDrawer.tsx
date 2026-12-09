@@ -1,31 +1,23 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  X,
-  LayoutDashboard,
-  Sparkles,
-  Award,
-  Bell,
   ShieldAlert,
-  FileSpreadsheet,
-  Sun,
-  Moon,
-  Globe,
   Crown,
-  Trophy,
-  FileText,
   Download,
-  User,
-  ExternalLink,
+  Languages,
+  MessageSquare,
+  Mail,
+  Info,
+  LogOut,
   ChevronRight,
-  ShieldCheck,
-  Smartphone,
-  MessageSquarePlus
+  User as UserIcon,
+  type LucideIcon
 } from 'lucide-react';
-import { BrandMark } from './Header';
 import { User as FirebaseUser } from 'firebase/auth';
 import { Language, UserProfile, Theme, UserSubscription } from '../types';
 import { t } from '../utils/translations';
+import { L } from '../utils/ui';
 import { isPwaInstalled } from '../lib/pwa';
+import '../styles/more.css';
 
 interface MobileMoreDrawerProps {
   isOpen: boolean;
@@ -50,6 +42,42 @@ interface MobileMoreDrawerProps {
   subscription?: UserSubscription;
 }
 
+const CLOSE_MS = 200;
+
+const initialsOf = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => Array.from(w)[0] || '')
+    .join('')
+    .toUpperCase();
+
+/** One tappable list row: icon, label, optional right-side text, chevron. */
+const Row: React.FC<{
+  icon: LucideIcon;
+  label: string;
+  meta?: string;
+  onClick: () => void;
+  current?: boolean;
+  muted?: boolean;
+  chevron?: boolean;
+}> = ({ icon: Icon, label, meta, onClick, current, muted, chevron = true }) => (
+  <li>
+    <button
+      type="button"
+      className={`mm-row${muted ? ' mm-row--muted' : ''}`}
+      onClick={onClick}
+      aria-current={current ? 'page' : undefined}
+    >
+      <Icon className="mm-row-icon" strokeWidth={1.8} aria-hidden />
+      <span className="mm-row-label">{label}</span>
+      {meta && <span className="mm-row-meta">{meta}</span>}
+      {chevron && <ChevronRight className="mm-row-chev" strokeWidth={2} aria-hidden />}
+    </button>
+  </li>
+);
+
 export const MobileMoreDrawer: React.FC<MobileMoreDrawerProps> = ({
   isOpen,
   onClose,
@@ -57,304 +85,204 @@ export const MobileMoreDrawer: React.FC<MobileMoreDrawerProps> = ({
   setActiveTab,
   lang,
   setLang,
-  theme,
-  setTheme,
   userProfile,
   onOpenProfile,
   firebaseUser,
   isAdmin,
   userRole,
   onOpenAuth,
-  onOpenSheetsModal,
   onOpenSubscription,
   onOpenInstallPrompt,
   onOpenBetaFeedback,
-  unreadInAppCount = 0,
   subscription
 }) => {
-  if (!isOpen) return null;
+  const tx = L(lang);
+  // Stay mounted briefly after isOpen turns false so the sheet can slide away.
+  const [mounted, setMounted] = useState(isOpen);
+  const [closing, setClosing] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setMounted(true);
+      setClosing(false);
+      return;
+    }
+    if (!mounted) return;
+    setClosing(true);
+    const id = window.setTimeout(() => {
+      setMounted(false);
+      setClosing(false);
+    }, CLOSE_MS);
+    return () => window.clearTimeout(id);
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Focus the sheet on open, lock page scroll, trap Tab, close on Escape; restore focus on close.
+  useEffect(() => {
+    if (!isOpen) return;
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    sheetRef.current?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !sheetRef.current) return;
+      const items = sheetRef.current.querySelectorAll<HTMLElement>('button:not([disabled])');
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === sheetRef.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+      const el = returnFocusRef.current;
+      // Only hand focus back if nothing else (e.g. a modal we just opened) has taken it.
+      if (el && document.contains(el) && (!document.activeElement || document.activeElement === document.body || sheetRef.current?.contains(document.activeElement))) {
+        el.focus();
+      }
+    };
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!mounted) return null;
 
   const isPro = subscription?.tier === 'pro' || subscription?.tier === 'yearly_pro';
   const isInstalled = isPwaInstalled();
+  const showAdmin = isAdmin || (userRole && ['editor', 'admin', 'super_admin'].includes(userRole));
 
-  const handleSelectNav = (tabId: string) => {
-    setActiveTab(tabId);
+  const go = (tab: string) => {
+    setActiveTab(tab);
     onClose();
   };
+  const open = (fn?: () => void) => () => {
+    onClose();
+    fn?.();
+  };
 
-  const navMenuItems: { id: string; label: string; description: string; icon: typeof LayoutDashboard; color: string; count?: number }[] = [
-    {
-      id: 'dashboard',
-      label: t('navDashboard', lang),
-      description: lang === 'np' ? 'दैनिक प्रगति, सेभ गरिएका पद तथा प्रोफाइल' : 'Daily progress, saved posts & stats',
-      icon: LayoutDashboard,
-      color: 'text-ink bg-sky-100'
-    }
-  ];
-
-  // Admin section
-  if (isAdmin || (userRole && ['editor', 'admin', 'super_admin'].includes(userRole))) {
-    navMenuItems.push({
-      id: 'admin',
-      label: t('navAdmin', lang),
-      description: lang === 'np' ? 'प्रशासन प्यानल, एआई एक्स्ट्र्याक्टर र प्रश्न बैंक' : 'Admin portal, AI vacancy extractor & editor',
-      icon: ShieldAlert,
-      color: 'text-ink bg-sky-100'
-    });
-  }
+  const name = (userProfile.name || '').trim();
+  const displayName = name || firebaseUser?.displayName || firebaseUser?.email?.split('@')[0] || tx('Your account', 'तपाईंको खाता');
+  const subLine = firebaseUser?.email || userProfile.email || [userProfile.qualificationLevel, userProfile.province].filter(Boolean).join(' · ');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center animate-in fade-in duration-200 bg-ink/30 backdrop-blur-sm">
-      {/* Click outside backdrop */}
-      <div className="absolute inset-0" onClick={onClose} />
+    <div className={`mm-root${closing ? ' mm-closing' : ''}`}>
+      <div className="mm-backdrop" onClick={onClose} aria-hidden />
 
-      {/* Slide-up Sheet */}
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 rounded-t-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto space-y-5 animate-in slide-in-from-bottom duration-200">
-        {/* Top Drag Pill & Header */}
-        <div className="flex flex-col items-center">
-          <div className="w-12 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mb-3" />
-          <div className="w-full flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <BrandMark className="w-9 h-9 shrink-0" />
-              <div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">
-                  {lang === 'np' ? 'थप सुविधाहरू' : 'More Features & Tools'}
-                </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {lang === 'np' ? 'सरकारी साझा मोबाइल हब' : 'SarkariSajha Navigation Center'}
-                </p>
-              </div>
-            </div>
+      <div
+        ref={sheetRef}
+        className="mm-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={tx('More', 'थप')}
+        tabIndex={-1}
+      >
+        <button type="button" className="mm-handle" onClick={onClose} aria-label={tx('Close menu', 'मेनु बन्द गर्नुहोस्')}>
+          <span />
+        </button>
 
-            <button
-              onClick={onClose}
-              className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-              title="Close menu"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Candidate Profile Snapshot Card */}
-        <div className="bg-sky-50/70 dark:bg-white/5 rounded-2xl p-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-base border border-amber-200 dark:border-amber-800">
-              <User className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                <span>{userProfile.name}</span>
-                {firebaseUser && (
-                  <span title="Authenticated Account">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                  </span>
-                )}
-              </h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                {userProfile.qualificationLevel} • {userProfile.province}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                onClose();
-                onOpenProfile();
-              }}
-              className="px-3 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-full border border-slate-200 dark:border-slate-700 transition shadow-xs"
-            >
-              {lang === 'np' ? 'प्रोफाइल' : 'Profile'}
-            </button>
-          </div>
-        </div>
-
-        {/* Pro Membership Banner */}
-        {onOpenSubscription && (
-          <div
-            onClick={() => {
-              onClose();
-              onOpenSubscription();
-            }}
-            className="p-3.5 rounded-3xl bg-gradient-to-r from-sky-100 to-white ring-1 ring-black/[0.04] flex items-center justify-between cursor-pointer transition"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-ink text-white flex items-center justify-center">
-                <Crown className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-sm font-medium text-ink">
-                  {isPro
-                    ? (lang === 'np' ? 'प्रो सदस्यता सक्रिय' : 'Pro is active')
-                    : (lang === 'np' ? 'प्रो सदस्यता लिनुहोस्' : 'Upgrade to Pro')}
-                </h4>
-                <p className="text-xs text-ink-soft">
-                  {lang === 'np' ? 'असीमित एआई मूल्यांकन र अभ्यास' : 'Unlimited AI evaluations & drills'}
-                </p>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-ink-soft" />
-          </div>
-        )}
-
-        {/* Quick Utility Toggles (Theme, Language, Google Sheets, PWA Install) */}
-        <div className="grid grid-cols-2 gap-2.5">
-          {/* Language Toggle */}
-          <button
-            onClick={() => setLang(lang === 'en' ? 'np' : 'en')}
-            className="flex items-center justify-center gap-2 p-3 rounded-full bg-sky-50/70 dark:bg-white/5 text-slate-800 dark:text-slate-200 text-xs font-bold transition hover:bg-slate-100 dark:hover:bg-slate-700"
-          >
-            <Globe className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <span>{lang === 'en' ? 'नेपालीमा स्विच' : 'Switch English'}</span>
+        {/* Account */}
+        {firebaseUser ? (
+          <button type="button" className="mm-account" onClick={open(onOpenProfile)}>
+            <span className="mm-avatar" aria-hidden>{initialsOf(displayName) || <UserIcon className="w-5 h-5" />}</span>
+            <span className="mm-account-text">
+              <span className="mm-account-name">{displayName}</span>
+              {subLine && <span className="mm-account-sub">{subLine}</span>}
+            </span>
+            <span className="mm-account-action mm-account-action--quiet">{tx('Profile', 'प्रोफाइल')}</span>
           </button>
-
-
-          {/* Install App (PWA) Button */}
-          {onOpenInstallPrompt && (
-            <button
-              onClick={() => {
-                onClose();
-                onOpenInstallPrompt();
-              }}
-              className="flex items-center justify-center gap-2 p-3 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 text-xs font-bold transition hover:bg-blue-100"
-            >
-              <Download className="w-4 h-4 text-blue-600" />
-              <span>{isInstalled ? 'App Settings' : (lang === 'np' ? 'एप इन्स्टल' : 'Install App')}</span>
-            </button>
-          )}
-        </div>
-
-        {/* Navigation List */}
-        <div className="space-y-2 pt-1">
-          <h4 className="text-[11px] font-bold text-slate-400 dark:text-slate-500 px-1">
-            {lang === 'np' ? 'मुख्य पृष्ठहरू' : 'All Application Modules'}
-          </h4>
-
-          <div className="grid grid-cols-1 gap-2">
-            {navMenuItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleSelectNav(item.id)}
-                  className={`w-full flex items-center justify-between p-3 rounded-full border text-left transition ${
-                    isActive
-                      ? 'bg-sky-100 border-transparent text-ink'
-                      : 'bg-white border-slate-100 hover:bg-slate-50 text-ink'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${item.color}`}>
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold">{item.label}</span>
-                        {item.count !== undefined && item.count > 0 && (
-                          <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">
-                            {item.count}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Legal & Policies */}
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] text-slate-500 dark:text-slate-400">
-            <button
-              onClick={() => handleSelectNav('about')}
-              className="hover:text-blue-600 dark:hover:text-blue-400 transition cursor-pointer"
-            >
-              {lang === 'np' ? 'हाम्रो बारेमा' : 'About Us'}
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => handleSelectNav('disclaimer')}
-              className="hover:text-blue-600 dark:hover:text-blue-400 transition cursor-pointer"
-            >
-              {lang === 'np' ? 'अस्वीकरण' : 'Disclaimer'}
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => handleSelectNav('privacy')}
-              className="hover:text-blue-600 dark:hover:text-blue-400 transition cursor-pointer"
-            >
-              {lang === 'np' ? 'गोपनीयता' : 'Privacy'}
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => handleSelectNav('terms')}
-              className="hover:text-blue-600 dark:hover:text-blue-400 transition cursor-pointer"
-            >
-              {lang === 'np' ? 'सर्तहरू' : 'Terms'}
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => handleSelectNav('contact')}
-              className="hover:text-blue-600 dark:hover:text-blue-400 transition cursor-pointer"
-            >
-              {lang === 'np' ? 'सम्पर्क' : 'Contact'}
-            </button>
-          </div>
-        </div>
-
-        {/* Beta Feedback & Survey */}
-        {onOpenBetaFeedback && (
-          <div className="pt-1">
-            <button
-              onClick={() => {
-                onClose();
-                onOpenBetaFeedback();
-              }}
-              className="w-full py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-2 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 transition shadow-xs hover:bg-rose-100"
-            >
-              <MessageSquarePlus className="w-4 h-4 text-rose-600" />
-              <span>{lang === 'np' ? 'प्रतिक्रिया तथा सर्वेक्षण' : 'Beta Feedback & Survey'}</span>
-            </button>
-          </div>
+        ) : (
+          <button type="button" className="mm-account" onClick={open(onOpenAuth)}>
+            <span className="mm-avatar mm-avatar--guest" aria-hidden><UserIcon className="w-5 h-5" strokeWidth={1.8} /></span>
+            <span className="mm-account-text">
+              <span className="mm-account-name">{tx('Guest', 'अतिथि')}</span>
+              <span className="mm-account-sub">{tx('Sign in to save your progress', 'प्रगति सुरक्षित गर्न लगइन गर्नुहोस्')}</span>
+            </span>
+            <span className="mm-account-action">{tx('Sign in', 'लगइन')}</span>
+          </button>
         )}
 
-        {/* Authentication Button */}
-        <div className="pt-1">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onOpenAuth();
-            }}
-            className={`w-full py-3 rounded-full text-xs font-bold flex items-center justify-center gap-2 border transition cursor-pointer ${
-              firebaseUser
-                ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-                : 'border-blue-700 bg-ink hover:bg-black text-white dark:bg-white dark:text-ink'
-            }`}
-          >
-            {firebaseUser ? (
-              <>
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                <span>{lang === 'np' ? 'खाता व्यवस्थापन / स्विच' : 'Manage / Switch Account'}</span>
-              </>
-            ) : (
-              <>
-                <User className="w-4 h-4" />
-                <span>{lang === 'np' ? 'लगइन / साइन अप गर्नुहोस्' : 'Sign In / Register'}</span>
-              </>
+        {(onOpenSubscription || showAdmin) && (
+          <section className="mm-group" aria-label={tx('Account', 'खाता')}>
+            <ul className="mm-list">
+              {onOpenSubscription && (
+                <Row
+                  icon={Crown}
+                  label={isPro ? tx('Pro membership', 'प्रो सदस्यता') : tx('Upgrade to Pro', 'प्रो लिनुहोस्')}
+                  meta={isPro ? tx('Active', 'सक्रिय') : undefined}
+                  onClick={open(onOpenSubscription)}
+                />
+              )}
+              {showAdmin && (
+                <Row icon={ShieldAlert} label={t('navAdmin', lang)} current={activeTab === 'admin'} onClick={() => go('admin')} />
+              )}
+            </ul>
+          </section>
+        )}
+
+        <section className="mm-group">
+          <h3 className="mm-group-title">{tx('Settings', 'सेटिङ')}</h3>
+          <ul className="mm-list">
+            <li>
+              <div className="mm-row" style={{ cursor: 'default' }}>
+                <Languages className="mm-row-icon" strokeWidth={1.8} aria-hidden />
+                <span className="mm-row-label" id="mm-lang-label">{tx('Language', 'भाषा')}</span>
+                <span className="mm-seg" role="group" aria-labelledby="mm-lang-label">
+                  <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
+                  <button type="button" aria-pressed={lang === 'np'} onClick={() => setLang('np')} lang="ne">नेपाली</button>
+                </span>
+              </div>
+            </li>
+            {onOpenInstallPrompt && (
+              <Row
+                icon={Download}
+                label={isInstalled ? tx('App settings', 'एप सेटिङ') : tx('Install the app', 'एप इन्स्टल गर्नुहोस्')}
+                onClick={open(onOpenInstallPrompt)}
+              />
             )}
-          </button>
-        </div>
+          </ul>
+        </section>
+
+        <section className="mm-group">
+          <h3 className="mm-group-title">{tx('Help & about', 'सहयोग र जानकारी')}</h3>
+          <ul className="mm-list">
+            {onOpenBetaFeedback && (
+              <Row icon={MessageSquare} label={tx('Send feedback', 'सुझाव पठाउनुहोस्')} onClick={open(onOpenBetaFeedback)} />
+            )}
+            <Row icon={Mail} label={tx('Contact us', 'सम्पर्क')} current={activeTab === 'contact'} onClick={() => go('contact')} />
+            <Row icon={Info} label={tx('About SarkariSajha', 'हाम्रो बारेमा')} current={activeTab === 'about'} onClick={() => go('about')} />
+          </ul>
+        </section>
+
+        {firebaseUser && (
+          <section className="mm-group">
+            <ul className="mm-list">
+              <Row
+                icon={LogOut}
+                label={tx('Sign out or switch account', 'साइन आउट / खाता बदल्नुहोस्')}
+                muted
+                chevron={false}
+                onClick={open(onOpenAuth)}
+              />
+            </ul>
+          </section>
+        )}
+
+        <nav className="mm-foot" aria-label={tx('Legal', 'कानुनी')}>
+          <button type="button" className="mm-link" onClick={() => go('privacy')}>{tx('Privacy', 'गोपनीयता')}</button>
+          <button type="button" className="mm-link" onClick={() => go('terms')}>{tx('Terms', 'सर्तहरू')}</button>
+          <button type="button" className="mm-link" onClick={() => go('disclaimer')}>{tx('Disclaimer', 'अस्वीकरण')}</button>
+        </nav>
       </div>
     </div>
   );

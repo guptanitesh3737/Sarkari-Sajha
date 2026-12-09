@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import 'floating_art.dart';
+import 'app_icons.dart';
 
 /// Coloured pill for a vacancy's deadline status.
 class StatusChip extends StatelessWidget {
@@ -27,7 +28,7 @@ class Pill extends StatelessWidget {
   final String text;
   final Color fg;
   final Color bg;
-  final IconData? icon;
+  final Glyph? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +36,7 @@ class Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 4)],
+        if (icon != null) ...[AppIcon(icon!, size: 13, color: fg), const SizedBox(width: 4)],
         Flexible(
           child: Text(
             text,
@@ -128,7 +129,7 @@ class MessageView extends StatelessWidget {
     this.illustration,
     this.character,
   });
-  final IconData icon;
+  final Glyph icon;
 
   /// Optional character art from assets/illustrations (e.g. 'book').
   final String? illustration;
@@ -173,8 +174,8 @@ class MessageView extends StatelessWidget {
       : Container(
           width: 64,
           height: 64,
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: Brand.softShadow),
-          child: Icon(icon, color: Brand.ink, size: 28),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Brand.border)),
+          child: AppIcon(icon, color: Brand.ink, size: 28),
         );
 }
 
@@ -185,7 +186,7 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MessageView(
-        icon: Icons.cloud_off_rounded,
+        icon: Glyph.cloudOff,
         title: 'Could not load',
         message: error.toString(),
         actionLabel: 'Try again',
@@ -197,7 +198,7 @@ class ErrorView extends StatelessWidget {
 class SectionCard extends StatelessWidget {
   const SectionCard({super.key, this.title, this.icon, required this.child, this.padding});
   final String? title;
-  final IconData? icon;
+  final Glyph? icon;
   final Widget child;
   final EdgeInsetsGeometry? padding;
 
@@ -209,7 +210,7 @@ class SectionCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (title != null) ...[
             Row(children: [
-              if (icon != null) ...[Icon(icon, size: 18, color: Brand.sky500), const SizedBox(width: 8)],
+              if (icon != null) ...[AppIcon(icon!, size: 18, color: Brand.sky500), const SizedBox(width: 8)],
               Expanded(
                 child: Text(title!,
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Brand.ink)),

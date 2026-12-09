@@ -12,6 +12,7 @@ import '../widgets/common.dart';
 import '../widgets/report_card.dart';
 import '../widgets/vacancies_detail_parts.dart';
 import '../widgets/vacancies_parts.dart';
+import '../widgets/app_icons.dart';
 
 class VacancyDetailScreen extends StatefulWidget {
   const VacancyDetailScreen({super.key, required this.idOrSlug, this.initial});
@@ -69,7 +70,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
         title: const Text('Job details'),
         actions: [
           if (v != null) SaveVacancyButton(v, compact: true),
-          if (v != null) IconButton(tooltip: 'Share', onPressed: _share, icon: const Icon(Icons.share_outlined)),
+          if (v != null) IconButton(tooltip: 'Share', onPressed: _share, icon: const AppIcon(Glyph.share)),
           const SizedBox(width: 4),
         ],
       ),
@@ -95,7 +96,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
               height: 48,
               child: OutlinedButton.icon(
                 onPressed: v.noticeUrl == null ? null : () => openUrl(context, v.noticeUrl),
-                icon: const Icon(Icons.description_outlined, size: 18),
+                icon: const AppIcon(Glyph.doc, size: 18),
                 label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Notice')),
               ),
             ),
@@ -108,7 +109,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
               child: FilledButton.icon(
                 style: closed || v.applyUrl == null ? null : FilledButton.styleFrom(backgroundColor: rcOrange),
                 onPressed: closed || v.applyUrl == null ? null : _apply,
-                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                icon: const AppIcon(Glyph.external, size: 18),
                 label: FittedBox(fit: BoxFit.scaleDown, child: Text(closed ? 'Applications closed' : 'Apply now')),
               ),
             ),
@@ -128,29 +129,29 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
     final ageRange = v.ageText == null ? null : RegExp(r'(\d+)\s*[–-]\s*(\d+)').firstMatch(v.ageText!);
     final exam = parseDay(v.examDate);
     final tiles = <KeyFact>[
-      if (v.posts != null) KeyFact(Icons.event_seat_rounded, '${v.posts}', v.posts == 1 ? 'Seat' : 'Seats'),
-      if (levelNo != null) KeyFact(Icons.stairs_rounded, levelNo, 'Level'),
-      if (v.fee != null) KeyFact(Icons.payments_rounded, '${v.fee}', 'Fee (rupees)'),
-      if (ageRange != null) KeyFact(Icons.cake_rounded, '${ageRange.group(1)}–${ageRange.group(2)}', 'Age (years)'),
-      if (exam != null) KeyFact(Icons.edit_calendar_rounded, formatDay(exam), 'Exam day'),
+      if (v.posts != null) KeyFact(Glyph.seats, '${v.posts}', v.posts == 1 ? 'Seat' : 'Seats'),
+      if (levelNo != null) KeyFact(Glyph.level, levelNo, 'Level'),
+      if (v.fee != null) KeyFact(Glyph.money, '${v.fee}', 'Fee (rupees)'),
+      if (ageRange != null) KeyFact(Glyph.cake, '${ageRange.group(1)}–${ageRange.group(2)}', 'Age (years)'),
+      if (exam != null) KeyFact(Glyph.calendar, formatDay(exam), 'Exam day'),
     ];
 
-    final more = <(IconData, String, String)>[
-      if (has(v.salary)) (Icons.account_balance_wallet_outlined, 'Salary', v.salary!),
-      if (v.level != null && levelNo == null) (Icons.stairs_outlined, 'Level', v.level!),
-      if (v.level != null && levelNo != null && v.level!.trim().length > 10) (Icons.stairs_outlined, 'Level', v.level!),
+    final more = <(Glyph, String, String)>[
+      if (has(v.salary)) (Glyph.money, 'Salary', v.salary!),
+      if (v.level != null && levelNo == null) (Glyph.level, 'Level', v.level!),
+      if (v.level != null && levelNo != null && v.level!.trim().length > 10) (Glyph.level, 'Level', v.level!),
       if (v.province != null || v.district != null)
-        (Icons.place_outlined, 'Place', [v.district, v.province].whereType<String>().join(', ')),
-      if (v.employmentType != null) (Icons.badge_outlined, 'Job type', v.employmentType!),
-      if (v.noticeNumber != null) (Icons.tag_rounded, 'Notice number', v.noticeNumber!),
+        (Glyph.location, 'Place', [v.district, v.province].whereType<String>().join(', ')),
+      if (v.employmentType != null) (Glyph.idCard, 'Job type', v.employmentType!),
+      if (v.noticeNumber != null) (Glyph.hash, 'Notice number', v.noticeNumber!),
     ];
 
     final canApply = <TickItem>[
-      if (has(v.qualification)) TickItem('I have studied ${v.qualification}', icon: Icons.school_outlined, detail: 'or higher'),
-      if (has(v.requiredField)) TickItem('My subject fits', icon: Icons.menu_book_outlined, detail: v.requiredField),
-      if (v.ageText != null) TickItem('My age is right', icon: Icons.cake_outlined, detail: v.ageText),
-      if (has(v.experience)) TickItem('I have the experience', icon: Icons.work_outline_rounded, detail: v.experience),
-      const TickItem('I am a Nepali citizen', icon: Icons.flag_outlined),
+      if (has(v.qualification)) TickItem('I have studied ${v.qualification}', icon: Glyph.cap, detail: 'or higher'),
+      if (has(v.requiredField)) TickItem('My subject fits', icon: Glyph.book, detail: v.requiredField),
+      if (v.ageText != null) TickItem('My age is right', icon: Glyph.cake, detail: v.ageText),
+      if (has(v.experience)) TickItem('I have the experience', icon: Glyph.briefcase, detail: v.experience),
+      const TickItem('I am a Nepali citizen', icon: Glyph.flag),
     ];
 
     final timeline = <(String, String?)>[
@@ -199,7 +200,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
                   const SizedBox(height: 8),
                   Text(v.title,
                       style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.22, letterSpacing: -0.3)),
+                          fontSize: 20, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.22, letterSpacing: -0.3)),
                   if (v.titleNp != null) ...[
                     const SizedBox(height: 3),
                     Text(v.titleNp!, style: const TextStyle(fontSize: 15, color: Brand.inkSoft)),
@@ -211,7 +212,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Padding(
                 padding: EdgeInsets.only(top: 2),
-                child: Icon(Icons.account_balance_outlined, size: 16, color: Brand.inkSoft),
+                child: AppIcon(Glyph.building, size: 16, color: Brand.inkSoft),
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -267,7 +268,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
                       style: TextStyle(fontSize: 12.5, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (final f in v.eligibleFields) Pill(f, fg: Brand.ink, bg: Brand.tileMint),
+                    for (final f in v.eligibleFields) Pill(f, fg: Brand.ink, bg: Brand.greyBg),
                   ]),
                 ]),
         ),
@@ -330,7 +331,7 @@ class _SourceNote extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(18)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.shield_outlined, size: 18, color: Brand.inkSoft),
+        const AppIcon(Glyph.shield, size: 18, color: Brand.inkSoft),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

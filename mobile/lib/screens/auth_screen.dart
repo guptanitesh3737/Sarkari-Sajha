@@ -5,6 +5,7 @@ import '../services/auth.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/floating_art.dart';
+import '../widgets/app_icons.dart';
 
 /// Full-screen sign in, pushed when an action needs an account.
 /// Pops `true` after a successful sign in / sign up.
@@ -142,7 +143,7 @@ class _AuthFormState extends State<AuthForm> {
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.name],
-              decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.person_outline)),
+              decoration: const InputDecoration(labelText: 'Full name', prefixIcon: AppIcon(Glyph.person)),
             ),
             const SizedBox(height: 12),
           ],
@@ -151,7 +152,7 @@ class _AuthFormState extends State<AuthForm> {
             keyboardType: TextInputType.emailAddress,
             textInputAction: _mode == _Mode.reset ? TextInputAction.done : TextInputAction.next,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
+            decoration: const InputDecoration(labelText: 'Email', prefixIcon: AppIcon(Glyph.mail)),
             validator: (v) {
               final s = (v ?? '').trim();
               if (s.isEmpty) return 'Enter your email';
@@ -169,10 +170,10 @@ class _AuthFormState extends State<AuthForm> {
               autofillHints: [_mode == _Mode.signUp ? AutofillHints.newPassword : AutofillHints.password],
               decoration: InputDecoration(
                 labelText: 'Password',
-                prefixIcon: const Icon(Icons.lock_outline),
+                prefixIcon: const AppIcon(Glyph.lock),
                 suffixIcon: IconButton(
                   tooltip: _obscure ? 'Show password' : 'Hide password',
-                  icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  icon: AppIcon(_obscure ? Glyph.eye : Glyph.eyeOff),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
               ),
@@ -230,7 +231,7 @@ class _Banner extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(ok ? Icons.check_circle_outline : Icons.error_outline,
+        AppIcon(ok ? Glyph.checkCircle : Glyph.alert,
             size: 18, color: ok ? const Color(0xFF027A48) : Brand.red),
         const SizedBox(width: 8),
         Expanded(

@@ -11,6 +11,7 @@ import '../widgets/quiz_bits.dart';
 import '../widgets/report_card.dart';
 import '../widgets/sign_in_gate.dart';
 import 'quiz_result_screen.dart';
+import '../widgets/app_icons.dart';
 
 /// One question at a time, with progress and an optional countdown.
 /// Members only: signed-out users see the sign-in card and nothing loads.
@@ -159,7 +160,7 @@ class _QuizTakeScreenState extends State<_QuizTake> {
       return Scaffold(
         appBar: AppBar(title: Text(b.set.title)),
         body: const MessageView(
-          icon: Icons.quiz_outlined,
+          icon: Glyph.question,
           character: 'sleep',
           title: 'No questions yet',
           message: 'This set has no published questions. Try another set.',
@@ -184,7 +185,7 @@ class _QuizTakeScreenState extends State<_QuizTake> {
           titleSpacing: 4,
           title: Text.rich(
             TextSpan(children: [
-              TextSpan(text: 'Question ${_index + 1}', style: const TextStyle(fontWeight: FontWeight.w800)),
+              TextSpan(text: 'Question ${_index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
               TextSpan(text: ' of $total', style: const TextStyle(color: Brand.inkSoft, fontWeight: FontWeight.w600)),
             ]),
             maxLines: 1,
@@ -221,7 +222,7 @@ class _QuizTakeScreenState extends State<_QuizTake> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: Brand.ink, borderRadius: BorderRadius.circular(99)),
-                    child: Text('Q${_index + 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                    child: Text('Q${_index + 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
                   ),
                   if (q.topic != null) Pill(q.topic!, fg: Brand.inkSoft, bg: Brand.sky50),
                 ]),
@@ -271,7 +272,7 @@ class _QuizTakeScreenState extends State<_QuizTake> {
                   style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)),
                   onPressed: _index == 0 ? null : () => setState(() => _index--),
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.chevron_left_rounded, size: 20),
+                    AppIcon(Glyph.chevronLeft, size: 20),
                     Text('Back'),
                   ]),
                 ),
@@ -288,13 +289,13 @@ class _QuizTakeScreenState extends State<_QuizTake> {
                   style: FilledButton.styleFrom(
                     backgroundColor: last ? rcGood : Brand.ink,
                     padding: const EdgeInsets.symmetric(horizontal: 22),
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                   onPressed: last ? _confirmSubmit : () => setState(() => _index++),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Text(last ? 'Submit' : 'Next'),
                     const SizedBox(width: 2),
-                    Icon(last ? Icons.check_rounded : Icons.chevron_right_rounded, size: 20),
+                    AppIcon(last ? Glyph.check : Glyph.chevronRight, size: 20),
                   ]),
                 ),
               ),
@@ -322,15 +323,12 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(20);
+    final radius = BorderRadius.circular(14);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: selected ? const [BoxShadow(color: Brand.ink, offset: Offset(3, 3))] : Brand.softShadow,
-      ),
+      decoration: BoxDecoration(borderRadius: radius),
       child: Material(
-        color: selected ? const Color(0xFFFFF7ED) : Colors.white,
+        color: selected ? Brand.sky50 : Colors.white,
         borderRadius: radius,
         child: InkWell(
           borderRadius: radius,
@@ -340,7 +338,7 @@ class _OptionTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: Border.all(color: selected ? Brand.ink : Brand.border, width: selected ? 2 : 1.2),
+              border: Border.all(color: selected ? Brand.accentInk : Brand.border, width: selected ? 1.6 : 1),
             ),
             child: Row(children: [
               Container(
@@ -352,8 +350,8 @@ class _OptionTile extends StatelessWidget {
                   color: selected ? rcOrange : Brand.sky50,
                 ),
                 child: selected
-                    ? const Icon(Icons.check_rounded, color: Colors.white, size: 22)
-                    : Text(letter, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Brand.ink)),
+                    ? const AppIcon(Glyph.check, color: Colors.white, size: 22)
+                    : Text(letter, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Brand.ink)),
               ),
               const SizedBox(width: 14),
               Expanded(

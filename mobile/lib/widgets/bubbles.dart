@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'app_icons.dart';
 
 /// A chat bubble. The person's bubbles sit right in ink; the assistant's sit
 /// left in white. Only the last bubble of a run gets the sharp [Radii.tail]
@@ -131,7 +132,7 @@ class BubbleChip extends StatelessWidget {
   final VoidCallback? onTap;
   final bool selected;
   final bool soft;
-  final IconData? icon;
+  final Glyph? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +149,7 @@ class BubbleChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 6)],
+              if (icon != null) ...[AppIcon(icon!, size: 15, color: fg), const SizedBox(width: 6)],
               Flexible(
                 child: Text(
                   label,
@@ -189,7 +190,7 @@ class RowGroup extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(Radii.card - 4),
-            boxShadow: Brand.softShadow,
+            border: Border.all(color: Brand.border),
           ),
           child: Column(
             children: [
@@ -250,7 +251,7 @@ class ValueRow extends StatelessWidget {
                 ),
               if (!danger) ...[
                 const SizedBox(width: 6),
-                const Icon(Icons.chevron_right_rounded, size: 20, color: Brand.inkFaint),
+                const AppIcon(Glyph.chevronRight, size: 20, color: Brand.inkFaint),
               ],
             ],
           ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import 'report_card.dart';
+import 'app_icons.dart';
 
 /// Top of the signed-in Profile: taped paper card with the avatar inside a pencil ring
 /// that fills as the profile is completed, the name, a few facts and a coach line
@@ -39,7 +40,7 @@ class ProfileHero extends StatelessWidget {
             ? 'Your profile is complete. Well done!'
             : nudge ?? 'Fill in the rest of your details below.';
     return RcPaper(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 18),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -50,15 +51,15 @@ class ProfileHero extends StatelessWidget {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   SketchRing(
                     value: pct ?? 0,
-                    size: 100,
-                    stroke: 7,
+                    size: 76,
+                    stroke: 5,
                     color: done ? rcGood : Brand.sky500,
                     child: CircleAvatar(
-                      radius: 34,
-                      backgroundColor: Brand.sky200,
+                      radius: 27,
+                      backgroundColor: Brand.sky100,
                       child: Text(
                         initials,
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.5),
+                        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.3),
                       ),
                     ),
                   ),
@@ -66,9 +67,8 @@ class ProfileHero extends StatelessWidget {
                     Container(
                       margin: const EdgeInsets.only(top: 4),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: const ShapeDecoration(color: Brand.ink, shape: StadiumBorder()),
                       child: Text('$pct% filled',
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                          style: const TextStyle(color: Brand.inkSoft, fontSize: 12, fontWeight: FontWeight.w600)),
                     ),
                 ]),
               ),
@@ -81,7 +81,7 @@ class ProfileHero extends StatelessWidget {
                       name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: Brand.ink, height: 1.15),
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: Brand.ink, height: 1.15),
                     ),
                     const SizedBox(height: 3),
                     Text(
@@ -91,23 +91,9 @@ class ProfileHero extends StatelessWidget {
                       style: const TextStyle(color: Brand.inkSoft, fontSize: 13),
                     ),
                     if (facts.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final f in facts)
-                            Container(
-                              constraints: const BoxConstraints(maxWidth: 170),
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                              decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(Radii.pill)),
-                              child: Text(f,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Brand.ink)),
-                            ),
-                        ],
-                      ),
+                      const SizedBox(height: 4),
+                      Text(facts.join(' · '),
+                          maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
                     ],
                   ],
                 ),
@@ -115,7 +101,7 @@ class ProfileHero extends StatelessWidget {
             ],
           ),
           if (say != null) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
             Coach(
               pose: done ? 'cheer' : 'wave',
               text: say,
@@ -123,7 +109,7 @@ class ProfileHero extends StatelessWidget {
                   ? FilledButton.icon(
                       style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                       onPressed: onNudge,
-                      icon: const Icon(Icons.edit_rounded, size: 18),
+                      icon: const AppIcon(Glyph.edit, size: 18),
                       label: const Text('Add now'),
                     )
                   : null,
@@ -153,61 +139,47 @@ class ProfileFieldCard extends StatelessWidget {
   final int filled;
   final int total;
   final String? image;
-  final IconData? icon;
+  final Glyph? icon;
 
   @override
   Widget build(BuildContext context) {
     final complete = filled >= total;
-    final fallback = Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.75), shape: BoxShape.circle),
-      child: Icon(icon ?? Icons.person_rounded, color: Brand.ink, size: 26),
-    );
+    final badge = IconBadge(icon ?? Glyph.person, tone: IconTone.forTile(tint), size: 36);
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
-      decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(Radii.card + 2)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: Brand.border)),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 10),
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 8),
             child: Row(children: [
-              SizedBox(
-                width: 52,
-                height: 52,
-                child: Center(
-                  child: image != null
-                      ? Image.asset(image!, width: 52, height: 52, fit: BoxFit.contain, errorBuilder: (_, _, _) => fallback)
-                      : fallback,
-                ),
-              ),
-              const SizedBox(width: 10),
+              badge,
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.2, color: Brand.ink)),
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, letterSpacing: -0.2, color: Brand.ink)),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: complete ? Colors.white : Colors.white.withValues(alpha: 0.6),
+                  color: complete ? Brand.greenBg : Brand.greyBg,
                   borderRadius: BorderRadius.circular(Radii.pill),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(complete ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                  AppIcon(complete ? Glyph.checkCircle : Glyph.ring,
                       size: 15, color: complete ? rcGood : Brand.inkSoft),
                   const SizedBox(width: 4),
                   Text('$filled/$total',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: complete ? rcGood : Brand.inkSoft)),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: complete ? rcGood : Brand.inkSoft)),
                 ]),
               ),
             ]),
           ),
           Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card - 4)),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: Brand.border))),
             child: Column(children: [
               for (var i = 0; i < children.length; i++) ...[
                 if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),

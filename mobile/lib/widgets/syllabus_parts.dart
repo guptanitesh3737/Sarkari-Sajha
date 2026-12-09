@@ -3,10 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../models/syllabus.dart';
 import '../theme.dart';
 import 'common.dart';
-import 'exam_art.dart';
-import 'floating_art.dart';
 import 'report_card.dart';
 import 'syllabus_progress.dart';
+import 'app_icons.dart';
 
 /// Building blocks of the redesigned Syllabus screens: illustrated exam cards,
 /// the "road to the job" stage path, paper cards and the unit checklist.
@@ -22,12 +21,12 @@ String sylTime(int minutes) {
 
 int sylTotalMinutes(SyllabusPost p) => p.papers.fold(0, (s, pp) => s + (pp.minutes ?? 0));
 
-IconData sylPaperIcon(String? type) => switch (type) {
-      'objective_mcq' => Icons.checklist_rounded,
-      'subjective' || 'subjective_written' => Icons.edit_note_rounded,
-      'practical' => Icons.keyboard_alt_outlined,
-      'interview' => Icons.record_voice_over_outlined,
-      _ => Icons.description_outlined,
+Glyph sylPaperIcon(String? type) => switch (type) {
+      'objective_mcq' => Glyph.checklist,
+      'subjective' || 'subjective_written' => Glyph.edit,
+      'practical' => Glyph.keyboard,
+      'interview' => Glyph.mic,
+      _ => Glyph.doc,
     };
 
 /// Darker shade of a pastel tint, for text/icons drawn on it.
@@ -36,7 +35,7 @@ Color sylDeep(Color tint) => Color.lerp(tint, Brand.ink, 0.55)!;
 /// Small rounded chip: icon + one or two words.
 class SylChip extends StatelessWidget {
   const SylChip({super.key, required this.icon, required this.text, this.bg = Brand.sky50, this.fg = Brand.ink});
-  final IconData icon;
+  final Glyph icon;
   final String text;
   final Color bg;
   final Color fg;
@@ -46,7 +45,7 @@ class SylChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 15, color: fg),
+          AppIcon(icon, size: 15, color: fg),
           const SizedBox(width: 5),
           Flexible(
             child: Text(text,
@@ -83,7 +82,7 @@ class SylBar extends StatelessWidget {
 
 // ---------------------------------------------------------------- exam picker
 
-/// Big illustrated card for one exam on the Syllabus list.
+/// Plain card for one exam on the Syllabus list. [tint] is kept for API compatibility.
 class SyllabusExamCard extends StatelessWidget {
   const SyllabusExamCard({super.key, required this.post, required this.tint, required this.onTap});
   final SyllabusPost post;
@@ -96,9 +95,8 @@ class SyllabusExamCard extends StatelessWidget {
     final minutes = sylTotalMinutes(p);
     final (done, total) = SyllabusProgress.instance.countFor(p);
     final radius = BorderRadius.circular(Radii.card);
-    final deep = sylDeep(tint);
     return DecoratedBox(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: radius, boxShadow: Brand.softShadow),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: radius, border: Border.all(color: Brand.border)),
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -106,60 +104,37 @@ class SyllabusExamCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Container(
-              color: tint,
-              padding: const EdgeInsets.fromLTRB(16, 14, 8, 0),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      if (p.orgShort != null) ...[
-                        Pill(p.orgShort!, fg: Brand.ink, bg: Colors.white.withValues(alpha: 0.75)),
-                        const SizedBox(height: 8),
-                      ],
-                      Text(p.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.15)),
-                      if (p.titleNp != null) ...[
-                        const SizedBox(height: 2),
-                        Text(p.titleNp!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 14, color: deep, fontWeight: FontWeight.w600)),
-                      ],
-                      if (p.level != null) ...[
-                        const SizedBox(height: 4),
-                        Text(p.level!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, color: Brand.inkSoft)),
-                      ],
-                    ]),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                ExamArt(asset: p.imageAsset, size: 108),
-              ]),
-            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+              padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
               child: Row(children: [
                 Expanded(
-                  child: Wrap(spacing: 6, runSpacing: 6, children: [
-                    SylChip(icon: Icons.description_outlined, text: sylPlural(p.papers.length, 'paper')),
-                    if (p.totalMarks > 0) SylChip(icon: Icons.star_outline_rounded, text: '${p.totalMarks} marks'),
-                    if (minutes > 0) SylChip(icon: Icons.schedule_rounded, text: sylTime(minutes)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Flexible(
+                        child: Text(p.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Brand.ink, height: 1.2)),
+                      ),
+                      if (p.orgShort != null) ...[
+                        const SizedBox(width: 8),
+                        Text(p.orgShort!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.accentInk)),
+                      ],
+                    ]),
+                    if (p.titleNp != null || p.level != null) ...[
+                      const SizedBox(height: 2),
+                      Text([?p.titleNp, ?p.level].join(' · '),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
+                    ],
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 14, runSpacing: 4, children: [
+                      _Meta(Glyph.doc, sylPlural(p.papers.length, 'paper')),
+                      if (p.totalMarks > 0) _Meta(Glyph.star, '${p.totalMarks} marks'),
+                      if (minutes > 0) _Meta(Glyph.clock, sylTime(minutes)),
+                    ]),
                   ]),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: const BoxDecoration(color: Brand.ink, shape: BoxShape.circle),
-                  child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
-                ),
+                const AppIcon(Glyph.chevronRight, color: Brand.inkSoft, size: 20),
               ]),
             ),
             if (done > 0 && total > 0)
@@ -195,52 +170,43 @@ class SyllabusHero extends StatelessWidget {
     final (done, total) = SyllabusProgress.instance.countFor(p);
     final pct = total == 0 ? 0 : (done * 100 / total).round();
     final stats = [
-      (Icons.description_outlined, '${p.papers.length}', p.papers.length == 1 ? 'Paper' : 'Papers', Brand.tileBlue),
-      if (p.totalMarks > 0) (Icons.star_outline_rounded, '${p.totalMarks}', 'Marks', Brand.tilePeach),
+      (Glyph.doc, '${p.papers.length}', p.papers.length == 1 ? 'Paper' : 'Papers', Brand.tileBlue),
+      if (p.totalMarks > 0) (Glyph.star, '${p.totalMarks}', 'Marks', Brand.tilePeach),
       if (minutes > 0)
-        (Icons.schedule_rounded, minutes < 60 ? '$minutes' : _hours(minutes), minutes < 60 ? 'Minutes' : 'Hours', Brand.tileMint),
+        (Glyph.clock, minutes < 60 ? '$minutes' : _hours(minutes), minutes < 60 ? 'Minutes' : 'Hours', Brand.tileMint),
     ];
     return RcPaper(
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
-      child: Column(children: [
-        Container(
-          width: 168,
-          height: 168,
-          decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-          alignment: Alignment.center,
-          child: FloatingArt(distance: 6, child: ExamArt(asset: p.imageAsset, size: 150)),
-        ),
-        const SizedBox(height: 12),
-        if (p.orgShort != null) Pill(p.orgShort!, fg: Brand.ink, bg: tint),
-        const SizedBox(height: 8),
-        Text(p.name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.2)),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (p.orgShort != null) ...[
+          Text(p.orgShort!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.accentInk, letterSpacing: 0.4)),
+          const SizedBox(height: 4),
+        ],
+        Text(p.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.2)),
         if (p.nameNp != null) ...[
-          const SizedBox(height: 3),
-          Text(p.nameNp!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: Brand.inkSoft)),
+          const SizedBox(height: 2),
+          Text(p.nameNp!, style: const TextStyle(fontSize: 15, color: Brand.inkSoft)),
         ],
         if (p.level != null || p.service != null) ...[
-          const SizedBox(height: 10),
-          Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
-            if (p.level != null) SylChip(icon: Icons.workspace_premium_outlined, text: p.level!, bg: Colors.white),
-            if (p.service != null) SylChip(icon: Icons.account_balance_outlined, text: p.service!, bg: Colors.white),
+          const SizedBox(height: 8),
+          Wrap(spacing: 14, runSpacing: 4, children: [
+            if (p.level != null) _Meta(Glyph.medal, p.level!),
+            if (p.service != null) _Meta(Glyph.building, p.service!),
           ]),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+        const Divider(height: 1),
+        const SizedBox(height: 12),
         Row(children: [
-          for (final (i, s) in stats.indexed) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(child: _StatBox(icon: s.$1, value: s.$2, label: s.$3, color: s.$4)),
-          ],
+          for (final s in stats) Expanded(child: _StatBox(icon: s.$1, value: s.$2, label: s.$3, color: s.$4)),
         ]),
         if (total > 0) ...[
           const SizedBox(height: 16),
           Row(children: [
             SketchRing(
               value: pct,
-              size: 78,
-              stroke: 8,
+              size: 64,
+              stroke: 6,
               color: done == 0 ? rcLeft : rcGood,
               child: Text('$pct%', style: rcBig(17)),
             ),
@@ -269,7 +235,7 @@ class SyllabusHero extends StatelessWidget {
             height: 50,
             child: FilledButton.icon(
               onPressed: onPractise,
-              icon: const Icon(Icons.quiz_outlined, size: 20),
+              icon: const AppIcon(Glyph.question, size: 20),
               label: const Text('Practise questions'),
             ),
           ),
@@ -286,19 +252,16 @@ class SyllabusHero extends StatelessWidget {
 
 class _StatBox extends StatelessWidget {
   const _StatBox({required this.icon, required this.value, required this.label, required this.color});
-  final IconData icon;
+  final Glyph icon;
   final String value;
   final String label;
   final Color color;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Column(children: [
-          Icon(icon, size: 22, color: Brand.ink),
-          const SizedBox(height: 6),
-          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: rcBig(26))),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: rcBig(22))),
           const SizedBox(height: 3),
           Text(label,
               maxLines: 1,
@@ -320,14 +283,14 @@ class SyllabusStagePath extends StatelessWidget {
     final stops = <Widget>[
       for (var i = 0; i < stages.length; i++)
         _Stop(
-          dot: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+          dot: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
           color: _stopColors[i % _stopColors.length],
           title: stages[i].name,
           marks: stages[i].fullMarks,
           last: false,
         ),
       const _Stop(
-        dot: Icon(Icons.emoji_events_rounded, color: Colors.white, size: 20),
+        dot: AppIcon(Glyph.trophy, color: Colors.white, size: 20),
         color: rcGood,
         title: 'Selected for the job!',
         last: true,
@@ -335,7 +298,7 @@ class SyllabusStagePath extends StatelessWidget {
     ];
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), boxShadow: Brand.softShadow),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: Brand.border)),
       child: Column(children: stops),
     );
   }
@@ -362,7 +325,6 @@ class _Stop extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: color,
                   shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: Color.lerp(color, Brand.ink, 0.35)!, offset: const Offset(0, 3))],
                 ),
                 child: dot,
               ),
@@ -379,11 +341,11 @@ class _Stop extends StatelessWidget {
                       fontSize: 14,
                       height: 1.35,
                       color: last ? rcGood : Brand.ink,
-                      fontWeight: last ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: last ? FontWeight.w700 : FontWeight.w600,
                     )),
                 if (marks != null) ...[
                   const SizedBox(height: 6),
-                  SylChip(icon: Icons.star_outline_rounded, text: '$marks marks', bg: color.withValues(alpha: 0.16)),
+                  SylChip(icon: Glyph.star, text: '$marks marks', bg: color.withValues(alpha: 0.16)),
                 ],
               ]),
             ),
@@ -428,7 +390,7 @@ class _SyllabusAboutCardState extends State<SyllabusAboutCard> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), boxShadow: Brand.softShadow),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: Brand.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (p.description != null) ...[
           Text(p.description!,
@@ -453,7 +415,7 @@ class _SyllabusAboutCardState extends State<SyllabusAboutCard> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Row(children: [
-                  const Icon(Icons.verified_outlined, size: 20, color: Color(0xFF059669)),
+                  const AppIcon(Glyph.shield, size: 20, color: Color(0xFF059669)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(p.sourceName ?? 'Official syllabus',
@@ -461,7 +423,7 @@ class _SyllabusAboutCardState extends State<SyllabusAboutCard> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Color(0xFF027A48), fontSize: 13, fontWeight: FontWeight.w700)),
                   ),
-                  const Icon(Icons.open_in_new_rounded, size: 16, color: Color(0xFF027A48)),
+                  const AppIcon(Glyph.external, size: 16, color: Color(0xFF027A48)),
                 ]),
               ),
             ),
@@ -498,16 +460,16 @@ class SyllabusPaperCard extends StatelessWidget {
     final deep = sylDeep(tint);
     final chips = [
       if (pp.typeLabel.isNotEmpty) SylChip(icon: sylPaperIcon(pp.type), text: pp.typeLabel),
-      if (pp.fullMarks != null) SylChip(icon: Icons.star_outline_rounded, text: '${pp.fullMarks} marks'),
-      if (pp.passMarks != null) SylChip(icon: Icons.flag_outlined, text: 'Pass ${pp.passMarks}'),
-      if (pp.minutes != null) SylChip(icon: Icons.schedule_rounded, text: sylTime(pp.minutes!)),
+      if (pp.fullMarks != null) SylChip(icon: Glyph.star, text: '${pp.fullMarks} marks'),
+      if (pp.passMarks != null) SylChip(icon: Glyph.flag, text: 'Pass ${pp.passMarks}'),
+      if (pp.minutes != null) SylChip(icon: Glyph.clock, text: sylTime(pp.minutes!)),
     ];
     return Container(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), boxShadow: Brand.softShadow),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: Brand.border)),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(
-          color: tint.withValues(alpha: 0.7),
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Brand.border))),
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
           child: Row(children: [
             Container(
@@ -515,13 +477,12 @@ class SyllabusPaperCard extends StatelessWidget {
               height: 50,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Brand.sky50,
                 shape: BoxShape.circle,
-                border: Border.all(color: Brand.ink, width: 2),
               ),
               child: pp.number != null
-                  ? Text('P${pp.number}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Brand.ink))
-                  : Icon(sylPaperIcon(pp.type), color: Brand.ink),
+                  ? Text('P${pp.number}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Brand.ink))
+                  : AppIcon(sylPaperIcon(pp.type), color: Brand.ink),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -529,7 +490,7 @@ class SyllabusPaperCard extends StatelessWidget {
                 Text(pp.name,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25)),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.25)),
                 if (pp.nameNp != null && pp.nameNp != pp.name)
                   Text(pp.nameNp!,
                       maxLines: 2,
@@ -550,7 +511,7 @@ class SyllabusPaperCard extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(14)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.lightbulb_outline_rounded, size: 18, color: Brand.sky500),
+                  const AppIcon(Glyph.bulb, size: 18, color: Brand.sky500),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text.rich(
@@ -570,7 +531,7 @@ class SyllabusPaperCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: Text('What to study · ${pp.chapters.length}',
-                      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: Brand.ink)),
+                      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Brand.ink)),
                 ),
                 Text('$done/${pp.chapters.length} done',
                     style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: done > 0 ? rcGood : Brand.inkFaint)),
@@ -648,7 +609,7 @@ class _SyllabusUnitRowState extends State<SyllabusUnitRow> {
                         shape: BoxShape.circle,
                         border: Border.all(color: done ? rcGood : const Color(0xFFB8C0CC), width: 2),
                       ),
-                      child: done ? const Icon(Icons.check_rounded, size: 18, color: Colors.white) : null,
+                      child: done ? const AppIcon(Glyph.check, size: 18, color: Colors.white) : null,
                     ),
                   ),
                 ),
@@ -693,7 +654,7 @@ class _SyllabusUnitRowState extends State<SyllabusUnitRow> {
                 duration: const Duration(milliseconds: 180),
                 child: const Padding(
                   padding: EdgeInsets.only(left: 4),
-                  child: Icon(Icons.expand_more_rounded, color: Brand.inkSoft),
+                  child: AppIcon(Glyph.chevronDown, color: Brand.inkSoft),
                 ),
               ),
           ]),
@@ -723,7 +684,7 @@ class _SyllabusUnitRowState extends State<SyllabusUnitRow> {
                       child: FilledButton.tonalIcon(
                         style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                         onPressed: widget.onPractise,
-                        icon: const Icon(Icons.quiz_outlined, size: 18),
+                        icon: const AppIcon(Glyph.question, size: 18),
                         label: const Text('Practise this subject'),
                       ),
                     ),
@@ -755,4 +716,18 @@ class _TopicBlock extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Grey icon + text for a fact line.
+class _Meta extends StatelessWidget {
+  const _Meta(this.icon, this.text);
+  final Glyph icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        AppIcon(icon, size: 14, color: Brand.inkSoft),
+        const SizedBox(width: 4),
+        Text(text, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
+      ]);
 }

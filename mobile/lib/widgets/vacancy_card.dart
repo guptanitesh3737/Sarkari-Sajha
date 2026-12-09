@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../utils/dates.dart';
 import '../utils/vacancy_role.dart';
 import 'vacancies_parts.dart';
+import 'app_icons.dart';
 
 /// One job at a glance: role picture, what job and where, a calendar-page
 /// "days left" badge, then seats / level / who can apply / salary as chips.
@@ -26,8 +27,6 @@ class VacancyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = vacancy;
     final closed = v.statusOn() == DeadlineStatus.closed;
-    final tone = DeadlineTone.of(v);
-    final salary = v.salary != null && !isPlaceholder(v.salary) ? v.salary! : null;
     final who = v.qualification != null && !isPlaceholder(v.qualification) ? v.qualification! : null;
 
     return Material(
@@ -45,7 +44,7 @@ class VacancyCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                RoleAvatar(vacancyRole(v), size: 58, dim: closed),
+                RoleAvatar(vacancyRole(v), size: 48, dim: closed),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -54,8 +53,8 @@ class VacancyCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                         color: closed ? Brand.inkSoft : Brand.ink,
                         height: 1.25,
                         letterSpacing: -0.2,
@@ -63,7 +62,7 @@ class VacancyCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Row(children: [
-                      const Icon(Icons.account_balance_outlined, size: 14, color: Brand.inkSoft),
+                      const AppIcon(Glyph.building, size: 14, color: Brand.inkSoft),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
@@ -77,7 +76,7 @@ class VacancyCard extends StatelessWidget {
                     if (v.district != null || v.province != null) ...[
                       const SizedBox(height: 2),
                       Row(children: [
-                        const Icon(Icons.place_outlined, size: 14, color: Brand.inkSoft),
+                        const AppIcon(Glyph.location, size: 14, color: Brand.inkSoft),
                         const SizedBox(width: 5),
                         Expanded(
                           child: Text(
@@ -91,43 +90,28 @@ class VacancyCard extends StatelessWidget {
                     ],
                   ]),
                 ),
-                const SizedBox(width: 10),
-                DaysLeftBadge(v),
               ]),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-              child: Wrap(spacing: 6, runSpacing: 6, children: [
-                if (v.posts != null)
-                  FactChip(Icons.event_seat_outlined, '${v.posts} ${v.posts == 1 ? 'seat' : 'seats'}', bg: Brand.tileBlue),
-                if (v.level != null) FactChip(Icons.stairs_outlined, shortLevel(v.level!), bg: Brand.tileLav),
-                if (who != null) FactChip(Icons.school_outlined, _short(who, 26), bg: Brand.tileMint),
-                if (salary != null) FactChip(Icons.payments_outlined, _short(salary, 24), bg: Brand.tilePeach),
-              ]),
-            ),
-            const SizedBox(height: 8),
+            if (v.posts != null || who != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                child: Row(children: [
+                  if (v.posts != null) MetaText(Glyph.seats, '${v.posts} ${v.posts == 1 ? 'seat' : 'seats'}'),
+                  if (v.posts != null && who != null) const SizedBox(width: 14),
+                  if (who != null) Flexible(child: MetaText(Glyph.cap, who)),
+                ]),
+              ),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.fromLTRB(14, 0, 4, 0),
+              padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
               decoration: const BoxDecoration(border: Border(top: BorderSide(color: Brand.border))),
               child: Row(children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(color: tone.bright, shape: BoxShape.circle),
-                ),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    closesInWords(v),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: tone.strong),
-                  ),
-                ),
+                DaysLeftBadge(v),
+                const Spacer(),
                 trailing ?? SaveVacancyButton(v),
                 const Padding(
                   padding: EdgeInsets.only(left: 2, right: 6),
-                  child: Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
+                  child: AppIcon(Glyph.chevronRight, color: Brand.inkSoft, size: 20),
                 ),
               ]),
             ),
@@ -136,6 +120,4 @@ class VacancyCard extends StatelessWidget {
       ),
     );
   }
-
-  static String _short(String s, int max) => s.length > max ? '${s.substring(0, max - 1).trim()}…' : s;
 }

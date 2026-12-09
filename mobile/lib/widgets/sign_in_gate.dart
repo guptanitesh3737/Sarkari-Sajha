@@ -6,6 +6,7 @@ import '../services/auth.dart';
 import '../theme.dart';
 import 'exam_art.dart';
 import 'floating_art.dart';
+import 'app_icons.dart';
 
 /// The exam character for a quiz set, when it belongs to an exam.
 String? examArtFor(QuizSet s) => s.examProfile == null ? null : 'assets/exams/${s.examProfile}.png';
@@ -56,7 +57,7 @@ class MembersOnly extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(Radii.card),
-                    boxShadow: Brand.softShadow,
+                    border: Border.all(color: Brand.border),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
@@ -111,7 +112,7 @@ class SignInGateCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(color: Brand.greenBg, borderRadius: BorderRadius.circular(Radii.pill)),
             child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.lock_open_rounded, size: 14, color: Color(0xFF027A48)),
+              AppIcon(Glyph.unlock, size: 14, color: Color(0xFF027A48)),
               SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -126,7 +127,7 @@ class SignInGateCard extends StatelessWidget {
         const Text(
           'Sign in to continue',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.4),
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.4),
         ),
         const Text(
           'जारी राख्न लगइन गर्नुहोस्',

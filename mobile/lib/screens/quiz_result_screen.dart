@@ -12,6 +12,7 @@ import '../widgets/quiz_bits.dart';
 import '../widgets/report_card.dart';
 import 'auth_screen.dart';
 import 'quiz_take_screen.dart';
+import '../widgets/app_icons.dart';
 
 class QuizResultScreen extends StatefulWidget {
   const QuizResultScreen({
@@ -132,7 +133,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
               padding: EdgeInsets.only(bottom: 14),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Pill("Time's up: submitted automatically", fg: Brand.amber, bg: Brand.amberBg, icon: Icons.timer_off_outlined),
+                child: Pill("Time's up: submitted automatically", fg: Brand.amber, bg: Brand.amberBg, icon: Glyph.timer),
               ),
             ),
           // Report card
@@ -152,14 +153,14 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(headline, style: rcHand(size: 24, color: rcTone(s.percentage), weight: FontWeight.w800)),
+                    Text(headline, style: rcHand(size: 24, color: rcTone(s.percentage), weight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     Text(set.title,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Brand.ink, fontSize: 14, fontWeight: FontWeight.w700, height: 1.3)),
                     const SizedBox(height: 8),
-                    Pill('${mins}m ${secs}s', icon: Icons.timer_outlined, fg: Brand.inkSoft, bg: Brand.greyBg),
+                    Pill('${mins}m ${secs}s', icon: Glyph.timer, fg: Brand.inkSoft, bg: Brand.greyBg),
                   ]),
                 ),
               ]),
@@ -172,14 +173,14 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(children: [
-                    Icon(passed ? Icons.verified_rounded : Icons.flag_rounded, color: passed ? quizGreen : Brand.red, size: 22),
+                    AppIcon(passed ? Glyph.shield : Glyph.flag, color: passed ? quizGreen : Brand.red, size: 22),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         passed
                             ? 'Passed${passPct != null ? ' (pass mark $passPct%)' : ''}'
                             : 'Below pass mark${passPct != null ? ' ($passPct%)' : ''}',
-                        style: TextStyle(color: passed ? quizGreen : Brand.red, fontWeight: FontWeight.w800, fontSize: 14),
+                        style: TextStyle(color: passed ? quizGreen : Brand.red, fontWeight: FontWeight.w700, fontSize: 14),
                       ),
                     ),
                   ]),
@@ -198,13 +199,14 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
           Coach(
             pose: pose,
             text: line,
+            character: true,
             action: Wrap(spacing: 8, runSpacing: 8, children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
                 onPressed: () => Navigator.of(context).pushReplacement(
                   MaterialPageRoute(builder: (_) => QuizTakeScreen(bundle: widget.bundle)),
                 ),
-                icon: const Icon(Icons.replay_rounded, size: 18),
+                icon: const AppIcon(Glyph.retry, size: 18),
                 label: const Text('Try again'),
               ),
             ]),
@@ -216,7 +218,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
             const RcHeading('By topic'),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), boxShadow: Brand.softShadow),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: Brand.border)),
               child: Column(children: [
                 for (final (t, r, n) in topics) QuizScoreBar(label: t, right: r, total: n),
               ]),
@@ -261,12 +263,12 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
           Text('Saving your score…', style: TextStyle(color: Brand.inkSoft)),
         ]),
       _SaveState.saved => const Row(children: [
-          Icon(Icons.cloud_done_outlined, size: 18, color: Color(0xFF027A48)),
+          AppIcon(Glyph.cloudDone, size: 18, color: Color(0xFF027A48)),
           SizedBox(width: 8),
           Text('Score saved to your account', style: TextStyle(color: Color(0xFF027A48), fontWeight: FontWeight.w700)),
         ]),
       _SaveState.failed => Row(children: [
-          const Icon(Icons.error_outline, size: 18, color: Brand.red),
+          const AppIcon(Glyph.alert, size: 18, color: Brand.red),
           const SizedBox(width: 8),
           Expanded(child: Text(_saveError ?? 'Could not save score', style: const TextStyle(color: Brand.red))),
           TextButton(onPressed: _submit, child: const Text('Retry')),
@@ -294,15 +296,15 @@ class _ReviewCard extends StatelessWidget {
     final correct = q.correctIndex;
     final status = chosen == null ? 'Left' : (chosen == correct ? 'Right' : 'Wrong');
     final (fg, bg, icon) = switch (status) {
-      'Right' => (rcGood, Brand.greenBg, Icons.check_rounded),
-      'Wrong' => (rcLow, Brand.redBg, Icons.close_rounded),
-      _ => (Brand.grey, Brand.greyBg, Icons.remove_rounded),
+      'Right' => (rcGood, Brand.greenBg, Glyph.check),
+      'Wrong' => (rcLow, Brand.redBg, Glyph.cross),
+      _ => (Brand.grey, Brand.greyBg, Glyph.minus),
     };
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: Brand.softShadow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Brand.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Theme(
@@ -315,7 +317,7 @@ class _ReviewCard extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-            child: Icon(icon, color: fg, size: 22),
+            child: AppIcon(icon, color: fg, size: 22),
           ),
           title: Text('${index + 1}. ${q.text}',
               maxLines: 3,
@@ -347,8 +349,8 @@ class _ReviewCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(children: [
-                  Icon(
-                    i == correct ? Icons.check_circle_rounded : (i == chosen ? Icons.cancel_rounded : Icons.circle_outlined),
+                  AppIcon(
+                    i == correct ? Glyph.checkCircle : (i == chosen ? Glyph.crossCircle : Glyph.ring),
                     size: 20,
                     color: i == correct ? rcGood : (i == chosen ? rcLow : Brand.border),
                   ),
@@ -360,7 +362,7 @@ class _ReviewCard extends StatelessWidget {
                   if (i == chosen)
                     const Padding(
                       padding: EdgeInsets.only(left: 6),
-                      child: Text('You', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Brand.inkSoft)),
+                      child: Text('You', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Brand.inkSoft)),
                     ),
                 ]),
               ),
@@ -370,7 +372,7 @@ class _ReviewCard extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(16)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.lightbulb_outline_rounded, size: 18, color: Brand.accentInk),
+                  const AppIcon(Glyph.bulb, size: 18, color: Brand.accentInk),
                   const SizedBox(width: 8),
                   Expanded(child: Text(q.explanation!, style: const TextStyle(color: Brand.ink, height: 1.45))),
                 ]),

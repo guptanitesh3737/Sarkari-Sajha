@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import 'app_icons.dart';
 
 /// Pastel tints rotated across the syllabus exam cards.
 const examTints = [Color(0xFFCFE4FF), Color(0xFFC9F3E1), Color(0xFFFFE0C7), Color(0xFFFFD6E3), Color(0xFFE3F7C4)];
@@ -30,7 +31,7 @@ class ExamArt extends StatelessWidget {
             width: size * 0.62,
             height: size * 0.62,
             decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.7), shape: BoxShape.circle),
-            child: Icon(Icons.menu_book_rounded, size: size * 0.3, color: Brand.ink),
+            child: AppIcon(Glyph.book, size: size * 0.3, color: Brand.ink),
           ),
         ),
       ),

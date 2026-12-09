@@ -14,6 +14,7 @@ import '../widgets/syllabus_parts.dart';
 import '../widgets/syllabus_progress.dart';
 import 'quiz_exam_screen.dart';
 import 'quiz_take_screen.dart';
+import '../widgets/app_icons.dart';
 
 class SyllabusScreen extends StatefulWidget {
   const SyllabusScreen({super.key});
@@ -75,7 +76,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                 children: [
                   const Text(
                     'Syllabus',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.5),
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.5),
                   ),
                   const SizedBox(height: 10),
                   const Coach(pose: 'read', text: 'Pick your exam. I will show you what to study.'),
@@ -84,7 +85,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                     onChanged: (s) => setState(() => _query = s.trim()),
                     decoration: const InputDecoration(
                       hintText: 'Search exams, e.g. Kharidar',
-                      prefixIcon: Icon(Icons.search_rounded),
+                      prefixIcon: AppIcon(Glyph.search),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -98,7 +99,7 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
                     ErrorView(error: snap.error!, onRetry: _refresh)
                   else if (entries.isEmpty)
                     MessageView(
-                      icon: Icons.menu_book_outlined,
+                      icon: Glyph.book,
                       character: _query.isEmpty ? 'read' : 'search',
                       title: _query.isEmpty ? 'Syllabus coming soon' : 'No syllabus found',
                       message: _query.isEmpty
@@ -245,7 +246,7 @@ class _SyllabusDetailState extends State<_SyllabusDetail> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Brand.ink)),
+            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.ink)),
             const SizedBox(height: 4),
             const Text('Pick a practice set', style: TextStyle(color: Brand.inkSoft)),
             const SizedBox(height: 12),
@@ -264,10 +265,10 @@ class _SyllabusDetailState extends State<_SyllabusDetail> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       child: Row(children: [
-                        Icon(
+                        AppIcon(
                           AttemptStore.instance.progressOf(s.id) != null
-                              ? Icons.check_circle_rounded
-                              : Icons.quiz_outlined,
+                              ? Glyph.checkCircle
+                              : Glyph.question,
                           color: AttemptStore.instance.progressOf(s.id) != null ? rcGood : Brand.ink,
                         ),
                         const SizedBox(width: 12),
@@ -282,7 +283,7 @@ class _SyllabusDetailState extends State<_SyllabusDetail> {
                                   style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
                           ]),
                         ),
-                        const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
+                        const AppIcon(Glyph.chevronRight, color: Brand.inkSoft),
                       ]),
                     ),
                   ),
@@ -319,7 +320,7 @@ class _SyllabusDetailState extends State<_SyllabusDetail> {
             const SizedBox(height: 18),
             if (p.papers.isEmpty)
               const MessageView(
-                icon: Icons.article_outlined,
+                icon: Glyph.doc,
                 illustration: 'book',
                 character: 'read',
                 title: 'Papers not published yet',
@@ -340,7 +341,7 @@ class _SyllabusDetailState extends State<_SyllabusDetail> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.verified_outlined, size: 16, color: Brand.inkFaint),
+                  const AppIcon(Glyph.shield, size: 16, color: Brand.inkFaint),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(

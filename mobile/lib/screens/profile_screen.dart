@@ -13,6 +13,7 @@ import '../widgets/profile_progress.dart';
 import '../widgets/report_card.dart';
 import '../widgets/test_history.dart';
 import 'auth_screen.dart';
+import '../widgets/app_icons.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -24,7 +25,10 @@ class ProfileScreen extends StatelessWidget {
       builder: (context, _) {
         final user = AuthService.instance.user;
         return Scaffold(
-          appBar: AppBar(title: Text(user == null ? 'Account' : 'Profile')),
+          appBar: AppBar(
+            title: Text(user == null ? 'Account' : 'Profile'),
+            titleTextStyle: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.5),
+          ),
           body: user == null
               ? ListView(children: const [AuthForm(), _Links()])
               : _SignedInProfile(key: ValueKey(user.uid)),
@@ -167,7 +171,7 @@ class _SignedInProfileState extends State<_SignedInProfile> {
             RowGroup(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.cloud_off_rounded),
+                  leading: const AppIcon(Glyph.cloudOff),
                   title: const Text('Could not load profile'),
                   subtitle: Text(_error.toString(), maxLines: 3, overflow: TextOverflow.ellipsis),
                   trailing: TextButton(onPressed: _load, child: const Text('Retry')),
@@ -181,7 +185,6 @@ class _SignedInProfileState extends State<_SignedInProfile> {
               ProfileFieldCard(
                 title: group.title,
                 tint: group.tint,
-                image: group.image,
                 icon: group.icon,
                 filled: group.fields.where((f) => (f.read(p) ?? '').trim().isNotEmpty).length,
                 total: group.fields.length,
@@ -292,20 +295,19 @@ class _Field {
 
   static final all = [district, field, phone, exam, name, province, qualification];
   static final groups = <_Group>[
-    _Group('About me', [name, phone], Brand.tileLav, image: 'assets/characters/wave.png'),
-    _Group('Where I live', [province, district], Brand.tileMint, icon: Icons.home_rounded),
-    _Group('My study', [qualification, field], Brand.tileBlue, image: 'assets/illustrations/book.png'),
-    _Group('My exam goal', [exam], Brand.tilePeach, image: 'assets/illustrations/trophy.png'),
+    _Group('About me', [name, phone], Brand.tileLav, icon: Glyph.person),
+    _Group('Where I live', [province, district], Brand.tileMint, icon: Glyph.home),
+    _Group('My study', [qualification, field], Brand.tileBlue, icon: Glyph.cap),
+    _Group('My exam goal', [exam], Brand.tilePeach, icon: Glyph.flag),
   ];
 }
 
 class _Group {
-  const _Group(this.title, this.fields, this.tint, {this.image, this.icon});
+  const _Group(this.title, this.fields, this.tint, {this.icon});
   final String title;
   final List<_Field> fields;
   final Color tint;
-  final String? image;
-  final IconData? icon;
+  final Glyph? icon;
 }
 
 class _FieldSheet extends StatefulWidget {
@@ -365,7 +367,7 @@ class _FieldSheetState extends State<_FieldSheet> {
                   BubbleChip(
                     _SignedInProfileState._shortQual(o) ?? o,
                     selected: _choice == o,
-                    icon: _choice == o ? Icons.check_rounded : null,
+                    icon: _choice == o ? Glyph.check : null,
                     onTap: () => setState(() => _choice = o),
                   ),
               ],
@@ -426,21 +428,21 @@ class _Links extends StatelessWidget {
     final group = RowGroup(
       label: 'About',
       children: [
-        _link(context, Icons.public_rounded, 'Open the website', AppConfig.siteUrl),
-        _link(context, Icons.info_outline_rounded, 'About SarkariSajha', AppConfig.aboutUrl),
-        _link(context, Icons.privacy_tip_outlined, 'Privacy policy', AppConfig.privacyUrl),
-        _link(context, Icons.gavel_outlined, 'Terms of use', AppConfig.termsUrl),
-        _link(context, Icons.mail_outline_rounded, 'Contact', AppConfig.contactUrl),
+        _link(context, Glyph.globe, 'Open the website', AppConfig.siteUrl),
+        _link(context, Glyph.info, 'About SarkariSajha', AppConfig.aboutUrl),
+        _link(context, Glyph.shield, 'Privacy policy', AppConfig.privacyUrl),
+        _link(context, Glyph.doc, 'Terms of use', AppConfig.termsUrl),
+        _link(context, Glyph.mail, 'Contact', AppConfig.contactUrl),
       ],
     );
     return padded ? Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), child: group) : group;
   }
 
-  Widget _link(BuildContext context, IconData icon, String label, String url) => ListTile(
+  Widget _link(BuildContext context, Glyph icon, String label, String url) => ListTile(
     shape: const RoundedRectangleBorder(),
-    leading: Icon(icon, color: Brand.inkSoft, size: 20),
+    leading: AppIcon(icon, color: Brand.inkSoft, size: 20),
     title: Text(label, style: const TextStyle(fontSize: 14, color: Brand.ink)),
-    trailing: const Icon(Icons.open_in_new_rounded, size: 16, color: Brand.inkFaint),
+    trailing: const AppIcon(Glyph.external, size: 16, color: Brand.inkFaint),
     onTap: () => openUrl(context, url),
   );
 }

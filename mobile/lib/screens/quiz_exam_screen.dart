@@ -5,12 +5,11 @@ import '../models/quiz_exam.dart';
 import '../services/attempts.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/exam_art.dart';
-import '../widgets/floating_art.dart';
 import '../widgets/quiz_bits.dart';
 import '../widgets/report_card.dart';
 import '../widgets/sign_in_gate.dart';
 import 'quiz_take_screen.dart';
+import '../widgets/app_icons.dart';
 
 String _plural(int n, String word) => '$n ${n == 1 ? word : '${word}s'}';
 
@@ -42,7 +41,7 @@ class QuizExamCard extends StatelessWidget {
     final done = AttemptStore.instance.doneIn(all);
     final pct = all.isEmpty ? 0 : (done * 100 / all.length).round();
     return DecoratedBox(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: radius, boxShadow: Brand.softShadow),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: radius, border: Border.all(color: Brand.border)),
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,
@@ -51,93 +50,47 @@ class QuizExamCard extends StatelessWidget {
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => QuizExamScreen(exam: e, tint: tint)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                height: 122,
-                color: tint,
-                child: Stack(children: [
-                  Positioned.fill(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 10, bottom: 4),
-                      child: Align(alignment: Alignment.bottomCenter, child: ExamArt(asset: e.imageAsset, size: 104)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(
+                      child: Text(e.shortName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Brand.ink, height: 1.2)),
                     ),
+                    if (e.orgShort != null) ...[
+                      const SizedBox(width: 8),
+                      Text(e.orgShort!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.accentInk)),
+                    ],
+                  ]),
+                  if (e.shortNameNp != null)
+                    Text(e.shortNameNp!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
+                  const SizedBox(height: 6),
+                  Text(
+                    [
+                      done > 0 ? '$done/${all.length} done' : '${all.length} sets',
+                      if (e.pyqQuestionCount > 0) '${e.pyqQuestionCount} PYQ',
+                      if (e.subjectCount > 0) _plural(e.subjectCount, 'subject'),
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, color: Brand.inkSoft),
                   ),
-                  if (e.orgShort != null)
-                    Positioned(
-                      left: 8,
-                      top: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(99)),
-                        child: Text(e.orgShort!, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Brand.ink)),
-                      ),
-                    ),
                 ]),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      e.shortName,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.2),
-                    ),
-                    if (e.shortNameNp != null)
-                      Text(
-                        e.shortNameNp!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13, color: Brand.inkSoft),
-                      ),
-                  ],
-                ),
+              const SizedBox(width: 12),
+              SketchRing(
+                value: pct,
+                size: 44,
+                stroke: 4,
+                color: rcGood,
+                child: Text('$pct%', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: done > 0 ? quizGreen : Brand.inkSoft)),
               ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 10, 12, 12),
-                child: Row(
-                  children: [
-                    SketchRing(
-                      value: pct,
-                      size: 46,
-                      stroke: 5,
-                      color: rcGood,
-                      child: Text('$done', style: rcBig(15, color: done > 0 ? quizGreen : Brand.inkSoft)),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            done > 0 ? '$done/${all.length} done' : '${all.length} sets',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: done > 0 ? quizGreen : Brand.ink),
-                          ),
-                          Text(
-                            [
-                              if (e.pyqQuestionCount > 0) '${e.pyqQuestionCount} PYQ',
-                              if (e.pastPaperCount > 0) _plural(e.pastPaperCount, 'past paper'),
-                              if (e.subjectCount > 0) _plural(e.subjectCount, 'subject'),
-                              if (e.questionCount > 0) _plural(e.questionCount, 'question'),
-                            ].join(' · '),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Brand.inkSoft, height: 1.3),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -192,37 +145,31 @@ class _Hero extends StatelessWidget {
     final done = AttemptStore.instance.doneIn(all);
     final pct = all.isEmpty ? 0 : (done * 100 / all.length).round();
     final stats = [
-      if (e.pyqQuestionCount > 0) (Icons.history_edu_rounded, '${e.pyqQuestionCount} PYQs'),
-      if (e.pastPaperCount > 0) (Icons.event_note_rounded, _plural(e.pastPaperCount, 'past paper')),
-      if (e.mockCount > 0) (Icons.timer_outlined, _plural(e.mockCount, 'mock test')),
-      if (e.subjectCount > 0) (Icons.menu_book_rounded, _plural(e.subjectCount, 'subject')),
-      if (e.questionCount > 0) (Icons.help_outline_rounded, _plural(e.questionCount, 'question')),
+      if (e.pyqQuestionCount > 0) (Glyph.scroll, '${e.pyqQuestionCount} PYQs'),
+      if (e.pastPaperCount > 0) (Glyph.calendar, _plural(e.pastPaperCount, 'past paper')),
+      if (e.mockCount > 0) (Glyph.timer, _plural(e.mockCount, 'mock test')),
+      if (e.subjectCount > 0) (Glyph.book, _plural(e.subjectCount, 'subject')),
+      if (e.questionCount > 0) (Glyph.question, _plural(e.questionCount, 'question')),
     ];
     return RcPaper(
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 112,
-                height: 112,
-                decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-                child: FloatingArt(distance: 6, child: ExamArt(asset: e.imageAsset, size: 104)),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (e.orgShort != null) ...[
-                      Pill(e.orgShort!, fg: Brand.ink, bg: tint),
-                      const SizedBox(height: 6),
+                      Text(e.orgShort!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.accentInk, letterSpacing: 0.4)),
+                      const SizedBox(height: 4),
                     ],
                     Text(e.name,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.2)),
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.2)),
                     if (e.nameNp != null) ...[
                       const SizedBox(height: 2),
                       Text(e.nameNp!,
@@ -232,7 +179,7 @@ class _Hero extends StatelessWidget {
                     ],
                     if (e.level != null) ...[
                       const SizedBox(height: 6),
-                      Pill(e.level!, icon: Icons.workspace_premium_outlined, fg: Brand.ink, bg: Colors.white),
+                      Text(e.level!, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
                     ],
                   ],
                 ),
@@ -241,14 +188,14 @@ class _Hero extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Brand.tileMint, borderRadius: BorderRadius.circular(20)),
+            padding: const EdgeInsets.only(top: 14),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: Brand.border))),
             child: Row(
               children: [
                 SketchRing(
                   value: pct,
-                  size: 70,
-                  stroke: 7,
+                  size: 56,
+                  stroke: 5,
                   color: rcGood,
                   child: Text('$pct%', style: rcBig(16, color: done > 0 ? quizGreen : Brand.inkSoft)),
                 ),
@@ -257,7 +204,7 @@ class _Hero extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$done of ${all.length} sets done', style: rcBig(19)),
+                      Text('$done of ${all.length} sets done', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Brand.ink)),
                       const SizedBox(height: 4),
                       Text(
                         done == 0 ? 'Start with step 1 below.' : 'Keep going, one set at a time!',
@@ -272,7 +219,6 @@ class _Hero extends StatelessWidget {
           if (stats.isNotEmpty) ...[
             const SizedBox(height: 12),
             Wrap(
-              alignment: WrapAlignment.center,
               spacing: 6,
               runSpacing: 6,
               children: [
@@ -296,27 +242,27 @@ class _PaperSection extends StatelessWidget {
     final p = paper;
     final store = AttemptStore.instance;
     final (typeFg, typeBg, typeIcon) = switch (p.type) {
-      'objective_mcq' => (Brand.accentInk, Brand.sky100, Icons.check_box_outlined),
-      'subjective_written' => (Brand.amber, Brand.amberBg, Icons.edit_note_rounded),
-      'practical' => (quizGreen, Brand.greenBg, Icons.computer_rounded),
-      _ => (Brand.inkSoft, Brand.greyBg, Icons.article_outlined),
+      'objective_mcq' => (Brand.accentInk, Brand.sky100, Glyph.checklist),
+      'subjective_written' => (Brand.amber, Brand.amberBg, Glyph.edit),
+      'practical' => (quizGreen, Brand.greenBg, Glyph.laptop),
+      _ => (Brand.inkSoft, Brand.greyBg, Glyph.doc),
     };
 
     // Each non-empty group becomes one numbered step on the path.
     final steps = <(String, String, Color, List<QuizSet>, Widget)>[
       if (p.pastPapers.isNotEmpty)
         ('Past papers', 'Real old exam papers, with the year', Brand.tileMint, p.pastPapers,
-            _CardRow(sets: p.pastPapers, color: Brand.tileMint, icon: Icons.history_edu_rounded, iconColor: quizGreen)),
+            _CardRow(sets: p.pastPapers, color: Brand.tileMint, icon: Glyph.scroll, iconColor: quizGreen)),
       if (p.pyqs.isNotEmpty)
         ('Old questions by subject', 'Past exam questions, sorted by subject', Brand.tileBlue, p.pyqs,
-            _CardRow(sets: p.pyqs, color: Brand.tileBlue, icon: Icons.layers_rounded, iconColor: Brand.accentInk)),
+            _CardRow(sets: p.pyqs, color: Brand.tileBlue, icon: Glyph.layers, iconColor: Brand.accentInk)),
       if (p.mocks.isNotEmpty)
         ('Mock tests', 'A full practice exam with a timer', Brand.tilePeach, p.mocks,
-            _CardRow(sets: p.mocks, color: Brand.tilePeach, icon: Icons.timer_rounded, iconColor: const Color(0xFFC2410C))),
+            _CardRow(sets: p.mocks, color: Brand.tilePeach, icon: Glyph.timer, iconColor: const Color(0xFFC2410C))),
       if (p.subjects.isNotEmpty)
         ('Practice by subject', 'One subject at a time', Brand.tileLav, p.subjects,
             Column(children: [
-              for (final s in p.subjects) ...[_SetTile(set: s, icon: Icons.menu_book_rounded, showTopics: true), const SizedBox(height: 8)],
+              for (final s in p.subjects) ...[_SetTile(set: s, icon: Glyph.book, showTopics: true), const SizedBox(height: 8)],
             ])),
       if (p.topics.isNotEmpty)
         ('Practice by topic', 'Small sets on one topic', const Color(0xFFFFF4C2), p.topics,
@@ -329,13 +275,13 @@ class _PaperSection extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(entry.key,
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25)),
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.25)),
                     ),
                     Text('${store.doneIn(entry.value)}/${entry.value.length}',
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.inkSoft)),
                   ]),
                 ),
-                for (final s in entry.value) ...[_SetTile(set: s, icon: Icons.label_outline_rounded), const SizedBox(height: 8)],
+                for (final s in entry.value) ...[_SetTile(set: s, icon: Glyph.tag), const SizedBox(height: 8)],
                 const SizedBox(height: 4),
               ],
             ])),
@@ -347,7 +293,7 @@ class _PaperSection extends StatelessWidget {
         // Paper title
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), boxShadow: Brand.softShadow),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: Brand.border)),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -355,17 +301,17 @@ class _PaperSection extends StatelessWidget {
                 width: 44,
                 height: 44,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(12)),
                 child: p.badge != null
-                    ? Text(p.badge!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Brand.ink))
-                    : const Icon(Icons.auto_stories_outlined, size: 20, color: Brand.ink),
+                    ? Text(p.badge!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink))
+                    : const AppIcon(Glyph.book, size: 20, color: Brand.ink),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(p.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.3)),
+                    Text(p.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.3)),
                     if (p.nameNp != null && p.nameNp != p.name)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
@@ -408,7 +354,7 @@ class _CardRow extends StatelessWidget {
   const _CardRow({required this.sets, required this.color, required this.icon, required this.iconColor});
   final List<QuizSet> sets;
   final Color color;
-  final IconData icon;
+  final Glyph icon;
   final Color iconColor;
 
   @override
@@ -428,19 +374,19 @@ class _SetCard extends StatelessWidget {
   const _SetCard({required this.set, required this.color, required this.icon, required this.iconColor});
   final QuizSet set;
   final Color color;
-  final IconData icon;
+  final Glyph icon;
   final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
     final s = set;
     final prog = AttemptStore.instance.progressOf(s.id);
-    final radius = BorderRadius.circular(22);
+    final radius = BorderRadius.circular(16);
     final sub = s.paperLabel ?? (s.titleNp == null ? null : shortSetTitle(s.titleNp!, s, np: true));
     return SizedBox(
       width: 172,
       child: Material(
-        color: color,
+        color: Colors.white,
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -449,7 +395,7 @@ class _SetCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: Border.all(color: prog != null ? quizGreen.withValues(alpha: 0.45) : Colors.transparent, width: 1.5),
+              border: Border.all(color: prog != null ? quizGreen.withValues(alpha: 0.45) : Brand.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -462,8 +408,8 @@ class _SetCard extends StatelessWidget {
                       Container(
                         width: 36,
                         height: 36,
-                        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                        child: Icon(icon, size: 19, color: iconColor),
+                        decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.1), shape: BoxShape.circle),
+                        child: AppIcon(icon, size: 18, color: iconColor),
                       ),
                       const Spacer(),
                       if (prog != null) ScoreStamp(pct: prog.best, size: 46),
@@ -475,7 +421,7 @@ class _SetCard extends StatelessWidget {
                   shortSetTitle(s.title, s),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Brand.ink, fontSize: 14.5, fontWeight: FontWeight.w800, height: 1.25),
+                  style: const TextStyle(color: Brand.ink, fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.25),
                 ),
                 if (sub != null)
                   Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Brand.inkSoft, fontSize: 12, height: 1.3)),
@@ -486,10 +432,10 @@ class _SetCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 if (prog != null)
                   Row(children: [
-                    const Icon(Icons.check_circle_rounded, size: 18, color: quizGreen),
+                    const AppIcon(Glyph.checkCircle, size: 18, color: quizGreen),
                     if (prog.count > 1) ...[
                       const SizedBox(width: 2),
-                      Text('${prog.count}×', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: quizGreen)),
+                      Text('${prog.count}×', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: quizGreen)),
                     ],
                     const Spacer(),
                     const QuizReattemptPill(),
@@ -517,7 +463,7 @@ Map<String, List<QuizSet>> _bySubject(List<QuizSet> sets) {
 class _SetTile extends StatelessWidget {
   const _SetTile({required this.set, required this.icon, this.showTopics = false});
   final QuizSet set;
-  final IconData icon;
+  final Glyph icon;
   final bool showTopics;
 
   @override
@@ -551,7 +497,7 @@ class _SetTile extends StatelessWidget {
                     ? Center(child: ScoreStamp(pct: prog.best, size: 42))
                     : Container(
                         decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(14)),
-                        child: Icon(icon, size: 20, color: Brand.accentInk),
+                        child: AppIcon(icon, size: 20, color: Brand.accentInk),
                       ),
               ),
               const SizedBox(width: 12),
@@ -562,7 +508,7 @@ class _SetTile extends StatelessWidget {
                     Text(title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25)),
+                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.25)),
                     if (np != null && np != title && np != s.subjectName)
                       Text(np, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft, height: 1.3)),
                     if (showTopics && s.topics.isNotEmpty) ...[
@@ -594,7 +540,7 @@ class _SetTile extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: const BoxDecoration(color: Brand.ink, shape: BoxShape.circle),
-                  child: const Icon(Icons.play_arrow_rounded, size: 20, color: Colors.white),
+                  child: const AppIcon(Glyph.play, size: 20, color: Colors.white),
                 ),
               ],
             ],

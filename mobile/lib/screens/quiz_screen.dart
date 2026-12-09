@@ -11,6 +11,7 @@ import '../widgets/report_card.dart';
 import '../widgets/sign_in_gate.dart';
 import 'quiz_exam_screen.dart';
 import 'quiz_take_screen.dart';
+import '../widgets/app_icons.dart';
 
 
 class QuizScreen extends StatefulWidget {
@@ -76,38 +77,21 @@ class _QuizScreenState extends State<QuizScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          const Text(
-                            'Quiz',
-                            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.5),
-                          ),
-                          const SizedBox(height: 2),
-                          const Text(
-                            'Old papers, mock tests and practice for each exam.',
-                            style: TextStyle(fontSize: 14, color: Brand.inkSoft, height: 1.35),
-                          ),
-                          const SizedBox(height: 4),
-                          Text('A little every day goes a long way!', style: rcHand(size: 15, color: const Color(0xFFC2410C))),
-                        ]),
-                      ),
-                      const SizedBox(width: 8),
-                      Image.asset('assets/characters/read.png', width: 76, height: 76, errorBuilder: (_, _, _) => const SizedBox.shrink()),
-                    ],
+                  const Text(
+                    'Quiz',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.5),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 2),
+                  const Text(
+                    'Old papers, mock tests and practice for each exam.',
+                    style: TextStyle(fontSize: 13, color: Brand.inkSoft, height: 1.35),
+                  ),
+                  const SizedBox(height: 16),
                   if (loading)
                     for (var r = 0; r < 2; r++)
                       const Padding(
                         padding: EdgeInsets.only(bottom: 12),
-                        child: Row(children: [
-                          Expanded(child: SkeletonBox(height: 236, radius: Radii.card)),
-                          SizedBox(width: 12),
-                          Expanded(child: SkeletonBox(height: 236, radius: Radii.card)),
-                        ]),
+                        child: SkeletonBox(height: 84, radius: Radii.card),
                       )
                   else if (snap.hasError)
                     ErrorView(error: snap.error!, onRetry: _refresh)
@@ -153,7 +137,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       const SizedBox(height: 8),
                       if (sets.isEmpty)
                         const MessageView(
-                            icon: Icons.quiz_outlined,
+                            icon: Glyph.question,
                             illustration: 'book',
                             character: 'think',
                             title: 'No practice sets yet',
@@ -174,43 +158,16 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 }
 
-/// Two exam cards per row (one on narrow phones); cards in a row share the same height.
+/// One plain card per exam.
 class _ExamGrid extends StatelessWidget {
   const _ExamGrid({required this.exams});
   final List<QuizExam> exams;
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final cols = c.maxWidth < 328 ? 1 : 2;
-        const gap = 12.0;
-        return Column(
-          children: [
-            for (var r = 0; r < exams.length; r += cols)
-              Padding(
-                padding: const EdgeInsets.only(bottom: gap),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var k = 0; k < cols; k++) ...[
-                        if (k > 0) const SizedBox(width: gap),
-                        Expanded(
-                          child: r + k < exams.length
-                              ? QuizExamCard(exam: exams[r + k], tint: examTint(r + k))
-                              : const SizedBox.shrink(),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => Column(children: [
+        for (final (i, e) in exams.indexed)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: QuizExamCard(exam: e, tint: examTint(i))),
+      ]);
 }
 
 class _DailyCard extends StatelessWidget {
@@ -222,26 +179,24 @@ class _DailyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = bundle.set;
     final chips = [
-      (Icons.help_outline_rounded, '${bundle.questions.length} questions'),
-      if (s.timeLimitMinutes != null) (Icons.timer_outlined, '${s.timeLimitMinutes} min'),
-      if (s.negativeMarkRate > 0) (Icons.remove_circle_outline_rounded, '−${s.negativeMarkRate} per wrong'),
+      (Glyph.question, '${bundle.questions.length} questions'),
+      if (s.timeLimitMinutes != null) (Glyph.timer, '${s.timeLimitMinutes} min'),
+      if (s.negativeMarkRate > 0) (Glyph.minusCircle, '−${s.negativeMarkRate} per wrong'),
     ];
     return RcPaper(
-      padding: const EdgeInsets.fromLTRB(18, 22, 14, 18),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Pill("Today's quiz", fg: Color(0xFFC2410C), bg: Color(0xFFFFEDD5), icon: Icons.bolt_rounded),
+              const Pill("Today's quiz", fg: Brand.accentInk, bg: Brand.sky50, icon: Glyph.bolt),
               const SizedBox(height: 10),
               Text(s.title,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Brand.ink, fontSize: 18, fontWeight: FontWeight.w800, height: 1.25)),
+                  style: const TextStyle(color: Brand.ink, fontSize: 17, fontWeight: FontWeight.w600, height: 1.25)),
             ]),
           ),
-          const SizedBox(width: 8),
-          Image.asset('assets/illustrations/trophy.png', width: 72, height: 72, errorBuilder: (_, _, _) => const SizedBox.shrink()),
         ]),
         const SizedBox(height: 10),
         Wrap(spacing: 6, runSpacing: 6, children: [
@@ -252,11 +207,11 @@ class _DailyCard extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: Brand.ink,
             foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(52),
-            textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            minimumSize: const Size.fromHeight(48),
+            textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
           onPressed: onStart,
-          icon: const Icon(Icons.play_arrow_rounded),
+          icon: const AppIcon(Glyph.play),
           label: const Text('Start daily quiz'),
         ),
       ]),
@@ -283,7 +238,7 @@ class _SetCard extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(16)),
-              child: const Icon(Icons.quiz_rounded, color: Brand.ink),
+              child: const AppIcon(Glyph.question, color: Brand.ink),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -305,7 +260,7 @@ class _SetCard extends StatelessWidget {
                 ),
               ]),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
+            const AppIcon(Glyph.chevronRight, color: Brand.inkSoft),
           ]),
         ),
       ),
@@ -325,66 +280,23 @@ class _BankBanner extends StatelessWidget {
     final totalPyq = exams.fold<int>(0, (n, e) => n + e.pyqQuestionCount);
     int floor(int n) => n >= 100 ? (n ~/ 100) * 100 : n;
     final pyqLed = totalPyq >= 100;
-    final years = [for (final e in exams) ...e.pyqYears]..sort();
-    final range = years.isEmpty ? '2072–2082' : '${years.first}–${years.last}';
-    const digits = '०१२३४५६७८९';
-    final rangeNp = range.split('').map((c) => int.tryParse(c) == null ? c : digits[int.parse(c)]).join();
-    final title = pyqLed
-        ? '${floor(totalPyq)}+ real PYQs from past exams, with the year they were asked'
-        : '${floor(totalQ)}+ questions built on 10 years of Lok Sewa papers';
-    final titleNp = pyqLed
-        ? 'वर्षसहित विगतका परीक्षामा सोधिएका ${floor(totalPyq)}+ वास्तविक प्रश्न'
-        : '१० वर्षका लोक सेवा प्रश्नपत्रमा आधारित ${floor(totalQ)}+ प्रश्न';
-    final sub = pyqLed
-        ? 'Plus ${floor(totalQ - totalPyq)}+ practice questions in the same pattern, mock tests, and subject-wise and topic-wise sets.'
-        : 'Real past-paper questions (PYQ) are marked with the exam and year they were asked.';
-    final big = pyqLed ? '${floor(totalPyq)}+' : '${floor(totalQ)}+';
-    final bigLabel = pyqLed ? 'real past-exam questions' : 'practice questions';
+    final big = pyqLed ? '$totalPyq past-paper questions' : '${floor(totalQ)}+ practice questions';
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
-      decoration: BoxDecoration(color: Brand.tileMint, borderRadius: BorderRadius.circular(24)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(99)),
-                  child: Text('Past papers $range · विगतका प्रश्नपत्र $rangeNp',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF027A48))),
-                ),
-                const SizedBox(height: 10),
-                Text(big, style: rcBig(38, color: const Color(0xFF027A48))),
-                const SizedBox(height: 2),
-                Text(bigLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink)),
-              ]),
-            ),
-            const SizedBox(width: 8),
-            Image.asset('assets/illustrations/book.png', width: 80, height: 80, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Brand.border)),
+      child: Row(children: [
+        const IconBadge(Glyph.scroll, tone: IconTone.mint, size: 36),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(big, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Brand.ink)),
+            const SizedBox(height: 2),
+            Text('${exams.length} exams · with the year they were asked',
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
           ]),
-          const SizedBox(height: 10),
-          Text(title, style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w800, color: Brand.ink)),
-          const SizedBox(height: 2),
-          Text(titleNp, style: const TextStyle(fontSize: 13.5, height: 1.35, color: Brand.inkSoft)),
-          const SizedBox(height: 6),
-          Text(sub, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Brand.inkSoft)),
-          const SizedBox(height: 12),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            _pill('${exams.length} exams', Colors.white, Brand.ink),
-            if (totalPyq > 0) _pill('$totalPyq PYQs so far', const Color(0xFF027A48), Colors.white),
-          ]),
-        ],
-      ),
+        ),
+      ]),
     );
   }
-
-  Widget _pill(String t, Color bg, Color fg) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-        child: Text(t, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: fg)),
-      );
 }

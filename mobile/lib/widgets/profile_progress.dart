@@ -9,6 +9,7 @@ import '../services/attempts.dart';
 import '../theme.dart';
 import 'exam_art.dart';
 import 'report_card.dart';
+import 'app_icons.dart';
 
 /// "My progress" on the Profile tab: the app's version of the website Dashboard's
 /// Overview + Preparation report card.
@@ -51,7 +52,7 @@ class _ProfileProgressState extends State<ProfileProgress> {
               text: 'I could not load your tests.',
               action: OutlinedButton.icon(
                 onPressed: store.refresh,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+                icon: const AppIcon(Glyph.retry, size: 18),
                 label: const Text('Try again'),
               ),
             ),
@@ -65,7 +66,7 @@ class _ProfileProgressState extends State<ProfileProgress> {
               action: FilledButton.icon(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                 onPressed: () => HomeShell.goTo(context, HomeShell.quiz),
-                icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                icon: const AppIcon(Glyph.play, size: 20),
                 label: const Text('Start a test'),
               ),
             ),
@@ -129,86 +130,68 @@ class _Report extends StatelessWidget {
     final s = list.fold(0, (n, a) => n + a.skipped);
     final acc = c + w == 0 ? 0 : (c * 100 / (c + w)).round();
     final best = list.map((a) => a.percentage).reduce((a, b) => a > b ? a : b);
-    final (pose, line) = coachLine(c, c + w, weak: _weak(list));
+    // The numbers are shown next to the ring, so drop the "x out of y right" sentence.
+    final line = coachLine(c, c + w, weak: _weak(list))
+        .$2
+        .split(RegExp(r'(?<=[.!])\s+'))
+        .where((p) => !p.contains(' out of '))
+        .join(' ')
+        .replaceFirst(RegExp(r'^Good\.$'), 'Good. Keep going!');
     final dates = list.map((a) => a.attemptedAt).whereType<DateTime>().toList();
     final streak = _streak({for (final d in dates) '${d.year}-${d.month}-${d.day}'});
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Coach + big accuracy ring.
+        // Accuracy ring with the plain sentence next to it.
         RcPaper(
-          tape: const Color(0xFFBFE3C8),
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
-          child: Column(children: [
+          padding: const EdgeInsets.all(16),
+          child: Row(children: [
             SketchRing(
               value: acc,
-              size: 150,
-              stroke: 12,
+              size: 112,
+              stroke: 9,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text('$acc%', style: rcBig(38, color: rcTone(acc))),
-                const SizedBox(height: 4),
-                const Text('right', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.inkSoft)),
+                Text('$acc%', style: rcBig(26, color: rcTone(acc))),
+                const SizedBox(height: 2),
+                const Text('right', style: TextStyle(fontSize: 13, color: Brand.inkSoft)),
               ]),
             ),
-            const SizedBox(height: 16),
-            Coach(pose: pose, text: line),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('$c of ${c + w} answers right', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Brand.ink)),
+                const SizedBox(height: 4),
+                Text(line, style: const TextStyle(fontSize: 13, height: 1.35, color: Brand.inkSoft)),
+              ]),
+            ),
           ]),
         ),
-        const SizedBox(height: 14),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: RcTile(
-              color: Brand.tileLav,
-              top: Image.asset('assets/illustrations/book.png', height: 52, errorBuilder: (_, _, _) => const Icon(Icons.menu_book_rounded, size: 36)),
-              value: '${list.length}',
-              label: list.length == 1 ? 'Test taken' : 'Tests taken',
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: RcTile(
-              color: Brand.tileBlue,
-              top: Image.asset('assets/illustrations/trophy.png', height: 52, errorBuilder: (_, _, _) => const Icon(Icons.emoji_events_rounded, size: 36)),
-              value: '$best%',
-              label: 'Best marks',
-            ),
-          ),
-        ]),
         const SizedBox(height: 12),
-        // Streak tile with the last seven days.
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          decoration: BoxDecoration(color: Brand.tilePeach, borderRadius: BorderRadius.circular(24)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              const Icon(Icons.local_fire_department_rounded, color: rcOrange, size: 30),
-              const SizedBox(width: 6),
-              Text('$streak', style: rcBig(30)),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(
-                    streak == 1 ? 'day in a row' : 'days in a row',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Brand.inkSoft),
-                  ),
-                ),
-              ),
-            ]),
-            const SizedBox(height: 12),
-            WeekDots(days: dates),
+        // Tests, best marks and streak in one card, with the last seven days under it.
+        RcPaper(
+          padding: const EdgeInsets.fromLTRB(8, 16, 8, 14),
+          child: Column(children: [
+            IntrinsicHeight(
+              child: Row(children: [
+                _Stat('${list.length}', list.length == 1 ? 'Test taken' : 'Tests taken'),
+                const VerticalDivider(width: 1),
+                _Stat('$best%', 'Best marks'),
+                const VerticalDivider(width: 1),
+                _Stat('$streak', streak == 1 ? 'Day in a row' : 'Days in a row'),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: WeekDots(days: dates)),
           ]),
         ),
         const SizedBox(height: 12),
         // Every answer, as one strip.
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: Brand.softShadow),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Brand.border)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('All your answers', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Brand.ink)),
+            const Text('All your answers', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Brand.ink)),
             const SizedBox(height: 12),
             AnswerStrip(correct: c, wrong: w, skipped: s),
           ]),
@@ -258,27 +241,24 @@ class _ExamCard extends StatelessWidget {
     final done = {for (final a in attempts) a.quizSetId}.length;
     final total = e == null ? 0 : _total(e);
     final pct = total == 0 ? 0 : (done * 100 / total).round().clamp(0, 100);
-    final art = e?.imageAsset ?? (slug == null ? null : 'assets/exams/$slug.png');
 
     return Material(
-      color: tint,
-      borderRadius: BorderRadius.circular(24),
+      color: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Brand.border)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: e == null
             ? null
             : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizExamScreen(exam: e, tint: tint))),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
           child: Row(children: [
-            if (art != null) ExamArt(asset: art, size: 64) else const SizedBox(width: 4),
-            const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.2)),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Brand.ink, height: 1.2)),
                 const SizedBox(height: 4),
                 Text(
                   total > 0
@@ -292,7 +272,7 @@ class _ExamCard extends StatelessWidget {
                 Text.rich(
                   TextSpan(children: [
                     const TextSpan(text: 'Best '),
-                    TextSpan(text: '$best%', style: TextStyle(fontWeight: FontWeight.w800, color: rcTone(best))),
+                    TextSpan(text: '$best%', style: TextStyle(fontWeight: FontWeight.w700, color: rcTone(best))),
                     if (total > 0) TextSpan(text: ' · ${attempts.length} ${attempts.length == 1 ? 'test' : 'tests'}'),
                   ]),
                   maxLines: 1,
@@ -305,10 +285,10 @@ class _ExamCard extends StatelessWidget {
             if (total > 0)
               SketchRing(
                 value: pct,
-                size: 60,
-                stroke: 6,
-                color: Brand.ink,
-                child: Text('$pct%', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Brand.ink)),
+                size: 48,
+                stroke: 4,
+                color: rcGood,
+                child: Text('$pct%', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Brand.ink)),
               )
             else
               ScoreStamp(pct: best, size: 54),
@@ -317,4 +297,19 @@ class _ExamCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat(this.value, this.label);
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Column(children: [
+          Text(value, style: rcBig(22)),
+          const SizedBox(height: 4),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
+        ]),
+      );
 }
