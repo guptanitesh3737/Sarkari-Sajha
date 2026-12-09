@@ -958,6 +958,8 @@ export default function App() {
           lang={lang}
           onClose={() => setShowProfileModal(false)}
           onSave={handleUpdateProfile}
+          quizAttempts={firebaseUser ? quizAttempts : undefined}
+          onOpenProgress={() => { setShowProfileModal(false); setActiveTab('dashboard'); }}
         />
       )}
 

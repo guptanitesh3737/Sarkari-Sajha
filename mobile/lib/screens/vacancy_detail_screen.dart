@@ -9,6 +9,9 @@ import '../utils/vacancy_role.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import '../widgets/common.dart';
+import '../widgets/report_card.dart';
+import '../widgets/vacancies_detail_parts.dart';
+import '../widgets/vacancies_parts.dart';
 
 class VacancyDetailScreen extends StatefulWidget {
   const VacancyDetailScreen({super.key, required this.idOrSlug, this.initial});
@@ -30,6 +33,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
     super.initState();
     _v = widget.initial;
     _load();
+    SavedVacancies.instance.load();
   }
 
   Future<void> _load() async {
@@ -62,9 +66,11 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
     final v = _v;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vacancy'),
+        title: const Text('Job details'),
         actions: [
+          if (v != null) SaveVacancyButton(v, compact: true),
           if (v != null) IconButton(tooltip: 'Share', onPressed: _share, icon: const Icon(Icons.share_outlined)),
+          const SizedBox(width: 4),
         ],
       ),
       body: v == null
@@ -85,18 +91,26 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
         ),
         child: Row(children: [
           Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => openUrl(context, v.noticeUrl),
-              icon: const Icon(Icons.description_outlined, size: 18),
-              label: const Text('Official notice'),
+            child: SizedBox(
+              height: 48,
+              child: OutlinedButton.icon(
+                onPressed: v.noticeUrl == null ? null : () => openUrl(context, v.noticeUrl),
+                icon: const Icon(Icons.description_outlined, size: 18),
+                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Notice')),
+              ),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: FilledButton.icon(
-              onPressed: closed || v.applyUrl == null ? null : _apply,
-              icon: const Icon(Icons.open_in_new_rounded, size: 18),
-              label: Text(closed ? 'Applications closed' : 'Apply now'),
+            flex: 2,
+            child: SizedBox(
+              height: 48,
+              child: FilledButton.icon(
+                style: closed || v.applyUrl == null ? null : FilledButton.styleFrom(backgroundColor: rcOrange),
+                onPressed: closed || v.applyUrl == null ? null : _apply,
+                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(closed ? 'Applications closed' : 'Apply now')),
+              ),
             ),
           ),
         ]),
@@ -106,232 +120,199 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
 
   Widget _content(Vacancy v) {
     final status = v.statusOn();
-    final facts = <(IconData, String, String)>[
-      if (v.posts != null) (Icons.groups_2_outlined, 'Posts', '${v.posts}'),
-      if (v.level != null) (Icons.stairs_outlined, 'Level', v.level!),
-      (Icons.event_outlined, 'Deadline', formatRaw(v.deadlineRaw)),
-      if (v.fee != null) (Icons.payments_outlined, 'Fee', 'NPR ${v.fee}'),
-      if (v.province != null || v.district != null)
-        (Icons.place_outlined, 'Location', [v.province, v.district].whereType<String>().join(' · ')),
-      if (v.employmentType != null) (Icons.badge_outlined, 'Type', v.employmentType!),
-      if (v.examDate != null) (Icons.edit_calendar_outlined, 'Exam', formatRaw(v.examDate)),
-      if (v.salary != null && !isPlaceholder(v.salary)) (Icons.account_balance_wallet_outlined, 'Salary', v.salary!),
+    final closed = status == DeadlineStatus.closed;
+    bool has(String? s) => s != null && !isPlaceholder(s);
+
+    // Short, big facts for the picture tiles.
+    final levelNo = v.level == null ? null : RegExp(r'Level\s*(\d+)', caseSensitive: false).firstMatch(v.level!)?.group(1);
+    final ageRange = v.ageText == null ? null : RegExp(r'(\d+)\s*[–-]\s*(\d+)').firstMatch(v.ageText!);
+    final exam = parseDay(v.examDate);
+    final tiles = <KeyFact>[
+      if (v.posts != null) KeyFact(Icons.event_seat_rounded, '${v.posts}', v.posts == 1 ? 'Seat' : 'Seats'),
+      if (levelNo != null) KeyFact(Icons.stairs_rounded, levelNo, 'Level'),
+      if (v.fee != null) KeyFact(Icons.payments_rounded, '${v.fee}', 'Fee (rupees)'),
+      if (ageRange != null) KeyFact(Icons.cake_rounded, '${ageRange.group(1)}–${ageRange.group(2)}', 'Age (years)'),
+      if (exam != null) KeyFact(Icons.edit_calendar_rounded, formatDay(exam), 'Exam day'),
     ];
 
-    final eligibility = <String>[
-      if (v.qualification != null) 'Minimum qualification: ${v.qualification}',
-      if (v.requiredField != null && !isPlaceholder(v.requiredField)) v.requiredField!,
-      if (v.ageText != null) 'Age: ${v.ageText}',
-      if (v.experience != null && !isPlaceholder(v.experience)) 'Experience: ${v.experience}',
-      'Citizenship: Nepali citizen',
+    final more = <(IconData, String, String)>[
+      if (has(v.salary)) (Icons.account_balance_wallet_outlined, 'Salary', v.salary!),
+      if (v.level != null && levelNo == null) (Icons.stairs_outlined, 'Level', v.level!),
+      if (v.level != null && levelNo != null && v.level!.trim().length > 10) (Icons.stairs_outlined, 'Level', v.level!),
+      if (v.province != null || v.district != null)
+        (Icons.place_outlined, 'Place', [v.district, v.province].whereType<String>().join(', ')),
+      if (v.employmentType != null) (Icons.badge_outlined, 'Job type', v.employmentType!),
+      if (v.noticeNumber != null) (Icons.tag_rounded, 'Notice number', v.noticeNumber!),
+    ];
+
+    final canApply = <TickItem>[
+      if (has(v.qualification)) TickItem('I have studied ${v.qualification}', icon: Icons.school_outlined, detail: 'or higher'),
+      if (has(v.requiredField)) TickItem('My subject fits', icon: Icons.menu_book_outlined, detail: v.requiredField),
+      if (v.ageText != null) TickItem('My age is right', icon: Icons.cake_outlined, detail: v.ageText),
+      if (has(v.experience)) TickItem('I have the experience', icon: Icons.work_outline_rounded, detail: v.experience),
+      const TickItem('I am a Nepali citizen', icon: Icons.flag_outlined),
     ];
 
     final timeline = <(String, String?)>[
       ('Notice published', v.publishedAt),
       ('Applications open', v.startDate),
-      ('Last date (single fee)', v.deadlineRaw),
+      ('Last date (normal fee)', v.deadlineRaw),
       ('Last date (double fee)', v.doubleFeeDeadline),
       ('Written exam', v.examDate),
     ].where((e) => parseDay(e.$2) != null).toList();
 
+    final deadlineText = v.deadline == null ? 'Not announced' : formatDay(v.deadline, withYear: true);
+    final steps = v.instructions != null && v.instructions!.trim().isNotEmpty
+        ? splitSteps(v.instructions!)
+        : <String>[
+            'Read the official notice carefully.',
+            'Check you meet every rule in "Can I apply?" above.',
+            'Fill the form on the official website before $deadlineText${v.fee != null ? ' and pay the fee (Rs ${v.fee})' : ''}.',
+          ];
+
+    final (pose, line) = closed
+        ? ('read', 'This one has closed. Save it and get ready for the next notice.')
+        : switch (daysLeftOf(v)) {
+            null => ('think', 'The last date is not out yet. Save it and check again.'),
+            0 => ('cheer', 'Today is the last day! Apply now.'),
+            final d when d <= 3 => ('cheer', 'Only $d ${d == 1 ? 'day' : 'days'} left. Apply soon!'),
+            final d when d <= 7 => ('think', '$d days left. Get your documents ready.'),
+            final d => ('wave', 'You have $d days. Check "Can I apply?" first.'),
+          };
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
       children: [
-        Center(child: RoleAvatar(vacancyRole(v), size: 120, dim: status == DeadlineStatus.closed, animate: true)),
-        const SizedBox(height: 14),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          StatusChip(status),
-          Pill(deadlineHint(v.deadline), fg: Brand.inkSoft, bg: Colors.white, icon: Icons.schedule_rounded),
-          if (v.category != null) Pill(v.category!, fg: Brand.inkSoft, bg: Brand.sky100),
-        ]),
-        const SizedBox(height: 12),
-        Text(v.title,
-            style: const TextStyle(
-                fontSize: 22, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.25, letterSpacing: -0.3)),
-        if (v.titleNp != null) ...[
-          const SizedBox(height: 4),
-          Text(v.titleNp!, style: const TextStyle(fontSize: 15, color: Brand.inkSoft)),
-        ],
-        const SizedBox(height: 8),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 2),
-            child: Icon(Icons.account_balance_outlined, size: 16, color: Brand.inkSoft),
-          ),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              [v.organization, if (v.department != null) v.department].join('\n'),
-              style: const TextStyle(color: Brand.inkSoft, height: 1.4),
-            ),
-          ),
-        ]),
-        if (v.noticeNumber != null) ...[
-          const SizedBox(height: 6),
-          Text('Notice no. ${v.noticeNumber}', style: const TextStyle(color: Brand.inkSoft, fontSize: 13)),
-        ],
-        const SizedBox(height: 16),
-        _FactsGrid(facts: facts),
-        const SizedBox(height: 12),
-        if (v.description != null) ...[
-          SectionCard(
-            title: 'About this vacancy',
-            icon: Icons.info_outline_rounded,
-            child: Text(v.description!, style: const TextStyle(height: 1.5, color: Brand.ink)),
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (eligibility.isNotEmpty || v.eligibleFields.isNotEmpty) ...[
-          SectionCard(
-            title: 'Eligibility criteria',
-            icon: Icons.verified_user_outlined,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              BulletList(eligibility),
-              if (v.eligibleFields.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final f in v.eligibleFields) Pill(f, fg: Brand.ink, bg: Brand.sky50),
+        // Hero: what job, from whom, and how long is left.
+        RcPaper(
+          padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              RoleAvatar(vacancyRole(v), size: 84, dim: closed, animate: true),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    StatusChip(status),
+                    if (v.category != null) Pill(v.category!, fg: Brand.inkSoft, bg: Brand.sky100),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text(v.title,
+                      style: const TextStyle(
+                          fontSize: 20, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.22, letterSpacing: -0.3)),
+                  if (v.titleNp != null) ...[
+                    const SizedBox(height: 3),
+                    Text(v.titleNp!, style: const TextStyle(fontSize: 15, color: Brand.inkSoft)),
+                  ],
                 ]),
-              ],
+              ),
             ]),
-          ),
-          const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: Icon(Icons.account_balance_outlined, size: 16, color: Brand.inkSoft),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  [v.organization, if (v.department != null) v.department].join('\n'),
+                  style: const TextStyle(color: Brand.inkSoft, height: 1.4),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 16),
+            Row(children: [
+              DeadlineRing(v),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Last date', style: TextStyle(fontSize: 12.5, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(deadlineText, style: rcBig(22)),
+                  const SizedBox(height: 6),
+                  Text(closesInWords(v),
+                      style: TextStyle(fontWeight: FontWeight.w700, color: DeadlineTone.of(v).strong, fontSize: 13.5)),
+                  if (parseDay(v.doubleFeeDeadline) != null && !closed) ...[
+                    const SizedBox(height: 6),
+                    Text('With double fee: ${formatRaw(v.doubleFeeDeadline)}',
+                        style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft, height: 1.3)),
+                  ],
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 16),
+            Coach(pose: pose, text: line),
+          ]),
+        ),
+        if (tiles.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          const RcHeading('Key facts'),
+          KeyFactTiles(tiles),
         ],
+        if (more.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          DetailRows(more),
+        ],
+        const SizedBox(height: 22),
+        const RcHeading('Can I apply?'),
+        TickList(
+          items: canApply,
+          hint: 'Tick each one that is true for you',
+          allDone: 'Yes! You can apply for this job.',
+          footer: v.eligibleFields.isEmpty
+              ? null
+              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Subjects that are accepted',
+                      style: TextStyle(fontSize: 12.5, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final f in v.eligibleFields) Pill(f, fg: Brand.ink, bg: Brand.tileMint),
+                  ]),
+                ]),
+        ),
         if (v.quota.isNotEmpty) ...[
-          SectionCard(
-            title: 'Seats by category',
-            icon: Icons.pie_chart_outline_rounded,
-            child: Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final e in v.quota.entries)
-                Pill('${_titleCase(e.key)}: ${e.value}', fg: Brand.ink, bg: Brand.sky50),
-            ]),
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (v.syllabusPoints.isNotEmpty) ...[
-          SectionCard(
-            title: 'Syllabus & papers',
-            icon: Icons.menu_book_outlined,
-            child: BulletList(v.syllabusPoints),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 22),
+          const RcHeading('Seats for each group'),
+          QuotaBars(v.quota),
         ],
         if (timeline.isNotEmpty) ...[
-          SectionCard(title: 'Timeline', icon: Icons.timeline_rounded, child: _Timeline(items: timeline)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 22),
+          const RcHeading('Important dates'),
+          DateTrail(timeline),
         ],
-        if (v.instructions != null || v.documents.isNotEmpty) ...[
-          SectionCard(
-            title: 'How to apply',
-            icon: Icons.assignment_outlined,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (v.instructions != null)
-                Text(v.instructions!, style: const TextStyle(height: 1.5, color: Brand.ink)),
-              if (v.documents.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                const Text('Documents needed',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: Brand.ink)),
-                const SizedBox(height: 8),
-                BulletList(v.documents),
-              ],
-            ]),
+        const SizedBox(height: 22),
+        const RcHeading('How to apply'),
+        NumberedSteps(steps),
+        if (v.documents.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          const RcHeading('Documents to keep ready'),
+          TickList(
+            items: [for (final d in v.documents) TickItem(d)],
+            hint: 'Tick what you have',
+            allDone: 'All documents ready!',
           ),
-          const SizedBox(height: 12),
         ],
+        const SizedBox(height: 22),
+        OfficialLinkCard(
+          v: v,
+          onApply: v.applyUrl == null ? null : _apply,
+          onNotice: v.noticeUrl == null ? null : () => openUrl(context, v.noticeUrl),
+        ),
+        if (v.description != null) ...[
+          const SizedBox(height: 22),
+          const RcHeading('About this job'),
+          ReadMoreText(v.description!),
+        ],
+        if (v.syllabusPoints.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          const RcHeading('Syllabus & papers'),
+          SectionCard(child: BulletList(v.syllabusPoints)),
+        ],
+        const SizedBox(height: 18),
         _SourceNote(v: v),
       ],
     );
-  }
-
-  static String _titleCase(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
-}
-
-class _FactsGrid extends StatelessWidget {
-  const _FactsGrid({required this.facts});
-  final List<(IconData, String, String)> facts;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < facts.length; i += 2) {
-      if (i > 0) rows.add(const SizedBox(height: 10));
-      rows.add(IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(child: _tile(facts[i])),
-          const SizedBox(width: 10),
-          Expanded(child: i + 1 < facts.length ? _tile(facts[i + 1]) : const SizedBox.shrink()),
-        ]),
-      ));
-    }
-    return Column(children: rows);
-  }
-
-  Widget _tile((IconData, String, String) f) {
-    final (icon, label, value) = f;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Brand.border),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(icon, size: 15, color: Brand.sky500),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 12, color: Brand.inkSoft)),
-        ]),
-        const SizedBox(height: 6),
-        Text(value,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w600, color: Brand.ink, height: 1.3)),
-      ]),
-    );
-  }
-}
-
-class _Timeline extends StatelessWidget {
-  const _Timeline({required this.items});
-  final List<(String, String?)> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final today = DateTime.now();
-    return Column(children: [
-      for (var i = 0; i < items.length; i++)
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            SizedBox(
-              width: 22,
-              child: Column(children: [
-                Container(
-                  margin: const EdgeInsets.only(top: 4),
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: daysUntil(parseDay(items[i].$2)!, today: today) < 0 ? Brand.ink : Colors.white,
-                    border: Border.all(color: Brand.ink, width: 2),
-                  ),
-                ),
-                if (i < items.length - 1) Expanded(child: Container(width: 2, color: Brand.border)),
-              ]),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: Row(children: [
-                  Expanded(child: Text(items[i].$1, style: const TextStyle(color: Brand.ink))),
-                  Text(formatRaw(items[i].$2),
-                      style: const TextStyle(fontWeight: FontWeight.w600, color: Brand.ink)),
-                ]),
-              ),
-            ),
-          ]),
-        ),
-    ]);
   }
 }
 

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Character } from './characters/Character';
 import { SignInGate } from './SignInGate';
 import {
-  BookOpen,
   CheckCircle2,
   FileText,
   Search,
@@ -10,20 +9,25 @@ import {
   MicOff,
   Sparkles,
   ArrowRight,
-  Download,
-  GraduationCap,
   Award,
   Layers,
   ChevronDown,
   ChevronRight,
-  Lock,
   ExternalLink,
-  ShieldCheck
+  ShieldCheck,
+  Clock,
+  Target,
+  HelpCircle,
+  Check,
 } from 'lucide-react';
 import { SyllabusPost, SyllabusPaper, SyllabusChapter, Language, UserSubscription } from '../types';
 import { useSpeechToText } from '../hooks/useSpeechToText';
 import { setPageSEO, setSyllabusSchema, setBreadcrumbSchema } from '../utils/seo';
 import { num, L, H1 } from '../utils/ui';
+import { Coach, SketchRing } from './dashboard/ReportCard';
+import { TINTS, ROMAN, FactChip, GrowBar, StagePath, examFacts, durationText } from './syllabus/parts';
+import { usePractice } from './syllabus/usePractice';
+import '../styles/syllabus.css';
 
 interface SyllabusBrowserProps {
   lang: Language;
@@ -191,10 +195,9 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
     setTimeout(() => setDownloadSuccess(null), 3500);
   };
 
+
   const tr = L(lang);
   const np = lang === 'np';
-  const PAPER_TINTS = ['#cfe4ff', '#c9f3e1', '#ffe0c7', '#ffd6e3', '#e3f7c4', '#d9effd'];
-  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const [openPapers, setOpenPapers] = useState<Record<string, boolean>>({});
   const q = searchQuery.trim().toLowerCase();
   const chapterMatches = (c: SyllabusChapter) =>
@@ -204,12 +207,10 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
     c.topics.some((t) => t.title.toLowerCase().includes(q) || (t.titleNp || '').includes(q) || (t.keyPoints || []).some((k) => k.toLowerCase().includes(q)));
 
   const modeLabel = (p: SyllabusPaper) =>
-    p.paperType === 'objective_mcq' ? tr('MCQ', 'वस्तुगत') : p.paperType === 'practical' ? tr('Practical', 'प्रयोगात्मक') : tr('Subjective', 'विषयगत');
-  const duration = (m: number) => (m >= 60 ? tr(`${m / 60} hr`, `${num(m / 60, lang)} घण्टा`) : tr(`${m} min`, `${num(m, lang)} मिनेट`));
+    p.paperType === 'objective_mcq' ? tr('MCQ', 'वस्तुगत') : p.paperType === 'practical' ? tr('Practical', 'प्रयोगात्मक') : tr('Written', 'विषयगत');
 
   const ORG_SHORT = (o = '') =>
     /teacher service/i.test(o) ? 'TSC' : /police/i.test(o) ? tr('Nepal Police', 'नेपाल प्रहरी') : /rastra bank|nrb/i.test(o) ? 'NRB' : /public service/i.test(o) ? tr('Lok Sewa (PSC)', 'लोक सेवा') : o;
-  const topicCount = (p: SyllabusPost) => (p.papers || []).reduce((n, pp) => n + pp.chapters.reduce((m, c) => m + (c.topics?.length || 0), 0), 0);
   const listQ = searchQuery.trim().toLowerCase();
   const visiblePosts = posts.filter(
     (p) =>
@@ -217,8 +218,29 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
       [p.name, p.nameNp, (p as any).shortName, (p as any).shortNameNp, p.organization, p.level].some((v) => String(v || '').toLowerCase().includes(listQ)),
   );
 
+  // Question-bank tests and the learner's own attempts for this exam (only on a signed-in exam page).
+  const examSlug = activePost ? String((activePost as any).slug || activePost.id).toLowerCase() : '';
+  const practice = usePractice(examSlug, !!activePost && signedIn);
+  const openQuizBank = (e?: React.MouseEvent) => {
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
+    e?.preventDefault();
+    window.history.pushState({ tab: 'quizzes' }, '', `/quiz/${examSlug}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.scrollTo({ top: 0 });
+  };
+
+  const backButton = (
+    <button
+      onClick={backToList}
+      className="self-start inline-flex items-center gap-1.5 h-11 pl-3 pr-4 rounded-full bg-white dark:bg-slate-900 border-2 border-ink dark:border-slate-300 text-[13.5px] font-semibold text-ink dark:text-white hover:bg-sky-50 dark:hover:bg-slate-800 transition"
+    >
+      <ChevronRight className="w-4 h-4 rotate-180" />
+      {tr('All exams', 'सबै परीक्षा')}
+    </button>
+  );
+
   const searchBox = (placeholder: string, label: string) => (
-    <label className="flex items-center gap-2 h-11 pl-4 pr-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 w-full sm:max-w-[420px] lg:w-80 shrink-0">
+    <label className="flex items-center gap-2 h-12 pl-4 pr-1.5 rounded-full bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 focus-within:border-ink dark:focus-within:border-slate-300 w-full sm:max-w-[420px] lg:w-80 shrink-0 transition">
       <Search className="w-4 h-4 text-[#98a2b3] shrink-0" />
       <input
         type="text"
@@ -232,9 +254,9 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
         type="button"
         onClick={toggleListening}
         aria-label={tr('Voice search', 'बोलेर खोज्नुहोस्')}
-        className={`w-8 h-8 rounded-full flex items-center justify-center transition ${isListening ? 'bg-rose-500 text-white' : 'text-[#667085] hover:bg-sky-50'}`}
+        className={`w-9 h-9 rounded-full flex items-center justify-center transition ${isListening ? 'bg-rose-500 text-white' : 'text-[#667085] hover:bg-sky-50 dark:hover:bg-slate-800'}`}
       >
-        {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+        {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
       </button>
     </label>
   );
@@ -244,9 +266,9 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
     return (
       <div className="flex flex-col gap-5 pt-5 sm:pt-7 pb-6 min-w-0" aria-busy="true" aria-label={tr('Loading syllabus', 'पाठ्यक्रम लोड हुँदैछ')}>
         <div className="h-12 w-72 rounded-2xl bg-white/70 dark:bg-slate-800 animate-pulse" />
-        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
+        <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-[300px] rounded-[24px] bg-white/80 dark:bg-slate-900 animate-pulse" />
+            <div key={i} className="h-[330px] rounded-[26px] bg-white/80 dark:bg-slate-900 animate-pulse" />
           ))}
         </div>
       </div>
@@ -256,9 +278,9 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
     return (
       <div className="flex flex-col gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
         <h1 className={H1.replace('lg:text-[56px]', 'lg:text-[48px]')}>{tr('Syllabus & papers', 'पाठ्यक्रम र पत्रहरू')}</h1>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-6 py-10 text-center flex flex-col items-center gap-2">
+        <div className="rc-paper px-6 py-10 text-center flex flex-col items-center gap-2">
           <Character pose="read" size={132} className="ss-ch-pop" />
-          <p className="font-semibold text-ink dark:text-white">{tr('Syllabus coming soon', 'पाठ्यक्रम छिट्टै आउँदैछ')}</p>
+          <p className="rc-hand text-[20px] text-ink dark:text-white">{tr('Syllabus coming soon', 'पाठ्यक्रम छिट्टै आउँदैछ')}</p>
         </div>
       </div>
     );
@@ -270,8 +292,8 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
       return (
         <div className="flex flex-col items-center gap-3 py-12 text-center">
           <Character pose="search" size={140} className="ss-ch-pop" />
-          <p className="font-semibold text-ink dark:text-white">{tr('Exam not found', 'परीक्षा भेटिएन')}</p>
-          <button onClick={backToList} className="h-10 px-5 rounded-full bg-ink text-white text-sm">
+          <p className="rc-hand text-[20px] text-ink dark:text-white">{tr('Exam not found', 'परीक्षा भेटिएन')}</p>
+          <button onClick={backToList} className="sy-practise">
             {tr('See all exams', 'सबै परीक्षा हेर्नुहोस्')}
           </button>
         </div>
@@ -281,13 +303,7 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
       const nm = lang === 'np' ? ((activePost as any).shortNameNp || activePost.nameNp) : ((activePost as any).shortName || activePost.name);
       return (
         <div className="flex flex-col gap-4 pt-5 sm:pt-7 pb-6 min-w-0">
-          <button
-            onClick={backToList}
-            className="self-start inline-flex items-center gap-1.5 h-10 pl-3 pr-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[13px] text-ink dark:text-white hover:bg-sky-50 transition"
-          >
-            <ChevronRight className="w-4 h-4 rotate-180" />
-            {tr('All exams', 'सबै परीक्षा')}
-          </button>
+          {backButton}
           <SignInGate
             lang={lang}
             onOpenAuth={onOpenAuth}
@@ -299,182 +315,298 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
         </div>
       );
     }
+
+    const facts = examFacts(activePost);
+    const papers = activePost.papers || [];
+    const maxMinutes = Math.max(1, ...papers.map((p) => Number(p.timeDurationMinutes) || 0));
+    const desc = np ? activePost.descriptionNp || activePost.description : activePost.description;
+    // Units with at least one attempt, out of units that have a test.
+    let unitsWithTests = 0, unitsTried = 0;
+    for (const p of papers) for (const c of p.chapters) {
+      const u = practice.unit(p.id, c.title);
+      if (u?.subjectSets.length) { unitsWithTests++; if (u.progress) unitsTried++; }
+    }
+    const coach =
+      unitsTried > 0
+        ? {
+            pose: 'cheer' as const,
+            text: tr(`You have practised ${unitsTried} of ${unitsWithTests} subjects. Keep going!`, `${num(unitsWithTests, lang)} मध्ये ${num(unitsTried, lang)} विषय अभ्यास गर्नुभयो। जारी राख्नुहोस्!`),
+          }
+        : {
+            pose: 'read' as const,
+            text: tr('Open a paper, pick a subject, then press Practise.', 'एउटा पत्र खोल्नुहोस्, विषय छान्नुहोस्, अनि अभ्यास थिच्नुहोस्।'),
+          };
+
     return (
-      <div className="flex flex-col gap-4 pt-5 sm:pt-7 pb-6 min-w-0">
+      <div className="flex flex-col gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between min-w-0">
-          <button
-            onClick={backToList}
-            className="self-start inline-flex items-center gap-1.5 h-10 pl-3 pr-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[13px] text-ink dark:text-white hover:bg-sky-50 transition"
-          >
-            <ChevronRight className="w-4 h-4 rotate-180" />
-            {tr('All exams', 'सबै परीक्षा')}
-          </button>
+          {backButton}
           {searchBox(tr('Search a topic in this exam…', 'यस परीक्षाको विषय खोज्नुहोस्…'), tr('Search a topic', 'विषय खोज्नुहोस्'))}
         </div>
-        <div className="flex flex-col gap-3">
-          {activePost && (
-            <section className="ss-hero p-5 sm:p-7 sm:pr-[250px] flex flex-col gap-3 min-w-0 relative">
-              <img
-                src={`/illustrations/exams/${(activePost as any).slug || activePost.id}.svg`}
-                alt=""
-                aria-hidden="true"
-                className="ss-float self-center -mt-2 -mb-3 w-[150px] h-[150px] sm:absolute sm:m-0 sm:right-5 sm:top-1/2 sm:-translate-y-1/2 sm:w-[220px] sm:h-[220px] pointer-events-none"
-                onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
-              />
-              <div className="flex flex-col gap-1 min-w-0">
-                <span className="text-[12px] font-semibold uppercase tracking-wide text-sky-500">{activePost.organization}</span>
-                <h2 className="font-display font-semibold text-[22px] sm:text-[26px] leading-tight text-ink dark:text-white break-words">
-                  {np ? activePost.nameNp || activePost.name : activePost.name}
-                  {!np && activePost.nameNp ? <span className="ml-2 text-[16px] font-normal text-ink-soft">{activePost.nameNp}</span> : null}
-                </h2>
-                <p className="text-[13px] text-[#667085]">{[activePost.service, activePost.level].filter(Boolean).join(' · ')}</p>
-              </div>
-              {(np ? activePost.descriptionNp || activePost.description : activePost.description) && (
-                <p className="text-[14px] leading-relaxed text-ink-soft max-w-[52rem]">{np ? activePost.descriptionNp || activePost.description : activePost.description}</p>
-              )}
-              {!!activePost.examStages?.length && (
-                <ol className="flex flex-wrap gap-2" aria-label={tr('Exam stages', 'परीक्षाका चरण')}>
-                  {activePost.examStages.map((st, i) => (
-                    <li key={i} className="flex items-center gap-2 h-9 pl-1.5 pr-3.5 rounded-full bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-slate-700 text-[12.5px] text-ink dark:text-slate-200">
-                      <span className="w-6 h-6 rounded-full bg-ink text-white dark:bg-sky-400 dark:text-ink flex items-center justify-center text-[11px] font-semibold">{num(i + 1, lang)}</span>
-                      <span className="whitespace-nowrap">{np ? st.nameNp || st.name : st.name}</span>
-                      {st.fullMarks ? <span className="text-[#667085] whitespace-nowrap">· {num(st.fullMarks, lang)} {tr('marks', 'अंक')}</span> : null}
-                    </li>
-                  ))}
-                </ol>
-              )}
-              {activePost.officialSourceUrl && (
-                <a
-                  href={activePost.officialSourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="self-start inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1f6fb2] dark:text-sky-300 hover:underline"
-                >
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  {activePost.officialSourceName || tr('Official syllabus', 'आधिकारिक पाठ्यक्रम')}
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
-            </section>
+
+        {/* Hero: the exam on a taped sheet of paper */}
+        <section className="rc-paper rc-pop mt-2 p-5 sm:p-7 sm:pr-[260px] flex flex-col gap-4 min-w-0">
+          <span className="rc-tape" style={{ ['--tape' as any]: TINTS[((Number((activePost as any).rank) || 1) - 1) % TINTS.length].bg }} aria-hidden="true" />
+          <img
+            src={`/illustrations/exams/${(activePost as any).slug || activePost.id}.svg`}
+            alt=""
+            aria-hidden="true"
+            className="ss-float self-center -mt-1 -mb-2 w-[124px] h-[124px] sm:absolute sm:m-0 sm:right-6 sm:top-1/2 sm:-translate-y-1/2 sm:w-[230px] sm:h-[230px] pointer-events-none"
+            onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
+          />
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <span className="self-start inline-flex items-center h-7 px-3 rounded-full bg-ink text-white dark:bg-white dark:text-ink text-[12px] font-bold">
+              {ORG_SHORT(activePost.organization)}
+            </span>
+            <h1 className="font-display font-semibold text-[28px] sm:text-[36px] leading-[1.1] tracking-[-0.02em] text-ink dark:text-white break-words">
+              {np ? activePost.nameNp || activePost.name : activePost.name}
+            </h1>
+            {!np && activePost.nameNp ? <p className="text-[16px] text-slate-600 dark:text-slate-300">{activePost.nameNp}</p> : null}
+            <p className="text-[13.5px] text-slate-600 dark:text-slate-300">{[activePost.service, activePost.level].filter(Boolean).join(' · ')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <FactChip icon={<FileText className="w-3.5 h-3.5 text-ink" />} tint={TINTS[0].bg} value={num(facts.papers, lang)} label={tr(facts.papers === 1 ? 'paper' : 'papers', 'पत्र')} />
+            {facts.marks > 0 && <FactChip icon={<Award className="w-3.5 h-3.5 text-ink" />} tint={TINTS[1].bg} value={num(facts.marks, lang)} label={tr('marks', 'अंक')} title={tr('All papers added together', 'सबै पत्रको जम्मा')} />}
+            {facts.minutes > 0 && <FactChip icon={<Clock className="w-3.5 h-3.5 text-ink" />} tint={TINTS[2].bg} value={durationText(facts.minutes, lang)} label="" title={tr('Total exam time', 'जम्मा परीक्षा समय')} />}
+            <FactChip icon={<Layers className="w-3.5 h-3.5 text-ink" />} tint={TINTS[3].bg} value={num(facts.units, lang)} label={tr('subjects', 'विषय')} />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {activePost.officialSourceUrl && (
+              <a
+                href={activePost.officialSourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-[13.5px] font-semibold text-[#1f6fb2] dark:text-sky-300 hover:underline"
+              >
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                {tr('Official syllabus (PDF)', 'आधिकारिक पाठ्यक्रम (PDF)')}
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
+            {practice.hasBank && (
+              <a href={`/quiz/${examSlug}`} onClick={openQuizBank} className="inline-flex items-center gap-1.5 min-h-[44px] text-[13.5px] font-semibold text-ink dark:text-white hover:underline">
+                <Target className="w-4 h-4 text-[#f97316]" />
+                {tr('All practice tests', 'सबै अभ्यास परीक्षा')}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            )}
+          </div>
+          {desc && (
+            <details className="group">
+              <summary className="cursor-pointer list-none inline-flex items-center gap-1.5 min-h-[40px] text-[13.5px] font-semibold text-slate-700 dark:text-slate-200">
+                <ChevronDown className="w-4 h-4 transition group-open:rotate-180" />
+                {tr('About this exam', 'यो परीक्षाबारे')}
+              </summary>
+              <p className="mt-1 text-[14px] leading-relaxed text-slate-700 dark:text-slate-300 max-w-[52rem]">{desc}</p>
+            </details>
           )}
-          {(activePost?.papers || []).map((paper, pi) => {
-            const chapters = paper.chapters.filter(chapterMatches);
-            const open = q ? chapters.length > 0 : openPapers[paper.id] ?? pi === 0;
-            if (q && chapters.length === 0) return null;
-            const pattern = np ? paper.questionPatternNp || paper.questionPattern : paper.questionPattern;
-            return (
-              <section key={paper.id} className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 min-w-0">
-                <button
-                  onClick={() => setOpenPapers((o) => ({ ...o, [paper.id]: !open }))}
-                  aria-expanded={open}
-                  className="w-full text-left px-4 sm:px-[22px] py-4 sm:py-[18px] flex items-center gap-3 sm:gap-3.5 text-ink dark:text-white"
-                >
-                  <span
-                    className="w-11 h-11 flex-none rounded-[14px] flex items-center justify-center font-display font-semibold text-ink"
-                    style={{ background: PAPER_TINTS[pi % PAPER_TINTS.length] }}
-                  >
+        </section>
+
+        <div className="max-w-[640px]"><Coach pose={coach.pose} text={coach.text} /></div>
+
+        {/* The road: exam stages */}
+        {!!activePost.examStages?.length && !q && (
+          <section className="rounded-[26px] bg-white dark:bg-slate-900 border-[1.5px] border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col gap-4 min-w-0">
+            <h2 className="font-display font-semibold text-[20px] text-ink dark:text-white">
+              {tr('Your road to the job', 'जागिरसम्मको बाटो')}
+            </h2>
+            <StagePath stages={activePost.examStages} lang={lang} />
+          </section>
+        )}
+
+        <h2 className="font-display font-semibold text-[22px] text-ink dark:text-white mt-1">
+          {q ? tr('Matching subjects', 'मिल्ने विषयहरू') : tr('Papers and what to study', 'पत्र र पढ्नुपर्ने विषय')}
+        </h2>
+
+        {papers.map((paper, pi) => {
+          const chapters = paper.chapters.filter(chapterMatches);
+          const open = q ? chapters.length > 0 : openPapers[paper.id] ?? pi === 0;
+          if (q && chapters.length === 0) return null;
+          const pattern = np ? paper.questionPatternNp || paper.questionPattern : paper.questionPattern;
+          const tint = TINTS[pi % TINTS.length];
+          const passPct = paper.fullMarks && paper.passMarks ? Math.round((paper.passMarks / paper.fullMarks) * 100) : 0;
+          const triedHere = paper.chapters.filter((c) => practice.unit(paper.id, c.title)?.progress).length;
+          return (
+            <section key={paper.id} className="sy-paper" data-open={open}>
+              <button
+                onClick={() => setOpenPapers((o) => ({ ...o, [paper.id]: !open }))}
+                aria-expanded={open}
+                className="w-full text-left px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-3 text-ink dark:text-white"
+              >
+                <span className="flex items-center gap-3 sm:gap-4 w-full min-w-0">
+                  <span className="sy-roman" style={{ background: tint.bg }} aria-hidden="true">
                     {ROMAN[pi] || num(pi + 1, lang)}
                   </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block font-semibold text-[15px] break-words">{np ? paper.nameNp || paper.name : paper.name}</span>
-                    <span className="block text-[12.5px] text-[#667085] mt-0.5">
-                      {[
-                        modeLabel(paper),
-                        paper.timeDurationMinutes ? duration(paper.timeDurationMinutes) : '',
-                        paper.fullMarks ? `${num(paper.fullMarks, lang)} ${tr('marks', 'अंक')}` : '',
-                        paper.passMarks ? `${tr('pass', 'उत्तीर्ण')} ${num(paper.passMarks, lang)}` : '',
-                        `${num(paper.chapters.length, lang)} ${tr('units', 'एकाइ')}`
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
+                  <span className="flex-1 min-w-0 font-display font-semibold text-[16.5px] sm:text-[19px] leading-snug break-words">{np ? paper.nameNp || paper.name : paper.name}</span>
+                  <ChevronDown className={`w-5 h-5 shrink-0 text-slate-500 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                </span>
+                <span className="flex items-center gap-4 w-full min-w-0 sm:pl-[64px]">
+                  <span className="flex-1 min-w-0 flex flex-col gap-2.5">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-slate-600 dark:text-slate-300">
+                      <span className="inline-flex items-center h-6 px-2.5 rounded-full font-semibold text-ink" style={{ background: tint.bg }}>{modeLabel(paper)}</span>
+                      <span>{num(paper.chapters.length, lang)} {tr(paper.chapters.length === 1 ? 'subject' : 'subjects', 'विषय')}</span>
+                      {triedHere > 0 && (
+                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {tr(`${triedHere} practised`, `${num(triedHere, lang)} अभ्यास गरियो`)}
+                        </span>
+                      )}
                     </span>
+                    {paper.timeDurationMinutes ? (
+                      <span className="flex items-center gap-2 max-w-[360px]">
+                        <Clock className="w-4 h-4 shrink-0 text-slate-500" aria-hidden="true" />
+                        <GrowBar value={(paper.timeDurationMinutes / maxMinutes) * 100} color={tint.ink} className="flex-1 min-w-[48px]" />
+                        <span className="text-[12.5px] font-semibold whitespace-nowrap">{durationText(paper.timeDurationMinutes, lang)}</span>
+                      </span>
+                    ) : null}
                   </span>
-                  <span className="text-lg text-ink-soft w-5 text-center" aria-hidden="true">
-                    {open ? '−' : '+'}
-                  </span>
-                </button>
-                {open && (
-                  <div className="px-4 sm:px-[22px] pb-3.5">
-                    {pattern && (
-                      <p className="mb-2 px-3.5 py-2.5 rounded-xl bg-sky-50 dark:bg-white/5 text-[13px] text-ink-soft dark:text-slate-300">
-                        <span className="font-semibold text-ink dark:text-white">{tr('Question pattern: ', 'प्रश्नको ढाँचा: ')}</span>
-                        {pattern}
-                      </p>
-                    )}
-                    {chapters.map((c) => {
+                  {paper.fullMarks ? (
+                    <span className="flex flex-col items-center gap-0.5 shrink-0">
+                      <SketchRing
+                        value={passPct || 100}
+                        size={72}
+                        color={tint.ink}
+                        label={paper.passMarks ? tr(`${paper.fullMarks} marks, pass ${paper.passMarks}`, `${paper.fullMarks} अंक, उत्तीर्ण ${paper.passMarks}`) : tr(`${paper.fullMarks} marks`, `${paper.fullMarks} अंक`)}
+                      >
+                        <span className="flex flex-col items-center leading-none">
+                          <span className="rc-big text-[19px]">{num(paper.fullMarks, lang)}</span>
+                          <span className="text-[10.5px] mt-0.5 text-slate-600 dark:text-slate-300">{tr('marks', 'अंक')}</span>
+                        </span>
+                      </SketchRing>
+                      {paper.passMarks ? <span className="text-[11.5px] font-semibold text-slate-600 dark:text-slate-300">{tr('pass', 'पास')} {num(paper.passMarks, lang)}</span> : null}
+                    </span>
+                  ) : null}
+                </span>
+              </button>
+              {open && (
+                <div className="px-3 sm:px-6 pb-4 flex flex-col gap-2 min-w-0">
+                  {pattern && (
+                    <details className="rounded-2xl bg-sky-50 dark:bg-white/5 px-4 py-1">
+                      <summary className="cursor-pointer list-none flex items-center gap-2 min-h-[40px] text-[13.5px] font-semibold text-ink dark:text-white">
+                        <HelpCircle className="w-4 h-4 text-[#3b8fd6]" />
+                        {tr('How the questions come', 'प्रश्न कसरी आउँछ')}
+                      </summary>
+                      <p className="pb-3 text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">{pattern}</p>
+                    </details>
+                  )}
+                  <ul className="flex flex-col min-w-0">
+                    {chapters.map((c, ci) => {
                       const expanded = q ? true : expandedChapterId === c.id;
                       const note = np ? c.summaryNotesNp || c.summaryNotesEn : c.summaryNotesEn || c.summaryNotesNp;
+                      const u = practice.unit(paper.id, c.title);
+                      const next = practice.nextSet(u);
+                      const share = c.weightageMarks && paper.fullMarks ? Math.round((c.weightageMarks / paper.fullMarks) * 100) : 0;
                       return (
-                        <div key={c.id} className="border-t border-slate-100 dark:border-slate-800 min-w-0">
+                        <li key={c.id} className="sy-unit">
                           <button
                             onClick={() => setExpandedChapterId(expanded ? null : c.id)}
                             aria-expanded={expanded}
-                            className="w-full text-left flex items-center gap-3 py-3 min-w-0"
+                            className="w-full text-left flex items-center gap-3 py-3 px-1 min-h-[56px] min-w-0"
                           >
-                            {expanded ? <ChevronDown className="w-4 h-4 text-ink-soft shrink-0" /> : <ChevronRight className="w-4 h-4 text-ink-soft shrink-0" />}
-                            <span className="flex-1 min-w-0 text-sm text-ink dark:text-slate-100 break-words">
-                              {np ? c.titleNp || c.title : c.title}
-                              {c.topics.length ? <span className="ml-2 text-[12px] text-[#98a2b3]">{num(c.topics.length, lang)} {tr('topics', 'विषय')}</span> : null}
+                            <span className={`sy-tick ${u?.progress ? 'done' : ''}`} aria-label={u?.progress ? tr('Practised', 'अभ्यास गरियो') : undefined}>
+                              {u?.progress ? <Check className="w-4 h-4" strokeWidth={3.5} /> : num(c.chapterNumber || ci + 1, lang)}
                             </span>
-                            <span className="text-[13px] text-ink-soft whitespace-nowrap">
-                              {c.weightageMarks ? `${num(c.weightageMarks, lang)} ${tr('marks', 'अंक')}` : ''}
+                            <span className="flex-1 min-w-0 flex flex-col gap-1.5">
+                              <span className="text-[14.5px] font-semibold leading-snug text-ink dark:text-slate-100 break-words">
+                                {np ? c.titleNp || c.title : c.title}
+                              </span>
+                              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500 dark:text-slate-400">
+                                {c.topics.length ? <span>{num(c.topics.length, lang)} {tr(c.topics.length === 1 ? 'topic' : 'topics', 'शीर्षक')}</span> : null}
+                                {u?.progress && (
+                                  <span className={`font-semibold ${u.progress.best >= 70 ? 'text-emerald-700 dark:text-emerald-400' : u.progress.best >= 40 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-700 dark:text-rose-400'}`}>
+                                    {tr('best', 'उत्कृष्ट')} {num(u.progress.best, lang)}%
+                                  </span>
+                                )}
+                              </span>
+                              {share > 0 && (
+                                <span className="sy-weight max-w-[360px]">
+                                  <GrowBar
+                                    value={share}
+                                    color={tint.ink}
+                                    label={tr(`${c.weightageMarks} of ${paper.fullMarks} marks`, `${paper.fullMarks} मध्ये ${c.weightageMarks} अंक`)}
+                                  />
+                                  <span className="text-[12px] font-semibold text-ink dark:text-white whitespace-nowrap">
+                                    {num(c.weightageMarks || 0, lang)} {tr('marks', 'अंक')}
+                                  </span>
+                                </span>
+                              )}
                             </span>
+                            <ChevronDown className={`w-4 h-4 shrink-0 text-slate-500 transition ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
                           </button>
                           {expanded && (
-                            <div className="pl-7 pb-4 flex flex-col gap-3 min-w-0">
-                              {note && <p className="text-[13px] leading-relaxed text-ink-soft">{note}</p>}
-                              {c.topics.map((t) => {
-                                const pts = np ? (t.keyPointsNp?.length ? t.keyPointsNp : t.keyPoints) : t.keyPoints?.length ? t.keyPoints : t.keyPointsNp || [];
-                                return (
-                                  <div key={t.id} className="min-w-0">
-                                    <p className="text-[13.5px] font-semibold text-ink dark:text-white break-words">{np ? t.titleNp || t.title : t.title}</p>
-                                    {!!pts?.length && (
-                                      <ul className="mt-1 flex flex-col gap-1">
-                                        {pts.map((pt, k) => (
-                                          <li key={k} className="flex gap-2 text-[13px] leading-relaxed text-ink-soft dark:text-slate-300 break-words">
-                                            <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" aria-hidden="true" />
-                                            <span className="min-w-0">{pt}</span>
-                                          </li>
-                                        ))}
-                                      </ul>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                              {c.practiceQuizSetId && onLaunchQuiz && (
-                                <button
-                                  onClick={() => onLaunchQuiz(c.practiceQuizSetId || '')}
-                                  className="self-start h-[34px] px-3.5 rounded-full border border-[#d0d5dd] bg-white text-[12.5px] text-ink hover:bg-sky-50 transition"
-                                >
-                                  {tr('Practice this unit', 'यो एकाइ अभ्यास')}
-                                </button>
+                            <div className="pl-3 sm:pl-[44px] pr-1 pb-4 flex flex-col gap-3 min-w-0">
+                              {note && <p className="text-[13.5px] leading-relaxed text-slate-700 dark:text-slate-300">{note}</p>}
+                              {!!c.topics.length && (
+                                <ul className="flex flex-col gap-2.5">
+                                  {c.topics.map((t) => {
+                                    const pts = np ? (t.keyPointsNp?.length ? t.keyPointsNp : t.keyPoints) : t.keyPoints?.length ? t.keyPoints : t.keyPointsNp || [];
+                                    return (
+                                      <li key={t.id} className="sy-topic min-w-0">
+                                        <p className="text-[13.5px] font-semibold text-ink dark:text-white break-words">{np ? t.titleNp || t.title : t.title}</p>
+                                        {!!pts?.length && (
+                                          <ul className="mt-1 flex flex-col gap-1">
+                                            {pts.map((pt, k) => (
+                                              <li key={k} className="flex gap-2 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300 break-words">
+                                                <span className="mt-[8px] w-1 h-1 rounded-full bg-slate-400 shrink-0" aria-hidden="true" />
+                                                <span className="min-w-0">{pt}</span>
+                                              </li>
+                                            ))}
+                                          </ul>
+                                        )}
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
                               )}
+                              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                                {next && onLaunchQuiz && (
+                                  <button onClick={() => onLaunchQuiz(next.id)} className="sy-practise">
+                                    <Sparkles className="w-4 h-4" />
+                                    {u?.progress ? tr('Practise again', 'फेरि अभ्यास') : tr('Practise this subject', 'यो विषय अभ्यास गर्नुहोस्')}
+                                    {next.totalQuestions ? <span className="font-normal opacity-90">· {num(next.totalQuestions, lang)} {tr('Q', 'प्रश्न')}</span> : null}
+                                  </button>
+                                )}
+                                {c.practiceQuizSetId && onLaunchQuiz && (
+                                  <button onClick={() => onLaunchQuiz(c.practiceQuizSetId || '')} className="sy-ghost">
+                                    {tr('Practice this unit', 'यो एकाइ अभ्यास')}
+                                  </button>
+                                )}
+                                {practice.hasBank && !next && (
+                                  <a href={`/quiz/${examSlug}`} onClick={openQuizBank} className="sy-ghost">
+                                    <Target className="w-4 h-4" />
+                                    {tr('Practice tests for this exam', 'यो परीक्षाका अभ्यास')}
+                                  </a>
+                                )}
+                              </div>
                             </div>
                           )}
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
-                )}
-              </section>
-            );
-          })}
-          {q && (activePost?.papers || []).every((p) => p.chapters.filter(chapterMatches).length === 0) && (
-            <p className="py-8 text-center text-sm text-[#667085]">{tr('No topic matches that search.', 'खोजसँग मिल्ने विषय भेटिएन।')}</p>
-          )}
-          {activePost?.verifiedAt && (
-            <p className="text-[12px] text-[#98a2b3]">
-              {tr(`Checked against the official syllabus on ${activePost.verifiedAt}. Always confirm with the commission before the exam.`, `आधिकारिक पाठ्यक्रमसँग ${activePost.verifiedAt} मा मिलाइएको। परीक्षाअघि आयोगसँग पुष्टि गर्नुहोस्।`)}
-            </p>
-          )}
-        </div>
+                  </ul>
+                </div>
+              )}
+            </section>
+          );
+        })}
+        {q && papers.every((p) => p.chapters.filter(chapterMatches).length === 0) && (
+          <div className="flex flex-col items-center gap-2 py-8 text-center">
+            <Character pose="search" size={110} />
+            <p className="rc-hand text-[19px] text-ink dark:text-white">{tr('No topic matches that search.', 'खोजसँग मिल्ने विषय भेटिएन।')}</p>
+          </div>
+        )}
+        {activePost.verifiedAt && (
+          <p className="text-[12px] text-[#98a2b3]">
+            {tr(`Checked against the official syllabus on ${activePost.verifiedAt}. Always confirm with the commission before the exam.`, `आधिकारिक पाठ्यक्रमसँग ${activePost.verifiedAt} मा मिलाइएको। परीक्षाअघि आयोगसँग पुष्टि गर्नुहोस्।`)}
+          </p>
+        )}
       </div>
     );
   }
 
   // ----- Exam list (/syllabus)
   return (
-    <div className="flex flex-col gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
+    <div className="flex flex-col gap-6 pt-5 sm:pt-7 pb-6 min-w-0">
       <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <h1 className={H1.replace('lg:text-[56px]', 'lg:text-[48px]')}>
@@ -491,10 +623,13 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
         {searchBox(tr('Search an exam…', 'परीक्षा खोज्नुहोस्…'), tr('Search an exam', 'परीक्षा खोज्नुहोस्'))}
       </header>
 
-      <div className="grid gap-4 sm:gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
+      <div className="max-w-[640px]"><Coach pose="search" text={tr('Pick your exam. I will show you what to study, paper by paper.', 'आफ्नो परीक्षा छान्नुहोस्। के पढ्ने, पत्र-पत्र गरी म देखाउँछु।')} /></div>
+
+      <div className="grid gap-5 sm:gap-6 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
         {visiblePosts.map((p, i) => {
           const pslug = (p as any).slug || p.id;
-          const papersCount = (p.papers || []).length;
+          const f = examFacts(p);
+          const tint = TINTS[i % TINTS.length];
           return (
             <a
               key={p.id}
@@ -504,39 +639,35 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
                 e.preventDefault();
                 openExam(p);
               }}
-              className="group flex flex-col rounded-[24px] bg-white dark:bg-slate-900 overflow-hidden shadow-[var(--shadow-soft)] hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-16px_rgb(11_18_32/0.28)] transition min-w-0"
+              className="sy-card group"
             >
-              <div
-                className="relative h-[172px] flex items-end justify-center overflow-hidden"
-                style={{ background: `linear-gradient(180deg, ${PAPER_TINTS[i % PAPER_TINTS.length]}, #ffffff)` }}
-              >
-                <span className="absolute left-3.5 top-3.5 h-7 px-3 rounded-full bg-white/85 dark:bg-slate-900/70 text-[11.5px] font-semibold text-ink dark:text-white flex items-center">
-                  {ORG_SHORT(p.organization)}
-                </span>
-                <span className="absolute right-3.5 top-3.5 h-7 min-w-7 px-2 rounded-full bg-ink text-white text-[11.5px] font-semibold flex items-center justify-center">
-                  #{num(i + 1, lang)}
+              <div className="sy-card-art" style={{ backgroundColor: tint.bg }}>
+                <span className="sy-sticker left-3 top-3">{ORG_SHORT(p.organization)}</span>
+                <span className="sy-rank" aria-label={tr(`Rank ${i + 1}`, `क्रम ${num(i + 1, lang)}`)}>
+                  {num(i + 1, lang)}
                 </span>
                 <img
                   src={`/illustrations/exams/${pslug}.svg`}
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
-                  className="ss-hover-bob h-[190px] w-[190px] translate-y-[18px] group-hover:translate-y-[12px]"
                   onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')}
                 />
               </div>
-              <div className="flex flex-col gap-1 px-[18px] pt-3.5 pb-4 flex-1 min-w-0">
-                <span className="font-display font-semibold text-[18px] leading-tight text-ink dark:text-white">
+              <div className="flex flex-col gap-1 px-[18px] pt-4 pb-4 flex-1 min-w-0">
+                <span className="font-display font-semibold text-[20px] leading-tight text-ink dark:text-white">
                   {np ? (p as any).shortNameNp || p.nameNp : (p as any).shortName || p.name}
                 </span>
-                <span className="text-[13px] text-ink-soft">{np ? (p as any).shortName || p.name : (p as any).shortNameNp || p.nameNp}</span>
-                <span className="text-[12.5px] text-[#667085] line-clamp-1">{p.level}</span>
-                <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-                  <span className="text-[12.5px] text-ink-soft">
-                    {num(papersCount, lang)} {tr(papersCount === 1 ? 'paper' : 'papers', 'पत्र')} · {num(topicCount(p), lang)} {tr('topics', 'विषय')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-ink dark:text-white group-hover:gap-1.5 transition-all">
-                    {tr('View', 'हेर्नुहोस्')} <ArrowRight className="w-3.5 h-3.5" />
+                <span className="text-[13.5px] text-slate-600 dark:text-slate-300">{np ? (p as any).shortName || p.name : (p as any).shortNameNp || p.nameNp}</span>
+                <div className="flex flex-wrap gap-1.5 pt-3">
+                  <FactChip icon={<FileText className="w-3 h-3 text-ink" />} tint={tint.bg} value={num(f.papers, lang)} label={tr(f.papers === 1 ? 'paper' : 'papers', 'पत्र')} />
+                  {f.marks > 0 && <FactChip icon={<Award className="w-3 h-3 text-ink" />} tint={tint.bg} value={num(f.marks, lang)} label={tr('marks', 'अंक')} />}
+                  {f.minutes > 0 && <FactChip icon={<Clock className="w-3 h-3 text-ink" />} tint={tint.bg} value={durationText(f.minutes, lang)} label="" title={tr('Total exam time', 'जम्मा परीक्षा समय')} />}
+                </div>
+                <div className="mt-auto pt-4 flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] text-slate-500 dark:text-slate-400 line-clamp-1">{num(f.topics, lang)} {tr('topics', 'शीर्षक')}</span>
+                  <span className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-ink text-white dark:bg-white dark:text-ink text-[13.5px] font-semibold group-hover:gap-2.5 transition-all">
+                    {tr('Open', 'खोल्नुहोस्')} <ArrowRight className="w-4 h-4" />
                   </span>
                 </div>
               </div>
@@ -544,7 +675,12 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
           );
         })}
       </div>
-      {visiblePosts.length === 0 && <p className="py-8 text-center text-sm text-[#667085]">{tr('No exam matches that search.', 'खोजसँग मिल्ने परीक्षा भेटिएन।')}</p>}
+      {visiblePosts.length === 0 && (
+        <div className="flex flex-col items-center gap-2 py-8 text-center">
+          <Character pose="search" size={110} />
+          <p className="rc-hand text-[19px] text-ink dark:text-white">{tr('No exam matches that search.', 'खोजसँग मिल्ने परीक्षा भेटिएन।')}</p>
+        </div>
+      )}
     </div>
   );
 }

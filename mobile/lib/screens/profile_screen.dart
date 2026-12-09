@@ -8,6 +8,9 @@ import '../services/auth.dart';
 import '../theme.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/common.dart';
+import '../widgets/profile_hero.dart';
+import '../widgets/profile_progress.dart';
+import '../widgets/report_card.dart';
 import '../widgets/test_history.dart';
 import 'auth_screen.dart';
 
@@ -137,70 +140,58 @@ class _SignedInProfileState extends State<_SignedInProfile> {
       onRefresh: () => Future.wait([_load(), AttemptStore.instance.refresh()]),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
         children: [
-          Center(
-            child: ProfileRing(initials: initials, percent: pct, onTap: () => _editField(_Field.name)),
+          ProfileHero(
+            initials: initials,
+            name: name ?? 'Your name',
+            email: user.email,
+            percent: pct,
+            facts: facts,
+            nudge: nudge == null || nudge == _Field.none ? null : nudge.nudge,
+            onEditName: () => _editField(_Field.name),
+            onNudge: nudge == null || nudge == _Field.none ? null : () => _editField(nudge),
           ),
-          const SizedBox(height: 12),
-          Text(
-            name ?? 'Your name',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: Brand.ink),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            user.email,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Brand.inkSoft, fontSize: 13),
-          ),
-          if (facts.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [for (final f in facts) BubbleChip(f, soft: true)],
-            ),
-          ],
-          if (nudge != null && nudge != _Field.none) ...[
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ChatBubble(text: nudge.nudge!, maxWidthFactor: 1, onTap: () => _editField(nudge)),
-            ),
-          ],
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
+          const ProfileProgress(),
+          const SizedBox(height: 22),
           const TestHistorySection(),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
+          const RcHeading('My details'),
           if (p == null && _error == null)
             const Padding(
               padding: EdgeInsets.all(24),
               child: Center(child: CircularProgressIndicator()),
             ),
-          if (_error != null)
+          if (_error != null) ...[
             RowGroup(
               children: [
                 ListTile(
                   leading: const Icon(Icons.cloud_off_rounded),
                   title: const Text('Could not load profile'),
-                  subtitle: Text(_error.toString()),
+                  subtitle: Text(_error.toString(), maxLines: 3, overflow: TextOverflow.ellipsis),
                   trailing: TextButton(onPressed: _load, child: const Text('Retry')),
                 ),
               ],
             ),
-          if (_error != null) const SizedBox(height: 24),
-          if (p != null) ...[
+            const SizedBox(height: 24),
+          ],
+          if (p != null)
             for (final group in _Field.groups) ...[
-              RowGroup(
-                label: group.$1,
+              ProfileFieldCard(
+                title: group.title,
+                tint: group.tint,
+                image: group.image,
+                icon: group.icon,
+                filled: group.fields.where((f) => (f.read(p) ?? '').trim().isNotEmpty).length,
+                total: group.fields.length,
                 children: [
-                  for (final f in group.$2) ValueRow(label: f.label, value: f.display(p), onTap: () => _editField(f)),
+                  for (final f in group.fields) ValueRow(label: f.label, value: f.display(p), onTap: () => _editField(f)),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 14),
             ],
-          ],
+          const SizedBox(height: 10),
           const _Links(padded: false),
           const SizedBox(height: 24),
           RowGroup(
@@ -300,12 +291,21 @@ class _Field {
   );
 
   static final all = [district, field, phone, exam, name, province, qualification];
-  static final groups = <(String, List<_Field>)>[
-    ('Personal', [name, phone]),
-    ('Address', [province, district]),
-    ('Education', [qualification, field]),
-    ('Exam goals', [exam]),
+  static final groups = <_Group>[
+    _Group('About me', [name, phone], Brand.tileLav, image: 'assets/characters/wave.png'),
+    _Group('Where I live', [province, district], Brand.tileMint, icon: Icons.home_rounded),
+    _Group('My study', [qualification, field], Brand.tileBlue, image: 'assets/illustrations/book.png'),
+    _Group('My exam goal', [exam], Brand.tilePeach, image: 'assets/illustrations/trophy.png'),
   ];
+}
+
+class _Group {
+  const _Group(this.title, this.fields, this.tint, {this.image, this.icon});
+  final String title;
+  final List<_Field> fields;
+  final Color tint;
+  final String? image;
+  final IconData? icon;
 }
 
 class _FieldSheet extends StatefulWidget {

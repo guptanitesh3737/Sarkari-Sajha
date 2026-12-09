@@ -24,7 +24,10 @@ import {
   Building2,
   Factory,
   Cpu,
-  ShieldCheck
+  ShieldCheck,
+  Briefcase,
+  DoorOpen,
+  Lock
 } from 'lucide-react';
 import {
   Vacancy,
@@ -389,8 +392,8 @@ export const VacancyList: React.FC<VacancyListProps> = ({
   };
 
   const selectClass =
-    'w-full h-11 px-4 rounded-full bg-sky-50 border border-[#e4e7ec] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-sky-300';
-  const labelClass = 'block text-xs text-[#667085] mb-1.5 pl-1';
+    'w-full h-12 px-4 rounded-2xl bg-white border-2 border-slate-200 text-[14.5px] text-ink focus:outline-none focus:border-ink dark:bg-slate-900 dark:border-slate-700 dark:text-white';
+  const labelClass = 'block text-[13px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5 pl-1';
 
   const SORTS = [
     { id: 'newest', labelEn: 'Newest', labelNp: 'नयाँ' },
@@ -423,20 +426,48 @@ export const VacancyList: React.FC<VacancyListProps> = ({
 
   const chipCats = ['All', ...VACANCY_TYPES.map((t) => t.id).filter((id) => (typeCounts[id] || 0) > 0)];
 
+  const bubble =
+    view === 'closed'
+      ? tr('These jobs are closed. Look at them to get ready for the next round.', 'यी विज्ञापन बन्द भए। अर्को पटकको तयारीका लागि हेर्नुहोस्।')
+      : viewCounts.open === 0
+        ? tr('No job is open today. I check every day — come back soon!', 'आज कुनै जागिर खुला छैन। म हरेक दिन हेर्छु — छिट्टै फेरि आउनुहोस्!')
+        : statusCounts.closing > 0
+          ? tr(`${viewCounts.open} jobs are open. ${statusCounts.closing} close this week — hurry!`, `${num(viewCounts.open, lang)} जागिर खुला छन्। ${num(statusCounts.closing, lang)} यो हप्ता बन्द हुँदैछन् — छिटो गर्नुहोस्!`)
+          : tr(`${viewCounts.open} jobs are open for you right now.`, `अहिले ${num(viewCounts.open, lang)} जागिर खुला छन्।`);
+
+  const heroPose = view === 'closed' ? 'read' : viewCounts.open === 0 ? 'sleep' : 'search';
+
   return (
-    <div className="flex flex-col gap-6 pt-8 pb-6">
-      {/* HERO */}
-      <section className="relative flex flex-col gap-3.5 pt-3">
-        <img src="/illustrations/laptop.svg" alt="" className="hidden sm:block absolute right-0 -top-6 w-44 h-44 lg:w-52 lg:h-52 pointer-events-none ss-float" />
-        <h1 className={`${H1} sm:pr-48 lg:pr-56`}>
-          {tr('Every verified', 'हरेक प्रमाणित')} <span className="marker">{tr('sarkari vacancy', 'सरकारी विज्ञापन')}</span>
-        </h1>
-        <p className="m-0 max-w-[38rem] sm:pr-48 lg:pr-0 text-[15px] leading-relaxed text-ink-soft">
-          {tr(
-            'Lok Sewa, Shikshak Sewa, provincial PSCs, banks and security forces — checked against the official gazette before it reaches you.',
-            'लोक सेवा, शिक्षक सेवा, प्रदेश लोक सेवा, बैंक र सुरक्षा निकाय — आधिकारिक राजपत्रसँग भिडाएर मात्र।'
-          )}
-        </p>
+    <div className="flex flex-col gap-5 pt-6 pb-6">
+      {/* HERO: paper card with tape, a friendly helper and the search box */}
+      <section className="rc-paper p-5 sm:p-7 mt-2 flex flex-col gap-5">
+        <span className="rc-tape" style={{ ['--tape' as string]: '#bfe0f7' } as React.CSSProperties} />
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,340px)] md:items-end">
+          <div className="min-w-0">
+            <p className="rc-hand text-[17px] sm:text-[19px] text-[#c2410c] dark:text-[#fdba74]">
+              {tr('Namaste! Find your sarkari job here', 'नमस्ते! आफ्नो सरकारी जागिर यहाँ खोज्नुहोस्')}
+            </p>
+            <h1 className="mt-1 font-display font-bold tracking-[-0.03em] leading-[1.05] text-ink dark:text-white text-[32px] sm:text-[46px] [text-wrap:balance]">
+              {tr('Government jobs', 'सरकारी जागिर')} <span className="vc-hl">{tr('open now', 'अहिले खुला')}</span>
+            </h1>
+            <p className="mt-2 max-w-[36rem] text-[14.5px] leading-relaxed text-slate-600 dark:text-slate-300 hidden sm:flex gap-1.5">
+              <ShieldCheck className="w-[18px] h-[18px] shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+              <span>
+                {tr(
+                  'Lok Sewa, teachers, provinces, banks, police and army — every notice checked against the official one.',
+                  'लोक सेवा, शिक्षक, प्रदेश, बैंक, प्रहरी र सेना — हरेक सूचना आधिकारिक सूचनासँग भिडाएर।'
+                )}
+              </span>
+            </p>
+          </div>
+          <div className="flex items-end gap-2 min-w-0 rc-pop">
+            <span className="shrink-0 -mb-2 sm:hidden"><Character pose={heroPose} size={84} /></span>
+            <span className="shrink-0 -mb-3 hidden sm:block"><Character pose={heroPose} size={120} /></span>
+            <div className="rc-say min-w-0 flex-1 !py-3 !px-4">
+              <p className="rc-hand text-[16.5px] sm:text-[18px] leading-snug">{bubble}</p>
+            </div>
+          </div>
+        </div>
 
         <form
           onSubmit={(e) => {
@@ -444,17 +475,17 @@ export const VacancyList: React.FC<VacancyListProps> = ({
             setDebouncedSearch(searchTerm);
             setPage(1);
           }}
-          className="flex items-center gap-2 max-w-[640px] h-14 pl-5 pr-1.5 rounded-full bg-white shadow-soft focus-within:ring-2 focus-within:ring-sky-300"
+          className="flex items-center gap-2 w-full h-14 pl-4 pr-1.5 rounded-full bg-white border-2 border-ink shadow-[3px_3px_0_#0b1220] focus-within:ring-4 focus-within:ring-sky-200 dark:bg-slate-900 dark:border-slate-200 dark:shadow-[3px_3px_0_#e2e8f0]"
         >
-          <Search className="w-[18px] h-[18px] text-[#667085] shrink-0" strokeWidth={2} />
+          <Search className="w-5 h-5 text-slate-500 shrink-0" strokeWidth={2.2} />
           <input
             ref={searchInputRef}
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             aria-label={tr('Search vacancies', 'विज्ञापन खोज्नुहोस्')}
-            placeholder={tr('Search positions, notice no, or organization...', 'पद, विज्ञापन नम्बर वा निकाय खोज्नुहोस्...')}
-            className="flex-1 min-w-0 bg-transparent text-[15px] text-ink placeholder:text-[#98a2b3] focus:outline-none"
+            placeholder={tr('Type a job, office or notice no.', 'पद, कार्यालय वा विज्ञापन नम्बर लेख्नुहोस्')}
+            className="flex-1 min-w-0 bg-transparent text-[15.5px] text-ink dark:text-white placeholder:text-slate-400 focus:outline-none"
           />
           {searchTerm && (
             <button
@@ -463,7 +494,7 @@ export const VacancyList: React.FC<VacancyListProps> = ({
                 setSearchTerm('');
                 searchInputRef.current?.focus();
               }}
-              className="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-full text-[#98a2b3] hover:text-ink hover:bg-sky-50 transition"
+              className="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-ink hover:bg-slate-100 transition dark:hover:bg-slate-800 dark:hover:text-white"
               aria-label={tr('Clear search', 'खोज हटाउनुहोस्')}
             >
               <X className="w-4 h-4" />
@@ -473,24 +504,27 @@ export const VacancyList: React.FC<VacancyListProps> = ({
             type="button"
             onClick={toggleListening}
             aria-label={tr('Voice search', 'बोलेर खोज्नुहोस्')}
-            className={`hidden sm:inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full transition ${
-              isListening ? 'bg-rose-500 text-white' : 'text-[#667085] hover:text-ink hover:bg-sky-50'
+            title={tr('Speak to search', 'बोलेर खोज्नुहोस्')}
+            className={`w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full transition ${
+              isListening ? 'bg-rose-500 text-white' : 'bg-sky-50 text-ink hover:bg-sky-100 dark:bg-slate-800 dark:text-white'
             }`}
           >
-            {isListening ? <MicOff className="w-[18px] h-[18px]" /> : <Mic className="w-[18px] h-[18px]" />}
+            {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
           </button>
-          <button type="submit" className="h-11 px-5 shrink-0 rounded-full bg-ink text-white text-sm font-medium shadow-pill hover:bg-black transition">
-            {tr('Search', 'खोज्नुहोस्')}
+          <button type="submit" className="h-11 px-4 sm:px-6 shrink-0 rounded-full bg-ink text-white text-[15px] font-semibold hover:bg-black transition dark:bg-white dark:text-ink">
+            <span className="hidden sm:inline">{tr('Search', 'खोज्नुहोस्')}</span>
+            <Search className="w-5 h-5 sm:hidden" aria-label={tr('Search', 'खोज्नुहोस्')} />
           </button>
         </form>
-        {isListening && <p className="text-xs text-rose-600">{tr('Listening… say a position or office name', 'सुन्दैछ… पद वा कार्यालयको नाम भन्नुहोस्')}</p>}
+        {isListening && <p className="-mt-2 text-sm text-rose-600 rc-hand">{tr('Listening… say a job or office name', 'सुन्दैछ… पद वा कार्यालयको नाम भन्नुहोस्')}</p>}
 
-        {/* Category chips */}
-        <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0" role="tablist" aria-label={tr('Vacancy type', 'विज्ञापनको प्रकार')}>
+        {/* Job type chips with pictures */}
+        <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap" role="tablist" aria-label={tr('Vacancy type', 'विज्ञापनको प्रकार')}>
           {chipCats.map((c) => {
             const active = selectedCategory === c;
             const type = VACANCY_TYPES.find((t) => t.id === c);
-            const label = c === 'All' ? tr('All', 'सबै') : np ? type?.np : c;
+            const Icon = type?.icon || Briefcase;
+            const label = c === 'All' ? tr('All jobs', 'सबै') : np ? type?.np : type?.en || c;
             const count = c === 'All' ? (view === 'open' ? viewCounts.open : viewCounts.closed) : typeCounts[c] || 0;
             return (
               <button
@@ -501,82 +535,90 @@ export const VacancyList: React.FC<VacancyListProps> = ({
                   setSelectedCategory(c);
                   setPage(1);
                 }}
-                className={`flex-none h-[38px] px-4 rounded-full text-[13.5px] whitespace-nowrap shadow-[0_1px_2px_rgb(11_18_32/0.05)] transition ${
-                  active ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-sky-50'
+                className={`flex-none inline-flex items-center gap-1.5 h-11 pl-2 pr-3.5 rounded-full text-[14px] font-medium whitespace-nowrap border-2 transition ${
+                  active
+                    ? 'bg-ink text-white border-ink dark:bg-white dark:text-ink dark:border-white'
+                    : 'bg-white text-ink border-slate-200 hover:border-slate-400 dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700'
                 }`}
               >
-                {label} <span className="opacity-55 ml-1">{num(count, lang)}</span>
+                <span className={`w-7 h-7 rounded-full grid place-items-center ${active ? 'bg-white/15 dark:bg-ink/10' : 'bg-sky-50 dark:bg-slate-800'}`}>
+                  <Icon className="w-4 h-4" strokeWidth={2.2} />
+                </span>
+                {label}
+                <span className={`text-[12.5px] font-semibold ${active ? 'opacity-80' : 'text-slate-400'}`}>{num(count, lang)}</span>
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* SECTION HEADING */}
-      <div ref={listTopRef} className="scroll-mt-28 flex items-baseline justify-between gap-3 flex-wrap">
-        <div className="min-w-0">
-          <h2 className={H2}>
-            {view === 'open' ? tr('Open notices', 'खुला विज्ञापनहरू') : tr('Closed vacancies', 'बन्द भएका विज्ञापन')}{' '}
-            <span className="text-[#667085] font-medium">{num(totalCount, lang)}</span>
-          </h2>
-          {view === 'open' && statusCounts.closing > 0 && (
-            <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
-              {tr(`${statusCounts.closing} closing this week`, `${num(statusCounts.closing, lang)} यो हप्ता बन्द हुँदै`)}
-            </p>
-          )}
+      {/* OPEN / CLOSED + FILTERS */}
+      <div ref={listTopRef} className="scroll-mt-28 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex gap-2 sm:gap-2.5" role="tablist" aria-label={tr('Vacancy status', 'विज्ञापनको अवस्था')}>
+          {([
+            ['open', tr('Open', 'खुला'), viewCounts.open, DoorOpen, '#dff1e1', '#12803f'],
+            ['closed', tr('Closed', 'बन्द भएका'), viewCounts.closed, Lock, '#eef2f6', '#667085']
+          ] as const).map(([id, label, count, Icon, bg, fg]) => (
+            <button key={id} role="tab" aria-selected={view === id} onClick={() => switchView(id)} className="vc-tab">
+              <span className="vc-tab-ico" style={{ background: bg }}>
+                <Icon className="w-5 h-5" style={{ color: fg }} strokeWidth={2.2} />
+              </span>
+              <span className="flex flex-col items-start leading-tight">
+                <span className="font-display text-[20px] font-bold">{num(count, lang)}</span>
+                <span className="text-[12.5px] font-medium text-slate-500 dark:text-slate-400">{label}</span>
+              </span>
+            </button>
+          ))}
         </div>
         <div className="flex items-center gap-3">
-          <span className="hidden sm:inline text-[13px] text-ink-soft">
+          <span className="hidden md:inline text-[13px] text-slate-500 dark:text-slate-400">
             {view === 'closed' && sortBy === 'deadline_soonest'
               ? tr('Recently closed first', 'हालै बन्द भएका पहिले')
-              : sortBy === 'deadline_soonest' ? tr('Sorted by closing date', 'अन्तिम मितिअनुसार') : SORTS.find((s) => s.id === sortBy)?.[np ? 'labelNp' : 'labelEn']}
+              : sortBy === 'deadline_soonest' ? tr('Closing soonest first', 'छिटो बन्द हुने पहिले') : SORTS.find((s) => s.id === sortBy)?.[np ? 'labelNp' : 'labelEn']}
           </span>
           <button
             onClick={() => setIsAdvancedFiltersOpen(!isAdvancedFiltersOpen)}
             aria-expanded={isAdvancedFiltersOpen}
-            className="h-9 px-3.5 inline-flex items-center gap-1.5 rounded-full bg-white border border-[#d0d5dd] text-[13px] text-ink hover:bg-sky-50 transition"
+            aria-label={tr('Filters', 'फिल्टर')}
+            className={`relative h-11 min-w-11 px-3 sm:px-4 inline-flex items-center justify-center gap-2 rounded-full border-2 text-[14px] font-semibold transition ${
+              isAdvancedFiltersOpen
+                ? 'bg-ink text-white border-ink dark:bg-white dark:text-ink dark:border-white'
+                : 'bg-white text-ink border-slate-200 hover:border-slate-400 dark:bg-slate-900 dark:text-white dark:border-slate-700'
+            }`}
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            {tr('Filters', 'फिल्टर')}
+            <SlidersHorizontal className="w-4 h-4" />
+            <span className="hidden sm:inline">{tr('Filters', 'फिल्टर')}</span>
             {activeFiltersCount > 0 && (
-              <span className="min-w-5 h-5 px-1 rounded-full bg-ink text-white text-[11px] inline-flex items-center justify-center">{num(activeFiltersCount, lang)}</span>
+              <span className="absolute -top-1.5 -right-1.5 sm:static min-w-5 h-5 px-1 rounded-full bg-[#f97316] text-white text-[11px] inline-flex items-center justify-center">{num(activeFiltersCount, lang)}</span>
             )}
           </button>
         </div>
       </div>
 
-      {/* OPEN / CLOSED */}
-      <div className="-mt-2 inline-flex self-start p-1 rounded-full bg-white shadow-soft" role="tablist" aria-label={tr('Vacancy status', 'विज्ञापनको अवस्था')}>
-        {([
-          ['open', tr('Open', 'खुला'), viewCounts.open],
-          ['closed', tr('Closed vacancies', 'बन्द भएका'), viewCounts.closed]
-        ] as const).map(([id, label, count]) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={view === id}
-            onClick={() => switchView(id)}
-            className={`h-9 px-4 rounded-full text-[13.5px] whitespace-nowrap transition ${
-              view === id ? 'bg-ink text-white' : 'text-ink hover:bg-sky-50'
-            }`}
-          >
-            {label} <span className="opacity-60 ml-1">{num(count, lang)}</span>
-          </button>
-        ))}
-      </div>
+      <h2 className="sr-only">
+        {view === 'open' ? tr('Open notices', 'खुला विज्ञापनहरू') : tr('Closed vacancies', 'बन्द भएका विज्ञापन')} {num(totalCount, lang)}
+      </h2>
+      {view === 'open' && statusCounts.closing > 0 && (
+        <p className="-mt-2 inline-flex self-start items-center gap-2 rounded-full bg-amber-50 text-amber-800 px-3 py-1.5 text-[13.5px] font-medium dark:bg-amber-500/10 dark:text-amber-300">
+          <Clock className="w-4 h-4" />
+          {tr(`${statusCounts.closing} close this week`, `${num(statusCounts.closing, lang)} यो हप्ता बन्द हुँदैछन्`)}
+        </p>
+      )}
 
       {/* FILTER PANEL */}
       {isAdvancedFiltersOpen && (
-        <section className={`${CARD} p-5 sm:p-6`}>
+        <section className="rc-paper rc-pop p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display text-lg font-semibold text-ink">{tr('Filters', 'फिल्टरहरू')}</h3>
+            <h3 className="font-display text-lg font-semibold text-ink dark:text-white flex items-center gap-2">
+              <SlidersHorizontal className="w-5 h-5" /> {tr('Choose what you want', 'आफूलाई चाहिने छान्नुहोस्')}
+            </h3>
             <div className="flex items-center gap-2">
               {activeFiltersCount > 0 && (
-                <button onClick={handleResetFilters} className="px-3 h-9 rounded-full text-[13px] text-ink-soft hover:text-ink transition">
+                <button onClick={handleResetFilters} className="px-3 h-10 rounded-full text-[13.5px] font-medium text-rose-700 hover:bg-rose-50 transition dark:text-rose-300 dark:hover:bg-rose-500/10">
                   {tr('Clear all', 'सबै हटाउनुहोस्')}
                 </button>
               )}
-              <button onClick={() => setIsAdvancedFiltersOpen(false)} className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-sky-50 text-ink" aria-label={tr('Close filters', 'फिल्टर बन्द')}>
+              <button onClick={() => setIsAdvancedFiltersOpen(false)} className="w-11 h-11 inline-flex items-center justify-center rounded-full bg-sky-50 text-ink dark:bg-slate-800 dark:text-white" aria-label={tr('Close filters', 'फिल्टर बन्द')}>
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -675,31 +717,29 @@ export const VacancyList: React.FC<VacancyListProps> = ({
       {loading ? (
         <VacancyCardSkeleton count={Math.min(limit, 6)} />
       ) : items.length === 0 ? (
-        <div className="rounded-[24px] shadow-soft bg-white py-10 px-6 text-center dark:bg-slate-900">
+        <div className="rc-paper py-10 px-6 flex flex-col items-center text-center">
+          <Character pose={hasQuery ? 'search' : view === 'open' ? 'sleep' : 'think'} size={136} className="ss-ch-pop" />
+          <div className="rc-say mt-2 max-w-md">
+            <p className="rc-hand text-[19px] leading-snug">
+              {view === 'open' && !hasQuery
+                ? tr('No job is open right now. I will show new ones here!', 'अहिले कुनै जागिर खुला छैन। नयाँ आए यहीँ देखाउँछु!')
+                : tr('I could not find a job for that.', 'त्यसका लागि कुनै जागिर भेटिनँ।')}
+            </p>
+            <p className="mt-1 text-[13.5px] text-slate-600 dark:text-slate-300">{tr('Try other words or clear your filters.', 'फरक शब्द प्रयोग गर्नुहोस् वा फिल्टर हटाउनुहोस्।')}</p>
+          </div>
           {hasQuery ? (
-            <Character pose="search" size={136} className="mx-auto ss-ch-pop" />
-          ) : (
-            <img src="/illustrations/book.svg" alt="" className="w-32 h-32 mx-auto ss-float" />
-          )}
-          <h3 className="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">
-            {view === 'open' && !hasQuery
-              ? tr('No vacancies open right now', 'अहिले कुनै विज्ञापन खुला छैन')
-              : tr('No vacancies found', 'कुनै विज्ञापन भेटिएन')}
-          </h3>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto">{tr('Try different words or clear your filters.', 'फरक शब्द प्रयोग गर्नुहोस् वा फिल्टर हटाउनुहोस्।')}</p>
-          {hasQuery ? (
-            <button onClick={handleResetFilters} className={`mt-5 ${BTN_PRIMARY}`}>
+            <button onClick={handleResetFilters} className={`mt-6 ${BTN_PRIMARY}`}>
               {tr('Clear filters', 'फिल्टर हटाउनुहोस्')}
             </button>
           ) : view === 'open' && viewCounts.closed > 0 ? (
-            <button onClick={() => switchView('closed')} className={`mt-5 ${BTN_PRIMARY}`}>
+            <button onClick={() => switchView('closed')} className={`mt-6 ${BTN_PRIMARY}`}>
               {tr('See closed vacancies', 'बन्द भएका विज्ञापन हेर्नुहोस्')}
             </button>
           ) : null}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {orderedItems.map((vacancy) => {
               const type = VACANCY_TYPES.find((t) => t.id === vacancy.category);
               return (

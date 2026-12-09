@@ -116,7 +116,9 @@ export const WeekDots: React.FC<{ attempts: QuizAttempt[]; lang: Language }> = (
 /** The character says the result in one plain sentence. */
 export const Coach: React.FC<{ pose: CharacterPose; text: string; hint?: string; action?: React.ReactNode }> = ({ pose, text, hint, action }) => (
   <div className="flex items-end gap-3 sm:gap-5 rc-pop">
-    <Character pose={pose} size={112} className="shrink-0 -mb-2 hidden min-[420px]:block" />
+    <div className="shrink-0 -mb-2 hidden min-[420px]:block">
+      <Character pose={pose} size={112} />
+    </div>
     <div className="flex flex-col gap-3 min-w-0 flex-1">
       <div className="rc-say">
         <p className="rc-hand text-[19px] sm:text-[21px] leading-snug">{text}</p>

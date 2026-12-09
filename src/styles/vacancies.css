@@ -1,0 +1,85 @@
+/* Vacancies: hand-made calendar page badge, chips and checklist (pairs with the rc-* report-card styles). */
+
+/* Calendar page with a coloured header and two binder rings. */
+.vc-cal {
+  position: relative; flex: none; display: flex; flex-direction: column; align-items: stretch; text-align: center;
+  width: 74px; border-radius: 14px; background: #fff; border: 2px solid #0b1220; box-shadow: 3px 3px 0 #0b1220;
+  overflow: hidden; transform: rotate(2deg); color: #0b1220;
+}
+.vc-cal.lg { width: 112px; border-radius: 18px; box-shadow: 4px 4px 0 #0b1220; }
+.vc-cal-top { height: 20px; background: var(--vc, #12a150); position: relative; }
+.vc-cal.lg .vc-cal-top { height: 28px; }
+.vc-cal-top::before, .vc-cal-top::after {
+  content: ""; position: absolute; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #0b1220;
+}
+.vc-cal.lg .vc-cal-top::before, .vc-cal.lg .vc-cal-top::after { top: 8px; width: 10px; height: 10px; }
+.vc-cal-top::before { left: 14px; } .vc-cal-top::after { right: 14px; }
+.vc-cal.lg .vc-cal-top::before { left: 22px; } .vc-cal.lg .vc-cal-top::after { right: 22px; }
+.vc-cal-num { font-family: var(--font-display); font-weight: 700; letter-spacing: -.04em; line-height: 1; font-size: 30px; padding-top: 6px; color: var(--vc-fg, #0b1220); }
+.vc-cal.lg .vc-cal-num { font-size: 50px; padding-top: 8px; }
+.vc-cal-lbl { font-size: 11px; font-weight: 600; line-height: 1.15; padding: 2px 4px 7px; color: #475467; }
+.vc-cal.lg .vc-cal-lbl { font-size: 13px; padding-bottom: 10px; }
+.vc-cal.closed { transform: rotate(-2deg); filter: grayscale(.2); }
+.dark .vc-cal { background: #0f172a; border-color: #e2e8f0; box-shadow: 3px 3px 0 #e2e8f0; color: #fff; }
+.dark .vc-cal.lg { box-shadow: 4px 4px 0 #e2e8f0; }
+.dark .vc-cal-num { color: var(--vc-fg-dark, #fff); }
+.dark .vc-cal-lbl { color: #cbd5e1; }
+.dark .vc-cal-top::before, .dark .vc-cal-top::after { background: #0f172a; box-shadow: inset 0 0 0 1.5px #e2e8f0; }
+
+/* Picture chips on the card. */
+.vc-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 11px 4px 8px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; color: #1d2939; background: var(--chip, #eef2f6); max-width: 100%;
+}
+.vc-chip svg { flex: none; width: 16px; height: 16px; }
+.vc-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dark .vc-chip { color: #e2e8f0; background: var(--chip-dark, #1e293b); }
+
+/* Vacancy card */
+.vc-card {
+  position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border-radius: 26px;
+  background: #fff; box-shadow: 0 1px 0 rgba(11,18,32,.04), 0 10px 30px -18px rgba(11,18,32,.28);
+  transition: transform .2s ease, box-shadow .2s ease; cursor: pointer;
+}
+.vc-card:hover { transform: translateY(-3px) rotate(-.25deg); box-shadow: 0 1px 0 rgba(11,18,32,.04), 0 20px 40px -20px rgba(11,18,32,.38); }
+.vc-card.closed { background: #fbfaf7; }
+.dark .vc-card { background: #0f172a; box-shadow: 0 0 0 1px #1e293b; }
+.dark .vc-card.closed { background: #0c1322; }
+
+/* Big Open / Closed switch tiles */
+.vc-tab {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 16px 6px 8px; border-radius: 18px;
+  border: 2px solid transparent; background: #fff; color: #0b1220; font-weight: 600; font-size: 15px; transition: transform .15s ease;
+}
+.vc-tab:hover { transform: translateY(-1px); }
+.vc-tab[aria-selected="true"] { border-color: #0b1220; box-shadow: 3px 3px 0 #0b1220; }
+.dark .vc-tab { background: #0f172a; color: #f1f5f9; }
+.dark .vc-tab[aria-selected="true"] { border-color: #e2e8f0; box-shadow: 3px 3px 0 #e2e8f0; }
+.vc-tab-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; }
+@media (max-width: 400px) { .vc-tab { gap: 8px; padding: 5px 12px 5px 6px; } .vc-tab-ico { width: 34px; height: 34px; } }
+
+/* Numbered steps */
+.vc-step-num {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #0b1220;
+  border: 2px solid #0b1220; font-family: var(--font-display); font-weight: 700; font-size: 18px; box-shadow: 2px 2px 0 #0b1220;
+}
+.dark .vc-step-num { background: #0f172a; color: #fff; border-color: #e2e8f0; box-shadow: 2px 2px 0 #e2e8f0; }
+
+/* Tickable checklist row */
+.vc-check {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 16px; text-align: left;
+  background: #f8fafc; transition: background .15s ease;
+}
+.vc-check:hover { background: #f1f5f9; }
+.vc-check.done { background: #e9f7ec; }
+.dark .vc-check { background: #111a2c; } .dark .vc-check:hover { background: #16213a; } .dark .vc-check.done { background: #15301f; }
+.vc-box {
+  flex: none; width: 28px; height: 28px; border-radius: 9px; border: 2px solid #98a2b3; display: grid; place-items: center; background: #fff; color: #fff;
+}
+.vc-check.done .vc-box { background: #12a150; border-color: #12a150; }
+.dark .vc-box { background: #0f172a; border-color: #475569; }
+
+.vc-hl { background: linear-gradient(transparent 58%, #ffd6a8 58%, #ffd6a8 90%, transparent 90%); padding: 0 2px; }
+.dark .vc-hl { background: linear-gradient(transparent 58%, #7c3a12 58%, #7c3a12 90%, transparent 90%); }
+
+@media (prefers-reduced-motion: reduce) { .vc-card, .vc-tab { transition: none; } .vc-card:hover { transform: none; } }

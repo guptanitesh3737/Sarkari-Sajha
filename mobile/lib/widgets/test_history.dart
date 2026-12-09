@@ -4,29 +4,46 @@ import '../models/quiz.dart';
 import '../screens/quiz_take_screen.dart';
 import '../services/attempts.dart';
 import '../theme.dart';
-
-const _green = Color(0xFF027A48);
-const _red = Color(0xFFB42318);
+import 'report_card.dart';
 
 String _duration(int s) => s >= 60 ? '${s ~/ 60}m ${s % 60}s' : '${s}s';
 
-String _date(DateTime? d) {
+String _num(double v) => v % 1 == 0 ? v.toInt().toString() : v.toStringAsFixed(1);
+
+String _date(DateTime? d, {bool time = true}) {
   if (d == null) return '';
   const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   final hh = d.hour.toString().padLeft(2, '0'), mm = d.minute.toString().padLeft(2, '0');
-  return '${d.day} ${m[d.month - 1]} ${d.year}, $hh:$mm';
+  return time ? '${d.day} ${m[d.month - 1]} ${d.year}, $hh:$mm' : '${d.day} ${m[d.month - 1]} ${d.year}';
 }
 
-Color _tone(int pct) => pct >= 70
-    ? _green
-    : pct >= 40
-        ? Brand.amber
-        : _red;
+/// "Today", "Yesterday", "3 days ago" or a date: easier to read than a timestamp.
+String _when(DateTime? d) {
+  if (d == null) return '';
+  final now = DateTime.now();
+  final days = DateTime(now.year, now.month, now.day).difference(DateTime(d.year, d.month, d.day)).inDays;
+  if (days <= 0) return 'Today';
+  if (days == 1) return 'Yesterday';
+  if (days < 7) return '$days days ago';
+  return _date(d, time: false);
+}
 
 void _reattempt(BuildContext context, String setId) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizTakeScreen.byId(setId)));
 
-/// Profile tab: totals and the latest attempts, with a link to the full history.
+/// Attempt number of each attempt within its set (oldest = 1). [list] is newest first.
+Map<String, int> attemptNumbers(List<QuizAttemptSummary> list) {
+  final no = <String, int>{}, seen = <String, int>{};
+  for (final a in list.reversed) {
+    seen[a.quizSetId] = (seen[a.quizSetId] ?? 0) + 1;
+    no[a.id] = seen[a.quizSetId]!;
+  }
+  return no;
+}
+
+/// Profile tab: "Your tests", the latest three attempts, with a link to the full history.
+/// Shows nothing until there is at least one attempt (the progress card above covers
+/// loading, errors and the empty state).
 class TestHistorySection extends StatelessWidget {
   const TestHistorySection({super.key});
 
@@ -38,43 +55,22 @@ class TestHistorySection extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         final list = store.attempts;
-        final c = list.fold(0, (n, a) => n + a.correct), w = list.fold(0, (n, a) => n + a.wrong);
-        final acc = c + w == 0 ? 0 : (c * 100 / (c + w)).round();
-        final best = list.isEmpty ? 0 : list.map((a) => a.percentage).reduce((a, b) => a > b ? a : b);
+        if (list.isEmpty) return const SizedBox.shrink();
+        final no = attemptNumbers(list);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 8),
-              child: Row(children: [
-                const Text('MY TEST HISTORY',
-                    style: TextStyle(fontSize: 11.5, letterSpacing: 1, fontWeight: FontWeight.w700, color: Brand.sky500)),
-                const Spacer(),
-                if (list.length > 3)
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TestHistoryScreen())),
-                    child: Text('See all ${list.length}',
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Brand.accentInk)),
-                  ),
-              ]),
+            RcHeading(
+              'Your tests',
+              trailing: list.length > 3
+                  ? TextButton(
+                      onPressed: () =>
+                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TestHistoryScreen())),
+                      child: Text('See all ${list.length}'),
+                    )
+                  : null,
             ),
-            if (store.loading && !store.loaded)
-              const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
-            else if (store.error != null && list.isEmpty)
-              _Empty(text: 'Could not load your tests.', action: ('Retry', store.refresh))
-            else if (list.isEmpty)
-              const _Empty(text: 'No tests yet. Every mock test, past paper and practice set you submit is saved here with its full result.')
-            else ...[
-              Row(children: [
-                _Stat('Tests taken', '${list.length}'),
-                const SizedBox(width: 8),
-                _Stat('Accuracy', '$acc%'),
-                const SizedBox(width: 8),
-                _Stat('Best score', '$best%'),
-              ]),
-              const SizedBox(height: 10),
-              for (final a in list.take(3)) ...[AttemptCard(attempt: a), const SizedBox(height: 8)],
-            ],
+            for (final a in list.take(3)) ...[AttemptCard(attempt: a, attemptNo: no[a.id]), const SizedBox(height: 12)],
           ],
         );
       },
@@ -82,41 +78,8 @@ class TestHistorySection extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value);
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: Brand.softShadow),
-          child: Column(children: [
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Brand.ink)),
-            Text(label, style: const TextStyle(fontSize: 11.5, color: Brand.inkSoft)),
-          ]),
-        ),
-      );
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.text, this.action});
-  final String text;
-  final (String, Future<void> Function())? action;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: Brand.border)),
-        child: Column(children: [
-          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: Brand.inkSoft, fontSize: 13, height: 1.4)),
-          if (action != null) TextButton(onPressed: action!.$2, child: Text(action!.$1)),
-        ]),
-      );
-}
-
-/// One attempt with every number that was saved, and a Reattempt button.
+/// One attempt as a small report card: score stamp, right/wrong/left chips, time,
+/// "Try again", and every saved number behind a tap.
 class AttemptCard extends StatelessWidget {
   const AttemptCard({super.key, required this.attempt, this.attemptNo});
   final QuizAttemptSummary attempt;
@@ -125,82 +88,205 @@ class AttemptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = attempt;
-    final chips = [
-      ('Score', '${a.score % 1 == 0 ? a.score.toInt() : a.score.toStringAsFixed(1)}/${a.totalQuestions}', Brand.ink),
-      ('Accuracy', '${a.accuracy}%', Brand.ink),
-      ('Correct', '${a.correct}', _green),
-      ('Wrong', '${a.wrong}', _red),
-      ('Skipped', '${a.skipped}', Brand.inkSoft),
-      ('Negative', '−${a.negativeMarks % 1 == 0 ? a.negativeMarks.toInt() : a.negativeMarks}', _red),
-      ('Time', _duration(a.timeTakenSeconds), Brand.ink),
-      ('Result', a.passed ? 'Passed' : 'Not passed', a.passed ? _green : Brand.inkSoft),
-    ];
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: Brand.border)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final eyebrow = [
+      if (a.examName != null && a.examName!.isNotEmpty) a.examName!,
+      a.kindLabel,
+    ].join(' · ');
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(Radii.card),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => showAttemptDetails(context, a, attemptNo: attemptNo),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: Brand.border),
+          ),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      [if (a.examName != null && a.examName!.isNotEmpty) a.examName!, a.kindLabel, if (attemptNo != null) 'Attempt $attemptNo']
-                          .join(' · '),
-                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Brand.sky500),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(padding: const EdgeInsets.only(top: 2), child: ScoreStamp(pct: a.percentage, size: 58)),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          eyebrow,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Brand.sky500),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          a.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          [_when(a.attemptedAt), if (attemptNo != null && attemptNo! > 1) 'Try $attemptNo']
+                              .where((s) => s.isNotEmpty)
+                              .join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: Brand.inkSoft),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(a.title,
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25)),
-                    Text(_date(a.attemptedAt), style: const TextStyle(fontSize: 12, color: Brand.inkSoft)),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(color: _tone(a.percentage).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(99)),
-                child: Text('${a.percentage}%',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _tone(a.percentage))),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  _Chip(Icons.check_rounded, '${a.correct}', rcGood, Brand.greenBg),
+                  _Chip(Icons.close_rounded, '${a.wrong}', rcLow, Brand.redBg),
+                  _Chip(Icons.remove_rounded, '${a.skipped}', Brand.grey, Brand.greyBg),
+                  _Chip(Icons.schedule_rounded, _duration(a.timeTakenSeconds), Brand.ink, Brand.sky50),
+                  if (a.passed) const _Chip(Icons.emoji_events_rounded, 'Passed', rcGood, Brand.greenBg),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Tap for details',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, color: Brand.inkFaint),
+                    ),
+                  ),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 16)),
+                    onPressed: () => _reattempt(context, a.quizSetId),
+                    icon: const Icon(Icons.replay_rounded, size: 18),
+                    label: const Text('Try again'),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          LayoutBuilder(builder: (context, c) {
-            final w = (c.maxWidth - 3 * 6) / 4;
-            return Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final (l, v, color) in chips)
-                Container(
-                  width: w,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(10)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(l, style: const TextStyle(fontSize: 10.5, color: Brand.inkSoft)),
-                    Text(v,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: color)),
-                  ]),
-                ),
-            ]);
-          }),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerRight,
-            child: OutlinedButton.icon(
-              onPressed: () => _reattempt(context, a.quizSetId),
-              icon: const Icon(Icons.replay_rounded, size: 18),
-              label: const Text('Reattempt'),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip(this.icon, this.text, this.fg, this.bg);
+  final IconData icon;
+  final String text;
+  final Color fg;
+  final Color bg;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Radii.pill)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 15, color: fg),
+          const SizedBox(width: 4),
+          Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: fg)),
+        ]),
+      );
+}
+
+/// Bottom sheet with every number saved for an attempt.
+Future<void> showAttemptDetails(BuildContext context, QuizAttemptSummary a, {int? attemptNo}) {
+  final (pose, line) = coachLine(a.correct, a.correct + a.wrong);
+  final facts = [
+    ('Marks', '${_num(a.score)} / ${a.totalQuestions}', Brand.ink),
+    ('Score', '${a.percentage}%', rcTone(a.percentage)),
+    ('Right of answered', '${a.accuracy}%', rcTone(a.accuracy)),
+    ('Minus marks', a.negativeMarks == 0 ? '0' : '−${_num(a.negativeMarks)}', a.negativeMarks == 0 ? Brand.ink : rcLow),
+    ('Time taken', _duration(a.timeTakenSeconds), Brand.ink),
+    ('Result', a.passed ? 'Passed' : 'Not passed', a.passed ? rcGood : Brand.inkSoft),
+  ];
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (ctx) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.88),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(
+                      [
+                        if (a.examName != null && a.examName!.isNotEmpty) a.examName!,
+                        a.kindLabel,
+                        if (attemptNo != null) 'Attempt $attemptNo',
+                      ].join(' · '),
+                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Brand.sky500),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(a.title,
+                        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.2)),
+                    const SizedBox(height: 4),
+                    Text(_date(a.attemptedAt), style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                ScoreStamp(pct: a.percentage, size: 70),
+              ]),
+              const SizedBox(height: 18),
+              Coach(pose: pose, text: line),
+              const SizedBox(height: 18),
+              AnswerStrip(correct: a.correct, wrong: a.wrong, skipped: a.skipped),
+              const SizedBox(height: 14),
+              LayoutBuilder(builder: (context, c) {
+                final w = (c.maxWidth - 8) / 2;
+                return Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final (label, value, color) in facts)
+                    Container(
+                      width: w,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(Radii.md)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12, color: Brand.inkSoft)),
+                        const SizedBox(height: 2),
+                        Text(value,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: color)),
+                      ]),
+                    ),
+                ]);
+              }),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _reattempt(context, a.quizSetId);
+                },
+                icon: const Icon(Icons.replay_rounded, size: 18),
+                label: const Text('Try again'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Every saved attempt, newest first.
@@ -211,24 +297,47 @@ class TestHistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = AttemptStore.instance;
     return Scaffold(
-      appBar: AppBar(title: const Text('My test history')),
+      appBar: AppBar(title: const Text('Your tests')),
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
           final list = store.attempts;
-          // attempt number within each set, oldest = 1
-          final no = <String, int>{}, seen = <String, int>{};
-          for (final a in list.reversed) {
-            seen[a.quizSetId] = (seen[a.quizSetId] ?? 0) + 1;
-            no[a.id] = seen[a.quizSetId]!;
-          }
+          final no = attemptNumbers(list);
+          final c = list.fold(0, (n, a) => n + a.correct);
+          final w = list.fold(0, (n, a) => n + a.wrong);
+          final s = list.fold(0, (n, a) => n + a.skipped);
           return RefreshIndicator(
             onRefresh: store.refresh,
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-              itemCount: list.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (context, i) => AttemptCard(attempt: list[i], attemptNo: no[list[i].id]),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+              children: [
+                if (list.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text(
+                      'No tests yet. Every test you submit is saved here with its full result.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Brand.inkSoft, height: 1.4),
+                    ),
+                  )
+                else ...[
+                  RcPaper(
+                    tape: null,
+                    padding: const EdgeInsets.all(16),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(
+                        '${list.length} ${list.length == 1 ? 'test' : 'tests'} so far',
+                        style: rcHand(size: 19),
+                      ),
+                      const SizedBox(height: 12),
+                      AnswerStrip(correct: c, wrong: w, skipped: s, compact: true),
+                    ]),
+                  ),
+                  const SizedBox(height: 16),
+                  for (final a in list) ...[AttemptCard(attempt: a, attemptNo: no[a.id]), const SizedBox(height: 12)],
+                ],
+              ],
             ),
           );
         },

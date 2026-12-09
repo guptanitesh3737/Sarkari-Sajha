@@ -26,7 +26,10 @@ import {
   ArrowRight,
   ShieldCheck,
   TrendingUp,
-  BrainCircuit
+  BrainCircuit,
+  Flag,
+  X,
+  Minus
 } from 'lucide-react';
 import { QuizSet, QuizQuestion, QuizAttempt, Language, UserProfile, QuizCategoryItem, ExamProfile } from '../types';
 import { t } from '../utils/translations';
@@ -35,6 +38,8 @@ import { QuizBankBrowser } from './QuizBankBrowser';
 import { num, L, H1 } from '../utils/ui';
 import { tintBand } from '../utils/tints';
 import { apiAuthOrLimitMessage } from '../lib/apiErrors';
+import { SketchRing, AnswerStrip, Coach, ScoreStamp, coachLine, toneOf } from './dashboard/ReportCard';
+import { TimerRing, timerTone } from './quiz/QuizBits';
 
 interface QuizEngineProps {
   quizSets: QuizSet[];
@@ -78,6 +83,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const [timeLeft, setTimeLeft] = useState<number>(0);
   const [quizState, setQuizState] = useState<'idle' | 'running' | 'completed'>('idle');
   const [attemptResult, setAttemptResult] = useState<QuizAttempt | null>(null);
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'right' | 'wrong' | 'left'>('all');
   const [leaderboard, setLeaderboard] = useState<QuizAttempt[]>([]);
 
   // Quiz Engine Options
@@ -197,6 +203,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         setTimeLeft(qs.timeLimitMinutes * 60);
         setQuizState('running');
         setAttemptResult(null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
 
         fetchLeaderboard(qs.id);
       }
@@ -351,7 +358,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       const data = await res.json();
       if (data.attempt) {
         setAttemptResult(data.attempt);
+        setReviewFilter('all');
         setQuizState('completed');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         if (onAttemptComplete) {
           onAttemptComplete(data.attempt);
         }
@@ -745,85 +754,88 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         </>
       )}
 
-      {/* RUNNING STATE: TIMED EXAM (design A) */}
+      {/* RUNNING STATE: TIMED EXAM — calm, big question, big options, ring timer, dot palette */}
       {quizState === 'running' && selectedSet && questions.length > 0 && (() => {
         const q = questions[currentQuestionIndex];
         const selectedOpt = userAnswers[q.id];
         const isFlagged = !!flaggedQuestions[q.id];
-        const mm = String(Math.floor(Math.max(0, timeLeft) / 60)).padStart(2, '0');
-        const ss = String(Math.max(0, timeLeft) % 60).padStart(2, '0');
+        const totalSecs = selectedSet.timeLimitMinutes * 60;
+        const tone = timerTone(timeLeft, totalSecs);
         const showEn = questionLangMode !== 'np' || !q.questionTextNp;
         const showNp = questionLangMode !== 'en' && !!q.questionTextNp && q.questionTextNp !== q.questionText;
         const negPct = Math.round((selectedSet.negativeMarkRate ?? customNegativeRate ?? 0.2) * 100);
-        const optRow = (on: boolean) =>
-          `w-full flex items-center gap-3.5 min-h-14 px-4 py-3 rounded-[18px] text-left text-[15px] text-ink border-[1.5px] transition ${
-            on ? 'border-[#0b1220] bg-[#e4f2fc]' : 'border-[#eef2f6] bg-white hover:border-[#d0d5dd]'
-          }`;
-        const keyDot = (on: boolean) =>
-          `w-[30px] h-[30px] flex-none rounded-full flex items-center justify-center text-[13px] font-semibold ${on ? 'bg-ink text-white' : 'bg-sky-50 text-ink'}`;
+        const isAnswered = (id: string) => userAnswers[id] !== undefined && !(Array.isArray(userAnswers[id]) && (userAnswers[id] as number[]).length === 0);
+        const answeredCount = questions.filter((qq) => isAnswered(qq.id)).length;
+        const leaveExam = () => {
+          setQuizState('idle');
+          setSelectedSet(null);
+        };
 
         return (
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-wrap justify-between items-center gap-3.5">
-              <div className="min-w-0">
-                <div className="text-[12.5px] text-ink-soft">
-                  {tr('Exam mode', 'परीक्षा मोड')} · {selectedSet.category}
+          <div className="flex flex-col gap-5 pt-4">
+            {/* Sticky bar: title, ring timer, time bar and Submit */}
+            <div className="sticky top-[72px] sm:top-[84px] z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur rounded-[24px] shadow-soft px-4 py-3 sm:px-5 flex flex-col gap-2.5">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <TimerRing left={timeLeft} total={totalSecs} lang={lang} size={60} label={tr('Time remaining', 'बाँकी समय')} />
+                <div className="min-w-0 flex-1">
+                  <div className={`text-[12.5px] text-slate-500 dark:text-slate-400 truncate ${tone.urgent ? '' : 'max-sm:hidden'}`}>
+                    {tone.urgent ? <span className="font-semibold text-rose-600 dark:text-rose-400">{tr('Hurry, time is almost up!', 'छिटो गर्नुहोस्, समय सकिँदैछ!')}</span> : <>{tr('Time remaining', 'बाँकी समय')} · {selectedSet.category}</>}
+                  </div>
+                  <h1 className="font-display text-[15px] sm:text-[22px] font-semibold leading-tight text-ink dark:text-white line-clamp-2 sm:line-clamp-1">
+                    {lang === 'np' && selectedSet.titleNp ? selectedSet.titleNp : selectedSet.title}
+                  </h1>
                 </div>
-                <h1 className="mt-0.5 font-display text-2xl sm:text-[32px] font-semibold tracking-[-0.02em] leading-[1.1] text-ink">
-                  {lang === 'np' && selectedSet.titleNp ? selectedSet.titleNp : selectedSet.title}
-                </h1>
-              </div>
-              <div className="flex items-center gap-2.5 bg-white rounded-full py-1.5 pr-1.5 pl-4 shadow-[0_1px_2px_rgb(11_18_32/0.05)]">
-                <span className="text-xs text-[#667085]">{tr('Time remaining', 'बाँकी समय')}</span>
-                <span
-                  className="font-display tabular-nums text-xl font-semibold"
-                  style={{ color: timeLeft < 120 ? '#be123c' : '#0b1220' }}
-                  aria-live="off"
-                >
-                  {num(`${mm}:${ss}`, lang)}
-                </span>
-                <button onClick={handleSubmitQuiz} className="h-10 px-4 rounded-full bg-ink text-white text-[13.5px] hover:bg-black transition">
-                  {tr('Submit exam', 'परीक्षा बुझाउनुहोस्')}
+                <button onClick={handleSubmitQuiz} className="shrink-0 h-11 px-4 sm:px-5 rounded-full bg-ink text-white dark:bg-white dark:text-ink text-[14px] font-semibold hover:bg-black transition">
+                  <span className="sm:hidden">{tr('Submit', 'बुझाउनुहोस्')}</span>
+                  <span className="max-sm:hidden">{tr('Submit exam', 'परीक्षा बुझाउनुहोस्')}</span>
                 </button>
+              </div>
+              <div className="qz-timer-bar" aria-hidden="true">
+                <i style={{ width: `${totalSecs ? Math.max(0, (timeLeft / totalSecs) * 100) : 0}%`, background: tone.color }} />
               </div>
             </div>
 
             <div className="flex flex-wrap gap-5 items-start">
-              <div ref={questionCardRef} className="flex-[1_1_520px] min-w-0 bg-white rounded-[28px] p-5 sm:p-[26px] shadow-soft flex flex-col gap-[18px] scroll-mt-24">
-                <div className="flex justify-between items-center gap-2 text-[13px] text-ink-soft">
-                  <span>{tr(`Question ${currentQuestionIndex + 1} of ${questions.length}`, `प्रश्न ${num(currentQuestionIndex + 1, lang)} / ${num(questions.length, lang)}`)}</span>
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="bg-sky-50 px-2.5 py-[3px] rounded-full truncate">{q.topic || q.subject || q.category}</span>
-                    {sourceTag(q)}
-                    {q.questionTextNp && (
-                      <button
-                        onClick={() => setQuestionLangMode(questionLangMode === 'both' ? (lang === 'np' ? 'np' : 'en') : 'both')}
-                        className="shrink-0 h-7 px-2.5 rounded-full border border-[#e4e7ec] text-xs hover:bg-sky-50 transition"
-                        title={tr('Show both languages', 'दुवै भाषा देखाउनुहोस्')}
-                      >
-                        {questionLangMode === 'both' ? 'EN / नेपाली' : questionLangMode === 'np' ? 'नेपाली' : 'EN'}
-                      </button>
-                    )}
-                  </div>
+              <div ref={questionCardRef} className="flex-[1_1_520px] min-w-0 rc-paper p-5 sm:p-7 flex flex-col gap-5 scroll-mt-44">
+                <div className="flex flex-wrap justify-between items-center gap-2">
+                  <span className="inline-flex items-baseline gap-1.5 font-display text-ink dark:text-white">
+                    <span className="rc-hand text-[15px] text-[#c2410c] dark:text-[#fdba74]">{tr('Question', 'प्रश्न')}</span>
+                    <span className="text-[26px] font-bold leading-none">{num(currentQuestionIndex + 1, lang)}</span>
+                    <span className="text-[15px] text-slate-400">/ {num(questions.length, lang)}</span>
+                  </span>
+                  {q.questionTextNp && (
+                    <div className="inline-flex rounded-full border-2 border-slate-200 dark:border-slate-700 p-0.5 bg-white dark:bg-slate-900" role="group" aria-label={tr('Question language', 'प्रश्नको भाषा')}>
+                      {([['en', 'EN'], ['both', 'EN + नेपाली'], ['np', 'नेपाली']] as const).map(([m, lbl]) => (
+                        <button key={m} onClick={() => setQuestionLangMode(m)} aria-pressed={questionLangMode === m}
+                          className={`h-8 px-3 rounded-full text-[12.5px] font-semibold transition ${questionLangMode === m ? 'bg-ink text-white dark:bg-white dark:text-ink' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
+                          {lbl}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5 text-[12px] font-medium -mt-2">
+                  <span className="bg-sky-50 text-sky-900 dark:bg-sky-950/40 dark:text-sky-200 px-2.5 py-[3px] rounded-full truncate max-w-full">{q.topic || q.subject || q.category}</span>
+                  {sourceTag(q)}
                 </div>
 
-                <div className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-2">
                   {showEn && (
-                    <h2 className="font-display text-[22px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink [text-wrap:pretty]">{q.questionText}</h2>
+                    <h2 className="font-display text-[21px] sm:text-[25px] font-semibold leading-[1.35] tracking-[-0.01em] text-ink dark:text-white [text-wrap:pretty]">{q.questionText}</h2>
                   )}
-                  {showNp && <p className={`${showEn ? 'text-[17px] text-ink-soft' : 'font-display text-[22px] font-semibold text-ink'} leading-[1.35]`}>{q.questionTextNp}</p>}
+                  {showNp && <p className={`${showEn ? 'text-[18px] text-slate-600 dark:text-slate-300' : 'font-display text-[23px] sm:text-[25px] font-semibold text-ink dark:text-white'} leading-[1.45]`}>{q.questionTextNp}</p>}
                   {q.questionType === 'multiple_select' && (
-                    <p className="text-[12.5px] text-[#667085]">{tr('Select all that apply.', 'लागू हुने सबै छान्नुहोस्।')}</p>
+                    <p className="text-[13px] font-semibold text-sky-800 dark:text-sky-300">{tr('Select all that apply.', 'लागू हुने सबै छान्नुहोस्।')}</p>
                   )}
                 </div>
 
-                <div className="flex flex-col gap-2.5" role={q.questionType === 'multiple_select' ? 'group' : 'radiogroup'}>
+                <div className="flex flex-col gap-3" role={q.questionType === 'multiple_select' ? 'group' : 'radiogroup'}>
                   {q.questionType === 'true_false'
                     ? [true, false].map((val, k) => {
                         const on = selectedOpt === val;
                         return (
-                          <button key={String(val)} role="radio" aria-checked={on} onClick={() => handleSelectTrueFalse(q.id, val)} className={optRow(on)}>
-                            <span className={keyDot(on)}>{k === 0 ? 'A' : 'B'}</span>
+                          <button key={String(val)} role="radio" aria-checked={on} onClick={() => handleSelectTrueFalse(q.id, val)} className={`qz-opt ${on ? 'on' : ''}`}>
+                            <span className="qz-key">{on ? <Check className="w-4 h-4" strokeWidth={3.5} /> : k === 0 ? 'A' : 'B'}</span>
                             {val ? tr('True', 'सत्य') : tr('False', 'गलत')}
                           </button>
                         );
@@ -838,54 +850,61 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                             role={multi ? 'checkbox' : 'radio'}
                             aria-checked={on}
                             onClick={() => (multi ? handleToggleMultiSelect(q.id, k) : handleSelectOption(q.id, k))}
-                            className={optRow(on)}
+                            className={`qz-opt ${on ? 'on' : ''}`}
                           >
-                            <span className={keyDot(on)}>{String.fromCharCode(65 + k)}</span>
-                            <span>
+                            <span className="qz-key">{on ? <Check className="w-4 h-4" strokeWidth={3.5} /> : String.fromCharCode(65 + k)}</span>
+                            <span className="min-w-0">
                               {questionLangMode === 'np' && optNp ? optNp : opt}
-                              {questionLangMode === 'both' && optNp && optNp !== opt && <span className="block text-[13px] text-ink-soft mt-0.5">{optNp}</span>}
+                              {questionLangMode === 'both' && optNp && optNp !== opt && <span className="block text-[14.5px] text-slate-500 dark:text-slate-400 mt-0.5">{optNp}</span>}
                             </span>
                           </button>
                         );
                       })}
                 </div>
 
-                <div className="flex justify-between gap-2.5 pt-1">
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 pt-1">
                   <button
                     onClick={() => navigateQuestion(Math.max(0, currentQuestionIndex - 1))}
                     disabled={currentQuestionIndex === 0}
-                    className="h-[46px] px-[18px] rounded-full border border-[#d0d5dd] bg-white text-sm text-ink disabled:opacity-40 hover:bg-sky-50 transition"
+                    className="justify-self-start h-12 px-4 sm:px-5 rounded-full border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-[15px] font-semibold text-ink dark:text-white disabled:opacity-35 hover:border-ink transition inline-flex items-center gap-1"
                   >
-                    ← {tr('Previous', 'अघिल्लो')}
+                    <ChevronLeft className="w-4 h-4" /> <span className="max-[400px]:sr-only">{tr('Previous', 'अघिल्लो')}</span>
                   </button>
                   <button
                     onClick={() => toggleFlagQuestion(q.id)}
                     aria-pressed={isFlagged}
-                    className="h-[46px] px-[18px] rounded-full text-sm text-[#92400e] transition"
-                    style={{ background: isFlagged ? '#fde68a' : '#fef3c7' }}
+                    className={`h-12 px-4 rounded-full text-[14px] font-semibold transition inline-flex items-center gap-1.5 border-2 ${isFlagged ? 'bg-amber-200 border-amber-500 text-amber-900' : 'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300'}`}
                   >
-                    ⚑ {tr('Flag', 'चिन्ह')}
+                    <Flag className="w-4 h-4" fill={isFlagged ? 'currentColor' : 'none'} /> {isFlagged ? tr('Flagged', 'चिन्हित') : tr('Flag', 'चिन्ह')}
                   </button>
                   {currentQuestionIndex < questions.length - 1 ? (
                     <button
                       onClick={() => navigateQuestion(currentQuestionIndex + 1)}
-                      className="h-[46px] px-5 rounded-full bg-ink text-white text-sm shadow-pill hover:bg-black transition"
+                      className="justify-self-end h-12 px-5 sm:px-6 rounded-full bg-ink text-white dark:bg-white dark:text-ink text-[15px] font-semibold shadow-pill hover:bg-black transition inline-flex items-center gap-1"
                     >
-                      {tr('Next', 'अर्को')} →
+                      {tr('Next', 'अर्को')} <ChevronRight className="w-4 h-4" />
                     </button>
                   ) : (
-                    <button onClick={handleSubmitQuiz} className="h-[46px] px-5 rounded-full bg-ink text-white text-sm shadow-pill hover:bg-black transition">
-                      {tr('Submit', 'बुझाउनुहोस्')}
+                    <button onClick={handleSubmitQuiz} className="justify-self-end h-12 px-5 sm:px-6 rounded-full bg-emerald-600 text-white text-[15px] font-semibold hover:bg-emerald-700 transition inline-flex items-center gap-1">
+                      <Check className="w-4 h-4" strokeWidth={3} /> {tr('Submit', 'बुझाउनुहोस्')}
                     </button>
                   )}
                 </div>
               </div>
 
-              <aside className="flex-[1_1_260px] bg-white rounded-[24px] p-5 shadow-soft flex flex-col gap-3.5">
-                <h3 className="font-semibold text-[14.5px] text-ink">{tr('Question palette', 'प्रश्न सूची')}</h3>
-                <div className="grid grid-cols-4 gap-2">
+              <aside className="flex-[1_1_260px] bg-white dark:bg-slate-900 rounded-[24px] p-5 shadow-soft flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display font-semibold text-[16px] text-ink dark:text-white">{tr('All questions', 'सबै प्रश्न')}</h3>
+                  <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">
+                    {tr(`${answeredCount} of ${questions.length} answered`, `${num(questions.length, lang)} मध्ये ${num(answeredCount, lang)} उत्तर`)}
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden -mt-1">
+                  <div className="h-full rounded-full bg-ink dark:bg-slate-200 transition-[width] duration-300" style={{ width: `${(answeredCount / questions.length) * 100}%` }} />
+                </div>
+                <div className="flex flex-wrap gap-2">
                   {questions.map((qq, k) => {
-                    const a = userAnswers[qq.id] !== undefined && !(Array.isArray(userAnswers[qq.id]) && (userAnswers[qq.id] as number[]).length === 0);
+                    const a = isAnswered(qq.id);
                     const f = !!flaggedQuestions[qq.id];
                     const c = k === currentQuestionIndex;
                     return (
@@ -894,35 +913,24 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                         onClick={() => navigateQuestion(k)}
                         aria-current={c ? 'step' : undefined}
                         aria-label={tr(`Question ${k + 1}`, `प्रश्न ${num(k + 1, lang)}`)}
-                        className="h-11 rounded-[14px] text-sm font-semibold border-[1.5px] transition"
-                        style={{
-                          borderColor: c ? '#0b1220' : f ? '#f59e0b' : a ? '#0b1220' : '#e4e7ec',
-                          background: a ? '#0b1220' : f ? '#fef3c7' : '#fff',
-                          color: a ? '#fff' : '#0b1220'
-                        }}
+                        className={`qz-dot ${f ? 'flag' : a ? 'ans' : ''} ${c ? 'cur' : ''}`}
                       >
                         {num(k + 1, lang)}
                       </button>
                     );
                   })}
                 </div>
-                <div className="flex flex-wrap gap-3 text-xs text-ink-soft">
-                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-[3px] bg-ink" />{tr('Answered', 'उत्तर दिइएको')}</span>
-                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-[3px] bg-[#fef3c7] border border-[#f59e0b]" />{tr('Flagged', 'चिन्हित')}</span>
-                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-[3px] border border-[#d0d5dd]" />{tr('Not answered', 'उत्तर नदिइएको')}</span>
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-[12.5px] text-slate-600 dark:text-slate-300">
+                  <span className="flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded-full bg-ink dark:bg-slate-200" />{tr('Answered', 'उत्तर दिइएको')}</span>
+                  <span className="flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded-full bg-[#fef3c7] border-2 border-[#f59e0b]" />{tr('Flagged', 'चिन्हित')}</span>
+                  <span className="flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded-full border-2 border-dashed border-slate-300" />{tr('Not answered', 'उत्तर नदिइएको')}</span>
                 </div>
-                <p className="text-[12.5px] text-[#667085] leading-normal">
+                <p className={`text-[13px] leading-normal rounded-2xl px-3 py-2.5 ${negPct > 0 ? 'bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'}`}>
                   {negPct > 0
                     ? tr(`Negative marking: −${negPct}% per wrong answer, as in the real paper.`, `गलत उत्तरमा ${num(negPct, lang)}% अंक कट्टा हुन्छ।`)
                     : tr('No negative marking in this exam.', 'यस परीक्षामा ऋणात्मक अंक छैन।')}
                 </p>
-                <button
-                  onClick={() => {
-                    setQuizState('idle');
-                    setSelectedSet(null);
-                  }}
-                  className="self-start text-[13px] text-ink-soft underline underline-offset-2 hover:text-ink"
-                >
+                <button onClick={leaveExam} className="self-start text-[13px] text-slate-500 dark:text-slate-400 underline underline-offset-2 hover:text-ink dark:hover:text-white">
                   {tr('Leave exam', 'परीक्षा छोड्नुहोस्')}
                 </button>
               </aside>
@@ -931,16 +939,16 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         );
       })()}
 
-      {/* COMPLETED STATE: RESULT (design A) */}
+      {/* COMPLETED STATE: RESULT — a simple report card */}
       {quizState === 'completed' && attemptResult && (() => {
         const total = attemptResult.totalQuestions || questions.length;
         const correct = attemptResult.correctCount;
         const wrong = attemptResult.incorrectCount;
         const skipped = attemptResult.skippedCount ?? total - correct - wrong;
-        const subjectList: { subject: string; accuracy: number }[] = Array.isArray(attemptResult.subjectBreakdown)
+        const subjectList: { subject: string; accuracy: number; correct?: number; total?: number }[] = Array.isArray(attemptResult.subjectBreakdown)
           ? (attemptResult.subjectBreakdown as any[])
           : attemptResult.subjectBreakdown
-            ? Object.entries(attemptResult.subjectBreakdown).map(([subject, d]: [string, any]) => ({ subject, accuracy: d.accuracy || 0 }))
+            ? Object.entries(attemptResult.subjectBreakdown).map(([subject, d]: [string, any]) => ({ subject, accuracy: d.accuracy || 0, correct: d.correct, total: d.total }))
             : [];
         const isRight = (qq: QuizQuestion) => {
           const userOpt = attemptResult.answers[qq.id];
@@ -965,120 +973,203 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             yourText: typeof userOpt === 'number' ? qq.options[userOpt] : ''
           };
         };
+        const accuracy = correct + wrong > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
+        const weakest = [...subjectList].filter((s) => s.accuracy < 70).sort((a, b) => a.accuracy - b.accuracy)[0]?.subject
+          || attemptResult.recommendations?.weakAreas?.[0];
+        const coach = coachLine(lang, correct, total, weakest);
+        const results = questions.map((qq) => isRight(qq));
+        const shown = questions
+          .map((qq, k) => ({ qq, k, r: results[k] }))
+          .filter(({ r }) => reviewFilter === 'all' || (reviewFilter === 'right' ? r.ok : reviewFilter === 'wrong' ? !r.ok && !r.skipped : r.skipped));
+        const backToList = () => {
+          setQuizState('idle');
+          setSelectedSet(null);
+        };
 
         return (
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-wrap gap-5 items-stretch">
-              <div className="flex-[1_1_300px] relative overflow-hidden bg-ink text-white rounded-[28px] p-7 pr-36 flex flex-col gap-2.5">
-                {attemptResult.percentage >= 50 ? (
-                  <Character pose="cheer" size={150} className="absolute -right-3 top-3 ss-ch-pop" />
-                ) : (
-                  <img src="/illustrations/trophy.svg" alt="" className="absolute -right-4 top-4 w-40 h-40 pointer-events-none ss-float" />
-                )}
-                <div className="text-[12px] font-bold tracking-[0.14em] text-[#ffc9ad]">
-                  {attemptResult.percentage >= 80 ? tr('TREMENDOUS', 'उत्कृष्ट') : attemptResult.percentage >= 60 ? tr('GREAT WORK', 'राम्रो') : attemptResult.percentage >= 40 ? tr('GOOD EFFORT', 'राम्रो प्रयास') : tr('KEEP GOING', 'अभ्यास जारी राख्नुहोस्')}
+          <div className="flex flex-col gap-5 pt-4">
+            {/* 1. Report card: coach + score ring */}
+            <section className="rc-paper p-5 sm:p-7 flex flex-col md:flex-row md:items-center gap-6">
+              <span className="rc-tape" style={{ ['--tape' as any]: attemptResult.passed ? '#c9f3e1' : '#ffd6a8' }} />
+              <div className="flex-1 min-w-0 flex flex-col gap-4">
+                <div className="text-[12.5px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                  {lang === 'np' && selectedSet?.titleNp ? selectedSet.titleNp : selectedSet?.title}
                 </div>
-                <div className="text-[13px] opacity-70">{tr('Your score', 'तपाईंको अंक')}</div>
-                <div className="font-display text-[64px] font-semibold leading-none">
-                  {num(attemptResult.score.toFixed(1), lang)}/{num(total, lang)}
-                </div>
-                <div className="text-sm opacity-80">
-                  {tr(`${correct} correct · ${wrong} wrong · ${skipped} skipped`, `${num(correct, lang)} सही · ${num(wrong, lang)} गलत · ${num(skipped, lang)} छोडिएको`)}
-                </div>
-                <div className="text-[13px] opacity-70">
-                  {attemptResult.passed ? tr('Passed', 'उत्तीर्ण') : tr('Not passed yet', 'अनुत्तीर्ण')} · {num(attemptResult.percentage, lang)}% · {num(formatTime(attemptResult.timeTakenSeconds), lang)}
-                </div>
-                <div className="text-[13px] opacity-70">
-                  {tr('Accuracy', 'शुद्धता')} {num(correct + wrong > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0, lang)}%
-                  {attemptResult.negativeMarksDeducted ? ` · ${tr('negative', 'ऋणात्मक')} −${num(attemptResult.negativeMarksDeducted, lang)}` : ''}
-                </div>
-                <div className="text-[12.5px] text-emerald-300 font-semibold">✓ {tr('Saved to your Dashboard → Preparation', 'तपाईंको ड्यासबोर्ड → तयारीमा सुरक्षित')}</div>
-                <div className="mt-auto pt-3 flex flex-wrap gap-2">
-                  <button onClick={() => selectedSet && handleStartQuiz(selectedSet)} className="h-11 px-[18px] rounded-full bg-white text-ink text-sm hover:bg-sky-50 transition">
-                    {tr('Retake mock', 'पुनः प्रयास')}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setQuizState('idle');
-                      setSelectedSet(null);
-                    }}
-                    className="h-11 px-[18px] rounded-full border border-white/25 text-white text-sm hover:bg-white/10 transition"
-                  >
-                    {tr('All mocks', 'सबै परीक्षा')}
-                  </button>
+                <div className="qz-coach"><Coach
+                  pose={coach.pose}
+                  text={coach.text}
+                  action={
+                    <div className="flex flex-wrap gap-2">
+                      <button onClick={() => selectedSet && handleStartQuiz(selectedSet)} className="h-11 px-5 rounded-full bg-ink hover:bg-black text-white dark:bg-white dark:text-ink text-[15px] font-semibold transition inline-flex items-center gap-1.5">
+                        <RotateCcw className="w-4 h-4" /> {tr('Try again', 'फेरि दिनुहोस्')}
+                      </button>
+                      <button onClick={backToList} className="h-11 px-5 rounded-full border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-ink dark:text-white text-[15px] font-semibold hover:border-ink transition">
+                        {tr('Back to tests', 'सबै परीक्षा')}
+                      </button>
+                    </div>
+                  }
+                /></div>
+                <div className="inline-flex self-start items-center gap-1.5 text-[13.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2 className="w-4 h-4" /> {tr('Saved to your Dashboard → Preparation', 'तपाईंको ड्यासबोर्ड → तयारीमा सुरक्षित')}
                 </div>
               </div>
-
-              <div className="flex-[2_1_380px] bg-white rounded-[28px] p-6 shadow-soft flex flex-col gap-3">
-                <h3 className="font-semibold text-ink">{tr('Accuracy by subject', 'विषयगत शुद्धता')}</h3>
-                {subjectList.length === 0 && <p className="text-sm text-[#667085]">{tr('No subject breakdown for this mock.', 'विषयगत विवरण उपलब्ध छैन।')}</p>}
-                {subjectList.map((s) => {
-                  const p = Math.round(s.accuracy);
-                  return (
-                    <div key={s.subject} className="grid grid-cols-[minmax(0,120px)_1fr_44px] items-center gap-3 text-[13.5px]">
-                      <span className="truncate text-ink">{s.subject}</span>
-                      <div className="h-2.5 rounded-full bg-sky-100 overflow-hidden">
-                        <div className="h-full transition-[width] duration-300" style={{ width: `${p}%`, background: p >= 80 ? '#059669' : p >= 50 ? '#3b8fd6' : '#f43f5e' }} />
-                      </div>
-                      <span className="text-right font-semibold text-ink">{num(p, lang)}%</span>
+              <div className="shrink-0 self-center flex flex-col items-center gap-2">
+                <div className="relative">
+                  <SketchRing value={attemptResult.percentage} size={176} label={tr('Your score', 'तपाईंको अंक')}>
+                    <div>
+                      <div className="text-[12.5px] text-slate-500 dark:text-slate-400">{tr('Your score', 'तपाईंको अंक')}</div>
+                      <div className="rc-big text-[38px]">{num(+attemptResult.score.toFixed(1), lang)}</div>
+                      <div className="text-[14px] text-slate-500 dark:text-slate-400">{tr(`out of ${total}`, `${num(total, lang)} मध्ये`)}</div>
                     </div>
-                  );
-                })}
-                {attemptResult.recommendations?.weakAreas && attemptResult.recommendations.weakAreas.length > 0 && (
-                  <div className="mt-2 pt-3 border-t border-[#eef2f6] flex flex-wrap items-center gap-2">
-                    <span className="text-[13px] text-ink-soft">{tr('Work on:', 'सुधार गर्नुहोस्:')}</span>
-                    {attemptResult.recommendations.weakAreas.map((w) => (
-                      <span key={w} className="text-xs px-2.5 py-1 rounded-full bg-[#ffe4e6] text-[#be123c]">{w}</span>
-                    ))}
-                  </div>
-                )}
+                  </SketchRing>
+                  <span className="absolute -top-2 -right-4 bg-white dark:bg-slate-900 rounded-full"><ScoreStamp pct={attemptResult.percentage} lang={lang} /></span>
+                </div>
+                <span className={`text-[14px] font-bold px-3.5 py-1 rounded-full ${attemptResult.passed ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300'}`}>
+                  {attemptResult.passed ? tr('Passed', 'उत्तीर्ण') : tr('Not passed yet', 'अनुत्तीर्ण')}
+                </span>
+              </div>
+            </section>
+
+            {/* 2. Three small tiles: right answers, time, negative marks */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rc-tile mint rc-pop">
+                <Target className="w-6 h-6 text-emerald-700 dark:text-emerald-300" />
+                <span className="rc-big text-[28px] sm:text-[34px] mt-1">{num(accuracy, lang)}%</span>
+                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">{tr('Accuracy', 'शुद्धता')}</span>
+              </div>
+              <div className="rc-tile blue rc-pop" style={{ animationDelay: '60ms' }}>
+                <Clock className="w-6 h-6 text-sky-700 dark:text-sky-300" />
+                <span className="rc-big text-[28px] sm:text-[34px] mt-1">{num(formatTime(attemptResult.timeTakenSeconds), lang)}</span>
+                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">{tr('Time taken', 'लागेको समय')}</span>
+              </div>
+              <div className="rc-tile lav rc-pop" style={{ animationDelay: '120ms' }}>
+                <Minus className="w-6 h-6 text-rose-600 dark:text-rose-300" strokeWidth={3} />
+                <span className="rc-big text-[28px] sm:text-[34px] mt-1">−{num(attemptResult.negativeMarksDeducted || 0, lang)}</span>
+                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">{tr('Negative marks', 'ऋणात्मक अंक')}</span>
               </div>
             </div>
 
-            <div className="bg-white rounded-[28px] px-6 py-2 shadow-soft">
-              {questions.map((qq, k) => {
-                const r = isRight(qq);
-                const aiExplain = aiExplanations[qq.id];
-                const loadingExplain = loadingAiExplain[qq.id];
+            {/* 3. Right / wrong / left */}
+            <section className="bg-white dark:bg-slate-900 rounded-[24px] shadow-soft p-5 sm:p-6 flex flex-col gap-4">
+              <h2 className="font-display text-lg font-semibold text-ink dark:text-white">{tr('Your answers', 'तपाईंका उत्तर')}</h2>
+              <AnswerStrip correct={correct} wrong={wrong} skipped={skipped} lang={lang} />
+            </section>
+
+            {/* 4. Subjects in traffic-light colours */}
+            <section className="bg-white dark:bg-slate-900 rounded-[24px] shadow-soft p-5 sm:p-6 flex flex-col gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-display text-lg font-semibold text-ink dark:text-white">{tr('Accuracy by subject', 'विषयगत शुद्धता')}</h2>
+                <span className="flex gap-3 text-xs text-slate-500">
+                  <span className="inline-flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-full bg-emerald-500" />{tr('Good', 'राम्रो')}</span>
+                  <span className="inline-flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-full bg-amber-500" />{tr('Okay', 'ठीकै')}</span>
+                  <span className="inline-flex items-center gap-1"><i className="w-2.5 h-2.5 rounded-full bg-rose-500" />{tr('Practise more', 'थप अभ्यास')}</span>
+                </span>
+              </div>
+              {subjectList.length === 0 && <p className="text-sm text-slate-500">{tr('No subject breakdown for this mock.', 'विषयगत विवरण उपलब्ध छैन।')}</p>}
+              {subjectList.map((s) => {
+                const p = Math.round(s.accuracy);
+                const t = toneOf(p);
+                const bar = t === 'good' ? 'bg-emerald-500' : t === 'ok' ? 'bg-amber-500' : 'bg-rose-500';
                 return (
-                  <div key={qq.id} className={`flex gap-3.5 py-4 ${k < questions.length - 1 ? 'border-b border-[#eef2f6]' : ''}`}>
-                    <span
-                      className="w-[26px] h-[26px] flex-none rounded-full flex items-center justify-center text-[13px] text-white"
-                      style={{ background: r.ok ? '#059669' : r.skipped ? '#98a2b3' : '#f43f5e' }}
-                      aria-label={r.ok ? tr('Correct', 'सही') : r.skipped ? tr('Skipped', 'छोडिएको') : tr('Wrong', 'गलत')}
-                    >
-                      {r.ok ? '✓' : r.skipped ? '–' : '✕'}
-                    </span>
-                    <div className="flex flex-col gap-1 min-w-0 flex-1">
-                      <div className="font-semibold text-[14.5px] text-ink">
-                        {lang === 'np' && qq.questionTextNp ? qq.questionTextNp : qq.questionText}
+                  <div key={s.subject} className="flex items-center gap-3 py-1">
+                    <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${bar}`} />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap justify-between gap-x-3 text-[14.5px]">
+                        <span className="font-semibold text-ink dark:text-white min-w-0 line-clamp-2">{s.subject}</span>
+                        <span className="text-slate-500 shrink-0 text-[13.5px]">
+                          {s.total ? tr(`${s.correct ?? 0} right of ${s.total} · `, `${num(s.total, lang)} मध्ये ${num(s.correct ?? 0, lang)} सही · `) : ''}<span className="font-semibold text-ink dark:text-white">{num(p, lang)}%</span>
+                        </span>
                       </div>
-                      {sourceTag(qq) && <div className="flex text-[11.5px] font-medium">{sourceTag(qq)}</div>}
-                      <div className="text-[13px] text-ink-soft">
-                        {tr(`Correct: ${r.correctText}`, `सही उत्तर: ${r.correctText}`)}
-                        {r.skipped ? tr(' · Skipped', ' · छोडिएको') : !r.ok ? tr(` · You chose: ${r.yourText}`, ` · तपाईंको: ${r.yourText}`) : ''}
+                      <div className="mt-1.5 h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div className={`h-full rounded-full ${bar} transition-[width] duration-500`} style={{ width: `${Math.max(4, p)}%` }} />
                       </div>
-                      {(qq.explanation || aiExplain) && (
-                        <div className="text-[13px] text-ink-soft bg-sky-50 rounded-xl px-2.5 py-2 leading-relaxed">
-                          {aiExplain ? (lang === 'np' ? aiExplain.explanationNp : aiExplain.explanationEn) : qq.explanation}
-                          {aiExplain?.mnemonicTip && <span className="block mt-1 text-ink">💡 {aiExplain.mnemonicTip}</span>}
-                        </div>
-                      )}
-                      {!aiExplain && !r.ok && (
-                        <button
-                          onClick={() => handleGenerateAiExplanation(qq)}
-                          disabled={loadingExplain}
-                          className="self-start mt-0.5 text-[12.5px] text-ink underline underline-offset-2 disabled:opacity-60 inline-flex items-center gap-1"
-                        >
-                          {loadingExplain && <Loader2 className="w-3 h-3 animate-spin" />}
-                          {loadingExplain ? tr('Explaining…', 'व्याख्या गर्दै…') : tr('Explain with AI', 'एआईबाट व्याख्या')}
-                        </button>
-                      )}
                     </div>
                   </div>
                 );
               })}
-            </div>
+              {attemptResult.recommendations?.weakAreas && attemptResult.recommendations.weakAreas.length > 0 && (
+                <div className="mt-1 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+                  <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-300">{tr('Work on:', 'सुधार गर्नुहोस्:')}</span>
+                  {attemptResult.recommendations.weakAreas.map((w) => (
+                    <span key={w} className="text-xs font-medium px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{w}</span>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* 5. Every question with ✓ / ✗ */}
+            <section className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-semibold text-ink dark:text-white">{tr('Check each question', 'हरेक प्रश्न हेर्नुहोस्')}</h2>
+                <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={tr('Show', 'देखाउनुहोस्')}>
+                  {([
+                    ['all', tr('All', 'सबै'), questions.length, 'bg-ink text-white dark:bg-white dark:text-ink'],
+                    ['wrong', tr('Wrong', 'गलत'), results.filter((r) => !r.ok && !r.skipped).length, 'bg-rose-600 text-white'],
+                    ['right', tr('Right', 'सही'), results.filter((r) => r.ok).length, 'bg-emerald-600 text-white'],
+                    ['left', tr('Left', 'छोडेको'), results.filter((r) => r.skipped).length, 'bg-slate-500 text-white'],
+                  ] as const).map(([key, label, n, on]) => (
+                    <button key={key} role="tab" aria-selected={reviewFilter === key} onClick={() => setReviewFilter(key)}
+                      className={`h-9 px-3.5 rounded-full text-[13px] font-semibold transition ${reviewFilter === key ? on : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}`}>
+                      {label} · {num(n, lang)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="bg-white dark:bg-slate-900 rounded-[24px] px-4 sm:px-6 py-1 shadow-soft">
+                {shown.length === 0 && <p className="rc-hand text-[17px] text-slate-500 py-6 text-center">{tr('Nothing here.', 'यहाँ केही छैन।')}</p>}
+                {shown.map(({ qq, k, r }, i) => {
+                  const aiExplain = aiExplanations[qq.id];
+                  const loadingExplain = loadingAiExplain[qq.id];
+                  return (
+                    <div key={qq.id} className={`flex gap-3.5 py-4 ${i < shown.length - 1 ? 'border-b border-dashed border-slate-200 dark:border-slate-700' : ''}`}>
+                      <span
+                        className="qz-mark"
+                        style={{ background: r.ok ? '#12a150' : r.skipped ? '#98a2b3' : '#e0453a' }}
+                        aria-label={r.ok ? tr('Correct', 'सही') : r.skipped ? tr('Skipped', 'छोडिएको') : tr('Wrong', 'गलत')}
+                      >
+                        {r.ok ? <Check className="w-5 h-5" strokeWidth={3.5} /> : r.skipped ? <Minus className="w-5 h-5" strokeWidth={3.5} /> : <X className="w-5 h-5" strokeWidth={3.5} />}
+                      </span>
+                      <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                        <div className="font-semibold text-[15.5px] text-ink dark:text-white leading-snug">
+                          <span className="text-slate-400 mr-1">{num(k + 1, lang)}.</span>
+                          {lang === 'np' && qq.questionTextNp ? qq.questionTextNp : qq.questionText}
+                        </div>
+                        {sourceTag(qq) && <div className="flex text-[11.5px] font-medium">{sourceTag(qq)}</div>}
+                        <div className="flex flex-col gap-1 text-[14px]">
+                          {!r.ok && !r.skipped && (
+                            <span className="inline-flex items-start gap-1.5 text-rose-700 dark:text-rose-300">
+                              <X className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={3} />
+                              <span><span className="font-semibold">{tr('You chose:', 'तपाईंको:')}</span> <span className="line-through decoration-rose-300">{r.yourText}</span></span>
+                            </span>
+                          )}
+                          {r.skipped && <span className="text-slate-500">{tr('You left this one.', 'यो छोड्नुभयो।')}</span>}
+                          <span className="inline-flex items-start gap-1.5 text-emerald-700 dark:text-emerald-400">
+                            <Check className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={3} />
+                            <span><span className="font-semibold">{tr('Correct:', 'सही उत्तर:')}</span> {r.correctText}</span>
+                          </span>
+                        </div>
+                        {(qq.explanation || aiExplain) && (
+                          <div className="text-[13.5px] text-slate-700 dark:text-slate-300 bg-sky-50 dark:bg-sky-950/30 rounded-2xl px-3 py-2.5 leading-relaxed">
+                            {aiExplain ? (lang === 'np' ? aiExplain.explanationNp : aiExplain.explanationEn) : qq.explanation}
+                            {aiExplain?.mnemonicTip && <span className="block mt-1 text-ink dark:text-white">💡 {aiExplain.mnemonicTip}</span>}
+                          </div>
+                        )}
+                        {!aiExplain && !r.ok && (
+                          <button
+                            onClick={() => handleGenerateAiExplanation(qq)}
+                            disabled={loadingExplain}
+                            className="self-start mt-0.5 h-9 px-3.5 rounded-full text-[13px] font-semibold bg-sky-50 text-sky-900 dark:bg-sky-950/40 dark:text-sky-200 hover:brightness-95 disabled:opacity-60 inline-flex items-center gap-1.5"
+                          >
+                            {loadingExplain ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                            {loadingExplain ? tr('Explaining…', 'व्याख्या गर्दै…') : tr('Explain with AI', 'एआईबाट व्याख्या')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
           </div>
         );
       })()}

@@ -44,8 +44,10 @@ class AuthService extends ChangeNotifier {
   bool get isSignedIn => _user != null;
   bool get isReady => _ready;
 
-  static const _identity = 'https://identitytoolkit.googleapis.com/v1';
-  static const _secureToken = 'https://securetoken.googleapis.com/v1/token';
+  // `--dart-define=AUTH_HOST=...` points sign-in at the local Auth emulator (testing only).
+  static const _authHost = String.fromEnvironment('AUTH_HOST', defaultValue: 'https:/');
+  static const _identity = '$_authHost/identitytoolkit.googleapis.com/v1';
+  static const _secureToken = '$_authHost/securetoken.googleapis.com/v1/token';
 
   Uri _idUri(String method) => Uri.parse('$_identity/accounts:$method?key=${AppConfig.firebaseApiKey}');
 

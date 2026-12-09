@@ -8,7 +8,8 @@ class AppConfig {
 
   static const String appName = 'SarkariSajha';
   static const String siteUrl = 'https://sarkari-sanjha.sarkari-sanjha.workers.dev';
-  static const String apiBase = '$siteUrl/api';
+  /// Overridable for local testing only: `--dart-define=API_BASE=...`. Release builds use the live API.
+  static const String apiBase = String.fromEnvironment('API_BASE', defaultValue: '$siteUrl/api');
 
   static const String firebaseApiKey = 'AIzaSyA6cdR_IFfS-aX8mSpADTYrIvAzceIU1pk';
 

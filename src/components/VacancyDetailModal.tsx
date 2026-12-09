@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import {
   X,
-  Building2,
-  Calendar,
   Users,
   Award,
   MapPin,
@@ -12,18 +10,25 @@ import {
   ExternalLink,
   Bookmark,
   FileText,
-  DollarSign,
-  AlertTriangle,
   Loader2,
   CalendarPlus,
-  FileWarning
+  FileWarning,
+  ShieldCheck,
+  GraduationCap,
+  Cake,
+  BookOpen,
+  Receipt,
+  Banknote,
+  Layers
 } from 'lucide-react';
 import { Vacancy, UserProfile, Language, MatchResult } from '../types';
-import { t } from '../utils/translations';
 import { VacancyReportModal } from './VacancyReportModal';
-import { getVacancyStatus, statusChipClass, statusLabel } from './vacancy/status';
+import { getVacancyStatus } from './vacancy/status';
+import { ROLE_TINT, vacancyRole } from './vacancy/role';
+import { SketchRing } from './dashboard/ReportCard';
+import { CAT_NP, DaysBadge, TONE_COLOR, dayTone, deadlineLine, levelShort, qualShort, salaryShort } from './vacancies/parts';
 import { useCanSeeMatch } from './vacancy/useCanSeeMatch';
-import { fmtDate } from '../utils/ui';
+import { L, num } from '../utils/ui';
 
 interface VacancyDetailModalProps {
   vacancy: Vacancy;
@@ -54,7 +59,13 @@ export const VacancyDetailModal: React.FC<VacancyDetailModalProps> = ({
 
   // Tick / cross icons only mean something for a signed-in user's real profile.
   const Verdict: React.FC<{ ok: boolean }> = ({ ok }) =>
-    !canSeeMatch ? null : ok ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <XCircle className="w-4 h-4 text-rose-600" />;
+    !canSeeMatch ? (
+      <span className="w-8 h-8 shrink-0 rounded-full border-2 border-dashed border-slate-300 text-slate-400 grid place-items-center text-[13px] font-bold dark:border-slate-600">?</span>
+    ) : ok ? (
+      <CheckCircle2 className="w-7 h-7 shrink-0 text-emerald-600" />
+    ) : (
+      <XCircle className="w-7 h-7 shrink-0 text-rose-600" />
+    );
 
   const handleComputeMatch = async () => {
     try {
@@ -88,285 +99,235 @@ export const VacancyDetailModal: React.FC<VacancyDetailModalProps> = ({
   const isProvMet = vacancy.province === 'All Nepal' || vacancy.province === userProfile.province;
   const isAgeMet = userProfile.age >= vacancy.qualifications.minAge && userProfile.age <= vacancy.qualifications.maxAge;
 
+  const tr = L(lang);
+  const np = lang === 'np';
+  const tone = dayTone(st);
+  const role = vacancyRole(vacancy);
+  const level = levelShort(vacancy.job_level || vacancy.level, lang);
+  const pay = salaryShort(vacancy.salary, lang);
+  const minAge = vacancy.qualifications?.minAge ?? 18;
+  const maxAge = vacancy.qualifications?.maxAge ?? 35;
+  const tiles: { cls: string; Icon: React.ElementType; color: string; big: string; label: string }[] = [
+    { cls: 'mint', Icon: Users, color: '#12803f', big: num(posts, lang), label: tr('Seats', 'पद संख्या') },
+    { cls: 'blue', Icon: Receipt, color: '#2563a8', big: fee > 0 ? tr(`Rs ${fee}`, `रु ${num(fee, lang)}`) : tr('Free', 'निःशुल्क'), label: tr('Form fee', 'दस्तुर') },
+    pay
+      ? { cls: 'peach', Icon: Banknote, color: '#c2410c', big: pay, label: tr('Salary a month', 'मासिक तलब') }
+      : { cls: 'lav', Icon: Layers, color: '#be185d', big: level || '—', label: tr('Job level', 'तह') },
+    { cls: 'blue', Icon: MapPin, color: '#2563a8', big: vacancy.province === 'All Nepal' ? tr('All Nepal', 'सबै नेपाल') : vacancy.province || '—', label: tr('Where', 'कहाँ') }
+  ];
+  const checks: { Icon: React.ElementType; label: string; value: string; ok: boolean }[] = [
+    { Icon: GraduationCap, label: tr('Study', 'पढाइ'), value: tr(`At least ${qualShort(vacancy.qualifications?.minLevel, lang)}`, `कम्तीमा ${qualShort(vacancy.qualifications?.minLevel, lang)}`), ok: isQualMet },
+    { Icon: Cake, label: tr('Age', 'उमेर'), value: tr(`${minAge} to ${maxAge} years`, `${num(minAge, lang)} देखि ${num(maxAge, lang)} वर्ष`), ok: isAgeMet },
+    ...((vacancy.qualifications?.fields || []).length
+      ? [{ Icon: BookOpen, label: tr('Subject', 'विषय'), value: (vacancy.qualifications?.fields || []).join(', '), ok: true }]
+      : []),
+    { Icon: MapPin, label: tr('Province', 'प्रदेश'), value: vacancy.province, ok: isProvMet }
+  ];
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-ink/30 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 rounded-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto overflow-x-hidden text-slate-900 dark:text-slate-100 relative flex flex-col border border-slate-200 dark:border-slate-800 shadow-xl">
-        {/* Modal Header */}
-        <div className="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex items-start justify-between gap-4">
-          <div className="min-w-0">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto bg-ink/40 backdrop-blur-sm" role="dialog" aria-modal="true">
+      <div className="rc-paper w-full max-w-3xl max-h-[92vh] overflow-y-auto overflow-x-hidden text-slate-900 dark:text-slate-100 relative flex flex-col [overflow-wrap:anywhere]">
+        {/* Header: role picture, title, days-left calendar */}
+        <div className="sticky top-0 z-10 bg-[#fffdf8]/95 dark:bg-[#111a2c]/95 backdrop-blur border-b-2 border-dashed border-slate-200 dark:border-slate-700 p-4 sm:p-5 flex items-start gap-3">
+          <div className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-[20px] overflow-hidden flex items-end justify-center" style={{ background: ROLE_TINT[role] }} aria-hidden>
+            <img src={`/illustrations/roles/${role}.svg`} alt="" className="w-full h-full translate-y-[3px]" />
+          </div>
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5 mb-1">
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${statusChipClass(st.state)}`}>{statusLabel(st, lang)}</span>
-              <span className="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 px-2 py-0.5 rounded-full text-[11px] font-medium">
-                {vacancy.category}
+              <span className="px-2 py-0.5 rounded-full text-[11.5px] font-semibold bg-white border border-slate-200 text-slate-700 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300">
+                {np ? CAT_NP[vacancy.category] || vacancy.category : vacancy.category}
               </span>
-              {vacancy.noticeNumber && <span className="text-slate-500 text-xs">Notice #{vacancy.noticeNumber}</span>}
+              {vacancy.noticeNumber && <span className="text-slate-500 text-[12px]">{tr('Notice No.', 'विज्ञापन नं.')} {vacancy.noticeNumber}</span>}
             </div>
-            <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-slate-100 [overflow-wrap:anywhere]">
-              {lang === 'np' && vacancy.titleNp ? vacancy.titleNp : vacancy.title}
+            <h2 className="font-display text-[19px] sm:text-[22px] font-bold leading-snug text-ink dark:text-white">
+              {np && vacancy.titleNp ? vacancy.titleNp : vacancy.title}
             </h2>
-            <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5 mt-1 min-w-0">
-              <Building2 className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+            <p className="text-[13px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5 min-w-0">
+              <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" />
               <span className="truncate">{vacancy.org || vacancy.organization}</span>
             </p>
+            <p className="rc-hand text-[15.5px] mt-1" style={{ color: TONE_COLOR[tone].fg }}>
+              {deadlineLine(st, lang)}
+            </p>
           </div>
-
+          <DaysBadge status={st} lang={lang} className="hidden min-[420px]:flex" />
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition"
+            aria-label={tr('Close', 'बन्द गर्नुहोस्')}
+            className="w-11 h-11 shrink-0 grid place-items-center rounded-full bg-white border-2 border-slate-200 text-slate-600 hover:border-slate-400 hover:text-ink transition dark:bg-slate-900 dark:border-slate-700 dark:text-slate-300"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Modal Content Body */}
-        <div className="p-6 space-y-6">
-          {/* Key Vacancy Specifications Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-lg text-xs">
-            <div>
-              <span className="text-slate-500 text-[10px] block font-semibold">Total Openings</span>
-              <span className="font-bold text-emerald-700 text-sm flex items-center gap-1 mt-0.5">
-                <Users className="w-4 h-4 text-emerald-600" /> {posts} Seats
-              </span>
-            </div>
-
-            <div>
-              <span className="text-slate-500 text-[10px] block font-semibold">Application Fee</span>
-              <span className="font-bold text-amber-700 text-sm flex items-center gap-1 mt-0.5">
-                <DollarSign className="w-4 h-4 text-amber-600" /> NPR {fee}
-              </span>
-            </div>
-
-            <div>
-              <span className="text-slate-500 text-[10px] block font-semibold">Deadline</span>
-              <span className="font-bold text-rose-700 text-xs flex items-center gap-1 mt-0.5">
-                <Calendar className="w-4 h-4 text-rose-600" /> {deadlineStr ? fmtDate(deadlineStr) : '—'}
-              </span>
-            </div>
-
-            <div>
-              <span className="text-slate-500 text-[10px] block font-semibold">Province / Region</span>
-              <span className="font-bold text-blue-700 text-xs flex items-center gap-1 mt-0.5">
-                <MapPin className="w-4 h-4 text-blue-600" /> {vacancy.province}
-              </span>
-            </div>
+        <div className="p-4 sm:p-6 flex flex-col gap-5">
+          {/* Fact tiles */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {tiles.map((t) => (
+              <div key={t.label} className={`rc-tile ${t.cls} min-w-0 !py-3`}>
+                <t.Icon className="w-6 h-6" style={{ color: t.color }} strokeWidth={2} />
+                <span className={`rc-big max-w-full ${t.big.length > 8 ? 'text-[18px]' : 'text-[26px]'}`}>{t.big}</span>
+                <span className="text-[12.5px] font-semibold text-slate-700 dark:text-slate-200">{t.label}</span>
+              </div>
+            ))}
           </div>
 
-          {/* Role Overview */}
-          <div>
-            <h3 className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-blue-600" /> Overview & Description
+          {vacancy.description && (
+            <p className="text-[14px] leading-relaxed text-slate-700 dark:text-slate-300 bg-white/80 dark:bg-slate-900/60 p-4 rounded-2xl">{vacancy.description}</p>
+          )}
+
+          {/* Can I apply? */}
+          <section className="flex flex-col gap-2">
+            <h3 className="font-display text-[18px] font-bold flex items-center gap-2">
+              <Award className="w-5 h-5 text-[#ea580c]" /> {tr('Can I apply?', 'के म दरखास्त दिन सक्छु?')}
             </h3>
-            <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 dark:bg-slate-800/60 dark:text-slate-300 p-3.5 rounded-lg">
-              {vacancy.description}
-            </p>
-          </div>
-
-          {/* Structured Eligibility Requirements Checklist */}
-          <div>
-            <h3 className="text-xs font-bold text-slate-700 mb-3 flex items-center gap-1.5">
-              <Award className="w-4 h-4 text-purple-600" /> Structured Qualification Requirements
-            </h3>
-
-            <div className="space-y-2 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-lg text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-slate-200">
-                <span className="text-slate-600">Min Qualification Level:</span>
-                <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-                  {vacancy.qualifications.minLevel}
-                  <Verdict ok={isQualMet} />
+            {checks.map((c) => (
+              <div key={c.label} className="flex items-center gap-3 rounded-2xl bg-white/80 dark:bg-slate-900/60 px-3 py-2.5">
+                <span className="w-9 h-9 shrink-0 rounded-xl bg-sky-50 dark:bg-slate-800 grid place-items-center">
+                  <c.Icon className="w-5 h-5" />
                 </span>
-              </div>
-
-              <div className="flex items-center justify-between py-1 border-b border-slate-200">
-                <span className="text-slate-600">Eligible Fields:</span>
-                <span className="font-semibold text-slate-800">
-                  {(vacancy.qualifications?.fields || []).join(', ')}
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[12px] font-semibold text-slate-500 dark:text-slate-400">{c.label}</span>
+                  <span className="block text-[14.5px] font-semibold">{c.value}</span>
                 </span>
+                <Verdict ok={c.ok} />
               </div>
+            ))}
+          </section>
 
-              <div className="flex items-center justify-between py-1 border-b border-slate-200">
-                <span className="text-slate-600">Age Bracket:</span>
-                <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-                  {vacancy.qualifications.minAge} - {vacancy.qualifications.maxAge} Years
-                  <Verdict ok={isAgeMet} />
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-1">
-                <span className="text-slate-600">Province Eligibility:</span>
-                <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-                  {vacancy.province}
-                  <Verdict ok={isProvMet} />
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* AI Matcher Recommendation Section */}
-          <div className="border border-slate-200 dark:border-slate-800 p-4 rounded-lg space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="p-2 bg-blue-100 rounded-xl text-blue-700 border border-blue-200">
+          {/* AI Matcher */}
+          <div className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-10 h-10 shrink-0 rounded-xl bg-[#ffe9f0] text-[#be185d] grid place-items-center dark:bg-[#3a1f2a]">
                   <Sparkles className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Gemini AI Career Match Score</h4>
-                  <p className="text-[11px] text-slate-500">Analyze candidate fit against official criteria</p>
+                </span>
+                <div className="min-w-0">
+                  <h4 className="text-[15px] font-bold">{tr('AI match check', 'एआई मिलान जाँच')}</h4>
+                  <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{tr('How well do you fit this job?', 'तपाईं यो जागिरसँग कति मिल्नुहुन्छ?')}</p>
                 </div>
               </div>
-
               {!matchResult && canSeeMatch && (
                 <button
                   onClick={handleComputeMatch}
                   disabled={loadingMatch}
-                  className="px-3.5 py-2 text-xs font-bold rounded-full transition flex items-center gap-2 shadow-xs bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
+                  className="h-11 px-4 text-[14px] font-semibold rounded-full transition flex items-center gap-2 bg-ink hover:bg-black text-white dark:bg-white dark:text-ink disabled:opacity-60"
                 >
-                  {loadingMatch ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Matching...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4" />
-                      <span>Run AI Match</span>
-                    </>
-                  )}
+                  {loadingMatch ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                  {loadingMatch ? tr('Checking…', 'जाँच्दै…') : tr('Check my match', 'मिलान जाँच्नुहोस्')}
                 </button>
               )}
             </div>
-
             {!canSeeMatch && (
-              <p className="text-xs text-slate-600 dark:text-slate-400">Sign in and complete your profile to see how well you match.</p>
+              <p className="text-[13.5px] text-slate-600 dark:text-slate-400">{tr('Sign in and fill your profile to see how well you match.', 'तपाईं कति मिल्नुहुन्छ हेर्न साइन इन गरी प्रोफाइल भर्नुहोस्।')}</p>
             )}
-
             {matchResult && (
-              <div className="mt-3 space-y-3 pt-3 border-t border-blue-200">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-700 font-semibold">Match Compatibility:</span>
-                  <div className="flex items-center gap-2">
-                    <div className="w-32 bg-slate-200 h-2.5 rounded-full overflow-hidden border border-slate-300">
-                      <div
-                        className={`h-full transition-all duration-500 ${
-                          matchResult.matchScore >= 80
-                            ? 'bg-emerald-500'
-                            : matchResult.matchScore >= 50
-                            ? 'bg-amber-500'
-                            : 'bg-rose-500'
-                        }`}
-                        style={{ width: `${matchResult.matchScore}%` }}
-                      />
-                    </div>
-                    <span className="text-sm font-black text-slate-900 font-mono">{matchResult.matchScore}%</span>
+              <div className="flex flex-col gap-3 pt-1">
+                <div className="flex items-center gap-4">
+                  <SketchRing value={matchResult.matchScore} size={84}>
+                    <span className="rc-big text-[22px]">{num(matchResult.matchScore, lang)}%</span>
+                  </SketchRing>
+                  <div className="rc-say flex-1 min-w-0">
+                    <p className="rc-hand text-[16px] leading-snug">{matchResult.aiRecommendationRationale}</p>
                   </div>
                 </div>
-
-                <div className="bg-white p-3.5 rounded-xl border border-slate-200 text-xs text-slate-800">
-                  <p className="font-medium leading-relaxed italic text-blue-900">
-                    "{matchResult.aiRecommendationRationale}"
-                  </p>
-                </div>
-
                 {matchResult.strengths.length > 0 && (
-                  <div className="text-xs">
-                    <span className="text-emerald-700 font-bold block mb-1">Key Advantages:</span>
-                    <ul className="list-disc list-inside text-slate-700 space-y-0.5">
-                      {matchResult.strengths.map((s, idx) => (
-                        <li key={idx}>{s}</li>
-                      ))}
-                    </ul>
-                  </div>
+                  <ul className="flex flex-col gap-1.5">
+                    {matchResult.strengths.map((s, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-[13.5px] text-slate-700 dark:text-slate-300">
+                        <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" /> {s}
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
             )}
           </div>
 
-          {/* Syllabus Breakdown */}
+          {/* Syllabus */}
           {vacancy.syllabusPoints?.length > 0 && (
-            <div>
-              <h3 className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-emerald-600" /> Examination Syllabus Structure
+            <section className="flex flex-col gap-2">
+              <h3 className="font-display text-[18px] font-bold flex items-center gap-2">
+                <FileText className="w-5 h-5 text-[#be185d]" /> {tr('What the exam asks', 'परीक्षामा के सोधिन्छ')}
               </h3>
-
-              <div className="space-y-1.5">
-                {vacancy.syllabusPoints.map((pt, i) => (
-                  <div key={i} className="flex items-start gap-2 text-xs bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-lg text-slate-800 dark:text-slate-200">
-                    <span className="w-5 h-5 rounded-full bg-slate-200 text-slate-800 font-mono font-bold flex items-center justify-center text-[10px] flex-shrink-0">
-                      {i + 1}
-                    </span>
-                    <span>{pt}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+              {vacancy.syllabusPoints.map((pt, i) => (
+                <div key={i} className="flex items-start gap-2.5 text-[14px] bg-white/80 dark:bg-slate-900/60 p-3 rounded-2xl text-slate-800 dark:text-slate-200">
+                  <span className="w-7 h-7 rounded-full bg-[#ffe9f0] text-[#be185d] font-bold grid place-items-center text-[13px] shrink-0 dark:bg-[#3a1f2a] dark:text-pink-300">{num(i + 1, lang)}</span>
+                  <span className="pt-0.5">{pt}</span>
+                </div>
+              ))}
+            </section>
           )}
         </div>
 
-        {/* Modal Action Footer */}
-        <div className="sticky bottom-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onBookmark(vacancy)}
-              className={`px-3.5 py-2.5 rounded-full text-xs font-semibold border flex items-center gap-2 transition ${
-                isBookmarked
-                  ? 'bg-amber-50 text-amber-700'
-                  : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-              }`}
-            >
-              <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-amber-500 text-amber-500' : ''}`} />
-              <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
-            </button>
+        {/* Actions */}
+        <div className="sticky bottom-0 bg-[#fffdf8]/95 dark:bg-[#111a2c]/95 backdrop-blur border-t-2 border-dashed border-slate-200 dark:border-slate-700 p-3 sm:p-4 flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => onBookmark(vacancy)}
+            aria-pressed={isBookmarked}
+            aria-label={isBookmarked ? tr('Saved', 'सुरक्षित') : tr('Save', 'सेभ')}
+            className={`h-11 px-4 rounded-full text-[14px] font-semibold border-2 flex items-center gap-2 transition ${
+              isBookmarked
+                ? 'border-[#f97316] bg-[#fff1e6] text-[#c2410c] dark:bg-[#3a2620] dark:text-[#fdba74]'
+                : 'border-slate-200 bg-white text-ink hover:border-slate-400 dark:bg-slate-900 dark:text-white dark:border-slate-700'
+            }`}
+          >
+            <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
+            <span className="hidden sm:inline">{isBookmarked ? tr('Saved', 'सुरक्षित') : tr('Save', 'सेभ')}</span>
+          </button>
 
-            <button
-              onClick={() => {
-                const icsContent = [
-                  'BEGIN:VCALENDAR',
-                  'VERSION:2.0',
-                  'PRODID:-//SarkariSajha//Vacancy Deadline//EN',
-                  'BEGIN:VEVENT',
-                  `SUMMARY:Application Deadline: ${vacancy.title} (${vacancy.shortOrg})`,
-                  `DESCRIPTION:Apply for ${vacancy.title}. Notice No: ${vacancy.noticeNumber}. URL: ${vacancy.applyUrl}`,
-                  `DTSTART:${deadlineStr.replace(/-/g, '')}T090000Z`,
-                  `DTEND:${deadlineStr.replace(/-/g, '')}T180000Z`,
-                  'STATUS:CONFIRMED',
-                  'END:VEVENT',
-                  'END:VCALENDAR'
-                ].join('\r\n');
+          <button
+            onClick={() => {
+              const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//SarkariSajha//Vacancy Deadline//EN',
+                'BEGIN:VEVENT',
+                `SUMMARY:Application Deadline: ${vacancy.title} (${vacancy.shortOrg})`,
+                `DESCRIPTION:Apply for ${vacancy.title}. Notice No: ${vacancy.noticeNumber}. URL: ${vacancy.applyUrl}`,
+                `DTSTART:${deadlineStr.replace(/-/g, '')}T090000Z`,
+                `DTEND:${deadlineStr.replace(/-/g, '')}T180000Z`,
+                'STATUS:CONFIRMED',
+                'END:VEVENT',
+                'END:VCALENDAR'
+              ].join('\r\n');
 
-                const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `SarkariSajha_Deadline_${vacancy.noticeNumber || vacancy.id}.ics`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-              }}
-              title="Add deadline to Apple/Google/Outlook Calendar"
-              className="px-3.5 py-2.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 flex items-center gap-1.5 transition"
-            >
-              <CalendarPlus className="w-4 h-4 text-blue-600" />
-              <span className="hidden sm:inline">Add to Calendar</span>
-            </button>
+              const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `SarkariSajha_Deadline_${vacancy.noticeNumber || vacancy.id}.ics`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }}
+            title={tr('Add deadline to your calendar', 'अन्तिम मिति क्यालेन्डरमा राख्नुहोस्')}
+            aria-label={tr('Add to calendar', 'क्यालेन्डरमा राख्नुहोस्')}
+            className="h-11 px-4 rounded-full text-[14px] font-semibold bg-white text-ink border-2 border-slate-200 hover:border-slate-400 flex items-center gap-2 transition dark:bg-slate-900 dark:text-white dark:border-slate-700"
+          >
+            <CalendarPlus className="w-4 h-4" />
+            <span className="hidden sm:inline">{tr('Calendar', 'क्यालेन्डर')}</span>
+          </button>
 
-            <button
-              onClick={() => setShowReportModal(true)}
-              title="Report an inaccuracy or broken link in this vacancy notice"
-              className="p-2.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 flex items-center gap-1.5 transition"
-            >
-              <FileWarning className="w-4 h-4 text-rose-600" />
-              <span className="hidden sm:inline">Report Issue</span>
-            </button>
-          </div>
+          <button
+            onClick={() => setShowReportModal(true)}
+            title={tr('Report a mistake or broken link', 'गल्ती वा बिग्रेको लिंक रिपोर्ट गर्नुहोस्')}
+            aria-label={tr('Report a mistake', 'गल्ती रिपोर्ट')}
+            className="h-11 px-4 rounded-full text-[14px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 flex items-center gap-2 transition dark:bg-rose-500/10 dark:text-rose-300"
+          >
+            <FileWarning className="w-4 h-4" />
+            <span className="hidden sm:inline">{tr('Report', 'रिपोर्ट')}</span>
+          </button>
 
           <a
             href={applyHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 min-w-0 py-2.5 px-5 text-xs font-bold rounded-full transition flex items-center justify-center gap-2 shadow-xs bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
+            className="flex-1 min-w-[180px] h-12 px-5 text-[15px] font-bold rounded-full transition flex items-center justify-center gap-2 bg-[#12a150] hover:bg-[#0e8a44] text-white border-2 border-ink shadow-[3px_3px_0_#0b1220] dark:border-white dark:shadow-[3px_3px_0_#e2e8f0]"
           >
-            <span className="truncate">Proceed to Official Portal{vacancy.shortOrg ? ` (${vacancy.shortOrg})` : ''}</span>
-            <ExternalLink className="w-4 h-4" />
+            <span className="truncate">{tr('Apply on official site', 'आधिकारिक साइटमा दरखास्त')}</span>
+            <ExternalLink className="w-4 h-4 shrink-0" />
           </a>
         </div>
       </div>

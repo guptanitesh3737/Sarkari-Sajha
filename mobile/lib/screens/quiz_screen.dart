@@ -7,11 +7,11 @@ import '../services/attempts.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_art.dart';
+import '../widgets/report_card.dart';
 import '../widgets/sign_in_gate.dart';
 import 'quiz_exam_screen.dart';
 import 'quiz_take_screen.dart';
 
-const _eyebrow = TextStyle(fontSize: 11.5, letterSpacing: 1, fontWeight: FontWeight.w700, color: Brand.sky500);
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});
@@ -76,16 +76,29 @@ class _QuizScreenState extends State<QuizScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
-                  const Text(
-                    'Quiz',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.5),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Text(
+                            'Quiz',
+                            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.5),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Old papers, mock tests and practice for each exam.',
+                            style: TextStyle(fontSize: 14, color: Brand.inkSoft, height: 1.35),
+                          ),
+                          const SizedBox(height: 4),
+                          Text('A little every day goes a long way!', style: rcHand(size: 15, color: const Color(0xFFC2410C))),
+                        ]),
+                      ),
+                      const SizedBox(width: 8),
+                      Image.asset('assets/characters/read.png', width: 76, height: 76, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Mock tests, past questions and topic practice for each exam.',
-                    style: TextStyle(fontSize: 14, color: Brand.inkSoft, height: 1.4),
-                  ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
                   if (loading)
                     for (var r = 0; r < 2; r++)
                       const Padding(
@@ -106,10 +119,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     if (exams.isNotEmpty) ...[
                       _BankBanner(exams: exams),
                       const SizedBox(height: 20),
-                      const Padding(
-                        padding: EdgeInsets.only(left: 4, bottom: 10),
-                        child: Text('PRACTICE BY EXAM', style: _eyebrow),
-                      ),
+                      const RcHeading('Pick your exam'),
                       _ExamGrid(exams: exams),
                       if (others.isNotEmpty) const SizedBox(height: 12),
                     ],
@@ -211,33 +221,40 @@ class _DailyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = bundle.set;
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0B1220), Color(0xFF1D3A5F)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Pill('Daily quiz', fg: Brand.ink, bg: Brand.sky200, icon: Icons.bolt_rounded),
-        const SizedBox(height: 12),
-        Text(s.title,
-            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, height: 1.3)),
-        const SizedBox(height: 6),
-        Text(
-          [
-            '${bundle.questions.length} questions',
-            if (s.timeLimitMinutes != null) '${s.timeLimitMinutes} min',
-            if (s.negativeMarkRate > 0) '−${s.negativeMarkRate} per wrong answer',
-          ].join(' · '),
-          style: const TextStyle(color: Brand.sky200, fontSize: 13),
-        ),
-        const SizedBox(height: 16),
+    final chips = [
+      (Icons.help_outline_rounded, '${bundle.questions.length} questions'),
+      if (s.timeLimitMinutes != null) (Icons.timer_outlined, '${s.timeLimitMinutes} min'),
+      if (s.negativeMarkRate > 0) (Icons.remove_circle_outline_rounded, '−${s.negativeMarkRate} per wrong'),
+    ];
+    return RcPaper(
+      padding: const EdgeInsets.fromLTRB(18, 22, 14, 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Pill("Today's quiz", fg: Color(0xFFC2410C), bg: Color(0xFFFFEDD5), icon: Icons.bolt_rounded),
+              const SizedBox(height: 10),
+              Text(s.title,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Brand.ink, fontSize: 18, fontWeight: FontWeight.w800, height: 1.25)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Image.asset('assets/illustrations/trophy.png', width: 72, height: 72, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+        ]),
+        const SizedBox(height: 10),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final (icon, t) in chips) Pill(t, icon: icon, fg: Brand.inkSoft, bg: Brand.greyBg),
+        ]),
+        const SizedBox(height: 14),
         FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Brand.ink),
+          style: FilledButton.styleFrom(
+            backgroundColor: Brand.ink,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(52),
+            textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
           onPressed: onStart,
           icon: const Icon(Icons.play_arrow_rounded),
           label: const Text('Start daily quiz'),
@@ -321,28 +338,44 @@ class _BankBanner extends StatelessWidget {
     final sub = pyqLed
         ? 'Plus ${floor(totalQ - totalPyq)}+ practice questions in the same pattern, mock tests, and subject-wise and topic-wise sets.'
         : 'Real past-paper questions (PYQ) are marked with the exam and year they were asked.';
+    final big = pyqLed ? '${floor(totalPyq)}+' : '${floor(totalQ)}+';
+    final bigLabel = pyqLed ? 'real past-exam questions' : 'practice questions';
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Brand.ink, borderRadius: BorderRadius.circular(24)),
+      padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+      decoration: BoxDecoration(color: Brand.tileMint, borderRadius: BorderRadius.circular(24)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: const Color(0x2634D399), borderRadius: BorderRadius.circular(99)),
-            child: Text('Past papers $range · विगतका प्रश्नपत्र $rangeNp',
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFA7F3D0))),
-          ),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(99)),
+                  child: Text('Past papers $range · विगतका प्रश्नपत्र $rangeNp',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF027A48))),
+                ),
+                const SizedBox(height: 10),
+                Text(big, style: rcBig(38, color: const Color(0xFF027A48))),
+                const SizedBox(height: 2),
+                Text(bigLabel, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink)),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            Image.asset('assets/illustrations/book.png', width: 80, height: 80, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+          ]),
           const SizedBox(height: 10),
-          Text(title, style: const TextStyle(fontSize: 18, height: 1.3, fontWeight: FontWeight.w800, color: Colors.white)),
+          Text(title, style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w800, color: Brand.ink)),
           const SizedBox(height: 2),
-          Text(titleNp, style: const TextStyle(fontSize: 13.5, height: 1.35, color: Color(0xCCFFFFFF))),
-          const SizedBox(height: 8),
-          Text(sub, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Color(0x99FFFFFF))),
+          Text(titleNp, style: const TextStyle(fontSize: 13.5, height: 1.35, color: Brand.inkSoft)),
+          const SizedBox(height: 6),
+          Text(sub, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Brand.inkSoft)),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            _pill('${exams.length} exams', const Color(0x1AFFFFFF), Colors.white),
-            if (totalPyq > 0) _pill('$totalPyq PYQs so far', const Color(0x3334D399), const Color(0xFFD1FAE5)),
+            _pill('${exams.length} exams', Colors.white, Brand.ink),
+            if (totalPyq > 0) _pill('$totalPyq PYQs so far', const Color(0xFF027A48), Colors.white),
           ]),
         ],
       ),
