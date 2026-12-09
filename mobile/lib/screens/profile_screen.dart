@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../config.dart';
 import '../models/user.dart';
 import '../services/api.dart';
+import '../services/attempts.dart';
 import '../services/auth.dart';
 import '../theme.dart';
 import '../widgets/bubbles.dart';
 import '../widgets/common.dart';
+import '../widgets/test_history.dart';
 import 'auth_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -132,7 +134,7 @@ class _SignedInProfileState extends State<_SignedInProfile> {
     ].whereType<String>().where((s) => s.trim().isNotEmpty).toList();
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () => Future.wait([_load(), AttemptStore.instance.refresh()]),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -168,6 +170,8 @@ class _SignedInProfileState extends State<_SignedInProfile> {
               child: ChatBubble(text: nudge.nudge!, maxWidthFactor: 1, onTap: () => _editField(nudge)),
             ),
           ],
+          const SizedBox(height: 24),
+          const TestHistorySection(),
           const SizedBox(height: 24),
           if (p == null && _error == null)
             const Padding(

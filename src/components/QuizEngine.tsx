@@ -41,6 +41,8 @@ interface QuizEngineProps {
   lang: Language;
   userProfile?: UserProfile;
   onAttemptComplete?: (attempt: QuizAttempt) => void;
+  /** The learner's own attempts (ticks / best score on the quiz bank). */
+  attempts?: QuizAttempt[];
   initialQuizSetId?: string;
   /** Attempting quizzes needs an account. */
   signedIn?: boolean;
@@ -52,6 +54,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   lang,
   userProfile,
   onAttemptComplete,
+  attempts = [],
   initialQuizSetId,
   signedIn = true,
   onOpenAuth,
@@ -570,7 +573,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             </div>
           ) : (
             /* STANDARD MODEL SETS BROWSER */
-            <QuizBankBrowser sets={bankSets} lang={lang} onStart={handleStartQuiz}>
+            <QuizBankBrowser sets={bankSets} lang={lang} onStart={handleStartQuiz} attempts={signedIn ? attempts : []}>
             {(otherSets.length > 0 || bankSets.length === 0) && (
             <div className="space-y-5">
               {bankSets.length > 0 && <h2 className="text-[17px] font-semibold text-ink dark:text-white">{tr('Other quizzes', 'अन्य क्विज')}</h2>}
@@ -909,7 +912,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-[3px] border border-[#d0d5dd]" />{tr('Not answered', 'उत्तर नदिइएको')}</span>
                 </div>
                 <p className="text-[12.5px] text-[#667085] leading-normal">
-                  {tr(`Negative marking: −${negPct}% per wrong answer, as in the real PSC paper.`, `गलत उत्तरमा ${num(negPct, lang)}% अंक कट्टा हुन्छ।`)}
+                  {negPct > 0
+                    ? tr(`Negative marking: −${negPct}% per wrong answer, as in the real paper.`, `गलत उत्तरमा ${num(negPct, lang)}% अंक कट्टा हुन्छ।`)
+                    : tr('No negative marking in this exam.', 'यस परीक्षामा ऋणात्मक अंक छैन।')}
                 </p>
                 <button
                   onClick={() => {
@@ -983,6 +988,11 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 <div className="text-[13px] opacity-70">
                   {attemptResult.passed ? tr('Passed', 'उत्तीर्ण') : tr('Not passed yet', 'अनुत्तीर्ण')} · {num(attemptResult.percentage, lang)}% · {num(formatTime(attemptResult.timeTakenSeconds), lang)}
                 </div>
+                <div className="text-[13px] opacity-70">
+                  {tr('Accuracy', 'शुद्धता')} {num(correct + wrong > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0, lang)}%
+                  {attemptResult.negativeMarksDeducted ? ` · ${tr('negative', 'ऋणात्मक')} −${num(attemptResult.negativeMarksDeducted, lang)}` : ''}
+                </div>
+                <div className="text-[12.5px] text-emerald-300 font-semibold">✓ {tr('Saved to your Dashboard → Preparation', 'तपाईंको ड्यासबोर्ड → तयारीमा सुरक्षित')}</div>
                 <div className="mt-auto pt-3 flex flex-wrap gap-2">
                   <button onClick={() => selectedSet && handleStartQuiz(selectedSet)} className="h-11 px-[18px] rounded-full bg-white text-ink text-sm hover:bg-sky-50 transition">
                     {tr('Retake mock', 'पुनः प्रयास')}

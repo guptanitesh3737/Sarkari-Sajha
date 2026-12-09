@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
 import '../models/quiz_exam.dart';
+import '../services/attempts.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_art.dart';
@@ -13,8 +14,65 @@ const _eyebrow = TextStyle(fontSize: 11.5, letterSpacing: 1, fontWeight: FontWei
 
 String _plural(int n, String word) => '$n ${n == 1 ? word : '${word}s'}';
 
+const _green = Color(0xFF027A48);
+
+/// "✓ Attempted · best 78% · 2×" under a set the user has already taken.
+class _DoneLine extends StatelessWidget {
+  const _DoneLine(this.p, {this.onDark = false});
+  final SetProgress p;
+  final bool onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = onDark ? const Color(0xFF6EE7B7) : _green;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.check_circle_rounded, size: 14, color: c),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            'Attempted · best ${p.best}%${p.count > 1 ? ' · ${p.count}×' : ''}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: c),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Small "Reattempt" pill shown in place of the chevron.
+class _ReattemptPill extends StatelessWidget {
+  const _ReattemptPill();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(99),
+      border: Border.all(color: Brand.border),
+    ),
+    child: const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.replay_rounded, size: 13, color: Brand.ink),
+        SizedBox(width: 3),
+        Text(
+          'Reattempt',
+          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Brand.ink),
+        ),
+      ],
+    ),
+  );
+}
+
 Future<void> _start(BuildContext context, QuizSet s) async {
-  if (!await ensureSignedIn(context, artAsset: examArtFor(s)) || !context.mounted) return;
+  if (!await ensureSignedIn(context, artAsset: examArtFor(s)) || !context.mounted) {
+    return;
+  }
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizTakeScreen.byId(s.id)));
 }
 
@@ -25,9 +83,20 @@ class QuizExamCard extends StatelessWidget {
   final Color tint;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: AttemptStore.instance, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
     final e = exam;
     final radius = BorderRadius.circular(Radii.card);
+    final all = [
+      for (final p in e.papers) ...p.pastPapers,
+      for (final p in e.papers) ...p.pyqs,
+      for (final p in e.papers) ...p.mocks,
+      for (final p in e.papers) ...p.subjects,
+      for (final p in e.papers) ...p.topics,
+    ];
+    final done = AttemptStore.instance.doneIn(all);
     return DecoratedBox(
       decoration: BoxDecoration(color: Colors.white, borderRadius: radius, boxShadow: Brand.softShadow),
       child: Material(
@@ -36,7 +105,9 @@ class QuizExamCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => QuizExamScreen(exam: e, tint: tint)),
+            MaterialPageRoute(
+              builder: (_) => QuizExamScreen(exam: e, tint: tint),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,7 +130,12 @@ class QuizExamCard extends StatelessWidget {
                       e.shortName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.2),
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        color: Brand.ink,
+                        height: 1.2,
+                      ),
                     ),
                     if (e.shortNameNp != null)
                       Text(
@@ -72,6 +148,20 @@ class QuizExamCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
+              if (done > 0)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.check_circle_rounded, size: 14, color: _green),
+                      const SizedBox(width: 4),
+                      Text(
+                        '$done/${all.length} done',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: _green),
+                      ),
+                    ],
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                 child: Row(
@@ -92,7 +182,12 @@ class QuizExamCard extends StatelessWidget {
                         ].join(' · '),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Brand.inkSoft, height: 1.35),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Brand.inkSoft,
+                          height: 1.35,
+                        ),
                       ),
                     ),
                   ],
@@ -116,29 +211,34 @@ class QuizExamScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = exam;
+    AttemptStore.instance.ensureLoaded();
     return Scaffold(
       appBar: AppBar(title: Text(e.shortName)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-        children: [
-          _Hero(exam: e, tint: tint),
-          for (final p in e.papers) ...[
-            const SizedBox(height: 22),
-            _PaperSection(paper: p, tint: tint),
-          ],
-          const SizedBox(height: 18),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              'Questions marked "Asked in" are real past-paper questions with the exam and year; any others are model questions written to the official syllabus.',
-              style: TextStyle(color: Brand.inkFaint, fontSize: 12, height: 1.4),
+      body: ListenableBuilder(
+        listenable: AttemptStore.instance,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          children: [
+            _Hero(exam: e, tint: tint),
+            for (final p in e.papers) ...[const SizedBox(height: 22), _PaperSection(paper: p, tint: tint)],
+            const SizedBox(height: 18),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                'Questions marked "Asked in" are real past-paper questions with the exam and year; any others are model questions written to the official syllabus.',
+                style: TextStyle(color: Brand.inkFaint, fontSize: 12, height: 1.4),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
+
+int _done(QuizExam e) => AttemptStore.instance.doneIn([
+  for (final p in e.papers) ...[...p.pastPapers, ...p.pyqs, ...p.mocks, ...p.subjects, ...p.topics],
+]);
 
 class _Hero extends StatelessWidget {
   const _Hero({required this.exam, required this.tint});
@@ -153,6 +253,7 @@ class _Hero extends StatelessWidget {
       if (e.pastPaperCount > 0) (Icons.event_note_rounded, _plural(e.pastPaperCount, 'past paper')),
       if (e.mockCount > 0) (Icons.timer_outlined, _plural(e.mockCount, 'mock test')),
       if (e.subjectCount > 0) (Icons.menu_book_rounded, _plural(e.subjectCount, 'subject')),
+      if (_done(e) > 0) (Icons.check_circle_rounded, '${_done(e)} sets done'),
       if (e.questionCount > 0) (Icons.help_outline_rounded, _plural(e.questionCount, 'question')),
     ];
     return Container(
@@ -179,7 +280,11 @@ class _Hero extends StatelessWidget {
           ),
           if (e.nameNp != null) ...[
             const SizedBox(height: 4),
-            Text(e.nameNp!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, color: Brand.inkSoft)),
+            Text(
+              e.nameNp!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 15, color: Brand.inkSoft),
+            ),
           ],
           if (e.level != null) ...[
             const SizedBox(height: 10),
@@ -191,7 +296,9 @@ class _Hero extends StatelessWidget {
               alignment: WrapAlignment.center,
               spacing: 8,
               runSpacing: 8,
-              children: [for (final (icon, label) in stats) Pill(label, icon: icon, fg: Brand.inkSoft, bg: Colors.white)],
+              children: [
+                for (final (icon, label) in stats) Pill(label, icon: icon, fg: Brand.inkSoft, bg: Colors.white),
+              ],
             ),
           ],
         ],
@@ -234,7 +341,10 @@ class _PaperSection extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(14)),
                 child: p.badge != null
-                    ? Text(p.badge!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Brand.ink))
+                    ? Text(
+                        p.badge!,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Brand.ink),
+                      )
                     : const Icon(Icons.auto_stories_outlined, size: 20, color: Brand.ink),
               ),
               const SizedBox(width: 12),
@@ -244,7 +354,12 @@ class _PaperSection extends StatelessWidget {
                   children: [
                     Text(
                       p.name,
-                      style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.3),
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: Brand.ink,
+                        height: 1.3,
+                      ),
                     ),
                     if (p.nameNp != null && p.nameNp != p.name)
                       Padding(
@@ -265,7 +380,7 @@ class _PaperSection extends StatelessWidget {
           const SizedBox(height: 14),
           _SubHeading('PREVIOUS YEAR PAPERS', count: p.pastPapers.length),
           SizedBox(
-            height: 128,
+            height: 148,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
@@ -279,7 +394,7 @@ class _PaperSection extends StatelessWidget {
           const SizedBox(height: 14),
           _SubHeading('PREVIOUS YEAR QUESTIONS · SUBJECT-WISE', count: p.pyqs.length),
           SizedBox(
-            height: 128,
+            height: 148,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
@@ -293,7 +408,7 @@ class _PaperSection extends StatelessWidget {
           const SizedBox(height: 14),
           _SubHeading('MOCK TESTS', count: p.mocks.length),
           SizedBox(
-            height: 132,
+            height: 150,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
@@ -306,10 +421,7 @@ class _PaperSection extends StatelessWidget {
         if (p.subjects.isNotEmpty) ...[
           const SizedBox(height: 14),
           _SubHeading('SUBJECT-WISE PRACTICE', count: p.subjects.length),
-          for (final s in p.subjects) ...[
-            _SubjectTile(set: s),
-            const SizedBox(height: 8),
-          ],
+          for (final s in p.subjects) ...[_SubjectTile(set: s), const SizedBox(height: 8)],
         ],
         if (p.topics.isNotEmpty) ...[
           const SizedBox(height: 14),
@@ -317,14 +429,22 @@ class _PaperSection extends StatelessWidget {
           for (final entry in _bySubject(p.topics).entries) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-              child: Row(children: [
-                Container(width: 4, height: 16, decoration: BoxDecoration(color: Brand.sky500, borderRadius: BorderRadius.circular(2))),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(entry.key,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25)),
-                ),
-              ]),
+              child: Row(
+                children: [
+                  Container(
+                    width: 4,
+                    height: 16,
+                    decoration: BoxDecoration(color: Brand.sky500, borderRadius: BorderRadius.circular(2)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      entry.key,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25),
+                    ),
+                  ),
+                ],
+              ),
             ),
             for (final s in entry.value) ...[
               _SetTile(set: s, icon: Icons.label_outline_rounded),
@@ -344,15 +464,15 @@ class _SubHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 8),
-        child: Text('$text · $count', style: _eyebrow),
-      );
+    padding: const EdgeInsets.only(left: 4, bottom: 8),
+    child: Text('$text · $count', style: _eyebrow),
+  );
 }
 
 String _meta(QuizSet s) => [
-      if (s.totalQuestions > 0) '${s.totalQuestions} Qs',
-      if (s.timeLimitMinutes != null && s.timeLimitMinutes! > 0) '${s.timeLimitMinutes} min',
-    ].join(' · ');
+  if (s.totalQuestions > 0) '${s.totalQuestions} Qs',
+  if (s.timeLimitMinutes != null && s.timeLimitMinutes! > 0) '${s.timeLimitMinutes} min',
+].join(' · ');
 
 class _MockCard extends StatelessWidget {
   const _MockCard({required this.set, required this.tint});
@@ -382,8 +502,21 @@ class _MockCard extends StatelessWidget {
                       width: 30,
                       height: 30,
                       decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-                      child: const Icon(Icons.play_arrow_rounded, size: 20, color: Brand.ink),
+                      child: Icon(
+                        AttemptStore.instance.progressOf(s.id) == null
+                            ? Icons.play_arrow_rounded
+                            : Icons.replay_rounded,
+                        size: 20,
+                        color: Brand.ink,
+                      ),
                     ),
+                    if (AttemptStore.instance.progressOf(s.id) != null) ...[
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Reattempt',
+                        style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+                      ),
+                    ],
                   ],
                 ),
                 const Spacer(),
@@ -401,7 +534,14 @@ class _MockCard extends StatelessWidget {
                     style: const TextStyle(color: Brand.sky200, fontSize: 12),
                   ),
                 const SizedBox(height: 6),
-                Text(_meta(s), style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text(
+                  _meta(s),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+                if (AttemptStore.instance.progressOf(s.id) case final p?) ...[
+                  const SizedBox(height: 4),
+                  _DoneLine(p, onDark: true),
+                ],
               ],
             ),
           ),
@@ -437,7 +577,13 @@ class _PyqCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.history_edu_rounded, size: 20, color: green),
+                Row(
+                  children: [
+                    const Icon(Icons.history_edu_rounded, size: 20, color: green),
+                    const Spacer(),
+                    if (AttemptStore.instance.progressOf(s.id) != null) const _ReattemptPill(),
+                  ],
+                ),
                 const Spacer(),
                 Text(
                   shortSetTitle(s.title, s),
@@ -453,7 +599,11 @@ class _PyqCard extends StatelessWidget {
                     style: const TextStyle(color: Brand.inkSoft, fontSize: 11.5, height: 1.3),
                   ),
                 const SizedBox(height: 4),
-                Text(_meta(s), style: const TextStyle(color: green, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text(
+                  _meta(s),
+                  style: const TextStyle(color: green, fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+                if (AttemptStore.instance.progressOf(s.id) case final p?) ...[const SizedBox(height: 2), _DoneLine(p)],
               ],
             ),
           ),
@@ -490,7 +640,12 @@ class _SubjectTile extends StatelessWidget {
         onTap: () => _start(context, s),
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(borderRadius: radius, border: Border.all(color: Brand.border)),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+              color: AttemptStore.instance.progressOf(s.id) != null ? _green.withValues(alpha: 0.35) : Brand.border,
+            ),
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -505,27 +660,50 @@ class _SubjectTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25)),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: Brand.ink,
+                        height: 1.25,
+                      ),
+                    ),
                     if (np != null && np != s.subjectName)
                       Text(np, style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft, height: 1.3)),
                     if (s.topics.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text.rich(
-                        TextSpan(children: [
-                          const TextSpan(text: 'Topics: ', style: TextStyle(fontWeight: FontWeight.w700, color: Brand.ink)),
-                          TextSpan(text: s.topics.join(' · ')),
-                        ]),
+                        TextSpan(
+                          children: [
+                            const TextSpan(
+                              text: 'Topics: ',
+                              style: TextStyle(fontWeight: FontWeight.w700, color: Brand.ink),
+                            ),
+                            TextSpan(text: s.topics.join(' · ')),
+                          ],
+                        ),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12, color: Brand.inkSoft, height: 1.4),
                       ),
                     ],
                     const SizedBox(height: 6),
-                    Text(_meta(s), style: const TextStyle(fontSize: 12, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
+                    Text(
+                      _meta(s),
+                      style: const TextStyle(fontSize: 12, color: Brand.inkSoft, fontWeight: FontWeight.w600),
+                    ),
+                    if (AttemptStore.instance.progressOf(s.id) case final p?) ...[
+                      const SizedBox(height: 4),
+                      _DoneLine(p),
+                    ],
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
+              if (AttemptStore.instance.progressOf(s.id) != null)
+                const _ReattemptPill()
+              else
+                const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
             ],
           ),
         ),
@@ -553,7 +731,12 @@ class _SetTile extends StatelessWidget {
         onTap: () => _start(context, s),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          decoration: BoxDecoration(borderRadius: radius, border: Border.all(color: Brand.border)),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(
+              color: AttemptStore.instance.progressOf(s.id) != null ? _green.withValues(alpha: 0.35) : Brand.border,
+            ),
+          ),
           child: Row(
             children: [
               Container(
@@ -581,11 +764,21 @@ class _SetTile extends StatelessWidget {
                         style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft),
                       ),
                     const SizedBox(height: 2),
-                    Text(_meta(s), style: const TextStyle(fontSize: 12, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
+                    Text(
+                      _meta(s),
+                      style: const TextStyle(fontSize: 12, color: Brand.inkSoft, fontWeight: FontWeight.w600),
+                    ),
+                    if (AttemptStore.instance.progressOf(s.id) case final p?) ...[
+                      const SizedBox(height: 3),
+                      _DoneLine(p),
+                    ],
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
+              if (AttemptStore.instance.progressOf(s.id) != null)
+                const _ReattemptPill()
+              else
+                const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
             ],
           ),
         ),

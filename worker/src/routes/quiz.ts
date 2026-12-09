@@ -315,6 +315,17 @@ export function registerQuiz(api: App, _root: App) {
     return c.json(list);
   });
 
+  /** The signed-in user's own attempts, newest first (light: no per-question data). */
+  api.get('/user/quiz-attempts', requireUser, async (c) => {
+    const user = c.var.user!;
+    const rows = await runQuery(c.env, { collection: 'quiz_attempts', where: [['userId', '==', user.uid]], limit: 1000 });
+    const light = rows
+      .filter((a) => a.source === 'server')
+      .map(({ answers: _a, questionResults: _q, aiRecommendations: _r, userName: _n, ...rest }) => rest)
+      .sort((a, b) => String(b.attemptedAt || '').localeCompare(String(a.attemptedAt || '')));
+    return c.json(light);
+  });
+
   api.post('/quizzes/submit', requireUser, async (c) => {
     const user = c.var.user!;
     const b = await body(c);
@@ -331,10 +342,13 @@ export function registerQuiz(api: App, _root: App) {
     const subjectBreakdown: Record<string, any> = {};
     const topicBreakdown: Record<string, any> = {};
     const missedTopics: string[] = [];
+    const questionResults: { id: string; selected: any; correct: any; status: 'correct' | 'wrong' | 'skipped'; subject: string; topic: string }[] = [];
 
     questions.forEach((q) => {
-      const subjKey = q.subject || q.category || 'General Knowledge';
-      const topicKey = q.topic || q.subject || q.category || 'General Knowledge';
+      // Bank questions: topic = subject (syllabus unit), syllabusReference = "Paper · Subject · Topic".
+      const ref = String(q.syllabusReference || '').split(' · ');
+      const subjKey = q.examProfile ? (q.topic || ref[1] || 'General') : (q.subject || q.category || 'General Knowledge');
+      const topicKey = q.examProfile ? (ref[2] || q.topic || 'General') : (q.topic || q.subject || q.category || 'General Knowledge');
       if (!subjectBreakdown[subjKey]) subjectBreakdown[subjKey] = { total: 0, correct: 0, incorrect: 0, unattempted: 0, accuracy: 0, score: 0 };
       if (!topicBreakdown[topicKey]) topicBreakdown[topicKey] = { total: 0, correct: 0, incorrect: 0, unattempted: 0, accuracy: 0 };
       subjectBreakdown[subjKey].total++;
@@ -364,6 +378,11 @@ export function registerQuiz(api: App, _root: App) {
         isCorrect = Number(selected) === expectedIdx;
       }
 
+      questionResults.push({
+        id: String(q.id), selected: isUnattempted ? null : selected,
+        correct: Array.isArray(q.correctAnswers) ? q.correctAnswers : (q.correctOption ?? null),
+        status: isUnattempted ? 'skipped' : isCorrect ? 'correct' : 'wrong', subject: subjKey, topic: topicKey,
+      });
       if (isUnattempted) {
         unattemptedCount++;
         subjectBreakdown[subjKey].unattempted++;
@@ -386,7 +405,9 @@ export function registerQuiz(api: App, _root: App) {
       item.accuracy = attempted > 0 ? Math.round((item.correct / attempted) * 100) : 0;
     }
 
-    const negativeRate = applyNegativeMarking ? (Number(customNegativeMarkRate ?? quizSet.negativeMarkRate) || 0.20) : 0;
+    // A set's own rate wins, including 0 (TSC / Police / NRB papers have no negative marking).
+    const setRate = Number(customNegativeMarkRate ?? quizSet.negativeMarkRate);
+    const negativeRate = applyNegativeMarking ? (Number.isFinite(setRate) && setRate >= 0 ? setRate : 0.20) : 0;
     const negativeMarksDeducted = Number((incorrectCount * negativeRate).toFixed(2));
     const rawScore = correctCount;
     const finalScore = Math.max(0, Number((rawScore - negativeMarksDeducted).toFixed(2)));
@@ -417,6 +438,19 @@ export function registerQuiz(api: App, _root: App) {
       quizTitle: quizSet.title,
       category: quizSet.category,
       subject: quizSet.subject || quizSet.category,
+      // Where the set sits in the question bank (exam → paper → subject/topic), for progress views.
+      quizTitleNp: quizSet.titleNp || '',
+      examProfile: quizSet.examProfile || '',
+      examName: quizSet.category || quizSet.examName || '',
+      kind: quizSet.kind || '',
+      group: quizSet.group || '',
+      paperId: quizSet.paperId || '',
+      paperName: quizSet.paperName || '',
+      subjectName: quizSet.subjectName || '',
+      topic: quizSet.topic || '',
+      negativeMarkRate: negativeRate,
+      timeLimitMinutes: Number(quizSet.timeLimitMinutes) || 0,
+      client: b.client === 'app' ? 'app' : 'web',
       userId: user.uid,
       userName: user.name || (user.email || '').split('@')[0] || 'Candidate',
       source: 'server',
@@ -434,6 +468,7 @@ export function registerQuiz(api: App, _root: App) {
       passThreshold,
       timeTakenSeconds: Number(timeTakenSeconds) || 120,
       answers: storedAnswers,
+      questionResults,
       subjectBreakdown,
       topicBreakdown,
       aiRecommendations,

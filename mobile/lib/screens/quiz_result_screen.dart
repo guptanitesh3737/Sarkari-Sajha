@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/json.dart';
 import '../models/quiz.dart';
 import '../services/api.dart';
+import '../services/attempts.dart';
 import '../services/auth.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -60,6 +61,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
       if (!mounted) return;
       setState(() {
         _save = _SaveState.saved;
+        AttemptStore.instance.refresh();
         if (r['passed'] is bool) _serverPassed = r['passed'] as bool;
       });
     } catch (e) {

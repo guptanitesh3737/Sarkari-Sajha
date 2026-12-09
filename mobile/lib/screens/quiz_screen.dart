@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/quiz.dart';
 import '../models/quiz_exam.dart';
 import '../services/api.dart';
+import '../services/attempts.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_art.dart';
@@ -30,6 +31,7 @@ class _QuizScreenState extends State<QuizScreen> {
   String? _category;
 
   Future<_QuizData> _load() async {
+    AttemptStore.instance.ensureLoaded(); // ticks / "done" counts on the exam cards
     final results = await Future.wait([
       Api.instance.dailyQuiz().then<QuizBundle?>((b) => b).catchError((_) => null),
       Api.instance.quizSets(),
@@ -38,6 +40,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> _refresh() async {
+    AttemptStore.instance.refresh();
     final f = _load();
     setState(() => _future = f);
     await f.then((_) {}, onError: (_) {});

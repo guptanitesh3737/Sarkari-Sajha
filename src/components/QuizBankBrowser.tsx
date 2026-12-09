@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, CalendarDays, ChevronLeft, Clock, FileText, History, Layers, ListChecks, Timer } from 'lucide-react';
-import type { Language, QuizSet } from '../types';
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, ChevronLeft, Clock, FileText, History, Layers, ListChecks, RotateCcw, Timer } from 'lucide-react';
+import type { Language, QuizAttempt, QuizSet } from '../types';
+import { progressBySet, type SetProgress } from '../utils/attempts';
 import { L, num } from '../utils/ui';
 
 /**
@@ -36,14 +37,25 @@ interface Props {
   sets: QuizSet[];
   lang: Language;
   onStart: (qs: QuizSet) => void;
+  /** The learner's own attempts: attempted sets get a tick, best score and "Reattempt". */
+  attempts?: QuizAttempt[];
   /** Rendered under the exam grid (other, admin-made quizzes). Hidden on an exam page. */
   children?: React.ReactNode;
 }
 
-export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
+export function QuizBankBrowser({ sets, lang, onStart, attempts = [], children }: Props) {
   const tr = L(lang);
   const np = lang === 'np';
   const [slug, setSlug] = useState(slugFromPath);
+  const progress = useMemo(() => progressBySet(attempts), [attempts]);
+  const doneIn = (list: BankSet[]) => list.filter((s) => progress.has(s.id)).length;
+  /** "✓ Attempted · best 78% · 2 attempts" */
+  const Done = ({ p, dark }: { p: SetProgress; dark?: boolean }) => (
+    <span className={`inline-flex items-center gap-1 text-[12px] font-semibold ${dark ? 'text-emerald-300' : 'text-emerald-700 dark:text-emerald-400'}`}>
+      <CheckCircle2 className="w-3.5 h-3.5" />
+      {tr('Attempted', 'प्रयास गरियो')} · {tr('best', 'उत्कृष्ट')} {num(p.best, lang)}%{p.count > 1 ? ` · ${num(p.count, lang)}×` : ''}
+    </span>
+  );
 
   useEffect(() => {
     const sync = () => setSlug(slugFromPath());
@@ -115,21 +127,31 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
         {kids}
       </div>
     );
-    const Tile = ({ s, accent, sub }: { s: BankSet; accent?: 'pyq'; sub?: string }) => (
-      <button
-        onClick={() => onStart(s)}
-        className={`group text-left rounded-2xl border bg-white dark:bg-slate-900 px-4 py-3 flex items-center gap-3 min-w-0 transition hover:-translate-y-0.5 hover:shadow-soft ${
-          accent === 'pyq' ? 'border-emerald-200 hover:border-emerald-400' : 'border-slate-200 dark:border-slate-800 hover:border-sky-300'
-        }`}
-      >
-        <div className="min-w-0 flex-1">
-          <div className="text-[14.5px] font-semibold text-ink dark:text-white leading-snug line-clamp-2">{shortTitle(s)}</div>
-          {sub && <div className="text-[12px] text-slate-500 mt-0.5 line-clamp-1">{sub}</div>}
-          <div className="text-[12.5px] text-slate-500 mt-0.5">{qCount(s)} · {minutes(s)}</div>
-        </div>
-        <ArrowRight className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-ink transition" />
-      </button>
-    );
+    const Tile = ({ s, accent, sub }: { s: BankSet; accent?: 'pyq'; sub?: string }) => {
+      const p = progress.get(s.id);
+      return (
+        <button
+          onClick={() => onStart(s)}
+          className={`group text-left rounded-2xl border px-4 py-3 flex items-center gap-3 min-w-0 transition hover:-translate-y-0.5 hover:shadow-soft ${
+            p ? 'bg-emerald-50/40 dark:bg-emerald-950/10 ' : 'bg-white dark:bg-slate-900 '
+          }${accent === 'pyq' || p ? 'border-emerald-200 hover:border-emerald-400' : 'border-slate-200 dark:border-slate-800 hover:border-sky-300'}`}
+        >
+          <div className="min-w-0 flex-1">
+            <div className="text-[14.5px] font-semibold text-ink dark:text-white leading-snug line-clamp-2">{shortTitle(s)}</div>
+            {sub && <div className="text-[12px] text-slate-500 mt-0.5 line-clamp-1">{sub}</div>}
+            <div className="text-[12.5px] text-slate-500 mt-0.5">{qCount(s)} · {minutes(s)}</div>
+            {p && <div className="mt-1"><Done p={p} /></div>}
+          </div>
+          {p ? (
+            <span className="shrink-0 inline-flex items-center gap-1 text-[12px] font-semibold text-ink dark:text-white bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full px-2.5 py-1">
+              <RotateCcw className="w-3.5 h-3.5" /> {tr('Reattempt', 'फेरि')}
+            </span>
+          ) : (
+            <ArrowRight className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-ink transition" />
+          )}
+        </button>
+      );
+    };
 
     return (
       <div className="flex flex-col gap-5">
@@ -150,6 +172,7 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
               exam.pyqQuestions ? [`${num(exam.pyqQuestions, lang)} ${tr('PYQs', 'विगतका प्रश्न')}`, 'bg-emerald-50 text-emerald-800'] : null,
               exam.pastPapers ? [`${num(exam.pastPapers, lang)} ${tr('past papers', 'विगतका प्रश्नपत्र')}`, 'bg-emerald-50 text-emerald-800'] : null,
               exam.subjects ? [`${num(exam.subjects, lang)} ${tr('subjects', 'विषय')}`, 'bg-white/80 text-ink'] : null,
+              doneIn(exam.list) ? [`✓ ${num(doneIn(exam.list), lang)}/${num(exam.list.length, lang)} ${tr('sets done', 'सेट सम्पन्न')}`, 'bg-emerald-600 text-white'] : null,
               [`${num(exam.mocks, lang)} ${tr('mock tests', 'नमुना परीक्षा')}`, 'bg-white/80 text-ink'],
               [`${num(exam.practice, lang)} ${tr('practice sets', 'अभ्यास सेट')}`, 'bg-white/80 text-ink'],
               [`${num(exam.questions, lang)} ${tr('questions', 'प्रश्न')}`, 'bg-white/80 text-ink'],
@@ -200,7 +223,7 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
                 <Row icon={<Timer className="w-4 h-4 text-sky-600" />} title="Mock tests" titleNp="नमुना परीक्षा" count={mocks.length}>
                   <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))]">
                     {mocks.map((s) => (
-                      <article key={s.id} className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col">
+                      <article key={s.id} className={`rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border flex flex-col ${progress.get(s.id) ? 'border-emerald-300' : 'border-slate-200 dark:border-slate-800'}`}>
                         <div className="px-4 pt-3.5 pb-3" style={{ background: `linear-gradient(135deg, ${tint}, #ffffff)` }}>
                           <div className="text-[16px] font-semibold text-ink">{shortTitle(s)}</div>
                           <div className="flex gap-3 text-[12.5px] text-ink-soft mt-1">
@@ -208,9 +231,10 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
                             <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{minutes(s)}</span>
                             {!!s.negativeMarkRate && <span>−{Math.round(s.negativeMarkRate * 100)}%</span>}
                           </div>
+                          {progress.get(s.id) && <div className="mt-1.5"><Done p={progress.get(s.id)!} /></div>}
                         </div>
-                        <button onClick={() => onStart(s)} className="m-3 mt-2.5 h-10 rounded-full bg-ink text-white text-sm font-medium hover:bg-slate-800 transition">
-                          {tr('Start mock', 'परीक्षा सुरु')} →
+                        <button onClick={() => onStart(s)} className={`m-3 mt-2.5 h-10 rounded-full text-sm font-medium transition inline-flex items-center justify-center gap-1.5 ${progress.get(s.id) ? 'bg-white text-ink border border-slate-300 hover:bg-slate-50' : 'bg-ink text-white hover:bg-slate-800'}`}>
+                          {progress.get(s.id) ? <><RotateCcw className="w-4 h-4" /> {tr('Reattempt', 'फेरि दिनुहोस्')}</> : <>{tr('Start mock', 'परीक्षा सुरु')} →</>}
                         </button>
                       </article>
                     ))}
@@ -223,9 +247,10 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
                   <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))]">
                     {subjects.map((s) => {
                       const tl = (np ? s.topicsNp : s.topics) || [];
+                      const p = progress.get(s.id);
                       return (
                         <button key={s.id} onClick={() => onStart(s)}
-                          className="group text-left rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col gap-2 min-w-0 transition hover:-translate-y-0.5 hover:shadow-soft hover:border-amber-300">
+                          className={`group text-left rounded-2xl border p-4 flex flex-col gap-2 min-w-0 transition hover:-translate-y-0.5 hover:shadow-soft ${p ? 'border-emerald-300 bg-emerald-50/40 dark:bg-emerald-950/10' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-amber-300'}`}>
                           <div className="flex items-start gap-2.5">
                             <div className="w-9 h-9 shrink-0 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><BookOpen className="w-4 h-4" /></div>
                             <div className="min-w-0 flex-1">
@@ -239,7 +264,15 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
                               <span className="font-semibold text-slate-700 dark:text-slate-300">{tr('Topics', 'शीर्षक')}: </span>{tl.join(' · ')}
                             </p>
                           )}
-                          <div className="text-[12.5px] text-slate-500 mt-auto">{qCount(s)} · {minutes(s)}</div>
+                          <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[12.5px] text-slate-500">{qCount(s)} · {minutes(s)}</span>
+                            {p && <Done p={p} />}
+                          </div>
+                          {p && (
+                            <span className="self-start inline-flex items-center gap-1 text-[12px] font-semibold text-ink dark:text-white border border-slate-300 dark:border-slate-700 rounded-full px-2.5 py-1">
+                              <RotateCcw className="w-3.5 h-3.5" /> {tr('Reattempt', 'फेरि दिनुहोस्')}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -325,6 +358,17 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
                 <div className="p-4 flex flex-col gap-1 flex-1">
                   <div className="text-[18px] font-semibold text-ink dark:text-white">{np ? e.nameNp || e.name : e.name}</div>
                   <div className="text-[13px] text-slate-500">{np ? e.name : e.nameNp}</div>
+                  {doneIn(e.list) > 0 && (
+                    <div className="mt-2 flex flex-col gap-1">
+                      <div className="flex justify-between text-[12px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> {num(doneIn(e.list), lang)}/{num(e.list.length, lang)} {tr('sets done', 'सेट सम्पन्न')}</span>
+                        <span>{num(Math.round((doneIn(e.list) / e.list.length) * 100), lang)}%</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950 overflow-hidden">
+                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${(doneIn(e.list) / e.list.length) * 100}%` }} />
+                      </div>
+                    </div>
+                  )}
                   <div className="mt-auto pt-3 flex items-center justify-between text-[12.5px] text-slate-600 dark:text-slate-400">
                     <span>{e.pastPapers ? <>{num(e.pastPapers, lang)} {tr('papers', 'प्रश्नपत्र')} · </> : null}{num(e.subjects, lang)} {tr('subjects', 'विषय')} · {num(e.questions, lang)} {tr('Q', 'प्रश्न')}</span>
                     <span className="font-semibold text-ink dark:text-white">{tr('Open', 'खोल्नुहोस्')} →</span>

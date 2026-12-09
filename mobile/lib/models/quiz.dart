@@ -290,3 +290,90 @@ class QuizScore {
     return QuizScore(correct: c, incorrect: w, skipped: s, negativeRate: negativeRate);
   }
 }
+
+/// One saved attempt of the signed-in user (from GET /user/quiz-attempts).
+class QuizAttemptSummary {
+  QuizAttemptSummary({
+    required this.id,
+    required this.quizSetId,
+    required this.title,
+    this.titleNp,
+    this.examProfile,
+    this.examName,
+    this.kind,
+    this.subjectName,
+    required this.score,
+    required this.totalQuestions,
+    required this.percentage,
+    required this.correct,
+    required this.wrong,
+    required this.skipped,
+    required this.negativeMarks,
+    required this.timeTakenSeconds,
+    required this.passed,
+    this.attemptedAt,
+  });
+  final String id;
+  final String quizSetId;
+  final String title;
+  final String? titleNp;
+  final String? examProfile;
+  final String? examName;
+  final String? kind;
+  final String? subjectName;
+  final double score;
+  final int totalQuestions;
+  final int percentage;
+  final int correct;
+  final int wrong;
+  final int skipped;
+  final double negativeMarks;
+  final int timeTakenSeconds;
+  final bool passed;
+  final DateTime? attemptedAt;
+
+  /// Correct out of answered.
+  int get accuracy => correct + wrong == 0 ? 0 : (correct * 100 / (correct + wrong)).round();
+
+  String get kindLabel => switch (kind) {
+        'mock' => 'Mock test',
+        'pyq' => 'Past paper',
+        'subject' => 'Subject practice',
+        'topic' => 'Topic practice',
+        _ => 'Practice set',
+      };
+
+  factory QuizAttemptSummary.fromJson(Json j) {
+    final correct = intOf(j['correctCount']) ?? 0;
+    final wrong = intOf(j['incorrectCount']) ?? 0;
+    final total = intOf(j['totalQuestions']) ?? 0;
+    return QuizAttemptSummary(
+      id: str(j['id']) ?? '',
+      quizSetId: str(j['quizSetId']) ?? '',
+      title: str(j['quizTitle']) ?? 'Practice set',
+      titleNp: str(j['quizTitleNp']),
+      examProfile: str(j['examProfile']),
+      examName: firstStr([j['category'], j['examName']]),
+      kind: str(j['kind']),
+      subjectName: str(j['subjectName']),
+      score: doubleOf(j['score']) ?? 0,
+      totalQuestions: total,
+      percentage: intOf(j['percentage']) ?? 0,
+      correct: correct,
+      wrong: wrong,
+      skipped: intOf(j['unattemptedCount'] ?? j['skippedCount']) ?? (total - correct - wrong).clamp(0, total),
+      negativeMarks: doubleOf(j['negativeMarksDeducted']) ?? 0,
+      timeTakenSeconds: intOf(j['timeTakenSeconds']) ?? 0,
+      passed: j['passed'] == true,
+      attemptedAt: DateTime.tryParse(str(j['attemptedAt']) ?? '')?.toLocal(),
+    );
+  }
+}
+
+/// What the user has done on one quiz set.
+class SetProgress {
+  SetProgress(this.count, this.best, this.last);
+  final int count;
+  final int best;
+  final QuizAttemptSummary last;
+}

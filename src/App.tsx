@@ -804,6 +804,7 @@ export default function App() {
                 lang={lang}
                 userProfile={userProfile}
                 onAttemptComplete={handleQuizAttemptComplete}
+                attempts={quizAttempts}
                 initialQuizSetId={activeQuizSetId}
                 signedIn={!!firebaseUser}
                 onOpenAuth={() => setShowAuthModal(true)}

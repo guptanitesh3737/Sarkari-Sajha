@@ -579,6 +579,19 @@ export interface QuizAttempt {
   recommendations?: { weakAreas?: string[]; nextSteps?: string };
   aiRecommendations?: string[];
   attemptedAt: string;
+  // Question-bank context (saved by the server on submit)
+  quizTitleNp?: string;
+  examProfile?: string;
+  examName?: string;
+  kind?: string;
+  group?: string;
+  paperId?: string;
+  paperName?: string;
+  subjectName?: string;
+  topic?: string;
+  timeLimitMinutes?: number;
+  client?: 'web' | 'app';
+  questionResults?: { id: string; selected: any; correct: any; status: 'correct' | 'wrong' | 'skipped'; subject: string; topic: string }[];
 }
 
 export interface NotificationLog {
@@ -638,7 +651,7 @@ export interface UserPreparationSummary {
   strongTopics: TopicAccuracyStat[];
 }
 
-export type DashboardSubTab = 'overview' | 'saved' | 'closing_soon' | 'recommended' | 'preparation' | 'recent' | 'preferences' | 'alerts';
+export type DashboardSubTab = 'overview' | 'saved' | 'closing_soon' | 'recommended' | 'preparation';
 
 // ----------------------------------------------------
 // Syllabus & Learning Path Types

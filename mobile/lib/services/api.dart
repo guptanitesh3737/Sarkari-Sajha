@@ -103,9 +103,14 @@ class Api {
       'quizSetId': quizSetId,
       'answers': answers,
       'timeTakenSeconds': timeTakenSeconds,
+      'client': 'app',
     });
     return mapOf(r) ?? const {};
   }
+
+  /// The signed-in user's saved attempts, newest first.
+  Future<List<QuizAttemptSummary>> quizAttempts() async =>
+      mapList(await _get('/user/quiz-attempts', auth: true)).map(QuizAttemptSummary.fromJson).toList();
 
   // ---------------------------------------------------------------- user
   Future<List<TrackedApplication>> applications() async =>

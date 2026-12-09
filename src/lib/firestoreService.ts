@@ -1383,12 +1383,22 @@ export async function toggleSavedVacancyInFirestore(
 }
 
 /**
- * Fetches user's private quiz attempts from Firestore (`quiz_attempts`)
+ * Fetches the user's own quiz attempts: from the API (same source as the app; the server is the
+ * only writer), falling back to reading Firestore `quiz_attempts` directly.
  */
 export async function fetchUserQuizAttemptsFromFirestore(
   userId: string
 ): Promise<QuizAttempt[]> {
   if (!userId) return [];
+  try {
+    const res = await fetch('/api/user/quiz-attempts');
+    if (res.ok) {
+      const list = (await res.json()) as QuizAttempt[];
+      if (Array.isArray(list)) return list;
+    }
+  } catch {
+    // fall back to Firestore below
+  }
   try {
     const q = query(collection(db, 'quiz_attempts'), where('userId', '==', userId));
     const snap = await getDocs(q);
@@ -1429,7 +1439,11 @@ export function calculateUserPreparationSummary(attempts: QuizAttempt[]): UserPr
   );
 
   sorted.forEach((att) => {
-    totalQuestions += att.totalQuestions || 0;
+    // Accuracy = correct out of answered (skipped questions are not counted against it).
+    const answered = att.correctCount !== undefined && att.incorrectCount !== undefined
+      ? att.correctCount + att.incorrectCount
+      : att.totalQuestions || 0;
+    totalQuestions += answered;
     totalCorrect += att.correctCount ?? Math.round((att.score || 0));
 
     if (att.topicBreakdown) {

@@ -6,8 +6,6 @@ import {
   Clock,
   Sparkles,
   Award,
-  Bell,
-  Eye,
   Settings,
   ChevronRight,
   Calendar,
@@ -27,14 +25,10 @@ import {
   ShieldCheck,
   Crown,
   FileText,
-  DollarSign,
   AlertTriangle,
   RotateCcw,
   BookOpen,
   Check,
-  Sliders,
-  Send,
-  Zap
 } from 'lucide-react';
 import { User as FirebaseUser } from 'firebase/auth';
 import {
@@ -53,18 +47,12 @@ import {
 } from '../types';
 import { t } from '../utils/translations';
 import {
-  getRecentlyViewed,
-  clearRecentlyViewed,
   getClosingSoonVacancies,
   getRecommendedVacanciesForUser,
   getRecommendedQuizzes
 } from '../utils/userDashboardUtils';
-import {
-  calculateUserPreparationSummary,
-  toggleSavedVacancyInFirestore,
-  updateUserProfileInFirestore
-} from '../lib/firestoreService';
-import { JobAlertsCenter } from './JobAlertsCenter';
+import { calculateUserPreparationSummary } from '../lib/firestoreService';
+import { progressBySet, accuracyOf, formatDuration, scoreTone } from '../utils/attempts';
 import { num, L, daysLeft } from '../utils/ui';
 import { INITIAL_USER_PROFILE, INITIAL_APPLICATIONS, INITIAL_QUIZ_ATTEMPTS } from '../data/seedData';
 
@@ -137,19 +125,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<DashboardSubTab>('overview');
   const [savedSearchQuery, setSavedSearchQuery] = useState('');
   const [savedStatusFilter, setSavedStatusFilter] = useState<string>('All');
-  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
-  const [preferencesSavedMessage, setPreferencesSavedMessage] = useState<string | null>(null);
+  const [historyLimit, setHistoryLimit] = useState(15);
 
   // A guest only ever sees the overview (e.g. after signing out on another sub-tab).
   useEffect(() => {
     if (isGuest) setActiveSubTab('overview');
   }, [isGuest]);
-
-  // Load recently viewed from localStorage
-  useEffect(() => {
-    const items = getRecentlyViewed();
-    setRecentlyViewedIds(items.map(i => i.vacancyId));
-  }, []);
 
   // Compute Saved Vacancies from applications
   const savedVacanciesMap = useMemo(() => {
@@ -206,19 +187,39 @@ export const Dashboard: React.FC<DashboardProps> = ({
     return getRecommendedQuizzes(quizSets, prepSummary.weakTopics, userProfile);
   }, [quizSets, prepSummary.weakTopics, userProfile]);
 
-  // Recently Viewed Vacancies List
-  const recentlyViewedVacancies = useMemo(() => {
-    return recentlyViewedIds
-      .map(id => vacancies.find(v => v.id === id))
-      .filter((v): v is Vacancy => !!v);
-  }, [recentlyViewedIds, vacancies]);
+  // Question-bank progress: sets attempted per exam, with accuracy and best score.
+  const setProgress = useMemo(() => progressBySet(quizAttempts), [quizAttempts]);
+  const examProgress = useMemo(() => {
+    const byExam = new Map<string, { id: string; name: string; nameNp: string; total: number; done: number; attempts: QuizAttempt[] }>();
+    for (const s of quizSets as (QuizSet & { examProfile?: string; categoryNp?: string })[]) {
+      if (!String(s.id).startsWith('qb-') || !s.examProfile) continue;
+      const e = byExam.get(s.examProfile) || { id: s.examProfile, name: s.category || s.examProfile, nameNp: s.categoryNp || '', total: 0, done: 0, attempts: [] };
+      e.total += 1;
+      if (setProgress.has(s.id)) e.done += 1;
+      byExam.set(s.examProfile, e);
+    }
+    for (const a of quizAttempts) {
+      const e = a.examProfile ? byExam.get(a.examProfile) : undefined;
+      if (e) e.attempts.push(a);
+    }
+    return [...byExam.values()].filter((e) => e.attempts.length > 0).sort((a, b) => b.attempts.length - a.attempts.length);
+  }, [quizSets, quizAttempts, setProgress]);
+  /** Attempt number of each attempt within its set (1 = first try). */
+  const attemptNo = useMemo(() => {
+    const m = new Map<string, number>();
+    const seen = new Map<string, number>();
+    [...quizAttempts].sort((a, b) => String(a.attemptedAt).localeCompare(String(b.attemptedAt))).forEach((a) => {
+      const n = (seen.get(a.quizSetId) || 0) + 1;
+      seen.set(a.quizSetId, n);
+      m.set(a.id, n);
+    });
+    return m;
+  }, [quizAttempts]);
+  const KIND_LABEL: Record<string, [string, string]> = {
+    mock: ['Mock test', 'नमुना परीक्षा'], pyq: ['Past paper', 'विगतको प्रश्नपत्र'], subject: ['Subject practice', 'विषयगत अभ्यास'], topic: ['Topic practice', 'शीर्षकगत अभ्यास'],
+  };
 
   const isPro = subscription?.tier === 'pro' || subscription?.tier === 'yearly_pro';
-
-  const handleClearRecent = () => {
-    clearRecentlyViewed();
-    setRecentlyViewedIds([]);
-  };
 
   const np = lang === 'np';
 
@@ -283,10 +284,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     { id: 'saved' as DashboardSubTab, labelEn: 'Saved', labelNp: 'सुरक्षित', count: savedVacanciesList.length },
     { id: 'closing_soon' as DashboardSubTab, labelEn: 'Closing soon', labelNp: 'अन्तिम म्याद', count: closingSoonList.filter((c) => c.isUrgent).length },
     { id: 'recommended' as DashboardSubTab, labelEn: 'For you', labelNp: 'तपाईंका लागि', count: recommendedList.length },
-    { id: 'preparation' as DashboardSubTab, labelEn: 'Preparation', labelNp: 'तयारी' },
-    { id: 'recent' as DashboardSubTab, labelEn: 'Recently viewed', labelNp: 'भर्खरै हेरिएका', count: recentlyViewedVacancies.length },
-    { id: 'preferences' as DashboardSubTab, labelEn: 'Preferences', labelNp: 'प्राथमिकता' },
-    { id: 'alerts' as DashboardSubTab, labelEn: 'Alerts', labelNp: 'अलर्ट', count: notifications.length }
+    { id: 'preparation' as DashboardSubTab, labelEn: 'Preparation', labelNp: 'तयारी', count: quizAttempts.length }
   ];
 
   const tr = L(lang);
@@ -1009,7 +1007,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   {prepSummary.totalAttempts}
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
-                  Full Lok Sewa standard tests with 20% negative mark scoring applied.
+                  {tr(`Every quiz you submit is saved here · ${setProgress.size} different sets`, `तपाईंले बुझाएका सबै परीक्षा यहाँ सुरक्षित छन् · ${num(setProgress.size, lang)} फरक सेट`)}
                 </p>
               </div>
               {onNavigateTab && (
@@ -1127,173 +1125,140 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
           </div>
 
-          {/* Quiz Attempts History Table */}
+          {/* Progress by exam */}
+          {examProgress.length > 0 && (
+            <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-6 space-y-4 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-emerald-600" /> {tr('Progress by exam', 'परीक्षाअनुसार प्रगति')}
+                </h3>
+              </div>
+              <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))]">
+                {examProgress.map((e) => {
+                  const c = e.attempts.reduce((n, a) => n + (a.correctCount ?? 0), 0);
+                  const w = e.attempts.reduce((n, a) => n + (a.incorrectCount ?? 0), 0);
+                  const acc = c + w ? Math.round((c / (c + w)) * 100) : 0;
+                  const best = Math.max(...e.attempts.map((a) => a.percentage ?? 0));
+                  const pct = Math.round((e.done / e.total) * 100);
+                  return (
+                    <button key={e.id} onClick={() => { onNavigateTab?.('quizzes'); window.history.pushState({ tab: 'quizzes' }, '', `/quiz/${e.id}`); window.dispatchEvent(new Event('ss:navigate')); }}
+                      className="text-left p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:ring-1 hover:ring-emerald-300 transition flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[15px] text-slate-900 dark:text-white">{np && e.nameNp ? e.nameNp : e.name}</span>
+                        <img src={`/illustrations/exams/${e.id}.svg`} alt="" className="w-10 h-10" onError={(ev) => ((ev.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+                      </div>
+                      <div className="flex justify-between text-[12px] font-semibold text-emerald-700 dark:text-emerald-400">
+                        <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> {num(e.done, lang)}/{num(e.total, lang)} {tr('sets done', 'सेट सम्पन्न')}</span>
+                        <span>{num(pct, lang)}%</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950 overflow-hidden">
+                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${pct}%` }} />
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                        {[
+                          [tr('Attempts', 'प्रयास'), num(e.attempts.length, lang)],
+                          [tr('Accuracy', 'शुद्धता'), `${num(acc, lang)}%`],
+                          [tr('Best score', 'उत्कृष्ट'), `${num(best, lang)}%`],
+                        ].map(([l, v]) => (
+                          <div key={l} className="rounded-xl bg-white dark:bg-slate-900 py-1.5">
+                            <div className="text-[15px] font-semibold text-slate-900 dark:text-white">{v}</div>
+                            <div className="text-[10.5px] text-slate-500">{l}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Detailed attempt history */}
           <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-6 space-y-4 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                {lang === 'np' ? 'तपाईंका क्विज नतिजाहरू (Attempts History)' : 'Quiz Attempts & Score History'}
+                {tr('Your test history', 'तपाईंको परीक्षा इतिहास')}
               </h3>
               <span className="text-xs font-bold text-slate-500">
-                {quizAttempts.length} Records
+                {num(quizAttempts.length, lang)} {tr('attempts', 'प्रयास')}
               </span>
             </div>
 
             {quizAttempts.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-500">
-                {lang === 'np' ? 'अहिलेसम्म कुनै क्विज प्रयास गरिएको छैन।' : 'No quiz attempts recorded yet.'}
+                {tr('No tests taken yet. Every mock, past paper and practice set you submit will be saved here with its full result.', 'अहिलेसम्म कुनै परीक्षा दिइएको छैन। तपाईंले बुझाउने हरेक परीक्षाको पूरा नतिजा यहाँ सुरक्षित हुनेछ।')}
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 font-bold text-[10px]">
-                      <th className="py-2.5 px-3">Date</th>
-                      <th className="py-2.5 px-3">Quiz Title</th>
-                      <th className="py-2.5 px-3">Net Score</th>
-                      <th className="py-2.5 px-3">Accuracy</th>
-                      <th className="py-2.5 px-3">Penalty Marks</th>
-                      <th className="py-2.5 px-3">Time Taken</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {quizAttempts.map((attempt) => (
-                      <tr key={attempt.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                        <td className="py-3 px-3 font-medium text-slate-500">
-                          {attempt.attemptedAt?.split('T')[0] || 'Recently'}
-                        </td>
-                        <td className="py-3 px-3 font-bold text-slate-900 dark:text-white">
-                          {attempt.quizTitle || 'Lok Sewa Practice Set'}
-                        </td>
-                        <td className="py-3 px-3 font-semibold text-slate-900 dark:text-white">
-                          {attempt.score} / {attempt.totalQuestions}
-                        </td>
-                        <td className="py-3 px-3">
-                          <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-black ${
-                              attempt.percentage >= 70
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : attempt.percentage >= 40
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-rose-100 text-rose-800'
-                            }`}
-                          >
-                            {attempt.percentage}%
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 text-rose-600 font-bold">
-                          -{attempt.negativeMarksDeducted ?? 0}
-                        </td>
-                        <td className="py-3 px-3 text-slate-500">
-                          {Math.floor((attempt.timeTakenSeconds || 60) / 60)}m {(attempt.timeTakenSeconds || 60) % 60}s
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="flex flex-col gap-3">
+                {quizAttempts.slice(0, historyLimit).map((a) => {
+                  const correct = a.correctCount ?? 0, wrong = a.incorrectCount ?? 0;
+                  const skipped = a.unattemptedCount ?? a.skippedCount ?? Math.max(0, (a.totalQuestions || 0) - correct - wrong);
+                  const d = new Date(a.attemptedAt);
+                  const when = Number.isNaN(d.getTime()) ? '' : d.toLocaleString(np ? 'ne-NP' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                  const kind = KIND_LABEL[a.kind || ''];
+                  const n = attemptNo.get(a.id) || 1;
+                  const title = (np && a.quizTitleNp ? a.quizTitleNp : a.quizTitle) || tr('Practice set', 'अभ्यास सेट');
+                  const total = a.totalQuestions || correct + wrong + skipped;
+                  return (
+                    <div key={a.id} className="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col gap-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+                            {(a.category || a.examName) && <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300">{a.category || a.examName}</span>}
+                            {kind && <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">{tr(kind[0], kind[1])}</span>}
+                            {a.subjectName && <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">{a.subjectName}</span>}
+                            <span>{when}</span>
+                            <span>· {tr(`Attempt ${n}`, `प्रयास ${num(n, lang)}`)}</span>
+                          </div>
+                          <div className="mt-1 font-semibold text-[15px] text-slate-900 dark:text-white leading-snug">{title}</div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className={`text-sm font-bold px-2.5 py-1 rounded-full ${scoreTone(a.percentage ?? 0)}`}>{num(a.percentage ?? 0, lang)}%</span>
+                          {onStartQuiz && (
+                            <button onClick={() => onStartQuiz(a.quizSetId)} className="h-9 px-3.5 rounded-full border border-slate-200 dark:border-slate-700 text-[13px] font-medium text-slate-800 dark:text-slate-100 inline-flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                              <RotateCcw className="w-3.5 h-3.5" /> {tr('Reattempt', 'फेरि दिनुहोस्')}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(96px,1fr))]">
+                        {[
+                          [tr('Score', 'अंक'), `${num(a.score, lang)}/${num(total, lang)}`, ''],
+                          [tr('Accuracy', 'शुद्धता'), `${num(accuracyOf(a), lang)}%`, ''],
+                          [tr('Correct', 'सही'), num(correct, lang), 'text-emerald-700 dark:text-emerald-400'],
+                          [tr('Wrong', 'गलत'), num(wrong, lang), 'text-rose-700 dark:text-rose-400'],
+                          [tr('Skipped', 'छोडिएको'), num(skipped, lang), 'text-slate-500'],
+                          [tr('Negative', 'ऋणात्मक'), `−${num(a.negativeMarksDeducted ?? 0, lang)}`, 'text-rose-700 dark:text-rose-400'],
+                          [tr('Time', 'समय'), formatDuration(a.timeTakenSeconds), ''],
+                          [tr('Result', 'नतिजा'), a.passed ? tr('Passed', 'उत्तीर्ण') : tr('Not passed', 'अनुत्तीर्ण'), a.passed ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500'],
+                        ].map(([l, v, cls]) => (
+                          <div key={l} className="rounded-xl bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+                            <div className="text-[10.5px] text-slate-500">{l}</div>
+                            <div className={`text-[14px] font-semibold text-slate-900 dark:text-white ${cls}`}>{v}</div>
+                          </div>
+                        ))}
+                      </div>
+                      {a.subjectBreakdown && typeof a.subjectBreakdown === 'object' && Object.keys(a.subjectBreakdown).length > 1 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {Object.entries(a.subjectBreakdown as Record<string, any>).map(([sub, d]) => (
+                            <span key={sub} className={`text-[11.5px] px-2 py-0.5 rounded-full ${scoreTone(d.accuracy ?? 0)}`}>{sub}: {num(d.accuracy ?? 0, lang)}%</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {quizAttempts.length > historyLimit && (
+                  <button onClick={() => setHistoryLimit((n) => n + 30)} className="self-center h-10 px-5 rounded-full border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                    {tr('Show more', 'थप हेर्नुहोस्')}
+                  </button>
+                )}
               </div>
             )}
           </div>
         </div>
       )}
 
-      {/* ------------------------------------------------------------- */}
-      {/* SUB-TAB 6: RECENTLY VIEWED VACANCIES */}
-      {/* ------------------------------------------------------------- */}
-      {activeSubTab === 'recent' && (
-        <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-6 space-y-6 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-            <div>
-              <div className="flex items-center space-x-2">
-                <Eye className="w-5 h-5 text-blue-600" />
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
-                  {lang === 'np' ? 'भर्खरै हेरिएका विज्ञापनहरू' : 'Recently Viewed Vacancies'}
-                </h2>
-                <span className="bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold px-2 py-0.5 rounded-full">
-                  {recentlyViewedVacancies.length}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {lang === 'np'
-                  ? 'तपाईंले पछिल्लो पटक ब्राउज गर्नुभएका विज्ञापनहरू।'
-                  : 'Locally cached vacancies you previously inspected.'}
-              </p>
-            </div>
-
-            {recentlyViewedVacancies.length > 0 && (
-              <button
-                onClick={handleClearRecent}
-                className="text-xs font-bold text-slate-500 hover:text-rose-600 flex items-center space-x-1"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>{lang === 'np' ? 'इतिहास मेटाउनुहोस्' : 'Clear History'}</span>
-              </button>
-            )}
-          </div>
-
-          {recentlyViewedVacancies.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 text-xs">
-              {lang === 'np' ? 'कुनै भर्खरै हेरिएका विज्ञापन छैनन्।' : 'No recently viewed vacancies yet.'}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {recentlyViewedVacancies.map((vacancy) => (
-                <div
-                  key={vacancy.id}
-                  className="p-4 rounded-2xl bg-sky-50/70 dark:bg-slate-800/60 space-y-3 flex flex-col justify-between"
-                >
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
-                      {vacancy.category}
-                    </span>
-                    <h3
-                      onClick={() => onSelectVacancy(vacancy)}
-                      className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white hover:text-blue-600 cursor-pointer line-clamp-2"
-                    >
-                      {vacancy.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 truncate">
-                      {vacancy.organization || vacancy.org} • {vacancy.province}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 dark:border-slate-700">
-                    <span className="text-[11px] text-slate-500">
-                      Deadline: <strong>{vacancy.application_deadline || vacancy.deadline}</strong>
-                    </span>
-                    <button
-                      onClick={() => onSelectVacancy(vacancy)}
-                      className="px-2.5 py-1 rounded-full bg-slate-900 dark:bg-blue-600 text-white text-xs font-bold"
-                    >
-                      {lang === 'np' ? 'हेर्नुहोस्' : 'View'}
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ------------------------------------------------------------- */}
-      {/* SUB-TAB 7 & 8: JOB ALERTS & PREFERENCES (PHASE 8 ENGINE) */}
-      {/* ------------------------------------------------------------- */}
-      {(activeSubTab === 'preferences' || activeSubTab === 'alerts') && (
-        <div className="space-y-6">
-          <JobAlertsCenter
-            userProfile={userProfile}
-            vacancies={vacancies}
-            lang={lang}
-            onUpdateProfile={(updated) => {
-              if (onUpdateProfile) {
-                onUpdateProfile?.(updated);
-              } else if (firebaseUser) {
-                updateUserProfileInFirestore(firebaseUser.uid, updated);
-              }
-            }}
-            onSelectVacancy={(v) => onSelectVacancy(v)}
-          />
-        </div>
-      )}
     </div>
   );
 };
