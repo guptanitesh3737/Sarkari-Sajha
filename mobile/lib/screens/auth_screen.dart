@@ -9,8 +9,11 @@ import '../widgets/floating_art.dart';
 /// Full-screen sign in, pushed when an action needs an account.
 /// Pops `true` after a successful sign in / sign up.
 class AuthScreen extends StatelessWidget {
-  const AuthScreen({super.key, this.reason});
+  const AuthScreen({super.key, this.reason, this.startWithSignUp = false});
   final String? reason;
+
+  /// Open on the "Create your account" form instead of sign in.
+  final bool startWithSignUp;
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +22,7 @@ class AuthScreen extends StatelessWidget {
       body: SafeArea(
         child: AuthForm(
           reason: reason,
+          startWithSignUp: startWithSignUp,
           onSuccess: () => Navigator.of(context).pop(true),
         ),
       ),
@@ -30,8 +34,9 @@ enum _Mode { signIn, signUp, reset }
 
 /// Sign in / create account / reset password form.
 class AuthForm extends StatefulWidget {
-  const AuthForm({super.key, this.reason, this.onSuccess});
+  const AuthForm({super.key, this.reason, this.onSuccess, this.startWithSignUp = false});
   final String? reason;
+  final bool startWithSignUp;
   final VoidCallback? onSuccess;
 
   @override
@@ -43,7 +48,7 @@ class _AuthFormState extends State<AuthForm> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  _Mode _mode = _Mode.signIn;
+  late _Mode _mode = widget.startWithSignUp ? _Mode.signUp : _Mode.signIn;
   bool _busy = false;
   bool _obscure = true;
   String? _error;

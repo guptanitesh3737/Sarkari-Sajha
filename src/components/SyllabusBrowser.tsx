@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Character } from './characters/Character';
+import { SignInGate } from './SignInGate';
 import {
   BookOpen,
   CheckCircle2,
@@ -30,6 +31,10 @@ interface SyllabusBrowserProps {
   onOpenSubjective?: (examProfile: string) => void;
   onOpenUpgrade?: () => void;
   subscription?: UserSubscription;
+  /** Full exam pages are for signed-in users only. */
+  signedIn?: boolean;
+  authChecked?: boolean;
+  onOpenAuth?: () => void;
 }
 
 export function SyllabusBrowser({
@@ -37,7 +42,10 @@ export function SyllabusBrowser({
   onLaunchQuiz,
   onOpenSubjective,
   onOpenUpgrade,
-  subscription
+  subscription,
+  signedIn = true,
+  authChecked = true,
+  onOpenAuth,
 }: SyllabusBrowserProps) {
   const [posts, setPosts] = useState<SyllabusPost[]>([]);
   const slugFromPath = () => {
@@ -266,6 +274,28 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
           <button onClick={backToList} className="h-10 px-5 rounded-full bg-ink text-white text-sm">
             {tr('See all exams', 'सबै परीक्षा हेर्नुहोस्')}
           </button>
+        </div>
+      );
+    }
+    if (!signedIn) {
+      const nm = lang === 'np' ? ((activePost as any).shortNameNp || activePost.nameNp) : ((activePost as any).shortName || activePost.name);
+      return (
+        <div className="flex flex-col gap-4 pt-5 sm:pt-7 pb-6 min-w-0">
+          <button
+            onClick={backToList}
+            className="self-start inline-flex items-center gap-1.5 h-10 pl-3 pr-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[13px] text-ink dark:text-white hover:bg-sky-50 transition"
+          >
+            <ChevronRight className="w-4 h-4 rotate-180" />
+            {tr('All exams', 'सबै परीक्षा')}
+          </button>
+          <SignInGate
+            lang={lang}
+            onOpenAuth={onOpenAuth}
+            authChecked={authChecked}
+            art={`/illustrations/exams/${(activePost as any).slug || activePost.id}.svg`}
+            title={`Sign in to see the full ${nm} syllabus`}
+            titleNp={`${nm} को पूरा पाठ्यक्रम हेर्न लगइन गर्नुहोस्`}
+          />
         </div>
       );
     }

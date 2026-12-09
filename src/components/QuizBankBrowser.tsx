@@ -221,6 +221,36 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
   // ------------------------------------------------------------------ exam grid
   return (
     <div className="flex flex-col gap-8">
+      {exams.length > 0 && (() => {
+        // Honest headline from the real data: switch to the PYQ count once there are 100+ dated past-paper questions.
+        const totalQ = exams.reduce((a, e) => a + e.questions, 0);
+        const totalPyq = exams.reduce((a, e) => a + e.pyqQuestions, 0);
+        const floor = (n: number) => (n >= 100 ? Math.floor(n / 100) * 100 : n);
+        const pyqLed = totalPyq >= 100;
+        return (
+          <section className="relative overflow-hidden rounded-[24px] bg-ink text-white px-5 py-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+              <span className="self-start inline-flex items-center gap-1.5 text-[12px] font-semibold text-emerald-200 bg-emerald-400/15 px-3 py-1 rounded-full">
+                <History className="w-3.5 h-3.5" /> {tr('Past papers 2072–2082', 'विगतका प्रश्नपत्र २०७२–२०८२')}
+              </span>
+              <h2 className="font-display text-[20px] sm:text-[24px] font-semibold leading-snug">
+                {pyqLed
+                  ? tr(`${num(floor(totalPyq), lang)}+ real PYQs from past exams, with the year they were asked`, `वर्षसहित विगतका परीक्षामा सोधिएका ${num(floor(totalPyq), lang)}+ वास्तविक प्रश्न`)
+                  : tr(`${num(floor(totalQ), lang)}+ questions built on 10 years of Lok Sewa papers`, `१० वर्षका लोक सेवा प्रश्नपत्रमा आधारित ${num(floor(totalQ), lang)}+ प्रश्न`)}
+              </h2>
+              <p className="text-[13.5px] text-white/70">
+                {pyqLed
+                  ? tr(`Plus ${num(floor(totalQ), lang)}+ practice questions in the same pattern, mock tests and topic-wise sets.`, `साथै सोही ढाँचाका ${num(floor(totalQ), lang)}+ अभ्यास प्रश्न, नमुना परीक्षा र शीर्षकगत सेट।`)
+                  : tr('Real past-paper questions (PYQ) are marked with the exam and year they were asked. Bilingual, with explanations.', 'वास्तविक विगतका प्रश्नमा परीक्षा र वर्ष उल्लेख छ। नेपाली–अंग्रेजी दुवैमा, व्याख्यासहित।')}
+              </p>
+            </div>
+            <div className="flex sm:flex-col gap-2 shrink-0 text-[13px] font-semibold">
+              <span className="bg-white/10 px-3 py-1.5 rounded-full">{num(exams.length, lang)} {tr('exams', 'परीक्षा')}</span>
+              {totalPyq > 0 && <span className="bg-emerald-400/20 text-emerald-100 px-3 py-1.5 rounded-full">{num(totalPyq, lang)} {tr('PYQs so far', 'विगतका प्रश्न')}</span>}
+            </div>
+          </section>
+        );
+      })()}
       {exams.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="text-[17px] font-semibold text-ink dark:text-white">{tr('Choose your exam', 'आफ्नो परीक्षा छान्नुहोस्')}</h2>

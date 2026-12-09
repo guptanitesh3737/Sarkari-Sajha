@@ -6,6 +6,7 @@ import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_art.dart';
+import '../widgets/sign_in_gate.dart';
 import 'quiz_exam_screen.dart';
 import 'quiz_take_screen.dart';
 
@@ -42,7 +43,8 @@ class _QuizScreenState extends State<QuizScreen> {
     await f.then((_) {}, onError: (_) {});
   }
 
-  void _open(QuizSet s, {QuizBundle? bundle}) {
+  Future<void> _open(QuizSet s, {QuizBundle? bundle}) async {
+    if (!await ensureSignedIn(context, artAsset: examArtFor(s)) || !mounted) return;
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => bundle != null ? QuizTakeScreen(bundle: bundle) : QuizTakeScreen.byId(s.id),
     ));
@@ -99,6 +101,8 @@ class _QuizScreenState extends State<QuizScreen> {
                       const SizedBox(height: 20),
                     ],
                     if (exams.isNotEmpty) ...[
+                      _BankBanner(exams: exams),
+                      const SizedBox(height: 20),
                       const Padding(
                         padding: EdgeInsets.only(left: 4, bottom: 10),
                         child: Text('PRACTICE BY EXAM', style: _eyebrow),
@@ -287,4 +291,61 @@ class _SetCard extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Honest headline from the real data: shows the question-bank size built on 10 years of
+/// papers, and switches to the real PYQ count once there are 100+ dated past-paper questions.
+class _BankBanner extends StatelessWidget {
+  const _BankBanner({required this.exams});
+  final List<QuizExam> exams;
+
+  @override
+  Widget build(BuildContext context) {
+    final totalQ = exams.fold<int>(0, (n, e) => n + e.questionCount);
+    final totalPyq = exams.fold<int>(0, (n, e) => n + e.pyqQuestionCount);
+    int floor(int n) => n >= 100 ? (n ~/ 100) * 100 : n;
+    final pyqLed = totalPyq >= 100;
+    final title = pyqLed
+        ? '${floor(totalPyq)}+ real PYQs from past exams, with the year they were asked'
+        : '${floor(totalQ)}+ questions built on 10 years of Lok Sewa papers';
+    final titleNp = pyqLed
+        ? 'वर्षसहित विगतका परीक्षामा सोधिएका ${floor(totalPyq)}+ वास्तविक प्रश्न'
+        : '१० वर्षका लोक सेवा प्रश्नपत्रमा आधारित ${floor(totalQ)}+ प्रश्न';
+    final sub = pyqLed
+        ? 'Plus ${floor(totalQ)}+ practice questions in the same pattern, mock tests and topic-wise sets.'
+        : 'Real past-paper questions (PYQ) are marked with the exam and year they were asked.';
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: Brand.ink, borderRadius: BorderRadius.circular(24)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(color: const Color(0x2634D399), borderRadius: BorderRadius.circular(99)),
+            child: const Text('Past papers 2072–2082 · विगतका प्रश्नपत्र',
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFA7F3D0))),
+          ),
+          const SizedBox(height: 10),
+          Text(title, style: const TextStyle(fontSize: 18, height: 1.3, fontWeight: FontWeight.w800, color: Colors.white)),
+          const SizedBox(height: 2),
+          Text(titleNp, style: const TextStyle(fontSize: 13.5, height: 1.35, color: Color(0xCCFFFFFF))),
+          const SizedBox(height: 8),
+          Text(sub, style: const TextStyle(fontSize: 12.5, height: 1.4, color: Color(0x99FFFFFF))),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            _pill('${exams.length} exams', const Color(0x1AFFFFFF), Colors.white),
+            if (totalPyq > 0) _pill('$totalPyq PYQs so far', const Color(0x3334D399), const Color(0xFFD1FAE5)),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _pill(String t, Color bg, Color fg) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+        child: Text(t, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: fg)),
+      );
 }

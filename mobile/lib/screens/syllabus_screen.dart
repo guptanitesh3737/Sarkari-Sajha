@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_art.dart';
 import '../widgets/floating_art.dart';
+import '../widgets/sign_in_gate.dart';
 import 'quiz_take_screen.dart';
 
 const _eyebrow = TextStyle(fontSize: 11.5, letterSpacing: 1, fontWeight: FontWeight.w700, color: Brand.sky500);
@@ -173,11 +174,14 @@ class _ExamCard extends StatelessWidget {
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => SyllabusDetailScreen(post: p, tint: tint),
-            ),
-          ),
+          onTap: () async {
+            if (!await ensureSignedIn(context, artAsset: p.imageAsset) || !context.mounted) return;
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => SyllabusDetailScreen(post: p, tint: tint),
+              ),
+            );
+          },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -262,6 +266,14 @@ class SyllabusDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = post;
+    return MembersOnly(
+      artAsset: p.imageAsset,
+      title: p.title,
+      child: _detail(p),
+    );
+  }
+
+  Widget _detail(SyllabusPost p) {
     return Scaffold(
       appBar: AppBar(title: Text(p.title)),
       body: ListView(
@@ -598,9 +610,11 @@ class _UnitTile extends StatelessWidget {
           for (final t in ch.topics) _TopicBlock(topic: t),
           if (ch.practiceQuizSetId != null)
             OutlinedButton.icon(
-              onPressed: () =>
-                  Navigator.of(context)
-                      .push(MaterialPageRoute(builder: (_) => QuizTakeScreen.byId(ch.practiceQuizSetId!))),
+              onPressed: () async {
+                if (!await ensureSignedIn(context) || !context.mounted) return;
+                Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => QuizTakeScreen.byId(ch.practiceQuizSetId!)));
+              },
               icon: const Icon(Icons.quiz_outlined, size: 18),
               label: const Text('Practice this chapter'),
             ),

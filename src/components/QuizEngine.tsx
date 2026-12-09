@@ -42,6 +42,9 @@ interface QuizEngineProps {
   userProfile?: UserProfile;
   onAttemptComplete?: (attempt: QuizAttempt) => void;
   initialQuizSetId?: string;
+  /** Attempting quizzes needs an account. */
+  signedIn?: boolean;
+  onOpenAuth?: () => void;
 }
 
 export const QuizEngine: React.FC<QuizEngineProps> = ({
@@ -49,7 +52,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   lang,
   userProfile,
   onAttemptComplete,
-  initialQuizSetId
+  initialQuizSetId,
+  signedIn = true,
+  onOpenAuth,
 }) => {
   const [subTab, setSubTab] = useState<'quizzes' | 'ai_drill' | 'leaderboard'>('quizzes');
   const [selectedSet, setSelectedSet] = useState<QuizSet | null>(null);
@@ -153,7 +158,23 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   };
 
   // Start a Standard Quiz Set
+  // Signed-out visitors: remember what they picked, ask them to sign in, then start it.
+  const pendingStartRef = useRef<QuizSet | null>(null);
+  useEffect(() => {
+    if (signedIn && pendingStartRef.current) {
+      const qs = pendingStartRef.current;
+      pendingStartRef.current = null;
+      handleStartQuiz(qs);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signedIn]);
+
   const handleStartQuiz = async (qs: QuizSet) => {
+    if (!signedIn) {
+      pendingStartRef.current = qs;
+      onOpenAuth?.();
+      return;
+    }
     try {
       const res = await fetch(`/api/quizzes/${qs.id}`);
       const gate = apiAuthOrLimitMessage(res);

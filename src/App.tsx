@@ -141,6 +141,7 @@ export default function App() {
 
   // Firebase Auth & User Role State
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [, setAuthRefreshTick] = useState(0);
   const [userRole, setUserRole] = useState<AdminRole>('candidate');
   const [checkingRole, setCheckingRole] = useState<boolean>(true);
@@ -415,6 +416,7 @@ export default function App() {
     setCheckingRole(true);
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
+      setAuthChecked(true);
       if (user) {
         // Fetch role from Firestore
         const role = await getUserRoleFromFirestore(user.uid);
@@ -790,6 +792,9 @@ export default function App() {
                 }}
                 subscription={effectiveSubscription}
                 onOpenUpgrade={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
+                signedIn={!!firebaseUser}
+                authChecked={authChecked}
+                onOpenAuth={() => setShowAuthModal(true)}
               />
             )}
 
@@ -800,6 +805,8 @@ export default function App() {
                 userProfile={userProfile}
                 onAttemptComplete={handleQuizAttemptComplete}
                 initialQuizSetId={activeQuizSetId}
+                signedIn={!!firebaseUser}
+                onOpenAuth={() => setShowAuthModal(true)}
               />
             )}
 

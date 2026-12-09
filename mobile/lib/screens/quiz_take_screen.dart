@@ -7,10 +7,12 @@ import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/question_origin.dart';
+import '../widgets/sign_in_gate.dart';
 import 'quiz_result_screen.dart';
 
 /// One question at a time, with progress and an optional countdown.
-class QuizTakeScreen extends StatefulWidget {
+/// Members only: signed-out users see the sign-in card and nothing loads.
+class QuizTakeScreen extends StatelessWidget {
   const QuizTakeScreen({super.key, required QuizBundle this.bundle}) : quizId = null;
   const QuizTakeScreen.byId(String this.quizId, {super.key}) : bundle = null;
 
@@ -18,10 +20,28 @@ class QuizTakeScreen extends StatefulWidget {
   final String? quizId;
 
   @override
-  State<QuizTakeScreen> createState() => _QuizTakeScreenState();
+  Widget build(BuildContext context) {
+    final b = bundle;
+    final exam = b?.set.examProfile;
+    return MembersOnly(
+      artAsset: exam == null ? null : 'assets/exams/$exam.png',
+      title: 'Quiz',
+      child: _QuizTake(bundle: b, quizId: quizId),
+    );
+  }
 }
 
-class _QuizTakeScreenState extends State<QuizTakeScreen> {
+class _QuizTake extends StatefulWidget {
+  const _QuizTake({this.bundle, this.quizId});
+
+  final QuizBundle? bundle;
+  final String? quizId;
+
+  @override
+  State<_QuizTake> createState() => _QuizTakeScreenState();
+}
+
+class _QuizTakeScreenState extends State<_QuizTake> {
   QuizBundle? _bundle;
   Object? _error;
   int _index = 0;

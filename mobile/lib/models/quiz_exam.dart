@@ -70,6 +70,8 @@ class QuizExam {
   }
 
   int get pyqCount => papers.fold(0, (n, p) => n + p.pyqs.length);
+  /// Real dated past-paper questions (sum of the PYQ sets).
+  int get pyqQuestionCount => papers.fold(0, (n, p) => n + p.pyqs.fold(0, (m, s) => m + s.totalQuestions));
   int get mockCount => papers.fold(0, (n, p) => n + p.mocks.length);
   int get practiceSetCount => papers.fold(0, (n, p) => n + p.subjects.length + p.topics.length);
 

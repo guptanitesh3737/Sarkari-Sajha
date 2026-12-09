@@ -6,14 +6,17 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_art.dart';
 import '../widgets/floating_art.dart';
+import '../widgets/sign_in_gate.dart';
 import 'quiz_take_screen.dart';
 
 const _eyebrow = TextStyle(fontSize: 11.5, letterSpacing: 1, fontWeight: FontWeight.w700, color: Brand.sky500);
 
 String _plural(int n, String word) => '$n ${n == 1 ? word : '${word}s'}';
 
-void _start(BuildContext context, QuizSet s) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizTakeScreen.byId(s.id)));
+Future<void> _start(BuildContext context, QuizSet s) async {
+  if (!await ensureSignedIn(context, artAsset: examArtFor(s)) || !context.mounted) return;
+  Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizTakeScreen.byId(s.id)));
+}
 
 /// Card for one exam on the Quiz tab grid (same look as the syllabus cards).
 class QuizExamCard extends StatelessWidget {
