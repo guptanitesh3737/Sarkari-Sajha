@@ -271,30 +271,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     };
 
     setUserAnswers(newAnswers);
-
-    // Auto-advance to next unanswered question after brief delay
-    let nextUnansweredIndex = questions.findIndex(
-      (q, idx) => idx > currentQuestionIndex && newAnswers[q.id] === undefined
-    );
-
-    if (nextUnansweredIndex === -1) {
-      nextUnansweredIndex = questions.findIndex(
-        (q) => newAnswers[q.id] === undefined
-      );
-    }
-
-    setTimeout(() => {
-      if (nextUnansweredIndex !== -1 && nextUnansweredIndex !== currentQuestionIndex) {
-        setCurrentQuestionIndex(nextUnansweredIndex);
-      }
-
-      if (questionCardRef.current) {
-        questionCardRef.current.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-      }
-    }, 300);
+    // No auto-advance: the learner moves on with Next.
   };
 
   const handleToggleMultiSelect = (questionId: string, optionIndex: number) => {
@@ -323,30 +300,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     };
 
     setUserAnswers(newAnswers);
-
-    // Auto-advance
-    let nextUnansweredIndex = questions.findIndex(
-      (q, idx) => idx > currentQuestionIndex && newAnswers[q.id] === undefined
-    );
-
-    if (nextUnansweredIndex === -1) {
-      nextUnansweredIndex = questions.findIndex(
-        (q) => newAnswers[q.id] === undefined
-      );
-    }
-
-    setTimeout(() => {
-      if (nextUnansweredIndex !== -1 && nextUnansweredIndex !== currentQuestionIndex) {
-        setCurrentQuestionIndex(nextUnansweredIndex);
-      }
-
-      if (questionCardRef.current) {
-        questionCardRef.current.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-      }
-    }, 300);
+    // No auto-advance: the learner moves on with Next.
   };
 
   const toggleFlagQuestion = (questionId: string) => {

@@ -294,8 +294,7 @@ class _SetCard extends StatelessWidget {
 }
 
 
-/// Honest headline from the real data: shows the question-bank size built on 10 years of
-/// papers, and switches to the real PYQ count once there are 100+ dated past-paper questions.
+/// Honest headline from the real data: shows the question-bank size, and switches to the real PYQ count once there are 100+ dated past-paper questions.
 class _BankBanner extends StatelessWidget {
   const _BankBanner({required this.exams});
   final List<QuizExam> exams;
@@ -306,6 +305,10 @@ class _BankBanner extends StatelessWidget {
     final totalPyq = exams.fold<int>(0, (n, e) => n + e.pyqQuestionCount);
     int floor(int n) => n >= 100 ? (n ~/ 100) * 100 : n;
     final pyqLed = totalPyq >= 100;
+    final years = [for (final e in exams) ...e.pyqYears]..sort();
+    final range = years.isEmpty ? '2072–2082' : '${years.first}–${years.last}';
+    const digits = '०१२३४५६७८९';
+    final rangeNp = range.split('').map((c) => int.tryParse(c) == null ? c : digits[int.parse(c)]).join();
     final title = pyqLed
         ? '${floor(totalPyq)}+ real PYQs from past exams, with the year they were asked'
         : '${floor(totalQ)}+ questions built on 10 years of Lok Sewa papers';
@@ -313,7 +316,7 @@ class _BankBanner extends StatelessWidget {
         ? 'वर्षसहित विगतका परीक्षामा सोधिएका ${floor(totalPyq)}+ वास्तविक प्रश्न'
         : '१० वर्षका लोक सेवा प्रश्नपत्रमा आधारित ${floor(totalQ)}+ प्रश्न';
     final sub = pyqLed
-        ? 'Plus ${floor(totalQ)}+ practice questions in the same pattern, mock tests and topic-wise sets.'
+        ? 'Plus ${floor(totalQ - totalPyq)}+ practice questions in the same pattern, mock tests, and subject-wise and topic-wise sets.'
         : 'Real past-paper questions (PYQ) are marked with the exam and year they were asked.';
     return Container(
       padding: const EdgeInsets.all(18),
@@ -324,8 +327,8 @@ class _BankBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: const Color(0x2634D399), borderRadius: BorderRadius.circular(99)),
-            child: const Text('Past papers 2072–2082 · विगतका प्रश्नपत्र',
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFA7F3D0))),
+            child: Text('Past papers $range · विगतका प्रश्नपत्र $rangeNp',
+                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFA7F3D0))),
           ),
           const SizedBox(height: 10),
           Text(title, style: const TextStyle(fontSize: 18, height: 1.3, fontWeight: FontWeight.w800, color: Colors.white)),

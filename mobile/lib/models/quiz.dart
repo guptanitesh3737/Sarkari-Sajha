@@ -42,6 +42,17 @@ class QuizSet {
     this.paperOrder,
     this.kind,
     this.order,
+    this.group,
+    this.paperLabel,
+    this.subjectName,
+    this.subjectNameNp,
+    this.topic,
+    this.topicNp,
+    this.topics = const [],
+    this.topicsNp = const [],
+    this.part = 0,
+    this.yearFrom,
+    this.yearTo,
   });
   final String id;
   final String title;
@@ -73,9 +84,36 @@ class QuizSet {
   final String? paperType;
   final int? paperOrder;
 
-  /// 'mock' | 'subject' | 'topic'
+  /// 'mock' | 'subject' | 'topic' | 'pyq'
   final String? kind;
   final int? order;
+
+  /// For PYQ sets: 'paper' (one real past exam sitting) or 'subject'.
+  final String? group;
+
+  /// The past exam a 'paper' set comes from, e.g. "PSC Computer Operator 2072-03-05".
+  final String? paperLabel;
+
+  /// Subject (syllabus unit) of a subject / topic set, e.g. "Banking".
+  final String? subjectName;
+  final String? subjectNameNp;
+
+  /// Topic of a topic set.
+  final String? topic;
+  final String? topicNp;
+
+  /// Topics covered by a subject set.
+  final List<String> topics;
+  final List<String> topicsNp;
+
+  /// Part number when a subject is split into several sets (0 = single set).
+  final int part;
+
+  /// BS year range of the real past-paper questions in a PYQ set.
+  final String? yearFrom;
+  final String? yearTo;
+
+  bool get isPastPaper => kind == 'pyq' && group == 'paper';
 
   /// A set from the bundled question bank, grouped by exam on the Quiz tab.
   bool get isBank => id.startsWith('qb-') && examProfile != null;
@@ -109,6 +147,17 @@ class QuizSet {
       paperOrder: intOf(j['paperOrder']),
       kind: str(j['kind']),
       order: intOf(j['order']),
+      group: str(j['group']),
+      paperLabel: str(j['paperLabel']),
+      subjectName: str(j['subjectName']),
+      subjectNameNp: str(j['subjectNameNp']),
+      topic: str(j['topic']),
+      topicNp: str(j['topicNp']),
+      topics: strList(j['topics']),
+      topicsNp: strList(j['topicsNp']),
+      part: intOf(j['part']) ?? 0,
+      yearFrom: str(j['yearFrom']),
+      yearTo: str(j['yearTo']),
     );
   }
 }

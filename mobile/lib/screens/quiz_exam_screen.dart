@@ -85,9 +85,9 @@ class QuizExamCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         [
-                          if (e.pyqCount > 0) '${e.pyqCount} PYQ',
-                          if (e.mockCount > 0) _plural(e.mockCount, 'mock test'),
-                          if (e.practiceSetCount > 0) _plural(e.practiceSetCount, 'set'),
+                          if (e.pyqQuestionCount > 0) '${e.pyqQuestionCount} PYQ',
+                          if (e.pastPaperCount > 0) _plural(e.pastPaperCount, 'past paper'),
+                          if (e.subjectCount > 0) _plural(e.subjectCount, 'subject'),
                           if (e.questionCount > 0) _plural(e.questionCount, 'question'),
                         ].join(' · '),
                         maxLines: 2,
@@ -106,8 +106,8 @@ class QuizExamCard extends StatelessWidget {
   }
 }
 
-/// One exam's question bank: hero, then a section per paper with mock tests,
-/// subject-wise sets and topic-wise practice.
+/// One exam's question bank: hero, then a section per paper with past papers, mock tests,
+/// subject-wise practice (named, with topics) and topic-wise practice grouped by subject.
 class QuizExamScreen extends StatelessWidget {
   const QuizExamScreen({super.key, required this.exam, this.tint = Brand.sky100});
   final QuizExam exam;
@@ -130,7 +130,7 @@ class QuizExamScreen extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 4),
             child: Text(
-              'Questions marked "Asked in" are from past papers; the rest are model questions written to the official syllabus.',
+              'Questions marked "Asked in" are real past-paper questions with the exam and year; any others are model questions written to the official syllabus.',
               style: TextStyle(color: Brand.inkFaint, fontSize: 12, height: 1.4),
             ),
           ),
@@ -149,9 +149,10 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = exam;
     final stats = [
-      if (e.pyqCount > 0) (Icons.history_edu_rounded, '${e.pyqCount} PYQ ${e.pyqCount == 1 ? 'set' : 'sets'}'),
+      if (e.pyqQuestionCount > 0) (Icons.history_edu_rounded, '${e.pyqQuestionCount} PYQs'),
+      if (e.pastPaperCount > 0) (Icons.event_note_rounded, _plural(e.pastPaperCount, 'past paper')),
       if (e.mockCount > 0) (Icons.timer_outlined, _plural(e.mockCount, 'mock test')),
-      if (e.practiceSetCount > 0) (Icons.layers_outlined, _plural(e.practiceSetCount, 'set')),
+      if (e.subjectCount > 0) (Icons.menu_book_rounded, _plural(e.subjectCount, 'subject')),
       if (e.questionCount > 0) (Icons.help_outline_rounded, _plural(e.questionCount, 'question')),
     ];
     return Container(
@@ -260,11 +261,25 @@ class _PaperSection extends StatelessWidget {
             ],
           ),
         ),
+        if (p.pastPapers.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _SubHeading('PREVIOUS YEAR PAPERS', count: p.pastPapers.length),
+          SizedBox(
+            height: 128,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              itemCount: p.pastPapers.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (context, i) => _PyqCard(set: p.pastPapers[i]),
+            ),
+          ),
+        ],
         if (p.pyqs.isNotEmpty) ...[
           const SizedBox(height: 14),
-          _SubHeading('PREVIOUS YEAR QUESTIONS (PYQ)', count: p.pyqs.length),
+          _SubHeading('PREVIOUS YEAR QUESTIONS · SUBJECT-WISE', count: p.pyqs.length),
           SizedBox(
-            height: 112,
+            height: 128,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
@@ -290,15 +305,31 @@ class _PaperSection extends StatelessWidget {
         ],
         if (p.subjects.isNotEmpty) ...[
           const SizedBox(height: 14),
-          _SubHeading('SUBJECT-WISE SETS', count: p.subjects.length),
-          _TileGrid(sets: p.subjects, icon: Icons.layers_outlined),
+          _SubHeading('SUBJECT-WISE PRACTICE', count: p.subjects.length),
+          for (final s in p.subjects) ...[
+            _SubjectTile(set: s),
+            const SizedBox(height: 8),
+          ],
         ],
         if (p.topics.isNotEmpty) ...[
           const SizedBox(height: 14),
           _SubHeading('TOPIC-WISE PRACTICE', count: p.topics.length),
-          for (final s in p.topics) ...[
-            _SetTile(set: s, icon: Icons.label_outline_rounded),
-            const SizedBox(height: 8),
+          for (final entry in _bySubject(p.topics).entries) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+              child: Row(children: [
+                Container(width: 4, height: 16, decoration: BoxDecoration(color: Brand.sky500, borderRadius: BorderRadius.circular(2))),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(entry.key,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25)),
+                ),
+              ]),
+            ),
+            for (final s in entry.value) ...[
+              _SetTile(set: s, icon: Icons.label_outline_rounded),
+              const SizedBox(height: 8),
+            ],
           ],
         ],
       ],
@@ -364,7 +395,7 @@ class _MockCard extends StatelessWidget {
                 ),
                 if (s.titleNp != null)
                   Text(
-                    shortSetTitle(s.titleNp!, s),
+                    shortSetTitle(s.titleNp!, s, np: true),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Brand.sky200, fontSize: 12),
@@ -414,6 +445,13 @@ class _PyqCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Brand.ink, fontSize: 14, fontWeight: FontWeight.w700, height: 1.25),
                 ),
+                if (s.paperLabel != null)
+                  Text(
+                    s.paperLabel!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Brand.inkSoft, fontSize: 11.5, height: 1.3),
+                  ),
                 const SizedBox(height: 4),
                 Text(_meta(s), style: const TextStyle(color: green, fontSize: 12, fontWeight: FontWeight.w600)),
               ],
@@ -425,37 +463,24 @@ class _PyqCard extends StatelessWidget {
   }
 }
 
-/// Two compact tiles per row for short titles like "Set 1".
-class _TileGrid extends StatelessWidget {
-  const _TileGrid({required this.sets, required this.icon});
-  final List<QuizSet> sets;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      const gap = 8.0;
-      final w = (c.maxWidth - gap) / 2;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [for (final s in sets) SizedBox(width: w, child: _SetTile(set: s, icon: icon, compact: true))],
-      );
-    });
+Map<String, List<QuizSet>> _bySubject(List<QuizSet> sets) {
+  final out = <String, List<QuizSet>>{};
+  for (final s in sets) {
+    out.putIfAbsent(s.subjectName ?? 'Other', () => []).add(s);
   }
+  return out;
 }
 
-class _SetTile extends StatelessWidget {
-  const _SetTile({required this.set, required this.icon, this.compact = false});
+/// A subject (syllabus unit) with its name in both languages and the topics it covers.
+class _SubjectTile extends StatelessWidget {
+  const _SubjectTile({required this.set});
   final QuizSet set;
-  final IconData icon;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final s = set;
     final title = shortSetTitle(s.title, s);
-    final titleNp = s.titleNp == null ? null : shortSetTitle(s.titleNp!, s);
+    final np = s.subjectNameNp;
     final radius = BorderRadius.circular(18);
     return Material(
       color: Colors.white,
@@ -464,7 +489,70 @@ class _SetTile extends StatelessWidget {
         borderRadius: radius,
         onTap: () => _start(context, s),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 10 : 12),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(borderRadius: radius, border: Border.all(color: Brand.border)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: Brand.amberBg, borderRadius: BorderRadius.circular(10)),
+                child: const Icon(Icons.menu_book_rounded, size: 18, color: Brand.amber),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25)),
+                    if (np != null && np != s.subjectName)
+                      Text(np, style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft, height: 1.3)),
+                    if (s.topics.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text.rich(
+                        TextSpan(children: [
+                          const TextSpan(text: 'Topics: ', style: TextStyle(fontWeight: FontWeight.w700, color: Brand.ink)),
+                          TextSpan(text: s.topics.join(' · ')),
+                        ]),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: Brand.inkSoft, height: 1.4),
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    Text(_meta(s), style: const TextStyle(fontSize: 12, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SetTile extends StatelessWidget {
+  const _SetTile({required this.set, required this.icon});
+  final QuizSet set;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = set;
+    final title = shortSetTitle(s.title, s);
+    final titleNp = s.titleNp == null ? null : shortSetTitle(s.titleNp!, s, np: true);
+    final radius = BorderRadius.circular(18);
+    return Material(
+      color: Colors.white,
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: () => _start(context, s),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(borderRadius: radius, border: Border.all(color: Brand.border)),
           child: Row(
             children: [
@@ -481,11 +569,11 @@ class _SetTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      maxLines: compact ? 1 : 2,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.25),
                     ),
-                    if (titleNp != null && titleNp != title && !compact)
+                    if (titleNp != null && titleNp != title)
                       Text(
                         titleNp,
                         maxLines: 1,
@@ -497,7 +585,7 @@ class _SetTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (!compact) const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
+              const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
             ],
           ),
         ),

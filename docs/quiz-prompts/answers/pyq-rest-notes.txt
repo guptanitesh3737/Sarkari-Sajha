@@ -1,0 +1,119 @@
+SarkariSajha Nepal PYQ Collection (Exams 4 to 10)
+================================================
+Total verified real previous-year questions (PYQs): 984
+Strict policy: 100% real Nepal government exam past papers only (no model sets, no fabricated/synthetic questions, no Indian exams).
+
+Per-Exam Totals:
+  - teaching-licence: 118 PYQs (0 units with 0 objective PYQs)
+  - police-constable: 142 PYQs (11 units with 0 objective PYQs)
+  - computer-operator: 208 PYQs (22 units with 0 objective PYQs)
+  - sub-engineer-civil: 155 PYQs (13 units with 0 objective PYQs)
+  - staff-nurse: 120 PYQs (9 units with 0 objective PYQs)
+  - police-inspector: 97 PYQs (10 units with 0 objective PYQs)
+  - nrb-assistant: 144 PYQs (0 units with 0 objective PYQs)
+
+=== teaching-licence ===
+- Total Real PYQs Extracted: 118 verified past-paper MCQs across three official TSC Nepal Teaching Licence – Basic Level (Lower Secondary / निम्न माध्यमिक तह, Grades 6–8) examinations.
+- Sources Used:
+  1. 2080 BS (Kartik 18, 2080 BS, Set D — 50 questions): Official scanned question paper PDF hosted on Loksewa Patro (https://s3-np1.datahub.com.np/loksewapatro/uploads/6c1d8ed1-289c-45a5-ba81-3f818957a2b5-TSC-License-Nimabi-2080.pdf), cross-checked with the walkthrough video (https://www.youtube.com/watch?v=7nq8rTbNeHs) for Q36 where a watermark partially obscured options A and B in the PDF text layer.
+  2. 2082 BS (Mangsir 20, 2082 BS, Set A — 50 questions): Full 50-question paper extracted from the native Nepali transcript of Gyanko Sangalo's Set-A solution walkthrough (https://www.youtube.com/watch?v=955OnICFNsI). Minor ASR transcription artifacts (spelling/spacing of Nepali words) were normalised to standard Nepali orthography without altering any question meaning or option.
+  3. 2079 BS (Shrawan 28, 2079 BS, Set B — 18 questions): Verbatim written questions and four options from Learning House NP (https://www.youtube.com/watch?v=N0bPZ1C71UE), cross-verified against SK Memory's 2079/04/28 solution video (https://www.youtube.com/watch?v=4KLtygbjNm8).
+- Units With No PYQs Found: None — all 14 units (teaching-licence:p1:p1c1 through teaching-licence:p1:p1c14) are represented in the 118 extracted PYQs.
+- Skipped / Unavailable Items:
+  - Remaining 32 questions of the 2079 BS (Shrawan 28, 2079 BS) paper were skipped because only the first 18 were available as clean verbatim written text in Learning House NP's description, while the auto-generated captions on SK Memory's video (4KLtygbjNm8) had heavy ASR garbling on several options and math/IQ items.
+  - 2081 BS (Mangsir 15, 2081 BS) Lower Secondary Teaching Licence exam papers were skipped because accessible YouTube walkthroughs had no transcripts available and no public machine-readable PDF/text mirror was accessible.
+  - Pre-2078 BS Teaching Licence papers (e.g., 2076 BS and earlier) followed the older subjective + objective format and were not available as verified machine-readable MCQ text online; all model/practice/likely sets were strictly excluded.
+  - Because TSC Nepal does not publish official answer keys, answer indices were verified against Nepal's Constitution, Education Act 2028, TSC Regulations 2057, Compulsory and Free Education Act 2075, National Education Policy 2076, NCF 2076, and standard pedagogy (correcting minor errors present in unofficial walkthrough videos, such as 2080 Q25, Q28, Q35, and Q48).
+Zero-PYQ unitIds: None
+
+=== police-constable ===
+1. Sources Used (142 real MCQ PYQs across 5 official PSC Nepal Police Constable written exam papers, 2077–2082 BS):
+   - Nepal Police Constable 2077/11/22 BS (Key C) — Lines 1–23: https://www.youtube.com/watch?v=plHG7k55gXk (SK Learn GK)
+   - Nepal Police Constable 2079/01/10 BS — Lines 24–42: https://www.youtube.com/watch?v=1wus5q-GGyQ (Teach Sewa) and https://www.youtube.com/watch?v=dtqWbHNdoqI (Learn with Rupesh)
+   - Nepal Police Constable 2081/03/29 BS — Lines 43–81: https://www.youtube.com/watch?v=yz-nYtTfUp4 (Creative Master Part 1, lines 43–61) and https://www.youtube.com/watch?v=6IinndYWi3Q (Creative Master Part 2, lines 62–81)
+   - Nepal Police Constable 2082/01/06 BS (Key B) — Lines 82–113: https://www.youtube.com/watch?v=SG_WKKZeTlA (SK Learn GK, lines 82–92 and 96–113) and https://www.youtube.com/watch?v=KNjAqbl7BMg (Tayari Kakshya, lines 93–95)
+   - Nepal Police Constable 2082/10/17 BS — Lines 114–142: https://www.youtube.com/watch?v=OZmFL4UDqiA (Tayari Kakshya)
+2. Units With No PYQs Included:
+   - police-constable:p1:p1c1 (Nepali Writing & Nepali Grammar), police-constable:p1:p1c2 (Basic skill and knowledge in English), police-constable:p1:p1c3 (Basic operations, simplification and word problems), plus physical/medical/interview phases (p2c1–p2c7, p3c1): In the official PSC Nepal Police Constable exam, Sections A, B, and C are subjective written tests rather than 4-option objective MCQs, and Phases 2–3 are physical/medical/interview, so no 4-option MCQ PYQs exist for those units. All 142 items belong to objective Section D units (p1c4 General Knowledge, p1c5 Nepal Police General Information, and p1c6 Reasoning tests).
+3. Items Skipped and Verification Caveats:
+   - Model/practice sets excluded: Videos containing model or likely questions (e.g., https://www.youtube.com/watch?v=3p981QNGTOU and https://www.youtube.com/watch?v=Wxnf3Hd421U) were strictly excluded.
+   - Duplicate uploads deduplicated: https://www.youtube.com/watch?v=U2KLWlhaoHI and https://www.youtube.com/watch?v=KNjAqbl7BMg cover the same 2082/01/06 BS paper as https://www.youtube.com/watch?v=SG_WKKZeTlA; only lines 93–95 were sourced from KNjAqbl7BMg where the transcript provided complete options.
+   - Videos without accessible transcripts skipped: Several past-paper videos (including older pre-2077 papers and image-only slideshows) had no transcripts available and were skipped rather than guessed.
+   - Answer-key verification: A few verbal errors made by video narrators were fact-checked and corrected against official sources (e.g., ICC Men's T20 World Cup 2024 co-hosts = West Indies and USA; Barasingha protected area = Shuklaphanta National Park; National Census 2078 BS final report most populous province = Bagmati Province at 6,116,866 / 20.97% and annual growth rate = 0.92%; Bharosi direction puzzle = North).
+Zero-PYQ unitIds (11): police-constable:p1:p1c1, police-constable:p1:p1c2, police-constable:p1:p1c3, police-constable:p2:p2c1, police-constable:p2:p2c2, police-constable:p2:p2c3, police-constable:p2:p2c4, police-constable:p2:p2c5, police-constable:p2:p2c6, police-constable:p2:p2c7, police-constable:p3:p3c1
+
+=== computer-operator ===
+- Verified PSC Nepal Past Papers Used (208 unique, deduplicated real PYQs across 5 official exam years):
+  1. PSC Computer Operator 2068-02-12 (Sansad Sewa, Key D) — https://www.scribd.com/doc/75318293/Solved-Question-Paper-Computer-Operator-2011-Samsad-Sewa
+  2. PSC Computer Operator 2071-02-15 (Non-Gazetted 1st Class, Miscellaneous Service, Key C) — https://www.scribd.com/document/570741077/2071-02-15-computer-operator-question-key-c
+  3. PSC Computer Operator 2072-03-05 (Non-Gazetted 1st Class, Miscellaneous Service) — https://premkarki.com.np/index.php/2026/04/03/computer-operator-old-question-exam-held-on-2072-03-05/
+  4. PSC Computer Operator 2073-01-29 (Non-Gazetted 1st Class, Miscellaneous Service, Key A) — https://www.slideshare.net/slideshow/psc-question-paper-of-computer-operator-examination-of-2016/61932677
+  5. PSC Computer Operator 2074 (Non-Gazetted 1st Class, Miscellaneous Service) — https://www.scribd.com/document/496459716/2074
+- Units with No Real PYQs Found:
+  - computer-operator:p1:p1c1 (General Awareness), computer-operator:p1:p1c2 (Public Management), and computer-operator:p1:p1c13 (Relevant Legislations and Institutions — ICT Policy 2072, Electronic Transaction Act 2063, ITERT Directive 2075, Government Website Directive 2078). Prior to the 2078/79 syllabus revision, PSC Nepal's Paper I Computer Operator objective exam (50 x 1 = 50 marks) tested purely computer topics (p1c3–p1c12). Publicly accessible 2079–2082 BS papers found online were either subjective Paper II exams or behind login-gated quiz platforms, so no p1c1, p1c2, or p1c13 MCQs were fabricated.
+  - Paper II (p2c1–p2c11, subjective), Practical/Skill Test (p3c1–p3c7), and Interview (p4c1) have no objective 4-option MCQs.
+- Skipped Items & Corrections:
+  - Assistant Computer Operator (Level 4 / Non-Gazetted 2nd Class) papers, Nepal Police IT 2074, and Nepal Army Prabidhik Amaldar 2082 were skipped to stay strictly within Level 5 / Non-Gazetted 1st Class Computer Operator.
+  - Exact duplicate questions repeated across the 2068–2074 papers were deduplicated.
+  - Questions with corrupted or ambiguous scraped options were skipped rather than reconstructed.
+  - Known answer-key typos in unofficial web transcriptions were corrected against technical standards (e.g., 2068 Q47: ASCII code of 'A' is 65 = 41H, not 01000010 = 66 = 'B').
+Zero-PYQ unitIds (22): computer-operator:p1:p1c1, computer-operator:p1:p1c13, computer-operator:p1:p1c2, computer-operator:p2:p2c1, computer-operator:p2:p2c10, computer-operator:p2:p2c11, computer-operator:p2:p2c2, computer-operator:p2:p2c3, computer-operator:p2:p2c4, computer-operator:p2:p2c5, computer-operator:p2:p2c6, computer-operator:p2:p2c7, computer-operator:p2:p2c8, computer-operator:p2:p2c9, computer-operator:p3:p3c1, computer-operator:p3:p3c2, computer-operator:p3:p3c3, computer-operator:p3:p3c4, computer-operator:p3:p3c5, computer-operator:p3:p3c6, computer-operator:p3:p3c7, computer-operator:p4:p4c1
+
+=== sub-engineer-civil ===
+- Sources used (all real 5th-Level Civil Sub-Engineer past papers from PSC Nepal and Provincial PSCs on ghoksewa.com, totaling 155 JSONL lines):
+  1. PSC Nepal Civil Sub-Engineer Objective Exam (2083 Ashar 6 BS): https://ghoksewa.com/civil-sub-engineer-examination-2083-ashar-6-2026-06-20 (43 questions, lines 1–43)
+  2. PSC Nepal Civil Sub-Engineer Objective Exam (2083 Asar 12 BS): https://ghoksewa.com/civil-sub-engineer-objective-exam-2083-asar-12-2026-06-28 (24 questions, lines 44–67)
+  3. Gandaki Province PSC 5th Level Sub-Engineer (Civil/Sanitary/Irrigation) (2083/03/29 BS): https://ghoksewa.com/gandaki-province-5th-level-sub-engineer-civilsanitaryirrigation-20830329-2026-07-27 (41 questions, lines 68–108)
+  4. Koshi Province PSC 5th Level Sub-Engineer (2081/12/23 BS): https://ghoksewa.com/loksewa-past-question-koshi-province-5th-sub-engineer-level-20811223-2025-04-05 (23 questions, lines 109–131)
+  5. Lumbini Province PSC 5th Level Sub-Engineer (2080/12/13 BS): https://ghoksewa.com/lumbini-province-5th-level-sub-engineer-loksewa-past-question-20801213-re-verified-2025-03-30 (24 questions, lines 132–155)
+- Units with no PYQs found: All 15 Paper I objective units (sub-engineer-civil:p1:p1c1 through sub-engineer-civil:p1:p1c15) are covered. Paper II units (sub-engineer-civil:p2:p2c1 through sub-engineer-civil:p2:p2c13) are subjective/written in PSC Nepal Civil Sub-Engineer exams, so no 4-option MCQs exist for them.
+- Skipped items and caveats:
+  1. Only questions whose full stems and all four options were directly retrieved and verified from the five real past-paper pages were included; truncated or partial questions (and PDF-only archives) were skipped rather than guessed or reconstructed.
+  2. Model/practice sets (e.g., नमुना प्रश्नपत्र-3 on Scribd) and non-5th-level papers (e.g., 7th-Level Civil Engineer 2078 BS) were strictly excluded.
+  3. Exact duplicate questions appearing verbatim in two different provincial exams were kept once, and a few questions with ambiguous or unverified provincial/statutory keys were omitted.
+  4. Time-sensitive statutory/policy questions carry explicit asOf dates and legislative notes in their explanations.
+Zero-PYQ unitIds (13): sub-engineer-civil:p2:p2c1, sub-engineer-civil:p2:p2c10, sub-engineer-civil:p2:p2c11, sub-engineer-civil:p2:p2c12, sub-engineer-civil:p2:p2c13, sub-engineer-civil:p2:p2c2, sub-engineer-civil:p2:p2c3, sub-engineer-civil:p2:p2c4, sub-engineer-civil:p2:p2c5, sub-engineer-civil:p2:p2c6, sub-engineer-civil:p2:p2c7, sub-engineer-civil:p2:p2c8, sub-engineer-civil:p2:p2c9
+
+=== staff-nurse ===
+- Total real PYQs collected: 120 verified multiple-choice questions across 3 authentic PSC Nepal papers (zero fabricated, model, or Indian questions).
+- Sources used:
+  1. Federal PSC Staff Nurse (5th Level) Written Examination, 2083/03/09 BS — https://ghoksewa.com/staff-nurse-fifth-level-written-examination-20830309-2026-06-25 (50 MCQs; exam date verified via official PSC Bulletin 2083/07/11 at https://psc.gov.np/site_uploads/files/2083-7-11--509364526.pdf).
+  2. Federal PSC Staff Nurse (Assistant 5th Level) Paper I, 2081/02/12 BS — https://shisiradhikari.com/storage/uploads/SN%20Federal.pdf (50 MCQs).
+  3. PSC Nepal Health Service Nursing Group GK & Public Management Examination, 2081/03/09 BS — https://ghoksewa.com/2024-06-23-18176 (20 MCQs).
+- Units with no PYQs found: All 11 Paper I objective units (staff-nurse:p1:p1c1 through staff-nurse:p1:p1c11) are covered. Paper II units (staff-nurse:p2:p2c1 through staff-nurse:p2:p2c9) are subjective/descriptive in PSC Nepal Staff Nurse exams, so no 4-option MCQs exist for them.
+- Skipped items and caveats:
+  - Paywalled, login-gated, or image-only past papers (including Federal 2082/02/06, 2080/05/17, 2078/06/23, 2069–2075 BS, and Provincial PSC Staff Nurse papers from Koshi, Madhesh, Bagmati, Gandaki, Lumbini, Karnali, and Sudurpaschim listed on shisiradhikari.com.np, smarttayari.com, and parixa.app) were skipped because their full question text was not openly accessible.
+  - All model question sets, subjective Paper II questions (included on page 7 of SN Federal.pdf), and non-Nepal exams were excluded.
+  - Minor OCR typos in source pages/PDFs (e.g., "placenta precure" -> "placenta previa", "relusion/illesion" -> "delusion/illusion", "MIP" -> "NIP", "Nothing" -> "Noting", "Linca nigra" -> "Linea nigra") were cleaned for accuracy without altering the original questions or options.
+  - For Q47 of the 2081/02/12 Federal paper (lithium toxicity), the medically accurate answer ("Decreased sodium level", index 3) is recorded, correcting an erroneous study note in the uploaded PDF.
+Zero-PYQ unitIds (9): staff-nurse:p2:p2c1, staff-nurse:p2:p2c2, staff-nurse:p2:p2c3, staff-nurse:p2:p2c4, staff-nurse:p2:p2c5, staff-nurse:p2:p2c6, staff-nurse:p2:p2c7, staff-nurse:p2:p2c8, staff-nurse:p2:p2c9
+
+=== police-inspector ===
+- Total PYQs collected: 97 real Nepal Police Inspector (Janapad / प्रहरी निरीक्षक) open competition PYQs across 2072, 2073, 2075, 2077, 2079/02/22, 2080/11/15, and 2081/09/10 BS.
+- Primary PYQ sources used:
+  1. 2081/09/10 BS GK (24 MCQs, lines 1–24, all 4 options verbatim): https://www.scribd.com/document/1075150933/GK-Inspector-Question-2081
+  2. 2080/11/15 BS GK (22 PYQs, lines 25–46): https://ghoksewa.com/2024-03-01-15570
+  3. 2072, 2073, 2075 & 2080/11/15 BS IQ (7 MCQs, lines 47–53, all 4 options verbatim from Hi Speed IQ PYQ by Bodhi Sarowar): https://www.scribd.com/document/825229615/IQ-bodhi-sir
+  4. 2079/02/22 BS GK (19 PYQs, lines 54–72, from video description): https://www.youtube.com/watch?v=PzKb1VAFs6Y
+  5. 2077 BS GK (25 PYQs, lines 73–97; Q9/L81 and Q25/L97 have verbatim options): http://www.dbarjel.com.np/2020/12/gk.html
+- Units/topics with no PYQs found: Under police-inspector:p1:p1c2, no verified text-only PYQs were found for "Arithmetical Test" or "Non-Verbal Reasoning" (non-verbal questions require visual figures/diagrams). Papers 2–5 (police-inspector:p2:p2c1–p5:p5c1) are subjective written/practical papers (no MCQ past papers).
+- Skipped items and caveats:
+  1. 2081/09/10 BS Q25 (image-only traffic sign) skipped.
+  2. 2080/11/15 BS Q14, Q19, and Q22 skipped (option-dependent stems without archived distractors).
+  3. 2079/02/22 BS Q21–Q23 and 2080/11/15 BS YouTube recording (Uv4E_ql6JEU) skipped due to garbled auto-captions.
+  4. For archived sources that published only the real exam question and official answer without the 3 distractors (2080/11/15 GK, 2079/02/22 GK, and 2077 GK except Q9 and Q25), plausible distractors were supplied to satisfy the 4-option MCQ schema while keeping the authentic PYQ stem and correct answer intact.
+  5. All APF, ASI, Jawan, and model/practice question sets were strictly excluded.
+Zero-PYQ unitIds (10): police-inspector:p2:p2c1, police-inspector:p2:p2c2, police-inspector:p3:p3c1, police-inspector:p3:p3c2, police-inspector:p3:p3c3, police-inspector:p3:p3c4, police-inspector:p3:p3c5, police-inspector:p3:p3c6, police-inspector:p4:p4c1, police-inspector:p5:p5c1
+
+=== nrb-assistant ===
+- Sources used (144 verified real PYQs total across 3 authentic NRB Assistant II objective exam sittings):
+  1. NRB Assistant II Pre-Test 2081 (2081/01/05 BS) — https://ghoksewa.com/2024-04-17-16221 (44 MCQs: lines 1–44).
+  2. NRB Assistant II Pre-Test 2078 (Key D) — https://www.scribd.com/document/701786200/Nepal-Rastra-Bank-Assistant-II-Pre-test-Key-D-2078-2 (29 MCQs: lines 45–73).
+  3. NRB Assistant II First Paper 2075 (Key D) — https://www.scribd.com/document/763397235/Nepal-Rastra-Bank-Assistant-II-First-Paper-Key-D-2075 (71 MCQs: lines 74–144).
+- Units with no PYQs found: None — all 7 syllabus units (nrb-assistant:p1:p1c1, p1c2, p1c3, p1c4, p2c1, p2c2, p2c3) have verified PYQs represented. Within p2c3 and p1c4, specific sub-topics such as the Banking Offence and Punishment Act 2064, Asset (Money) Laundering Prevention Act 2064, Companies Act 2063, Foreign Exchange (Regulation) Act 2019, Merger and Acquisition Bylaws 2073, and NRB IT Guidelines/Code of Conduct did not appear as standalone readable MCQs in these three papers.
+- Skipped / excluded items:
+  - Off-syllabus general-knowledge MCQs from the 2075, 2078, and 2081 papers (e.g., FIFA World Cup 2034, Nepal's latitude/longitude, local ward count, FAO/UN flag/languages, Pamir Mountains, Kirat king, Bisket Jatra, Nepal Tourism Year 2011, Women's World Cup 2019, smallest continent) were excluded rather than force-mapped to syllabus units.
+  - Questions with source typos, missing options, or unreadable OCR were skipped rather than reconstructed: 2081 Q15 (missing 4 options), 2081 Q36 (average age arithmetic mismatch in source), 2075 Q10 (principal typo Rs. 40,000 vs Rs. 4,000), 2075 Q80 (CIB options garbled), 2078 OCR-corrupted items (e.g., NBL paid-up capital options, KYC date options, GDP per capita question mismatch), and the 2079 Pre-Test Scribd upload (https://www.scribd.com/document/832402311/nrb-questions) whose OCR text was too severely garbled to verify options reliably.
+  - Official NRB subjective written papers (Paper I & II from 2078/06/20 and 2079/11/19–20 on nrb.org.np) were excluded because they are descriptive rather than objective 4-option MCQs.
+  - Time-sensitive questions include an explicit asOf date reflecting the exam sitting.
+Zero-PYQ unitIds: None

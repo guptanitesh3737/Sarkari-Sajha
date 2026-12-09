@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronLeft, Clock, FileText, History, Layers, ListChecks, Timer } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarDays, ChevronLeft, Clock, FileText, History, Layers, ListChecks, Timer } from 'lucide-react';
 import type { Language, QuizSet } from '../types';
 import { L, num } from '../utils/ui';
 
@@ -13,7 +13,9 @@ type BankSet = QuizSet & {
   examProfile?: string; examRank?: number; categoryNp?: string;
   examName?: string; examNameNp?: string; examOrg?: string; examLevel?: string;
   paperId?: string; paperName?: string; paperNameNp?: string; paperType?: string; paperOrder?: number;
-  topic?: string; order?: number;
+  topic?: string; topicNp?: string; order?: number;
+  group?: 'paper' | 'subject'; paperLabel?: string; yearFrom?: string; yearTo?: string;
+  subjectName?: string; subjectNameNp?: string; topics?: string[]; topicsNp?: string[]; part?: number;
 };
 
 const TINTS = ['#cfe4ff', '#c9f3e1', '#ffe0c7', '#ffd6e3', '#e3f7c4', '#d9effd'];
@@ -71,8 +73,11 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
           name: f.category || id, nameNp: f.categoryNp || '', full: f.examName || '', fullNp: f.examNameNp || '',
           org: f.examOrg || '', level: f.examLevel || '',
           mocks: count('mock'), pyq: count('pyq'), practice: count('subject') + count('topic'),
-          pyqQuestions: list.filter((s) => s.kind === 'pyq').reduce((a, s) => a + (s.totalQuestions || 0), 0),
-          questions: list.filter((s) => s.kind === 'topic').reduce((a, s) => a + (s.totalQuestions || 0), 0),
+          pyqQuestions: list.filter((s) => s.kind === 'pyq' && s.group === 'paper').reduce((a, s) => a + (s.totalQuestions || 0), 0),
+          questions: list.filter((s) => s.kind === 'subject').reduce((a, s) => a + (s.totalQuestions || 0), 0),
+          pastPapers: list.filter((s) => s.group === 'paper').length,
+          subjects: new Set(list.filter((s) => s.kind === 'subject').map((s) => s.subjectName)).size,
+          years: list.flatMap((s) => [s.yearFrom, s.yearTo]).filter(Boolean).sort() as string[],
         };
       })
       .sort((a, b) => a.rank - b.rank);
@@ -91,8 +96,12 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
     for (const s of exam.list) papers.set(s.paperId || 'all', [...(papers.get(s.paperId || 'all') || []), s]);
     const paperList = [...papers.entries()].sort((a, b) => (a[1][0].paperOrder ?? 0) - (b[1][0].paperOrder ?? 0));
     const ofKind = (list: BankSet[], k: string) => list.filter((s) => s.kind === k).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const subj = (s: BankSet) => (np ? s.subjectNameNp || s.subjectName : s.subjectName) || '';
     const shortTitle = (s: BankSet) => {
-      if (s.kind === 'topic' || (s.kind === 'pyq' && s.topic)) return s.topic!;
+      if (s.group === 'paper') return np && s.titleNp ? s.titleNp : s.title;
+      if (s.kind === 'topic') return (np ? s.topicNp || s.topic : s.topic) || '';
+      if (s.kind === 'subject' || (s.kind === 'pyq' && s.subjectName)) return `${subj(s)}${s.part ? ` · ${tr('Set', 'सेट')} ${num(s.part, lang)}` : ''}`;
+      if (s.kind === 'pyq' && s.topic) return s.topic;
       if (s.kind === 'pyq') return tr('Mixed topics', 'मिश्रित शीर्षक');
       const t = (np && s.titleNp ? s.titleNp : s.title) || '';
       return t.split(' · ').pop()!.replace(exam.name, '').replace(exam.nameNp, '').trim();
@@ -106,7 +115,7 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
         {kids}
       </div>
     );
-    const Tile = ({ s, accent }: { s: BankSet; accent?: 'pyq' }) => (
+    const Tile = ({ s, accent, sub }: { s: BankSet; accent?: 'pyq'; sub?: string }) => (
       <button
         onClick={() => onStart(s)}
         className={`group text-left rounded-2xl border bg-white dark:bg-slate-900 px-4 py-3 flex items-center gap-3 min-w-0 transition hover:-translate-y-0.5 hover:shadow-soft ${
@@ -115,6 +124,7 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
       >
         <div className="min-w-0 flex-1">
           <div className="text-[14.5px] font-semibold text-ink dark:text-white leading-snug line-clamp-2">{shortTitle(s)}</div>
+          {sub && <div className="text-[12px] text-slate-500 mt-0.5 line-clamp-1">{sub}</div>}
           <div className="text-[12.5px] text-slate-500 mt-0.5">{qCount(s)} · {minutes(s)}</div>
         </div>
         <ArrowRight className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-ink transition" />
@@ -137,7 +147,9 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
           <p className="text-[14px] text-ink-soft">{exam.level}</p>
           <div className="flex flex-wrap gap-2 mt-1">
             {[
-              exam.pyq ? [`${num(exam.pyqQuestions, lang)} ${tr('PYQs', 'विगतका प्रश्न')}`, 'bg-emerald-50 text-emerald-800'] : null,
+              exam.pyqQuestions ? [`${num(exam.pyqQuestions, lang)} ${tr('PYQs', 'विगतका प्रश्न')}`, 'bg-emerald-50 text-emerald-800'] : null,
+              exam.pastPapers ? [`${num(exam.pastPapers, lang)} ${tr('past papers', 'विगतका प्रश्नपत्र')}`, 'bg-emerald-50 text-emerald-800'] : null,
+              exam.subjects ? [`${num(exam.subjects, lang)} ${tr('subjects', 'विषय')}`, 'bg-white/80 text-ink'] : null,
               [`${num(exam.mocks, lang)} ${tr('mock tests', 'नमुना परीक्षा')}`, 'bg-white/80 text-ink'],
               [`${num(exam.practice, lang)} ${tr('practice sets', 'अभ्यास सेट')}`, 'bg-white/80 text-ink'],
               [`${num(exam.questions, lang)} ${tr('questions', 'प्रश्न')}`, 'bg-white/80 text-ink'],
@@ -149,7 +161,9 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
 
         {paperList.map(([pid, list]) => {
           const f = list[0];
-          const pyq = ofKind(list, 'pyq'), mocks = ofKind(list, 'mock'), subj = ofKind(list, 'subject'), topics = ofKind(list, 'topic');
+          const pastPapers = ofKind(list, 'pyq').filter((s) => s.group === 'paper');
+          const pyq = ofKind(list, 'pyq').filter((s) => s.group !== 'paper'), mocks = ofKind(list, 'mock'), subjects = ofKind(list, 'subject'), topics = ofKind(list, 'topic');
+          const topicGroups = [...topics.reduce((m, s) => m.set(subj(s), [...(m.get(subj(s)) || []), s]), new Map<string, BankSet[]>()).entries()];
           const type = PAPER_TYPE[f.paperType || ''];
           return (
             <section key={pid} className="rounded-[24px] bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col gap-5">
@@ -166,8 +180,16 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
                 </div>
               </header>
 
+              {pastPapers.length > 0 && (
+                <Row icon={<CalendarDays className="w-4 h-4 text-emerald-600" />} title="Previous year papers" titleNp="विगतका प्रश्नपत्र" count={pastPapers.length}>
+                  <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))]">
+                    {pastPapers.map((s) => <Tile key={s.id} s={s} accent="pyq" sub={s.paperLabel} />)}
+                  </div>
+                </Row>
+              )}
+
               {pyq.length > 0 && (
-                <Row icon={<History className="w-4 h-4 text-emerald-600" />} title="Previous year questions (topic-wise)" titleNp="विगतका प्रश्न (शीर्षकगत)" count={pyq.length}>
+                <Row icon={<History className="w-4 h-4 text-emerald-600" />} title="Previous year questions (subject-wise)" titleNp="विगतका प्रश्न (विषयगत)" count={pyq.length}>
                   <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))]">
                     {pyq.map((s) => <Tile key={s.id} s={s} accent="pyq" />)}
                   </div>
@@ -196,18 +218,48 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
                 </Row>
               )}
 
-              {subj.length > 0 && (
-                <Row icon={<Layers className="w-4 h-4 text-amber-600" />} title="Subject-wise sets" titleNp="विषयगत सेट" count={subj.length}>
-                  <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))]">
-                    {subj.map((s) => <Tile key={s.id} s={s} />)}
+              {subjects.length > 0 && (
+                <Row icon={<Layers className="w-4 h-4 text-amber-600" />} title="Subject-wise practice" titleNp="विषयगत अभ्यास" count={subjects.length}>
+                  <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))]">
+                    {subjects.map((s) => {
+                      const tl = (np ? s.topicsNp : s.topics) || [];
+                      return (
+                        <button key={s.id} onClick={() => onStart(s)}
+                          className="group text-left rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col gap-2 min-w-0 transition hover:-translate-y-0.5 hover:shadow-soft hover:border-amber-300">
+                          <div className="flex items-start gap-2.5">
+                            <div className="w-9 h-9 shrink-0 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><BookOpen className="w-4 h-4" /></div>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[15px] font-semibold text-ink dark:text-white leading-snug">{shortTitle(s)}</div>
+                              <div className="text-[12px] text-slate-500 mt-0.5">{np ? s.subjectName : s.subjectNameNp}</div>
+                            </div>
+                            <ArrowRight className="w-4 h-4 mt-1 shrink-0 text-slate-400 group-hover:text-ink transition" />
+                          </div>
+                          {tl.length > 0 && (
+                            <p className="text-[12.5px] text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
+                              <span className="font-semibold text-slate-700 dark:text-slate-300">{tr('Topics', 'शीर्षक')}: </span>{tl.join(' · ')}
+                            </p>
+                          )}
+                          <div className="text-[12.5px] text-slate-500 mt-auto">{qCount(s)} · {minutes(s)}</div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </Row>
               )}
 
-              {topics.length > 0 && (
+              {topicGroups.length > 0 && (
                 <Row icon={<ListChecks className="w-4 h-4 text-violet-600" />} title="Topic-wise practice" titleNp="शीर्षकगत अभ्यास" count={topics.length}>
-                  <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))]">
-                    {topics.map((s) => <Tile key={s.id} s={s} />)}
+                  <div className="flex flex-col gap-4">
+                    {topicGroups.map(([name, list]) => (
+                      <div key={name} className="flex flex-col gap-2">
+                        <div className="text-[14px] font-semibold text-ink dark:text-white flex items-center gap-2">
+                          <span className="w-1.5 h-4 rounded-full bg-violet-400" /> {name}
+                        </div>
+                        <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))]">
+                          {list.map((s) => <Tile key={s.id} s={s} />)}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </Row>
               )}
@@ -227,11 +279,14 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
         const totalPyq = exams.reduce((a, e) => a + e.pyqQuestions, 0);
         const floor = (n: number) => (n >= 100 ? Math.floor(n / 100) * 100 : n);
         const pyqLed = totalPyq >= 100;
+        const ys = exams.flatMap((e) => e.years).sort();
+        const range = ys.length ? `${ys[0]}–${ys[ys.length - 1]}` : '2072–2082';
+        const rangeNp = range.replace(/\d/g, (d) => '०१२३४५६७८९'[+d]);
         return (
           <section className="relative overflow-hidden rounded-[24px] bg-ink text-white px-5 py-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex-1 min-w-0 flex flex-col gap-1.5">
               <span className="self-start inline-flex items-center gap-1.5 text-[12px] font-semibold text-emerald-200 bg-emerald-400/15 px-3 py-1 rounded-full">
-                <History className="w-3.5 h-3.5" /> {tr('Past papers 2072–2082', 'विगतका प्रश्नपत्र २०७२–२०८२')}
+                <History className="w-3.5 h-3.5" /> {tr(`Past papers ${range}`, `विगतका प्रश्नपत्र ${rangeNp}`)}
               </span>
               <h2 className="font-display text-[20px] sm:text-[24px] font-semibold leading-snug">
                 {pyqLed
@@ -240,7 +295,7 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
               </h2>
               <p className="text-[13.5px] text-white/70">
                 {pyqLed
-                  ? tr(`Plus ${num(floor(totalQ), lang)}+ practice questions in the same pattern, mock tests and topic-wise sets.`, `साथै सोही ढाँचाका ${num(floor(totalQ), lang)}+ अभ्यास प्रश्न, नमुना परीक्षा र शीर्षकगत सेट।`)
+                  ? tr(`Plus ${num(floor(totalQ - totalPyq), lang)}+ practice questions in the same pattern, mock tests, and subject-wise and topic-wise sets.`, `साथै सोही ढाँचाका ${num(floor(totalQ - totalPyq), lang)}+ अभ्यास प्रश्न, नमुना परीक्षा, विषयगत र शीर्षकगत सेट।`)
                   : tr('Real past-paper questions (PYQ) are marked with the exam and year they were asked. Bilingual, with explanations.', 'वास्तविक विगतका प्रश्नमा परीक्षा र वर्ष उल्लेख छ। नेपाली–अंग्रेजी दुवैमा, व्याख्यासहित।')}
               </p>
             </div>
@@ -264,14 +319,14 @@ export function QuizBankBrowser({ sets, lang, onStart, children }: Props) {
               >
                 <div className="relative h-[172px] flex items-end justify-center overflow-hidden" style={{ background: `linear-gradient(160deg, ${TINTS[(e.rank - 1 + TINTS.length) % TINTS.length]} 0%, #ffffff 100%)` }}>
                   <span className="absolute top-3 left-3 text-[11.5px] font-semibold text-ink bg-white/85 px-2.5 py-1 rounded-full">{ORG_SHORT(e.org)}</span>
-                  {e.pyq > 0 && <span className="absolute top-3 right-3 text-[11.5px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">PYQ</span>}
+                  {e.pyqQuestions > 0 && <span className="absolute top-3 right-3 text-[11.5px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">{num(e.pyqQuestions, lang)} PYQ</span>}
                   <img src={art(e.id)} alt="" aria-hidden="true" onError={hideBroken} className="ss-hover-bob h-[190px] w-[190px] translate-y-[18px] group-hover:translate-y-[12px]" />
                 </div>
                 <div className="p-4 flex flex-col gap-1 flex-1">
                   <div className="text-[18px] font-semibold text-ink dark:text-white">{np ? e.nameNp || e.name : e.name}</div>
                   <div className="text-[13px] text-slate-500">{np ? e.name : e.nameNp}</div>
                   <div className="mt-auto pt-3 flex items-center justify-between text-[12.5px] text-slate-600 dark:text-slate-400">
-                    <span>{num(e.mocks, lang)} {tr('mocks', 'नमुना')} · {num(e.practice, lang)} {tr('sets', 'सेट')} · {num(e.questions, lang)} {tr('Q', 'प्रश्न')}</span>
+                    <span>{e.pastPapers ? <>{num(e.pastPapers, lang)} {tr('papers', 'प्रश्नपत्र')} · </> : null}{num(e.subjects, lang)} {tr('subjects', 'विषय')} · {num(e.questions, lang)} {tr('Q', 'प्रश्न')}</span>
                     <span className="font-semibold text-ink dark:text-white">{tr('Open', 'खोल्नुहोस्')} →</span>
                   </div>
                 </div>

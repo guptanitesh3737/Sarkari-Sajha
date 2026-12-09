@@ -10,6 +10,9 @@ class QuizPaper {
   /// 'objective_mcq' | 'subjective_written' | 'practical'
   final String? type;
   final int order;
+  /// Real past exam papers (one set per sitting), newest first.
+  final List<QuizSet> pastPapers = [];
+  /// Past-paper questions of one subject (only where the subject also has model questions).
   final List<QuizSet> pyqs = [];
   final List<QuizSet> mocks = [];
   final List<QuizSet> subjects = [];
@@ -30,6 +33,7 @@ class QuizPaper {
 
   void _sort() {
     int byOrder(QuizSet a, QuizSet b) => (a.order ?? 0).compareTo(b.order ?? 0);
+    pastPapers.sort(byOrder);
     pyqs.sort(byOrder);
     mocks.sort(byOrder);
     subjects.sort(byOrder);
@@ -69,16 +73,21 @@ class QuizExam {
     return RegExp(r'\(([A-Z]{2,6})\)').firstMatch(o)?.group(1) ?? o;
   }
 
-  int get pyqCount => papers.fold(0, (n, p) => n + p.pyqs.length);
-  /// Real dated past-paper questions (sum of the PYQ sets).
-  int get pyqQuestionCount => papers.fold(0, (n, p) => n + p.pyqs.fold(0, (m, s) => m + s.totalQuestions));
+  int get pastPaperCount => papers.fold(0, (n, p) => n + p.pastPapers.length);
+  /// Real dated past-paper questions (each sits in exactly one past-paper set).
+  int get pyqQuestionCount => papers.fold(0, (n, p) => n + p.pastPapers.fold(0, (m, s) => m + s.totalQuestions));
+  /// Every BS year a past-paper set covers (sorted), for the "Past papers 2068–2083" label.
+  List<String> get pyqYears => [
+        for (final p in papers)
+          for (final s in [...p.pastPapers, ...p.pyqs]) ...[?s.yearFrom, ?s.yearTo],
+      ]..sort();
   int get mockCount => papers.fold(0, (n, p) => n + p.mocks.length);
   int get practiceSetCount => papers.fold(0, (n, p) => n + p.subjects.length + p.topics.length);
+  int get subjectCount => {for (final p in papers) for (final s in p.subjects) s.subjectName ?? s.id}.length;
 
-  /// Every model/bank question sits in exactly one topic set, so this is the bank size
-  /// (PYQ sets are counted separately).
+  /// Every question sits in exactly one subject set, so this is the bank size.
   int get questionCount =>
-      papers.fold(0, (n, p) => n + p.topics.fold(0, (m, s) => m + s.totalQuestions));
+      papers.fold(0, (n, p) => n + p.subjects.fold(0, (m, s) => m + s.totalQuestions));
 
   /// Groups the `qb-` sets by exam (sorted by exam rank) and paper (sorted by
   /// paper order, the combined 'all' paper first).
@@ -115,7 +124,7 @@ class QuizExam {
       });
       switch (s.kind) {
         case 'pyq':
-          paper.pyqs.add(s);
+          (s.isPastPaper ? paper.pastPapers : paper.pyqs).add(s);
         case 'mock':
           paper.mocks.add(s);
         case 'topic':
@@ -136,7 +145,13 @@ class QuizExam {
 
 /// Set titles repeat the exam (and paper) name, e.g. "Kharidar · Paper I · Set 1".
 /// Inside an exam screen only the distinctive part is needed.
-String shortSetTitle(String title, QuizSet s) {
+String shortSetTitle(String title, QuizSet s, {bool np = false}) {
+  if (s.kind == 'topic' && s.topic != null) return (np ? s.topicNp : null) ?? s.topic!;
+  final subject = (np ? s.subjectNameNp : null) ?? s.subjectName;
+  if (subject != null && (s.kind == 'subject' || s.kind == 'pyq') && !s.isPastPaper) {
+    return s.part > 0 ? '$subject · ${np ? 'सेट' : 'Set'} ${s.part}' : subject;
+  }
+  if (s.isPastPaper) return title;
   final parts = title.split(' · ');
   if (parts.length > 1) {
     return s.kind == 'subject' ? parts.last : parts.sublist(1).join(' · ');

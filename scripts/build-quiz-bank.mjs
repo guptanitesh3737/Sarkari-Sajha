@@ -9,8 +9,9 @@
  *
  * Per exam it makes:
  *  - Mock tests that follow the real objective paper (question count, time, marks-weighted units)
- *  - Subject practice: every paper's questions in sets of 25
- *  - Topic practice: one set per syllabus unit
+ *  - Previous year papers: one set per real exam sitting (from each PYQ's `source`)
+ *  - Subject practice: one subject (= syllabus unit) per set, named, in sets of ~25
+ *  - Topic practice: syllabus topics inside each subject (5+ questions), grouped by subject
  * Options are shuffled deterministically (ChatGPT puts most answers at B).
  * Run: node scripts/build-quiz-bank.mjs
  */
@@ -51,6 +52,17 @@ function rng(seedStr) {
 const shuffle = (arr, r) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ORDER_BOUND = /all of the above|none of the above|both|neither|only (a|b|i|ii)|\b(a|b) and (b|c)\b|सबै|माथिका|दुवै|कुनै पनि होइन/i;
 const ROMAN = (name) => (name.split(':')[0] || name).trim();
+/** Display name without syllabus numbering: "Part II - 1. Computer Fundamentals" → "Computer Fundamentals", "1.1 Geography (6 questions)" → "Geography". */
+const clean = (t = '') => {
+  let x = String(t).trim();
+  // leading labels, possibly chained: "Part I, Section A:", "Unit 3:", "Section D(ii):", "खण्ड 'घ' (अ):", "भाग (A):"
+  for (let i = 0; i < 3; i++) x = x.replace(/^(part|section|paper|unit|खण्ड|भाग|इकाई|पत्र)[^:：]{0,16}[:：]\s*/i, '').replace(/^(part|section|भाग|खण्ड)\s+[ivx\d०-९]+\s*[-–]\s*/i, '');
+  x = x.replace(/^[\d०-९]+(\.[\d०-९]+)*\.?\s+/, '');                                          // "1.1 Geography"
+  x = x.replace(/\s*\((\d+|[०-९]+)\s*(questions?|marks?|प्रश्न|अङ्क)\)\s*$/i, '');              // "(6 questions)"
+  x = x.replace(/\s*\((MCQ|objective|वस्तुगत)\)\s*$/i, '');                                    // "(MCQ)"
+  if (/[ऀ-ॿ]/.test(x)) x = x.replace(/\s*\([A-Za-z][a-z][A-Za-z/&,.'\- ]*\)\s*$/, ''); // Nepali name + "(English Name)"
+  return x.trim() || String(t);
+};
 
 const allSets = [];
 const counts = {};
@@ -94,17 +106,18 @@ for (const [exam, files] of Object.entries(filesByExam)) {
     questions.push({
       id, unitId: o.unitId, paperId: info.paper.id,
       category: shortName, examProfile: exam,
-      subject: ROMAN(info.paper.name), topic: info.unit.title,
+      subject: ROMAN(info.paper.name), topic: clean(info.unit.title),
       difficulty: o.difficulty, questionType: 'multiple_choice', language: 'bilingual',
       questionText: o.q, questionTextNp: o.qNp, options, optionsNp, correctOption: answer,
       explanation: o.explanation, explanationNp: o.explanationNp,
       source: o.origin === 'past_paper' ? o.source : '', sourceUrl: o.sourceUrl || '', origin: o.origin, asOf: o.asOf || '',
       pyq: o.origin === 'past_paper' && /20\d\d/.test(o.source || ''),
       year: o.origin === 'past_paper' ? ((o.source || '').match(/20\d\d/) || [''])[0] : '',
-      syllabusReference: `${ROMAN(info.paper.name)} · ${info.unit.title}`, status: 'published',
+      syllabusReference: `${ROMAN(info.paper.name)} · ${clean(info.unit.title)}${o.topic && o.topic !== info.unit.title ? ` · ${clean(o.topic)}` : ''}`, status: 'published',
+      fineTopic: o.topic || '',
     });
   }
-  fs.writeFileSync(path.join(outPublic, `${exam}.json`), JSON.stringify(questions));
+  fs.writeFileSync(path.join(outPublic, `${exam}.json`), JSON.stringify(questions.map(({ fineTopic: _t, ...q }) => q)));
   counts[exam] = questions.length;
 
   const rank = RANK[syl.id] || 99;
@@ -152,60 +165,105 @@ const paperMeta = (p) => p ? { paperId: p.id, paperName: p.name, paperNameNp: p.
         descriptionNp: `वास्तविक परीक्षा ढाँचामा पूर्ण अभ्यास: ${ids.length} प्रश्न।`, questionIds: ids });
     }
   }
-  // 2) Subject practice: each paper in sets of 25
-  syl.papers.forEach((p) => {
-    const pool = shuffle(questions.filter((q) => q.paperId === p.id), rng(`${exam}-${p.id}-subject`));
-    if (pool.length < 10) return;
-    const k = Math.ceil(pool.length / 25);
-    for (let i = 0; i < k; i++) {
-      const ids = pool.slice(i * 25, (i + 1) * 25).map((q) => q.id);
-      if (ids.length < 10) { sets[sets.length - 1].questionIds.push(...ids); continue; }
-      sets.push({ ...base, ...paperMeta(p), id: `qb-${exam}-sub-${p.id}-${i + 1}`, kind: 'subject', order: 100 + i,
-        title: `${shortName} · ${ROMAN(p.name)} · Set ${i + 1}`, titleNp: `${shortNameNp} · ${p.nameNp ? ROMAN(p.nameNp) : ROMAN(p.name)} · सेट ${i + 1}`,
-        level: ROMAN(p.name), subject: ROMAN(p.name),
-        timeLimitMinutes: Math.max(10, Math.round(ids.length * 0.9)), randomizeQuestions: true,
-        description: `Mixed questions from ${p.name}.`, descriptionNp: `${p.nameNp || p.name} बाट मिश्रित प्रश्न।`, questionIds: ids });
-    }
-  });
-  // 3) Topic practice: one set per unit
-  let t = 0;
-  for (const [uid, { paper, unit }] of Object.entries(unitInfo)) {
-    const ids = byUnit(uid).map((q) => q.id);
-    if (!ids.length) continue;
-    sets.push({ ...base, ...paperMeta(paper), id: `qb-${exam}-unit-${uid.split(':').slice(1).join('-')}`, kind: 'topic', order: 200 + t++,
-      title: `${shortName} · ${unit.title}`, titleNp: `${shortNameNp} · ${unit.titleNp || unit.title}`,
-      level: ROMAN(paper.name), subject: ROMAN(paper.name), topic: unit.title,
-      timeLimitMinutes: Math.max(10, Math.round(ids.length * 0.9)), randomizeQuestions: true,
-      description: `All questions on "${unit.title}".`, descriptionNp: `"${unit.titleNp || unit.title}" का सबै प्रश्न।`, questionIds: ids });
+  const subjMeta = (unit) => ({ subjectName: clean(unit.title), subjectNameNp: clean(unit.titleNp || unit.title) });
+  const yearsOf = (qs) => { const ys = qs.map((q) => q.year).filter(Boolean).sort(); return ys.length ? { yearFrom: ys[0], yearTo: ys[ys.length - 1] } : {}; };
+  const minutesFor = (n) => Math.max(5, Math.round(n * 0.9));
+
+  // 2) Previous year papers: one set per real exam sitting (from the `source` label), newest first
+  const paperKey = (src) => src.replace(/,?\s*Q\d+\)?$/i, (m) => (m.includes(')') ? ')' : '')).replace(/\s*\(\s*\)$/, '').trim();
+  const bySitting = new Map();
+  for (const q of questions.filter((q) => q.pyq)) {
+    const k = paperKey(q.source);
+    bySitting.set(k, [...(bySitting.get(k) || []), q]);
   }
-  // 4) Previous-year questions (real past papers with a year), topic-wise when a unit has 5+, else per paper
+  const sittings = [...bySitting.entries()].filter(([, qs]) => qs.length >= 10);
+  const inSitting = new Set(sittings.flatMap(([, qs]) => qs.map((q) => q.id)));
+  const rest = questions.filter((q) => q.pyq && !inSitting.has(q.id));
+  if (rest.length >= (sittings.length ? 3 : 5)) sittings.push(['Other past papers', rest]);
+  sittings.sort((a, b) => (a[0] === 'Other past papers') - (b[0] === 'Other past papers') || (b[1][0].year || '').localeCompare(a[1][0].year || '') || a[0].localeCompare(b[0]));
+  sittings.forEach(([label, qs], i) => {
+    const counts = {}; for (const q of qs) counts[q.paperId] = (counts[q.paperId] || 0) + 1;
+    const p = syl.papers.find((x) => x.id === Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0]);
+    const year = (label.match(/20\d\d/) || [''])[0];
+    const ids = qs.map((q) => q.id);
+    sets.push({ ...base, ...paperMeta(p), ...yearsOf(qs), id: `qb-${exam}-paper-${hash(label).slice(0, 8)}`, kind: 'pyq', group: 'paper', order: 10 + i,
+      title: year ? `${year} past paper` : sittings.length > 1 ? 'Other past papers' : 'Past paper questions', titleNp: year ? `${year} को प्रश्नपत्र` : sittings.length > 1 ? 'अन्य विगतका प्रश्न' : 'विगतका प्रश्न',
+      paperLabel: label, level: 'Past papers', subject: ROMAN(p.name),
+      timeLimitMinutes: minutesFor(ids.length), randomizeQuestions: false,
+      description: `${ids.length} questions as asked in ${label}.`, descriptionNp: `${label} मा सोधिएका ${ids.length} प्रश्न।`, questionIds: ids });
+  });
+
+  // 3) PYQ subject-wise: only where a subject also has model questions (else it equals the subject set)
   let y = 0;
-  for (const p of syl.papers) {
-    const leftover = [];
-    for (const c of p.chapters || []) {
-      const uid = `${exam}:${p.id}:${c.id}`;
-      const pyq = byUnit(uid).filter((q) => q.pyq).sort((a, b) => b.year.localeCompare(a.year));
-      if (pyq.length >= 5) {
-        sets.push({ ...base, ...paperMeta(p), id: `qb-${exam}-pyq-${p.id}-${c.id}`, kind: 'pyq', order: 50 + y++,
-          title: `${shortName} PYQ · ${c.title}`, titleNp: `${shortNameNp} विगतका प्रश्न · ${c.titleNp || c.title}`,
-          level: 'Past papers', subject: ROMAN(p.name), topic: c.title,
-          timeLimitMinutes: Math.max(5, Math.round(pyq.length * 0.9)), randomizeQuestions: false,
-          description: `Questions actually asked in past ${shortName} exams on "${c.title}", newest first.`,
-          descriptionNp: `"${c.titleNp || c.title}" मा विगतका परीक्षामा सोधिएका प्रश्न।`, questionIds: pyq.map((q) => q.id) });
-      } else leftover.push(...pyq);
+  for (const [uid, { paper, unit }] of Object.entries(unitInfo)) {
+    const all = byUnit(uid);
+    const pyq = all.filter((q) => q.pyq).sort((a, b) => b.year.localeCompare(a.year));
+    if (pyq.length < 5 || pyq.length === all.length) continue;
+    sets.push({ ...base, ...paperMeta(paper), ...subjMeta(unit), ...yearsOf(pyq), id: `qb-${exam}-pyq-${uid.split(':').slice(1).join('-')}`, kind: 'pyq', group: 'subject', order: 50 + y++,
+      title: `${shortName} PYQ · ${unit.title}`, titleNp: `${shortNameNp} विगतका प्रश्न · ${unit.titleNp || unit.title}`,
+      level: 'Past papers', subject: ROMAN(paper.name), topic: unit.title,
+      timeLimitMinutes: minutesFor(pyq.length), randomizeQuestions: false,
+      description: `Questions actually asked in past ${shortName} exams on "${unit.title}", newest first.`,
+      descriptionNp: `"${unit.titleNp || unit.title}" मा विगतका परीक्षामा सोधिएका प्रश्न।`, questionIds: pyq.map((q) => q.id) });
+  }
+
+  // 4) Subject-wise (one subject = one syllabus unit, in sets of 25) and 5) topic-wise inside each subject
+  let si = 0, ti = 0;
+  const tiny = new Map(); // paperId -> { paper, units: [], qs: [] }
+  for (const [uid, { paper, unit }] of Object.entries(unitInfo)) {
+    const all = byUnit(uid);
+    if (!all.length) continue;
+    if (all.length < 5) {
+      const t = tiny.get(paper.id) || { paper, units: [], qs: [] };
+      t.units.push(unit); t.qs.push(...all); tiny.set(paper.id, t);
+      continue;
     }
-    if (leftover.length >= 3) {
-      sets.push({ ...base, ...paperMeta(p), id: `qb-${exam}-pyq-${p.id}-mixed`, kind: 'pyq', order: 90 + y++,
-        title: `${shortName} PYQ · ${ROMAN(p.name)} (mixed topics)`, titleNp: `${shortNameNp} विगतका प्रश्न · ${p.nameNp ? ROMAN(p.nameNp) : ROMAN(p.name)}`,
-        level: 'Past papers', subject: ROMAN(p.name),
-        timeLimitMinutes: Math.max(5, Math.round(leftover.length * 0.9)), randomizeQuestions: false,
-        description: `Questions actually asked in past ${shortName} exams, newest first.`,
-        descriptionNp: 'विगतका परीक्षामा सोधिएका प्रश्न।', questionIds: leftover.sort((a, b) => b.year.localeCompare(a.year)).map((q) => q.id) });
+    // syllabus topic when the label matches; else the question's own topic label (older banks)
+    const topicTitles = new Map((unit.topics || []).map((t) => [t.title, t]));
+    const byTopic = new Map();
+    for (const q of all) {
+      const t = q.fineTopic && q.fineTopic !== unit.title ? q.fineTopic : '';
+      if (t && !topicTitles.has(t)) topicTitles.set(t, { title: t, titleNp: t });
+      byTopic.set(t, [...(byTopic.get(t) || []), q]);
     }
+    const covered = [...topicTitles.values()].filter((t) => byTopic.has(t.title));
+    const pool = shuffle(all, rng(`${exam}-${uid}-subject`));
+    const k = Math.max(1, Math.round(pool.length / 25));
+    const size = Math.ceil(pool.length / k);
+    for (let i = 0; i < k; i++) {
+      const ids = pool.slice(i * size, (i + 1) * size).map((q) => q.id);
+      sets.push({ ...base, ...paperMeta(paper), ...subjMeta(unit), id: `qb-${exam}-sub-${uid.split(':').slice(1).join('-')}-${i + 1}`, kind: 'subject', order: 100 + si++,
+        title: `${shortName} · ${clean(unit.title)}${k > 1 ? ` · Set ${i + 1}` : ''}`, titleNp: `${shortNameNp} · ${clean(unit.titleNp || unit.title)}${k > 1 ? ` · सेट ${i + 1}` : ''}`,
+        part: k > 1 ? i + 1 : 0, level: ROMAN(paper.name), subject: ROMAN(paper.name), topic: clean(unit.title),
+        topics: covered.map((t) => clean(t.title)), topicsNp: covered.map((t) => clean(t.titleNp || t.title)),
+        timeLimitMinutes: minutesFor(ids.length), randomizeQuestions: true,
+        description: `Questions on ${clean(unit.title)}: ${covered.map((t) => clean(t.title)).join('; ')}.`,
+        descriptionNp: `${unit.titleNp || unit.title} का प्रश्न।`, questionIds: ids });
+    }
+    const big = covered.filter((t) => byTopic.get(t.title).length >= 5);
+    const small = [...byTopic.entries()].filter(([t]) => !big.some((b) => b.title === t)).flatMap(([, qs]) => qs);
+    const groups = big.map((t) => [t, byTopic.get(t.title)]);
+    if (groups.length && small.length >= 3) groups.push([{ title: 'Other topics', titleNp: 'अन्य शीर्षक', other: true }, small]);
+    if (groups.length < 2) continue; // one group = the whole subject; the subject set already covers it
+    for (const [t, qs] of groups) {
+      const ids = qs.map((q) => q.id);
+      sets.push({ ...base, ...paperMeta(paper), ...subjMeta(unit), id: `qb-${exam}-topic-${hash(uid + t.title).slice(0, 10)}`, kind: 'topic', order: 300 + ti++,
+        title: `${shortName} · ${clean(unit.title)} · ${clean(t.title)}`, titleNp: `${shortNameNp} · ${clean(unit.titleNp || unit.title)} · ${clean(t.titleNp || t.title)}`,
+        level: ROMAN(paper.name), subject: ROMAN(paper.name), topic: clean(t.title), topicNp: clean(t.titleNp || t.title),
+        timeLimitMinutes: minutesFor(ids.length), randomizeQuestions: true,
+        description: `${unit.title} → ${t.title}.`, descriptionNp: `${unit.titleNp || unit.title} → ${t.titleNp || t.title}`, questionIds: ids });
+    }
+  }
+  for (const { paper, units, qs } of tiny.values()) {
+    const names = units.map((u) => clean(u.title)), namesNp = units.map((u) => clean(u.titleNp || u.title));
+    sets.push({ ...base, ...paperMeta(paper), subjectName: 'Other subjects', subjectNameNp: 'अन्य विषय', id: `qb-${exam}-sub-${paper.id}-other`, kind: 'subject', order: 100 + si++,
+      title: `${shortName} · Other subjects`, titleNp: `${shortNameNp} · अन्य विषय`, part: 0, level: ROMAN(paper.name), subject: ROMAN(paper.name),
+      topics: names, topicsNp: namesNp, timeLimitMinutes: minutesFor(qs.length), randomizeQuestions: true,
+      description: `Questions on ${names.join('; ')}.`, descriptionNp: `${namesNp.join('; ')} का प्रश्न।`, questionIds: qs.map((q) => q.id) });
   }
   for (const s of sets) s.totalQuestions = s.questionIds.length;
   allSets.push(...sets);
-  console.log(`${exam}: ${questions.length} questions, ${sets.filter((s) => s.kind === 'mock').length} mocks, ${sets.filter((s) => s.kind === 'subject').length} subject sets, ${sets.filter((s) => s.kind === 'topic').length} topic sets, ${sets.filter((s) => s.kind === 'pyq').length} PYQ sets`);
+  console.log(`${exam}: ${questions.length} questions (${questions.filter((q) => q.pyq).length} PYQ), ${sets.filter((s) => s.kind === 'mock').length} mocks, ${sets.filter((s) => s.group === 'paper').length} past papers, ${sets.filter((s) => s.kind === 'pyq' && s.group === 'subject').length} PYQ subject sets, ${sets.filter((s) => s.kind === 'subject').length} subject sets, ${sets.filter((s) => s.kind === 'topic').length} topic sets`);
 }
 allSets.sort((a, b) => a.examRank - b.examRank || a.order - b.order);
 fs.writeFileSync(path.join(outSets, 'sets.json'), JSON.stringify(allSets));
