@@ -51,8 +51,10 @@ class SyllabusPaper {
     this.fullMarks,
     this.passMarks,
     this.minutes,
+    this.pattern,
     this.chapters = const [],
   });
+  final String? pattern;
   final String name;
   final String? nameNp;
   final int? number;
@@ -64,7 +66,8 @@ class SyllabusPaper {
 
   String get typeLabel => switch (type) {
         'objective_mcq' => 'Objective (MCQ)',
-        'subjective' => 'Subjective',
+        'subjective' || 'subjective_written' => 'Subjective (written)',
+        'practical' => 'Practical',
         'interview' => 'Interview',
         _ => type == null ? '' : type!.replaceAll('_', ' '),
       };
@@ -77,6 +80,7 @@ class SyllabusPaper {
         fullMarks: intOf(j['fullMarks']),
         passMarks: intOf(j['passMarks']),
         minutes: intOf(j['timeDurationMinutes']),
+        pattern: str(j['questionPattern']),
         chapters: mapList(j['chapters']).map(SyllabusChapter.fromJson).toList(),
       );
 }
@@ -92,7 +96,15 @@ class SyllabusPost {
     this.organization,
     this.description,
     this.papers = const [],
+    this.stages = const [],
+    this.sourceName,
+    this.sourceUrl,
+    this.verifiedAt,
   });
+  final List<SyllabusStage> stages;
+  final String? sourceName;
+  final String? sourceUrl;
+  final String? verifiedAt;
   final String id;
   final String name;
   final String? nameNp;
@@ -118,6 +130,18 @@ class SyllabusPost {
       organization: str(j['organization']),
       description: firstStr([j['description'], j['descriptionNp']]),
       papers: papers,
+      stages: mapList(j['examStages']).map(SyllabusStage.fromJson).toList(),
+      sourceName: str(j['officialSourceName']),
+      sourceUrl: str(j['officialSourceUrl']),
+      verifiedAt: str(j['verifiedAt']),
     );
   }
+}
+
+class SyllabusStage {
+  SyllabusStage({required this.name, this.fullMarks});
+  final String name;
+  final int? fullMarks;
+
+  factory SyllabusStage.fromJson(Json j) => SyllabusStage(name: str(j['name']) ?? 'Stage', fullMarks: intOf(j['fullMarks']));
 }

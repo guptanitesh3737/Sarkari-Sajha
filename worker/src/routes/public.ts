@@ -9,6 +9,7 @@ import {
   filterVacancies, findVacancy, getStats, getVacancies, invalidateVacancies, listAll, safeId, type Vac,
 } from '../lib/public-vacancies';
 import { generateVacancySlug, isVacancyPubliclyVisible, normalizeVacancy } from '../../../src/utils/vacancyUtils';
+import { OFFICIAL_SYLLABI } from '../data/syllabus';
 
 const MAX_BODY = 64 * 1024;
 const VALID_STATUSES = ['draft', 'pending_review', 'published', 'closing_soon', 'expired', 'archived'];
@@ -262,13 +263,19 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
   // ------------------------------------------------------------ Syllabus
   /** Old demo syllabus pages from the seed data (no official source): never shown. */
   const DEMO_SYLLABUS_IDS = new Set(['post_kharidar', 'post_nasu', 'post_nrb_bank', 'post_sakha_adhikrit']);
+  /** Firestore syllabus_posts (admin-added) plus the official syllabi bundled with the Worker; bundled ones win on the same id. */
   const loadSyllabus = (env: AppEnv['Bindings']) =>
-    cached(env, 'syllabus:all:v2', 60, async () =>
-      (await listAll(env, 'syllabus_posts')).filter((p: any) => !DEMO_SYLLABUS_IDS.has(String(p.id)) && p.isDemo !== true && p.status !== 'archived'));
+    cached(env, 'syllabus:all:v3', 300, async () => {
+      const fromDb = (await listAll(env, 'syllabus_posts')).filter(
+        (p: any) => !DEMO_SYLLABUS_IDS.has(String(p.id)) && p.isDemo !== true && p.status !== 'archived',
+      );
+      const bundledIds = new Set(OFFICIAL_SYLLABI.map((s) => s.id));
+      return [...OFFICIAL_SYLLABI, ...fromDb.filter((p: any) => !bundledIds.has(p.id))];
+    });
 
   api.get('/syllabus', async (c) => {
     const { search, level } = c.req.query();
-    let list = [...(await loadSyllabus(c.env))];
+    let list = [...(await loadSyllabus(c.env))].sort((a: any, b: any) => (Number(a.rank) || 99) - (Number(b.rank) || 99));
     if (search) {
       const q = search.toLowerCase();
       list = list.filter((p) => String(p.name || '').toLowerCase().includes(q) || String(p.nameNp || '').includes(q) || String(p.code || '').toLowerCase().includes(q));

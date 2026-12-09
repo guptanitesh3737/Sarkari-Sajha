@@ -1,0 +1,1533 @@
+{
+  "id": "syl_tsc_licence_basic",
+  "code": "TSC-LICENCE-BASIC",
+  "name": "Teaching Licence – Basic Level (Lower Secondary, Grades 6–8)",
+  "nameNp": "अध्यापन अनुमतिपत्र – आधारभूत तह (निम्नमाध्यमिक तह, कक्षा ६–८)",
+  "service": "Teacher Service (community schools) – Teaching Licence",
+  "level": "Basic level – Lower Secondary (Grades 6–8)",
+  "organization": "Teacher Service Commission (TSC)",
+  "description": "The teaching licence is mandatory for anyone who wants to become a teacher. TSC currently runs the basic-level licence as the Lower Secondary (Grades 6–8) teaching licence. It is a single objective written exam of 100 marks (pass mark 50, 1 hour): 50 multiple-choice questions at 2 marks each, covering General Education (Section A) and Educational Management and Teaching Process (Section B). Passing it gets you the licence; there is no interview. TSC hands out the licence about one month after the result is published.",
+  "descriptionNp": "शिक्षक बन्न चाहने व्यक्तिका लागि अध्यापन अनुमतिपत्र अनिवार्य हुन्छ। शिक्षक सेवा आयोगले हाल आधारभूत तहको अनुमतिपत्र निम्नमाध्यमिक तह (कक्षा ६–८) को अध्यापन अनुमतिपत्रका रूपमा सञ्चालन गर्छ। यो १०० पूर्णाङ्क (उत्तीर्णाङ्क ५०, समय १ घण्टा) को एउटै वस्तुगत लिखित परीक्षा हो: प्रतिप्रश्न २ अङ्कका ५० बहुवैकल्पिक प्रश्न, खण्ड क (सामान्य शिक्षा) र खण्ड ख (शैक्षिक व्यवस्थापन र शिक्षण प्रक्रिया)। उत्तीर्ण भएपछि अनुमतिपत्र पाइन्छ; अन्तर्वार्ता हुँदैन। नतिजा प्रकाशित भएको १ महिनापछि अनुमतिपत्र वितरण गरिन्छ।",
+  "examStages": [
+    {
+      "name": "Written examination (objective, multiple choice)",
+      "nameNp": "लिखित परीक्षा (वस्तुगत, बहुवैकल्पिक)",
+      "fullMarks": 100
+    }
+  ],
+  "officialSourceName": "TSC – निम्नमाध्यमिक तहको अध्यापन अनुमतिपत्रको लिखित परीक्षाको पाठ्यक्रम, २०७८ (Commission decision 2078-12-02; applies to exams from 2078-12-02)",
+  "officialSourceUrl": "https://tsc.gov.np/content/3335/syllabus-of-written-examination-for-lower-secondary/",
+  "syllabusDate": "2078-12-02 BS (Commission decision date; applies to exams held from 2078 Chaitra 2)",
+  "verifiedAt": "2026-12-09",
+  "status": "published",
+  "source": "official-syllabus-import",
+  "notes": "Official PDF: https://giwmscdnone.gov.np/media/pdf_upload/nimabi%20license%20pathayakramr_cc69mtx.pdf. The latest Lower Secondary licence advertisement (No. 46/083/84, first published 2083-08-20) says this same syllabus (published 2078-12-02) is still in force. 'Basic level' licence: TSC's current licence calendar (FY 2083/84, approved 2083-06-01) runs licences only for Secondary and Lower Secondary; no separate Primary (Grades 1–5) licence exam is scheduled, so this entry uses the Lower Secondary (Grades 6–8) licence, which is part of the basic level. The older 2075 basic-level licence syllabi (Grades 1–5 and 6–8, two papers) have been replaced. Specification grid: 50 questions in all, by level: 25 knowledge/understanding, 15 application, 10 higher ability. The note in the document says question setting is 50% Level I, 30% Level II and 20% Level III (the 20% is partly hidden by the stamp but follows from the total). Some units are grouped in the grid and share one higher-ability question, so weightageMarks appears only on stand-alone units: Units 2+3 = 6 Q (12 marks), 7+8 = 7 Q (14), 10+11 = 7 Q (14), 13+14 = 7 Q (14). The document gives no negative marking. Acts, rules and policies count as they stand 3 months before the exam date. Eligibility (from the advertisement): Grade 12 or equivalent plus the required training, or a 200-mark education subject at that level (see the advertisement).",
+  "papers": [
+    {
+      "id": "p1",
+      "paperNumber": 1,
+      "name": "Written Examination: General Education, Educational Management and Teaching Process",
+      "nameNp": "लिखित परीक्षा: सामान्य शिक्षा तथा शैक्षिक व्यवस्थापन र शिक्षण प्रक्रिया",
+      "paperType": "objective_mcq",
+      "fullMarks": 100,
+      "passMarks": 50,
+      "timeDurationMinutes": 60,
+      "questionPattern": "50 multiple-choice questions x 2 marks (Section A: Units 1–6 = 24 Q; Section B: Units 7–14 = 26 Q). Question levels: 25 knowledge/understanding, 15 application, 10 higher ability. Negative marking is not mentioned.",
+      "chapters": [
+        {
+          "id": "p1c1",
+          "chapterNumber": 1,
+          "title": "Nepal's National Education System",
+          "titleNp": "नेपालको राष्ट्रिय शिक्षा प्रणाली",
+          "weightageMarks": 8,
+          "summaryNotesEn": "Section A (General Education). Specification grid: 4 questions (2 knowledge/understanding, 1 application, 1 higher ability) = 8 marks. Tests the constitutional, legal and policy framework of school education in Nepal.",
+          "summaryNotesNp": "खण्ड क (सामान्य शिक्षा)। विशिष्टीकरण तालिका: ४ प्रश्न (ज्ञान तथा बोध २, सिपको प्रयोग १, उच्च दक्षता १) = ८ अङ्क। नेपालमा विद्यालय शिक्षासम्बन्धी संवैधानिक, कानुनी तथा नीतिगत व्यवस्थाको परीक्षण गरिन्छ।",
+          "topics": [
+            {
+              "id": "p1c1t1",
+              "title": "Education provisions in the Constitution of Nepal",
+              "titleNp": "नेपालको संविधानमा शिक्षा सम्बन्धी व्यवस्था",
+              "keyPoints": [
+                "Fundamental rights (right to education)",
+                "Directive principles of the state related to education"
+              ],
+              "keyPointsNp": [
+                "मौलिक हक",
+                "राज्यका निर्देशक सिद्धान्त"
+              ]
+            },
+            {
+              "id": "p1c1t2",
+              "title": "Structure and types of school education",
+              "titleNp": "विद्यालय शिक्षाको संरचना र प्रकार",
+              "keyPoints": [
+                "Structure of school education (levels)",
+                "Types of school education"
+              ],
+              "keyPointsNp": [
+                "विद्यालय शिक्षाको संरचना",
+                "विद्यालय शिक्षाका प्रकार"
+              ]
+            },
+            {
+              "id": "p1c1t3",
+              "title": "National objectives of education and level-wise competencies (basic level)",
+              "titleNp": "शिक्षाका राष्ट्रिय उद्देश्य तथा तहगत सक्षमताहरू (आधारभूत तह)",
+              "keyPoints": [
+                "National objectives of education",
+                "Level-wise competencies for the basic level"
+              ],
+              "keyPointsNp": [
+                "शिक्षाका राष्ट्रिय उद्देश्य",
+                "आधारभूत तहका तहगत सक्षमताहरू"
+              ]
+            },
+            {
+              "id": "p1c1t4",
+              "title": "Education Act 2028 (as amended) and Education Regulations 2059",
+              "titleNp": "शिक्षा ऐन २०२८ (संशोधन सहित) तथा शिक्षा नियमावली २०५९",
+              "keyPoints": [
+                "Education Act, 2028 BS with amendments",
+                "Education Regulations, 2059 BS"
+              ],
+              "keyPointsNp": [
+                "शिक्षा ऐन २०२८ (संशोधन सहित)",
+                "शिक्षा नियमावली २०५९"
+              ]
+            },
+            {
+              "id": "p1c1t5",
+              "title": "Teacher Service Commission Regulations 2057",
+              "titleNp": "शिक्षक सेवा आयोग नियमावली २०५७",
+              "keyPoints": [
+                "Teacher Service Commission Regulations, 2057 BS"
+              ],
+              "keyPointsNp": [
+                "शिक्षक सेवा आयोग नियमावली २०५७"
+              ]
+            },
+            {
+              "id": "p1c1t6",
+              "title": "Compulsory and Free Education Act 2075 and Regulations 2077",
+              "titleNp": "अनिवार्य तथा निःशुल्क शिक्षा ऐन, २०७५ तथा नियमावली, २०७७",
+              "keyPoints": [
+                "Compulsory and Free Education Act, 2075 BS",
+                "Compulsory and Free Education Regulations, 2077 BS"
+              ],
+              "keyPointsNp": [
+                "अनिवार्य तथा निःशुल्क शिक्षा ऐन, २०७५",
+                "अनिवार्य तथा निःशुल्क शिक्षा नियमावली, २०७७"
+              ]
+            },
+            {
+              "id": "p1c1t7",
+              "title": "Local Government Operation Act 2074 (education-related provisions only)",
+              "titleNp": "स्थानीय सरकार सञ्चालन ऐन, २०७४ (शिक्षासँग सम्बन्धित मात्र)",
+              "keyPoints": [
+                "Only the provisions of the Local Government Operation Act, 2074 that relate to education"
+              ],
+              "keyPointsNp": [
+                "स्थानीय सरकार सञ्चालन ऐन, २०७४ का शिक्षासँग सम्बन्धित प्रावधान मात्र"
+              ]
+            },
+            {
+              "id": "p1c1t8",
+              "title": "National Education Policy 2076 (school education)",
+              "titleNp": "राष्ट्रिय शिक्षा नीति, २०७६ (विद्यालय शिक्षा सम्बन्धी)",
+              "keyPoints": [
+                "Provisions of the National Education Policy, 2076 that relate to school education"
+              ],
+              "keyPointsNp": [
+                "राष्ट्रिय शिक्षा नीति, २०७६ का विद्यालय शिक्षासम्बन्धी व्यवस्था"
+              ]
+            },
+            {
+              "id": "p1c1t9",
+              "title": "Incheon Declaration and Sustainable Development Goals",
+              "titleNp": "इन्चोन घोषणा र दिगो विकासका लक्ष्य",
+              "keyPoints": [
+                "Incheon Declaration",
+                "Sustainable Development Goals"
+              ],
+              "keyPointsNp": [
+                "इन्चोन घोषणा",
+                "दिगो विकासका लक्ष्य"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c2",
+          "chapterNumber": 2,
+          "title": "Latest Thinking in Education",
+          "titleNp": "शिक्षामा नवीनतम चिन्तन",
+          "summaryNotesEn": "Section A. Grouped with Unit 3 in the specification grid: Units 2 and 3 together carry 6 questions (12 marks); Unit 2 has 2 knowledge/understanding + 1 application question, and the 1 higher-ability question is shared by Units 2 and 3. Covers inclusive, child-friendly, non-formal and vocational education trends.",
+          "summaryNotesNp": "खण्ड क। विशिष्टीकरण तालिकामा एकाइ ३ सँग समूहबद्ध: एकाइ २ र ३ मिलाएर ६ प्रश्न (१२ अङ्क); एकाइ २ बाट ज्ञान तथा बोध २ र सिपको प्रयोग १, उच्च दक्षताको १ प्रश्न एकाइ २ र ३ बीच साझा। समावेशी, बालमैत्री, अनौपचारिक तथा व्यावसायिक शिक्षाका प्रवृत्ति समेटिन्छन्।",
+          "topics": [
+            {
+              "id": "p1c2t1",
+              "title": "Inclusive education",
+              "titleNp": "समावेशी शिक्षा",
+              "keyPoints": [
+                "Inclusive education"
+              ],
+              "keyPointsNp": [
+                "समावेशी शिक्षा"
+              ]
+            },
+            {
+              "id": "p1c2t2",
+              "title": "Child-friendly education: concept and efforts",
+              "titleNp": "बालमैत्री शिक्षाको अवधारणा र प्रयास",
+              "keyPoints": [
+                "Concept of child-friendly education",
+                "Efforts towards child-friendly education"
+              ],
+              "keyPointsNp": [
+                "बालमैत्री शिक्षाको अवधारणा",
+                "बालमैत्री शिक्षाका प्रयास"
+              ]
+            },
+            {
+              "id": "p1c2t3",
+              "title": "Social justice and inclusion in education",
+              "titleNp": "सामाजिक न्याय र शिक्षामा समावेशीकरण",
+              "keyPoints": [
+                "Social justice",
+                "Inclusion in education"
+              ],
+              "keyPointsNp": [
+                "सामाजिक न्याय",
+                "शिक्षामा समावेशीकरण"
+              ]
+            },
+            {
+              "id": "p1c2t4",
+              "title": "Gender parity, equity and women's education",
+              "titleNp": "शिक्षामा लैङ्गिक समता, समानता र महिला शिक्षा",
+              "keyPoints": [
+                "Gender parity in education",
+                "Gender equity/equality in education",
+                "Women's education"
+              ],
+              "keyPointsNp": [
+                "शिक्षामा लैङ्गिक समता",
+                "समानता",
+                "महिला शिक्षा"
+              ]
+            },
+            {
+              "id": "p1c2t5",
+              "title": "Non-formal education and open & distance education",
+              "titleNp": "अनौपचारिक शिक्षा र खुला तथा दूर शिक्षा",
+              "keyPoints": [
+                "Non-formal education: literacy education, digital literacy, alternative and continuing education",
+                "Open and distance education"
+              ],
+              "keyPointsNp": [
+                "अनौपचारिक शिक्षा: साक्षरता शिक्षा, डिजिटल साक्षरता, वैकल्पिक तथा निरन्तर शिक्षा",
+                "खुला तथा दूर शिक्षा"
+              ]
+            },
+            {
+              "id": "p1c2t6",
+              "title": "Technical and vocational education and employment-oriented education",
+              "titleNp": "प्राविधिक तथा व्यावसायिक शिक्षा र रोजगारमूलक शिक्षा",
+              "keyPoints": [
+                "Technical and vocational education",
+                "Employment-oriented education"
+              ],
+              "keyPointsNp": [
+                "प्राविधिक तथा व्यावसायिक शिक्षा",
+                "रोजगारमूलक शिक्षा"
+              ]
+            },
+            {
+              "id": "p1c2t7",
+              "title": "Life skills and soft skills",
+              "titleNp": "जीवनोपयोगी सिप र सामान्य व्यावसायिक सिप",
+              "keyPoints": [
+                "Life skills",
+                "General professional skills (soft skills)"
+              ],
+              "keyPointsNp": [
+                "जीवनोपयोगी सिप (life skill)",
+                "सामान्य व्यावसायिक सिप (soft skills)"
+              ]
+            },
+            {
+              "id": "p1c2t8",
+              "title": "Conflict and stress management, self-management and learning in education",
+              "titleNp": "शिक्षामा द्वन्द्व तथा तनाव व्यवस्थापन, स्वव्यवस्थापन र सिकाइ",
+              "keyPoints": [
+                "Conflict management in education",
+                "Stress management",
+                "Self-management and learning"
+              ],
+              "keyPointsNp": [
+                "शिक्षामा द्वन्द्व व्यवस्थापन",
+                "तनाव व्यवस्थापन",
+                "स्वव्यवस्थापन र सिकाइ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c3",
+          "chapterNumber": 3,
+          "title": "Learning and Child Psychology",
+          "titleNp": "सिकाइ र बाल मनोविज्ञान",
+          "summaryNotesEn": "Section A. Grouped with Unit 2 (6 questions / 12 marks together); Unit 3 has 1 knowledge/understanding + 1 application question, plus the shared higher-ability question. Tests learning theories and children's development.",
+          "summaryNotesNp": "खण्ड क। एकाइ २ सँग समूहबद्ध (दुवै मिलाएर ६ प्रश्न / १२ अङ्क); एकाइ ३ बाट ज्ञान तथा बोध १ र सिपको प्रयोग १ प्रश्न, साथै साझा उच्च दक्षताको प्रश्न। सिकाइका सिद्धान्त र बालविकासको परीक्षण।",
+          "topics": [
+            {
+              "id": "p1c3t1",
+              "title": "Concept and nature of learning",
+              "titleNp": "सिकाइको अवधारणा र स्वरुप",
+              "keyPoints": [
+                "Concept of learning",
+                "Nature of learning"
+              ],
+              "keyPointsNp": [
+                "सिकाइको अवधारणा",
+                "सिकाइको स्वरुप"
+              ]
+            },
+            {
+              "id": "p1c3t2",
+              "title": "Theories of learning",
+              "titleNp": "सिकाइका सिद्धान्तहरू",
+              "keyPoints": [
+                "Behaviourism",
+                "Cognitivism",
+                "Constructivism",
+                "Social constructivism"
+              ],
+              "keyPointsNp": [
+                "व्यवहारवाद",
+                "संज्ञानवाद",
+                "निर्माणवाद",
+                "सामाजिक निर्माणवाद"
+              ]
+            },
+            {
+              "id": "p1c3t3",
+              "title": "Concept of child psychology",
+              "titleNp": "बाल मनोविज्ञानको अवधारणा",
+              "keyPoints": [
+                "Concept of child psychology"
+              ],
+              "keyPointsNp": [
+                "बाल मनोविज्ञानको अवधारणा"
+              ]
+            },
+            {
+              "id": "p1c3t4",
+              "title": "Developmental characteristics of children in childhood and late childhood, and learning",
+              "titleNp": "बाल्यावस्था र उत्तर बाल्यावस्थाका बालबालिकाको विकासात्मक विशेषताहरू र सिकाइ",
+              "keyPoints": [
+                "Developmental characteristics in childhood",
+                "Developmental characteristics in late childhood",
+                "Link between development and learning"
+              ],
+              "keyPointsNp": [
+                "बाल्यावस्थाका विकासात्मक विशेषता",
+                "उत्तर बाल्यावस्थाका विकासात्मक विशेषता",
+                "विकास र सिकाइ"
+              ]
+            },
+            {
+              "id": "p1c3t5",
+              "title": "Factors affecting learning",
+              "titleNp": "सिकाइमा प्रभाव पार्ने तत्वहरू",
+              "keyPoints": [
+                "Motivation",
+                "Reinforcement",
+                "Practice",
+                "Memory and forgetting",
+                "Transfer of learning",
+                "Frustration",
+                "Adjustment and learning"
+              ],
+              "keyPointsNp": [
+                "उत्प्रेरणा",
+                "पुनर्बल",
+                "अभ्यास",
+                "स्मृति र विस्मरण",
+                "सिकाइ स्थानान्तरण",
+                "नैराश्यता",
+                "समायोजन र सिकाइ"
+              ]
+            },
+            {
+              "id": "p1c3t6",
+              "title": "Individual differences, special needs and giftedness in learning",
+              "titleNp": "सिकाइमा वैयक्तिक भिन्नता, विशेष आवश्यकता तथा विशिष्ट क्षमताको पहिचान र सो अनुरूप शिक्षण",
+              "keyPoints": [
+                "Individual differences in learning",
+                "Identifying special needs",
+                "Identifying exceptional (gifted) abilities",
+                "Teaching accordingly"
+              ],
+              "keyPointsNp": [
+                "सिकाइमा वैयक्तिक भिन्नता",
+                "विशेष आवश्यकताको पहिचान",
+                "विशिष्ट क्षमताको पहिचान",
+                "सो अनुरूप शिक्षण"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c4",
+          "chapterNumber": 4,
+          "title": "School–Community Relations",
+          "titleNp": "विद्यालय समुदाय सम्बन्ध",
+          "weightageMarks": 6,
+          "summaryNotesEn": "Section A. 3 questions (1 knowledge/understanding, 1 application, 1 higher ability) = 6 marks. Covers the school as part of society and community participation in school development.",
+          "summaryNotesNp": "खण्ड क। ३ प्रश्न (ज्ञान तथा बोध १, सिपको प्रयोग १, उच्च दक्षता १) = ६ अङ्क। समाजको अङ्गका रूपमा विद्यालय र विद्यालय विकासमा समुदायको सहभागिता।",
+          "topics": [
+            {
+              "id": "p1c4t1",
+              "title": "School as a sub-system of society",
+              "titleNp": "विद्यालय समाजको एक सहपद्धतिका रूपमा",
+              "keyPoints": [
+                "School as a Sub-system of Society"
+              ],
+              "keyPointsNp": [
+                "विद्यालय समाजको एक सहपद्धतिका रूपमा (School as a Sub-system of Society)"
+              ]
+            },
+            {
+              "id": "p1c4t2",
+              "title": "School–community relations and responsibilities of community and parents",
+              "titleNp": "विद्यालय समुदाय सम्बन्ध तथा समुदाय र अभिभावकको विद्यालयप्रतिको दायित्व",
+              "keyPoints": [
+                "School–community relationship",
+                "Responsibilities of the community towards the school",
+                "Responsibilities of parents towards the school"
+              ],
+              "keyPointsNp": [
+                "विद्यालय समुदाय सम्बन्ध",
+                "समुदायको विद्यालयप्रतिको दायित्व",
+                "अभिभावकको विद्यालयप्रतिको दायित्व"
+              ]
+            },
+            {
+              "id": "p1c4t3",
+              "title": "School improvement plan and its effectiveness; rural municipality/municipal education plan",
+              "titleNp": "विद्यालय सुधार योजना र यसको प्रभावकारिता, गाउँ/नगर शिक्षा योजना",
+              "keyPoints": [
+                "School Improvement Plan (SIP)",
+                "Effectiveness of the SIP",
+                "Village/Municipal education plan"
+              ],
+              "keyPointsNp": [
+                "विद्यालय सुधार योजना",
+                "यसको प्रभावकारिता",
+                "गाउँ/नगर शिक्षा योजना"
+              ]
+            },
+            {
+              "id": "p1c4t4",
+              "title": "Community mobilisation in school development",
+              "titleNp": "विद्यालयको विकासमा समुदाय परिचालन",
+              "keyPoints": [
+                "Mobilising the community for school development"
+              ],
+              "keyPointsNp": [
+                "विद्यालयको विकासमा समुदाय परिचालन"
+              ]
+            },
+            {
+              "id": "p1c4t5",
+              "title": "Resources for school development and budget management",
+              "titleNp": "विद्यालय विकासमा स्रोत पहिचान, सङ्कलन, वर्गीकरण र परिचालन तथा बजेट व्यवस्थापन",
+              "keyPoints": [
+                "Identifying resources",
+                "Collecting resources",
+                "Classifying resources",
+                "Mobilising resources",
+                "Budget management"
+              ],
+              "keyPointsNp": [
+                "स्रोत पहिचान",
+                "सङ्कलन",
+                "वर्गीकरण",
+                "परिचालन",
+                "बजेट व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c4t6",
+              "title": "Role of civil society, NGOs and social organisations in school education",
+              "titleNp": "विद्यालय शिक्षामा नागरिक समाज, गैरसरकारी तथा सामाजिक संस्थाको भूमिका",
+              "keyPoints": [
+                "Role of civil society",
+                "Role of non-governmental organisations",
+                "Role of social organisations"
+              ],
+              "keyPointsNp": [
+                "नागरिक समाजको भूमिका",
+                "गैरसरकारी संस्थाको भूमिका",
+                "सामाजिक संस्थाको भूमिका"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c5",
+          "chapterNumber": 5,
+          "title": "Teachers' Professional Competency Development",
+          "titleNp": "शिक्षकको पेसागत दक्षता विकास",
+          "weightageMarks": 6,
+          "summaryNotesEn": "Section A. 3 questions (1 knowledge/understanding, 1 application, 1 higher ability) = 6 marks. Covers teacher professional development, training, licensing and professional ethics.",
+          "summaryNotesNp": "खण्ड क। ३ प्रश्न (ज्ञान तथा बोध १, सिपको प्रयोग १, उच्च दक्षता १) = ६ अङ्क। शिक्षकको पेसागत विकास, तालिम, अध्यापन अनुमतिपत्र र पेसागत आचरण।",
+          "topics": [
+            {
+              "id": "p1c5t1",
+              "title": "Concept, need and use of teachers' professional development",
+              "titleNp": "शिक्षकको पेसागत विकासको अवधारणा, यसको आवश्यकता र उपयोग",
+              "keyPoints": [
+                "Concept",
+                "Need",
+                "Use"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "आवश्यकता",
+                "उपयोग"
+              ]
+            },
+            {
+              "id": "p1c5t2",
+              "title": "Current arrangements and forms of teacher professional development",
+              "titleNp": "शिक्षक पेसागत विकासको वर्तमान व्यवस्था र स्वरूप",
+              "keyPoints": [
+                "Present arrangement for teacher professional development",
+                "Its forms"
+              ],
+              "keyPointsNp": [
+                "वर्तमान व्यवस्था",
+                "स्वरूप"
+              ]
+            },
+            {
+              "id": "p1c5t3",
+              "title": "Need and use of teacher training",
+              "titleNp": "शिक्षक तालिमको आवश्यकता र उपयोग",
+              "keyPoints": [
+                "Need for teacher training",
+                "Use of teacher training"
+              ],
+              "keyPointsNp": [
+                "शिक्षक तालिमको आवश्यकता",
+                "शिक्षक तालिमको उपयोग"
+              ]
+            },
+            {
+              "id": "p1c5t4",
+              "title": "Measures, models and systems for teacher professional development",
+              "titleNp": "शिक्षकको पेसागत दक्षता विकासका उपायहरू एवम् प्रचलित मोडल तथा प्रणालीहरू",
+              "keyPoints": [
+                "Measures for developing professional competency",
+                "Prevailing models and systems"
+              ],
+              "keyPointsNp": [
+                "पेसागत दक्षता विकासका उपायहरू",
+                "प्रचलित मोडल तथा प्रणालीहरू"
+              ]
+            },
+            {
+              "id": "p1c5t5",
+              "title": "Developing the school as a learning organisation",
+              "titleNp": "विद्यालय सिकाइ सङ्गठन (School as a Learning Organization) का रूपमा विकास",
+              "keyPoints": [
+                "School as a Learning Organization"
+              ],
+              "keyPointsNp": [
+                "विद्यालयलाई सिकाइ सङ्गठनका रूपमा विकास"
+              ]
+            },
+            {
+              "id": "p1c5t6",
+              "title": "Need and justification of the teaching licence",
+              "titleNp": "अध्यापन अनुमतिपत्रको आवश्यकता र औचित्य",
+              "keyPoints": [
+                "Need for a teaching licence",
+                "Justification of the teaching licence"
+              ],
+              "keyPointsNp": [
+                "अध्यापन अनुमतिपत्रको आवश्यकता",
+                "अध्यापन अनुमतिपत्रको औचित्य"
+              ]
+            },
+            {
+              "id": "p1c5t7",
+              "title": "Teachers' ethical values, norms and responsibilities and their observance",
+              "titleNp": "शिक्षकको नैतिक मूल्य, मान्यता, उत्तरदायित्व र तिनको परिपालना",
+              "keyPoints": [
+                "Ethical values",
+                "Norms",
+                "Responsibilities",
+                "Observance (compliance)"
+              ],
+              "keyPointsNp": [
+                "नैतिक मूल्य",
+                "मान्यता",
+                "उत्तरदायित्व",
+                "तिनको परिपालना"
+              ]
+            },
+            {
+              "id": "p1c5t8",
+              "title": "Self-directed lifelong learning",
+              "titleNp": "स्वःप्रयत्नमा आधारित जीवन पर्यन्त सिकाइ",
+              "keyPoints": [
+                "Lifelong learning based on one's own effort"
+              ],
+              "keyPointsNp": [
+                "स्वःप्रयत्नमा आधारित जीवन पर्यन्त सिकाइ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c6",
+          "chapterNumber": 6,
+          "title": "Quality Education",
+          "titleNp": "गुणस्तरीय शिक्षा",
+          "weightageMarks": 8,
+          "summaryNotesEn": "Section A. 4 questions (2 knowledge/understanding, 1 application, 1 higher ability) = 8 marks. Covers definitions, indicators and improvement of quality in school education.",
+          "summaryNotesNp": "खण्ड क। ४ प्रश्न (ज्ञान तथा बोध २, सिपको प्रयोग १, उच्च दक्षता १) = ८ अङ्क। विद्यालय शिक्षामा गुणस्तरको परिभाषा, सूचक र सुधार।",
+          "topics": [
+            {
+              "id": "p1c6t1",
+              "title": "Definition, concept, dimensions and characteristics of quality education",
+              "titleNp": "गुणस्तरीय शिक्षाको परिभाषा, अवधारणा, आयाम र विशेषता",
+              "keyPoints": [
+                "Definition",
+                "Concept",
+                "Dimensions",
+                "Characteristics"
+              ],
+              "keyPointsNp": [
+                "परिभाषा",
+                "अवधारणा",
+                "आयाम",
+                "विशेषता"
+              ]
+            },
+            {
+              "id": "p1c6t2",
+              "title": "Prevailing standards/indicators of quality education",
+              "titleNp": "गुणस्तरीय शिक्षाका प्रचलित मापदण्ड / सूचकहरू",
+              "keyPoints": [
+                "Prevailing standards",
+                "Indicators of quality education"
+              ],
+              "keyPointsNp": [
+                "प्रचलित मापदण्ड",
+                "सूचकहरू"
+              ]
+            },
+            {
+              "id": "p1c6t3",
+              "title": "Educational policies and programmes for improving school education quality",
+              "titleNp": "विद्यालय शिक्षाको गुणस्तर सुधारका लागि शैक्षिक नीति तथा कार्यक्रमहरू",
+              "keyPoints": [
+                "Educational policies",
+                "Programmes for quality improvement"
+              ],
+              "keyPointsNp": [
+                "शैक्षिक नीति",
+                "कार्यक्रमहरू"
+              ]
+            },
+            {
+              "id": "p1c6t4",
+              "title": "Causes of poor quality in school education and measures for improvement",
+              "titleNp": "विद्यालय शिक्षामा शैक्षिक गुणस्तर अभिवृद्धि हुन नसक्नुका कारण र गुणस्तर सुधारका उपायहरू",
+              "keyPoints": [
+                "Reasons quality has not improved",
+                "Measures to improve quality"
+              ],
+              "keyPointsNp": [
+                "गुणस्तर अभिवृद्धि हुन नसक्नुका कारण",
+                "गुणस्तर सुधारका उपायहरू"
+              ]
+            },
+            {
+              "id": "p1c6t5",
+              "title": "Role of teachers, parents, community and students in quality education",
+              "titleNp": "गुणस्तरीय शिक्षाको विकासमा शिक्षक, अभिभावक, समुदाय र विद्यार्थीको भूमिका",
+              "keyPoints": [
+                "Role of teachers",
+                "Role of parents",
+                "Role of community",
+                "Role of students"
+              ],
+              "keyPointsNp": [
+                "शिक्षकको भूमिका",
+                "अभिभावकको भूमिका",
+                "समुदायको भूमिका",
+                "विद्यार्थीको भूमिका"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c7",
+          "chapterNumber": 7,
+          "title": "Educational Good Governance and Leadership",
+          "titleNp": "शैक्षिक सुशासन र नेतृत्व",
+          "summaryNotesEn": "Section B (Educational Management and Teaching Process). Grouped with Unit 8: Units 7 and 8 together carry 7 questions (14 marks); Unit 7 has 2 knowledge/understanding + 1 application question, and 1 higher-ability question is shared with Unit 8.",
+          "summaryNotesNp": "खण्ड ख (शैक्षिक व्यवस्थापन र शिक्षण प्रक्रिया)। एकाइ ८ सँग समूहबद्ध: एकाइ ७ र ८ मिलाएर ७ प्रश्न (१४ अङ्क); एकाइ ७ बाट ज्ञान तथा बोध २ र सिपको प्रयोग १, उच्च दक्षताको १ प्रश्न एकाइ ८ सँग साझा।",
+          "topics": [
+            {
+              "id": "p1c7t1",
+              "title": "Introduction and concept of educational good governance",
+              "titleNp": "शैक्षिक सुशासनको परिचय र अवधारणा",
+              "keyPoints": [
+                "Introduction",
+                "Concept"
+              ],
+              "keyPointsNp": [
+                "परिचय",
+                "अवधारणा"
+              ]
+            },
+            {
+              "id": "p1c7t2",
+              "title": "Citizen charter, complaint and grievance management in educational governance",
+              "titleNp": "शैक्षिक सुशासनमा नागरिक वडापत्र, उजुरी र गुनासो व्यवस्थापन",
+              "keyPoints": [
+                "Citizen charter",
+                "Complaint management",
+                "Grievance management"
+              ],
+              "keyPointsNp": [
+                "नागरिक वडापत्र",
+                "उजुरी व्यवस्थापन",
+                "गुनासो व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c7t3",
+              "title": "School record management and use",
+              "titleNp": "विद्यालयको अभिलेख व्यवस्थापन र प्रयोग",
+              "keyPoints": [
+                "Record management",
+                "Use of records"
+              ],
+              "keyPointsNp": [
+                "अभिलेख व्यवस्थापन",
+                "अभिलेखको प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c7t4",
+              "title": "Concept and types of educational leadership; required skills",
+              "titleNp": "शैक्षिक नेतृत्वको अवधारणा र प्रकार, आवश्यक सिपहरू",
+              "keyPoints": [
+                "Concept",
+                "Types",
+                "Required skills"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "प्रकार",
+                "आवश्यक सिपहरू"
+              ]
+            },
+            {
+              "id": "p1c7t5",
+              "title": "Leadership development and practice: roles of SMC, head teacher, teacher and student",
+              "titleNp": "नेतृत्व विकास र प्रयोगमा: वि.व्य.स., प्र.अ., शिक्षक र विद्यार्थीको भूमिका",
+              "keyPoints": [
+                "School Management Committee (SMC)",
+                "Head teacher",
+                "Teacher",
+                "Student"
+              ],
+              "keyPointsNp": [
+                "विद्यालय व्यवस्थापन समिति (वि.व्य.स.)",
+                "प्रधानाध्यापक (प्र.अ.)",
+                "शिक्षक",
+                "विद्यार्थी"
+              ]
+            },
+            {
+              "id": "p1c7t6",
+              "title": "Teacher's role in unlocking students' potential",
+              "titleNp": "विद्यार्थीको क्षमता प्रष्फुटनमा शिक्षकको भूमिका",
+              "keyPoints": [
+                "Opportunities for democratic practice in teaching-learning",
+                "Creating opportunities for student leadership",
+                "Discovering students' multiple talents",
+                "Building an environment of self-management, self-reflection and self-assessment"
+              ],
+              "keyPointsNp": [
+                "शिक्षण सिकाइमा प्रजातान्त्रिक अभ्यासको अवसर",
+                "विद्यार्थीमा नेतृत्व लिने अवसर सिर्जना",
+                "विद्यार्थीहरूमा भएको बहुप्रतिभाको खोज",
+                "स्वव्यवस्थापन, आत्म चिन्तन र आत्ममूल्याङ्कनको वातावरण निर्माण"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c8",
+          "chapterNumber": 8,
+          "title": "Classroom Management and Educational Planning",
+          "titleNp": "कक्षाकोठा व्यवस्थापन तथा शैक्षिक योजना",
+          "summaryNotesEn": "Section B. Grouped with Unit 7 (7 questions / 14 marks together); Unit 8 has 2 knowledge/understanding + 1 application question plus the shared higher-ability question.",
+          "summaryNotesNp": "खण्ड ख। एकाइ ७ सँग समूहबद्ध (दुवै मिलाएर ७ प्रश्न / १४ अङ्क); एकाइ ८ बाट ज्ञान तथा बोध २ र सिपको प्रयोग १ प्रश्न, साथै साझा उच्च दक्षताको प्रश्न।",
+          "topics": [
+            {
+              "id": "p1c8t1",
+              "title": "Classroom management: concept, practice, characteristics, application and considerations",
+              "titleNp": "कक्षाकोठाको व्यवस्थापनको अवधारणा र अभ्यास, विशेषता, प्रयोगको अवस्था तथा ध्यान दिनुपर्ने कुराहरू",
+              "keyPoints": [
+                "Concept and practice",
+                "Characteristics",
+                "State of application",
+                "Points to consider"
+              ],
+              "keyPointsNp": [
+                "अवधारणा र अभ्यास",
+                "विशेषता",
+                "प्रयोगको अवस्था",
+                "ध्यान दिनुपर्ने कुराहरू"
+              ]
+            },
+            {
+              "id": "p1c8t2",
+              "title": "Seating management, learning materials and wall materials",
+              "titleNp": "बसाइ व्यवस्थापन, सिकाइ सामग्रीको सङ्कलन तथा प्रयोग, भित्ते सामग्रीको उपयोग",
+              "keyPoints": [
+                "Seating arrangement",
+                "Collection and use of learning materials",
+                "Use of wall materials"
+              ],
+              "keyPointsNp": [
+                "बसाइ व्यवस्थापन",
+                "सिकाइ सामग्रीको सङ्कलन तथा प्रयोग",
+                "भित्ते सामग्रीको उपयोग"
+              ]
+            },
+            {
+              "id": "p1c8t3",
+              "title": "Classroom interaction and effective communication",
+              "titleNp": "कक्षाकोठाभित्रको अन्तरक्रिया र प्रभावकारी सञ्चार",
+              "keyPoints": [
+                "Classroom interaction: concept and use",
+                "Testing prior knowledge",
+                "Student activeness",
+                "Questioning skill",
+                "Instruction skill",
+                "Student counselling",
+                "Checking understanding and remedial teaching"
+              ],
+              "keyPointsNp": [
+                "कक्षाकोठाभित्रको अन्तरक्रिया: अवधारणा र प्रयोग",
+                "पूर्व ज्ञानको परीक्षण",
+                "विद्यार्थी क्रियाशीलता",
+                "प्रश्न गर्ने सिप",
+                "निर्देशन सिप",
+                "विद्यार्थी परामर्श",
+                "बुझाइ सिपको परीक्षण र सुधारात्मक शिक्षण"
+              ]
+            },
+            {
+              "id": "p1c8t4",
+              "title": "Processes of educational planning",
+              "titleNp": "शैक्षिक योजना निर्माणका प्रक्रियाहरू",
+              "keyPoints": [
+                "Steps/processes in preparing educational plans"
+              ],
+              "keyPointsNp": [
+                "शैक्षिक योजना निर्माणका प्रक्रियाहरू"
+              ]
+            },
+            {
+              "id": "p1c8t5",
+              "title": "Teacher–student and student–student relationships",
+              "titleNp": "शिक्षक-विद्यार्थी तथा विद्यार्थी-विद्यार्थी सम्बन्ध",
+              "keyPoints": [
+                "Teacher–student relationship",
+                "Student–student relationship"
+              ],
+              "keyPointsNp": [
+                "शिक्षक-विद्यार्थी सम्बन्ध",
+                "विद्यार्थी-विद्यार्थी सम्बन्ध"
+              ]
+            },
+            {
+              "id": "p1c8t6",
+              "title": "Managing social, cultural and linguistic diversity",
+              "titleNp": "सामाजिक, सांस्कृतिक तथा भाषिक विविधताको व्यवस्थापन",
+              "keyPoints": [
+                "Social diversity",
+                "Cultural diversity",
+                "Linguistic diversity"
+              ],
+              "keyPointsNp": [
+                "सामाजिक विविधता",
+                "सांस्कृतिक विविधता",
+                "भाषिक विविधता"
+              ]
+            },
+            {
+              "id": "p1c8t7",
+              "title": "Planning and managing co-curricular and extra-curricular activities",
+              "titleNp": "सह तथा अतिरिक्त कार्यकलापको योजना तथा व्यवस्थापन",
+              "keyPoints": [
+                "Co-curricular activities",
+                "Extra-curricular activities",
+                "Planning and management"
+              ],
+              "keyPointsNp": [
+                "सह कार्यकलाप",
+                "अतिरिक्त कार्यकलाप",
+                "योजना तथा व्यवस्थापन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c9",
+          "chapterNumber": 9,
+          "title": "Curriculum and Student Support System",
+          "titleNp": "पाठ्यक्रम तथा विद्यार्थी सहायता प्रणाली",
+          "weightageMarks": 10,
+          "summaryNotesEn": "Section B. 5 questions (2 knowledge/understanding, 2 application, 1 higher ability) = 10 marks. Covers curriculum, textbooks, teacher guides, materials and libraries.",
+          "summaryNotesNp": "खण्ड ख। ५ प्रश्न (ज्ञान तथा बोध २, सिपको प्रयोग २, उच्च दक्षता १) = १० अङ्क। पाठ्यक्रम, पाठ्यपुस्तक, शिक्षक निर्देशिका, पाठ्यसामग्री र पुस्तकालय।",
+          "topics": [
+            {
+              "id": "p1c9t1",
+              "title": "Concept and development of curriculum; study of the curriculum of the relevant level",
+              "titleNp": "पाठ्यक्रमको अवधारणा, विकास र सम्बन्धित तहको पाठ्यक्रमको अध्ययन",
+              "keyPoints": [
+                "Concept of curriculum",
+                "Curriculum development",
+                "Study of the curriculum of the relevant level"
+              ],
+              "keyPointsNp": [
+                "पाठ्यक्रमको अवधारणा",
+                "पाठ्यक्रम विकास",
+                "सम्बन्धित तहको पाठ्यक्रमको अध्ययन"
+              ]
+            },
+            {
+              "id": "p1c9t2",
+              "title": "National Curriculum Framework 2076",
+              "titleNp": "राष्ट्रिय पाठ्यक्रम प्रारूप, २०७६",
+              "keyPoints": [
+                "National Curriculum Framework, 2076 BS"
+              ],
+              "keyPointsNp": [
+                "राष्ट्रिय पाठ्यक्रम प्रारूप, २०७६"
+              ]
+            },
+            {
+              "id": "p1c9t3",
+              "title": "Local curriculum / mother-tongue curriculum",
+              "titleNp": "स्थानीय पाठ्यक्रम / मातृभाषा सिकाइको पाठ्यक्रम",
+              "keyPoints": [
+                "Concept",
+                "Development process",
+                "Current practice",
+                "Problems in implementation"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "निर्माण प्रक्रिया",
+                "विद्यमान अभ्यास",
+                "कार्यान्वयनमा आइपरेका समस्याहरू"
+              ]
+            },
+            {
+              "id": "p1c9t4",
+              "title": "Curriculum-based teaching and learning",
+              "titleNp": "पाठ्यक्रममा आधारित शिक्षण सिकाइ",
+              "keyPoints": [
+                "Teaching and learning based on the curriculum"
+              ],
+              "keyPointsNp": [
+                "पाठ्यक्रममा आधारित शिक्षण सिकाइ"
+              ]
+            },
+            {
+              "id": "p1c9t5",
+              "title": "Textbooks: introduction, features and components",
+              "titleNp": "पाठ्यपुस्तकको परिचय, विशेषता र अङ्गहरू",
+              "keyPoints": [
+                "Introduction",
+                "Features",
+                "Components"
+              ],
+              "keyPointsNp": [
+                "परिचय",
+                "विशेषता",
+                "अङ्गहरू"
+              ]
+            },
+            {
+              "id": "p1c9t6",
+              "title": "Interrelation of curriculum and textbook in teaching",
+              "titleNp": "शिक्षणमा पाठ्यक्रम र पाठ्यपुस्तकका अन्तरसम्बन्ध",
+              "keyPoints": [
+                "Relationship between curriculum and textbook in teaching"
+              ],
+              "keyPointsNp": [
+                "शिक्षणमा पाठ्यक्रम र पाठ्यपुस्तकको अन्तरसम्बन्ध"
+              ]
+            },
+            {
+              "id": "p1c9t7",
+              "title": "Teacher's guide and its effective use",
+              "titleNp": "शिक्षक निर्देशिका र यसको प्रभावकारी प्रयोग",
+              "keyPoints": [
+                "Teacher's guide",
+                "Effective use"
+              ],
+              "keyPointsNp": [
+                "शिक्षक निर्देशिका",
+                "प्रभावकारी प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c9t8",
+              "title": "Curricular and resource materials",
+              "titleNp": "पाठ्यसामग्री र स्रोत सामग्रीहरूको सङ्कलन, निर्माण, तयारी, प्रयोग र भण्डारण",
+              "keyPoints": [
+                "Collection",
+                "Construction",
+                "Preparation",
+                "Use",
+                "Storage"
+              ],
+              "keyPointsNp": [
+                "सङ्कलन",
+                "निर्माण",
+                "तयारी",
+                "प्रयोग",
+                "भण्डारण"
+              ]
+            },
+            {
+              "id": "p1c9t9",
+              "title": "Concept of the library and its proper use",
+              "titleNp": "पुस्तकालयको अवधारणा र यसको समुचित प्रयोग",
+              "keyPoints": [
+                "Concept of library",
+                "Proper use of library"
+              ],
+              "keyPointsNp": [
+                "पुस्तकालयको अवधारणा",
+                "समुचित प्रयोग"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c10",
+          "chapterNumber": 10,
+          "title": "Teaching Methods and Instructional Process",
+          "titleNp": "शिक्षण विधि र शैक्षणिक प्रक्रिया",
+          "summaryNotesEn": "Section B. Grouped with Unit 11: Units 10 and 11 together carry 7 questions (14 marks); Unit 10 has 2 knowledge/understanding + 1 application question, and 1 higher-ability question is shared with Unit 11.",
+          "summaryNotesNp": "खण्ड ख। एकाइ ११ सँग समूहबद्ध: एकाइ १० र ११ मिलाएर ७ प्रश्न (१४ अङ्क); एकाइ १० बाट ज्ञान तथा बोध २ र सिपको प्रयोग १, उच्च दक्षताको १ प्रश्न एकाइ ११ सँग साझा।",
+          "topics": [
+            {
+              "id": "p1c10t1",
+              "title": "Concept and types of teaching methods",
+              "titleNp": "शिक्षण विधिको अवधारणा र प्रकार",
+              "keyPoints": [
+                "Teacher-centred",
+                "Student-centred",
+                "Interactive",
+                "Collaborative"
+              ],
+              "keyPointsNp": [
+                "शिक्षक केन्द्रित",
+                "विद्यार्थी केन्द्रित",
+                "अन्तरक्रियात्मक",
+                "सहयोगात्मक"
+              ]
+            },
+            {
+              "id": "p1c10t2",
+              "title": "Innovation, critical awareness and creativity in teaching-learning",
+              "titleNp": "शिक्षण सिकाइमा नवप्रवर्तन, आलोचनात्मक चेत र सिर्जनशीलता",
+              "keyPoints": [
+                "Innovation",
+                "Critical awareness",
+                "Creativity (Innovation and Creativity)"
+              ],
+              "keyPointsNp": [
+                "नवप्रवर्तन",
+                "आलोचनात्मक चेत",
+                "सिर्जनशीलता"
+              ]
+            },
+            {
+              "id": "p1c10t3",
+              "title": "Instructional plans and their use",
+              "titleNp": "शैक्षणिक योजना र तिनको प्रयोग",
+              "keyPoints": [
+                "Annual plan",
+                "Weekly plan",
+                "Unit plan",
+                "Daily lesson plan: preparation and use"
+              ],
+              "keyPointsNp": [
+                "वार्षिक योजना",
+                "साप्ताहिक योजना",
+                "एकाइ योजना",
+                "दैनिक पाठ योजना निर्माण र प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c10t4",
+              "title": "Modern teaching strategies",
+              "titleNp": "आधुनिक शिक्षण रणनीतिहरू",
+              "keyPoints": [
+                "Project work",
+                "Field work",
+                "Critical thinking methods",
+                "Problem-solving method and its use in learning"
+              ],
+              "keyPointsNp": [
+                "परियोजना कार्य",
+                "क्षेत्रकार्य (Field Work)",
+                "समालोचनात्मक चिन्तन विधिहरू",
+                "समस्या समाधान विधि र सिकाइमा प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c10t5",
+              "title": "Continuity of teaching-learning during pandemics and disasters",
+              "titleNp": "महामारी तथा विपत्को समयमा शिक्षण सिकाइमा निरन्तरता",
+              "keyPoints": [
+                "Continuing teaching and learning during pandemics",
+                "Continuing teaching and learning during disasters"
+              ],
+              "keyPointsNp": [
+                "महामारीको समयमा शिक्षण सिकाइमा निरन्तरता",
+                "विपत्को समयमा शिक्षण सिकाइमा निरन्तरता"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c11",
+          "chapterNumber": 11,
+          "title": "Student Assessment",
+          "titleNp": "विद्यार्थी मूल्याङ्कन",
+          "summaryNotesEn": "Section B. Grouped with Unit 10 (7 questions / 14 marks together); Unit 11 has 2 knowledge/understanding + 1 application question plus the shared higher-ability question.",
+          "summaryNotesNp": "खण्ड ख। एकाइ १० सँग समूहबद्ध (दुवै मिलाएर ७ प्रश्न / १४ अङ्क); एकाइ ११ बाट ज्ञान तथा बोध २ र सिपको प्रयोग १ प्रश्न, साथै साझा उच्च दक्षताको प्रश्न।",
+          "topics": [
+            {
+              "id": "p1c11t1",
+              "title": "Concept, purpose and importance of assessment",
+              "titleNp": "मूल्याङ्कनको अवधारणा, उद्देश्य र महत्व",
+              "keyPoints": [
+                "Concept",
+                "Purpose",
+                "Importance"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "उद्देश्य",
+                "महत्व"
+              ]
+            },
+            {
+              "id": "p1c11t2",
+              "title": "Use of formative and summative assessment in teaching",
+              "titleNp": "शिक्षणमा निर्माणात्मक र निर्णयात्मक मूल्याङ्कनको उपयोग",
+              "keyPoints": [
+                "Formative assessment",
+                "Summative assessment"
+              ],
+              "keyPointsNp": [
+                "निर्माणात्मक मूल्याङ्कन",
+                "निर्णयात्मक मूल्याङ्कन"
+              ]
+            },
+            {
+              "id": "p1c11t3",
+              "title": "Teacher-made and standardised tests",
+              "titleNp": "शिक्षक निर्मित र स्तरीकृत परीक्षा",
+              "keyPoints": [
+                "Teacher-made tests",
+                "Standardised tests"
+              ],
+              "keyPointsNp": [
+                "शिक्षक निर्मित परीक्षा",
+                "स्तरीकृत परीक्षा"
+              ]
+            },
+            {
+              "id": "p1c11t4",
+              "title": "Construction and use of a specification grid",
+              "titleNp": "विशिष्टीकरण तालिका निर्माण र उपयोग",
+              "keyPoints": [
+                "Preparing a specification grid",
+                "Using a specification grid"
+              ],
+              "keyPointsNp": [
+                "विशिष्टीकरण तालिका निर्माण",
+                "विशिष्टीकरण तालिकाको उपयोग"
+              ]
+            },
+            {
+              "id": "p1c11t5",
+              "title": "Letter grading system in school education",
+              "titleNp": "विद्यालय शिक्षामा लेटर ग्रेडिङ पद्धति",
+              "keyPoints": [
+                "Concept",
+                "Practice",
+                "Problems",
+                "Measures for effectiveness"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "अभ्यास",
+                "समस्या",
+                "प्रभावकारिताका उपायहरू"
+              ]
+            },
+            {
+              "id": "p1c11t6",
+              "title": "Tools and techniques of examination and assessment",
+              "titleNp": "परीक्षा र मूल्याङ्कनका साधन तथा तरिकाहरू",
+              "keyPoints": [
+                "Tools of examination and assessment",
+                "Techniques of examination and assessment"
+              ],
+              "keyPointsNp": [
+                "परीक्षा र मूल्याङ्कनका साधन",
+                "परीक्षा र मूल्याङ्कनका तरिका"
+              ]
+            },
+            {
+              "id": "p1c11t7",
+              "title": "Continuous assessment system and its use in teaching",
+              "titleNp": "शिक्षणमा निरन्तर मूल्याङ्कन प्रणाली र यसको उपयोग",
+              "keyPoints": [
+                "Continuous Assessment System (CAS)",
+                "Its use in teaching"
+              ],
+              "keyPointsNp": [
+                "निरन्तर मूल्याङ्कन प्रणाली",
+                "यसको उपयोग"
+              ]
+            },
+            {
+              "id": "p1c11t8",
+              "title": "Conduct, management and certification of school-level examinations",
+              "titleNp": "विद्यालय तहमा लिइने परीक्षाको सञ्चालन, व्यवस्थापन र प्रमाणीकरण",
+              "keyPoints": [
+                "Conducting examinations",
+                "Managing examinations",
+                "Certification"
+              ],
+              "keyPointsNp": [
+                "सञ्चालन",
+                "व्यवस्थापन",
+                "प्रमाणीकरण"
+              ]
+            },
+            {
+              "id": "p1c11t9",
+              "title": "Practices of student assessment",
+              "titleNp": "विद्यार्थी मूल्याङ्कनका अभ्यासहरू",
+              "keyPoints": [
+                "Current practices of student assessment"
+              ],
+              "keyPointsNp": [
+                "विद्यार्थी मूल्याङ्कनका अभ्यासहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c12",
+          "chapterNumber": 12,
+          "title": "Research in Teaching-Learning and its Application",
+          "titleNp": "शिक्षण सिकाइमा अनुसन्धान र प्रयोग",
+          "weightageMarks": 8,
+          "summaryNotesEn": "Section B. 4 questions (2 knowledge/understanding, 1 application, 1 higher ability) = 8 marks. Covers research types, action research and case studies in school education.",
+          "summaryNotesNp": "खण्ड ख। ४ प्रश्न (ज्ञान तथा बोध २, सिपको प्रयोग १, उच्च दक्षता १) = ८ अङ्क। अनुसन्धानका प्रकार, कार्यमूलक अनुसन्धान र घटना अध्ययन।",
+          "topics": [
+            {
+              "id": "p1c12t1",
+              "title": "Research: introduction, purpose, types and need in school education",
+              "titleNp": "अनुसन्धान: परिचय, उद्देश्य र प्रकार तथा विद्यालय शिक्षामा अनुसन्धानको आवश्यकता",
+              "keyPoints": [
+                "Introduction",
+                "Purpose",
+                "Types",
+                "Need for research in school education"
+              ],
+              "keyPointsNp": [
+                "परिचय",
+                "उद्देश्य",
+                "प्रकार",
+                "विद्यालय शिक्षामा अनुसन्धानको आवश्यकता"
+              ]
+            },
+            {
+              "id": "p1c12t2",
+              "title": "Action research: concept, process and use",
+              "titleNp": "कार्यमूलक अनुसन्धानको अवधारणा, प्रक्रिया र प्रयोग",
+              "keyPoints": [
+                "Concept",
+                "Process",
+                "Use"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "प्रक्रिया",
+                "प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c12t3",
+              "title": "Identifying problems of subject teaching in the classroom",
+              "titleNp": "कक्षाकोठाभित्र सम्बन्धित विषय शिक्षणका समस्याको पहिचान",
+              "keyPoints": [
+                "Identifying classroom problems in teaching the relevant subject"
+              ],
+              "keyPointsNp": [
+                "कक्षाकोठाभित्र सम्बन्धित विषय शिक्षणका समस्याको पहिचान"
+              ]
+            },
+            {
+              "id": "p1c12t4",
+              "title": "Using research findings in teaching-learning",
+              "titleNp": "अनुसन्धानका निष्कर्षहरूको शिक्षण सिकाइमा उपयोग",
+              "keyPoints": [
+                "Applying research findings in teaching and learning"
+              ],
+              "keyPointsNp": [
+                "अनुसन्धानका निष्कर्षहरूको शिक्षण सिकाइमा उपयोग"
+              ]
+            },
+            {
+              "id": "p1c12t5",
+              "title": "Case study: introduction, process and report",
+              "titleNp": "घटना अध्ययन: परिचय, प्रक्रिया र प्रतिवेदन",
+              "keyPoints": [
+                "Introduction",
+                "Process",
+                "Report"
+              ],
+              "keyPointsNp": [
+                "परिचय",
+                "प्रक्रिया",
+                "प्रतिवेदन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c13",
+          "chapterNumber": 13,
+          "title": "Information and Communication Technology",
+          "titleNp": "सूचना तथा सञ्चार प्रविधि",
+          "summaryNotesEn": "Section B. Grouped with Unit 14: Units 13 and 14 together carry 7 questions (14 marks); Unit 13 has 2 knowledge/understanding + 1 application question, and 1 higher-ability question is shared with Unit 14.",
+          "summaryNotesNp": "खण्ड ख। एकाइ १४ सँग समूहबद्ध: एकाइ १३ र १४ मिलाएर ७ प्रश्न (१४ अङ्क); एकाइ १३ बाट ज्ञान तथा बोध २ र सिपको प्रयोग १, उच्च दक्षताको १ प्रश्न एकाइ १४ सँग साझा।",
+          "topics": [
+            {
+              "id": "p1c13t1",
+              "title": "Need and use of ICT in teaching-learning",
+              "titleNp": "शिक्षण सिकाइमा सूचना, सञ्चार प्रविधिको आवश्यकता र प्रयोग",
+              "keyPoints": [
+                "Need for ICT in teaching-learning",
+                "Use of ICT in teaching-learning"
+              ],
+              "keyPointsNp": [
+                "आवश्यकता",
+                "प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c13t2",
+              "title": "Use of computers, internet and journals in teaching-learning",
+              "titleNp": "शिक्षण सिकाइमा कम्प्युटर, इन्टरनेट र जर्नलको प्रयोग",
+              "keyPoints": [
+                "Computer",
+                "Internet",
+                "Journals"
+              ],
+              "keyPointsNp": [
+                "कम्प्युटर",
+                "इन्टरनेट",
+                "जर्नल"
+              ]
+            },
+            {
+              "id": "p1c13t3",
+              "title": "Office packages and computer-made teaching materials",
+              "titleNp": "कम्प्युटरमा अफिस प्याकेज, कम्प्युटरको उपयोग गरी शिक्षण सिकाइमा उपयोग गर्ने सामग्री निर्माण तथा प्रयोग",
+              "keyPoints": [
+                "Office packages on the computer",
+                "Making teaching-learning materials with a computer",
+                "Using such materials"
+              ],
+              "keyPointsNp": [
+                "कम्प्युटरमा अफिस प्याकेज",
+                "कम्प्युटरको उपयोग गरी शिक्षण सामग्री निर्माण",
+                "त्यस्ता सामग्रीको प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c13t4",
+              "title": "Educational data collection, analysis, communication and use",
+              "titleNp": "शैक्षिक तथ्याङ्क सङ्कलन, विश्लेषण, सम्प्रेषण र प्रयोग",
+              "keyPoints": [
+                "Collection",
+                "Analysis",
+                "Communication",
+                "Use"
+              ],
+              "keyPointsNp": [
+                "सङ्कलन",
+                "विश्लेषण",
+                "सम्प्रेषण",
+                "प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c13t5",
+              "title": "Integrated Educational Management Information System (IEMIS)",
+              "titleNp": "एकीकृत शैक्षिक सूचना व्यवस्थापन प्रणाली (IEMIS)",
+              "keyPoints": [
+                "Integrated Educational Management Information System (IEMIS)"
+              ],
+              "keyPointsNp": [
+                "एकीकृत शैक्षिक सूचना व्यवस्थापन प्रणाली (IEMIS)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c14",
+          "chapterNumber": 14,
+          "title": "General Mental Ability Test and Numerical Competency",
+          "titleNp": "सामान्य बौद्धिक परीक्षण र गणितीय सक्षमता",
+          "summaryNotesEn": "Section B. Grouped with Unit 13 (7 questions / 14 marks together); Unit 14 has 2 knowledge/understanding + 1 application question plus the shared higher-ability question. (The grid row is titled 'General Mental Ability Test'.)",
+          "summaryNotesNp": "खण्ड ख। एकाइ १३ सँग समूहबद्ध (दुवै मिलाएर ७ प्रश्न / १४ अङ्क); एकाइ १४ बाट ज्ञान तथा बोध २ र सिपको प्रयोग १ प्रश्न, साथै साझा उच्च दक्षताको प्रश्न। (तालिकामा 'सामान्य बौद्धिक परीक्षण' शीर्षक।)",
+          "topics": [
+            {
+              "id": "p1c14t1",
+              "title": "Verbal reasoning test",
+              "titleNp": "शाब्दिक बौद्धिक परीक्षण",
+              "keyPoints": [
+                "Verbal reasoning/intelligence questions"
+              ],
+              "keyPointsNp": [
+                "शाब्दिक बौद्धिक परीक्षण"
+              ]
+            },
+            {
+              "id": "p1c14t2",
+              "title": "Vocabulary test",
+              "titleNp": "शब्द ज्ञान परीक्षण",
+              "keyPoints": [
+                "Word knowledge questions"
+              ],
+              "keyPointsNp": [
+                "शब्द ज्ञान परीक्षण"
+              ]
+            },
+            {
+              "id": "p1c14t3",
+              "title": "Analogy",
+              "titleNp": "समरुपता",
+              "keyPoints": [
+                "Analogy questions"
+              ],
+              "keyPointsNp": [
+                "समरुपता"
+              ]
+            },
+            {
+              "id": "p1c14t4",
+              "title": "Verbal classification",
+              "titleNp": "शाब्दिक वर्गीकरण",
+              "keyPoints": [
+                "Verbal classification (odd one out / grouping)"
+              ],
+              "keyPointsNp": [
+                "शाब्दिक वर्गीकरण"
+              ]
+            },
+            {
+              "id": "p1c14t5",
+              "title": "Series problems",
+              "titleNp": "श्रेणीक्रम समस्याहरू",
+              "keyPoints": [
+                "Series problems"
+              ],
+              "keyPointsNp": [
+                "श्रेणीक्रम समस्याहरू"
+              ]
+            },
+            {
+              "id": "p1c14t6",
+              "title": "Completing missing numbers",
+              "titleNp": "छुटेका सङ्ख्याहरू पूरा गर्ने",
+              "keyPoints": [
+                "Finding missing numbers"
+              ],
+              "keyPointsNp": [
+                "छुटेका सङ्ख्याहरू पूरा गर्ने"
+              ]
+            },
+            {
+              "id": "p1c14t7",
+              "title": "Fractions and decimals",
+              "titleNp": "भिन्न र दशमलव",
+              "keyPoints": [
+                "Fractions",
+                "Decimals"
+              ],
+              "keyPointsNp": [
+                "भिन्न",
+                "दशमलव"
+              ]
+            },
+            {
+              "id": "p1c14t8",
+              "title": "Percentage and ratio",
+              "titleNp": "प्रतिशत र अनुपात",
+              "keyPoints": [
+                "Percentage",
+                "Ratio"
+              ],
+              "keyPointsNp": [
+                "प्रतिशत",
+                "अनुपात"
+              ]
+            },
+            {
+              "id": "p1c14t9",
+              "title": "Profit and loss",
+              "titleNp": "नाफा नोक्सान",
+              "keyPoints": [
+                "Profit and loss"
+              ],
+              "keyPointsNp": [
+                "नाफा नोक्सान"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

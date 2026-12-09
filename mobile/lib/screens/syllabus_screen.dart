@@ -152,6 +152,44 @@ class SyllabusDetailScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(p.organization!, style: const TextStyle(color: Brand.inkSoft, fontSize: 13)),
           ],
+          if (p.stages.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            const Text('EXAM STAGES',
+                style: TextStyle(fontSize: 11.5, letterSpacing: 1, fontWeight: FontWeight.w700, color: Brand.sky500)),
+            const SizedBox(height: 6),
+            for (var i = 0; i < p.stages.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(color: Brand.ink, shape: BoxShape.circle),
+                    child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      p.stages[i].fullMarks != null ? '${p.stages[i].name} · ${p.stages[i].fullMarks} marks' : p.stages[i].name,
+                      style: const TextStyle(color: Brand.ink, fontSize: 13.5, height: 1.4),
+                    ),
+                  ),
+                ]),
+              ),
+          ],
+          if (p.sourceUrl != null) ...[
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => openUrl(context, p.sourceUrl),
+                icon: const Icon(Icons.verified_outlined, size: 18, color: Color(0xFF059669)),
+                label: Text(p.sourceName ?? 'Official syllabus', textAlign: TextAlign.left),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           if (p.papers.isEmpty)
             const MessageView(icon: Icons.article_outlined, illustration: 'book', character: 'read', title: 'Papers not published yet'),
@@ -159,6 +197,9 @@ class SyllabusDetailScreen extends StatelessWidget {
             _PaperCard(paper: paper),
             const SizedBox(height: 12),
           ],
+          if (p.verifiedAt != null)
+            Text('Checked against the official syllabus on ${p.verifiedAt}. Always confirm with the commission before the exam.',
+                style: const TextStyle(color: Brand.inkFaint, fontSize: 12)),
         ],
       ),
     );
@@ -191,6 +232,15 @@ class _PaperCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(meta.join(' · '), style: const TextStyle(color: Brand.inkSoft, fontSize: 13)),
           ],
+          if (pp.pattern != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(12)),
+              child: Text('Question pattern: ${pp.pattern}', style: const TextStyle(color: Brand.inkSoft, fontSize: 13, height: 1.4)),
+            ),
+          ],
           if (pp.chapters.isNotEmpty) const SizedBox(height: 8),
           for (final ch in pp.chapters)
             Theme(
@@ -214,6 +264,8 @@ class _PaperCard extends StatelessWidget {
                     ),
                   for (final t in ch.topics) ...[
                     Text(t.title, style: const TextStyle(fontWeight: FontWeight.w600, color: Brand.ink)),
+                    if (t.titleNp != null && t.titleNp != t.title)
+                      Text(t.titleNp!, style: const TextStyle(color: Brand.inkSoft, fontSize: 12.5)),
                     const SizedBox(height: 6),
                     if (t.keyPoints.isNotEmpty) BulletList(t.keyPoints),
                     const SizedBox(height: 4),

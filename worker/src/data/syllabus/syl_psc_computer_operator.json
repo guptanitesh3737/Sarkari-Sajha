@@ -1,0 +1,3042 @@
+{
+  "id": "syl_psc_computer_operator",
+  "code": "PSC-COMPUTER-OPERATOR",
+  "name": "Computer Operator / Data Entry Supervisor (Nepal Miscellaneous Service)",
+  "nameNp": "कम्प्युटर अपरेटर / डाटा इन्ट्री सुपरभाइजर (नेपाल विविध सेवा)",
+  "service": "Nepal Miscellaneous Service (Computer)",
+  "level": "Non-gazetted 1st class (Level 5)",
+  "organization": "Public Service Commission (PSC)",
+  "description": "Open competition syllabus for Computer Operator / Data Entry Supervisor, Nepal Miscellaneous Service, non-gazetted 1st class. The first stage is a 200-mark written exam: Paper I is objective (general awareness, public management and computer job knowledge, 100 marks, 45 minutes) and Paper II is subjective computer job knowledge (100 marks, 2 hours 15 minutes). Candidates who pass go on to the second stage: a 50-mark computer practical (45 minutes) and a 30-mark interview, for 280 marks in total.",
+  "descriptionNp": "नेपाल विविध सेवा, राजपत्र अनंकित प्रथम श्रेणी, कम्प्युटर अपरेटर/डाटा इन्ट्री सुपरभाइजर पदको खुला प्रतियोगितात्मक परीक्षाको पाठ्यक्रम । प्रथम चरणमा २०० पूर्णाङ्कको लिखित परीक्षा हुन्छ: प्रथम पत्र वस्तुगत (सामान्य ज्ञान, सार्वजनिक व्यवस्थापन र कम्प्युटर कार्य-ज्ञान, १०० अङ्क, ४५ मिनेट) र द्वितीय पत्र विषयगत कम्प्युटर कार्य-ज्ञान (१०० अङ्क, २ घण्टा १५ मिनेट) । छनोट भएकाहरूको द्वितीय चरणमा ५० अङ्कको कम्प्युटर प्रयोगात्मक परीक्षा (४५ मिनेट) र ३० अङ्कको अन्तर्वार्ता हुन्छ । जम्मा २८० अङ्क ।",
+  "examStages": [
+    {
+      "name": "First stage: Written exam (Paper I objective + Paper II subjective)",
+      "nameNp": "प्रथम चरण: लिखित परीक्षा (प्रथम पत्र वस्तुगत + द्वितीय पत्र विषयगत)",
+      "fullMarks": 200,
+      "note": "Both papers are held separately on the same day."
+    },
+    {
+      "name": "Second stage (a): Practical examination",
+      "nameNp": "द्वितीय चरण (क): प्रयोगात्मक परीक्षा",
+      "fullMarks": 50,
+      "note": "Pass mark 25; 45 minutes."
+    },
+    {
+      "name": "Second stage (b): Interview",
+      "nameNp": "द्वितीय चरण (ख): अन्तर्वार्ता",
+      "fullMarks": 30
+    }
+  ],
+  "officialSourceName": "PSC syllabus: Nepal Miscellaneous Service, Non-gazetted 1st class, Computer Operator / Data Entry Supervisor, open competition; in force from 2080/10/22 BS",
+  "officialSourceUrl": "https://psc.gov.np/site_uploads/course/2024020706362365c324e776b76.pdf",
+  "syllabusDate": "2080-10-22 BS (effective date)",
+  "verifiedAt": "2026-12-09",
+  "status": "published",
+  "source": "official-syllabus-import",
+  "notes": "Source: PSC course id 484 (psc.gov.np/category/course), file uploaded 2024-02-07; it replaces all earlier syllabi for this post. The service is listed as Nepal Miscellaneous Service with no group; the post title is 'Computer Operator / Data Entry Supervisor'. Level 5 is not printed in the syllabus (it shows only the non-gazetted 1st class). The job-based knowledge syllabus (units 1-11, the same text in Paper I Part II and Paper II) is English-only in the PDF, so the Nepali titles and key points for those units are translations. Paper I per-unit question counts come from the official 'as far as possible' table. Paper II gives section totals only (A: units 1-5, B: units 6-11; each 6 short x 5 + 2 long x 10), with no per-unit split. The practical exam lists a time of 5 + 5 minutes for typing and 35 minutes combined for the other five tasks, 45 minutes in total. No pass mark or duration is given for the interview. Laws and policies in force 3 months before the exam date apply.",
+  "papers": [
+    {
+      "id": "p1",
+      "paperNumber": 1,
+      "name": "Paper I: General Awareness & Public Management and Job-Based Knowledge",
+      "nameNp": "प्रथम पत्र: सामान्य ज्ञान र सार्वजनिक व्यवस्थापन तथा सेवा सम्बन्धित कार्य-ज्ञान",
+      "paperType": "objective_mcq",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 45,
+      "questionPattern": "50 MCQs x 2 marks in 45 minutes: Part I Section A General Awareness 10 Q (20 marks), Section B Public Management 10 Q (20 marks), Part II Job-based knowledge 30 Q (60 marks). 20% of the question's marks deducted for each wrong answer, none for unanswered. Answers must be written in capital letters A, B, C, D. No calculators.",
+      "questionPatternNp": "५० प्रश्न × २ अङ्क, समय ४५ मिनेट: भाग I खण्ड A सामान्य ज्ञान १० प्रश्न (२० अङ्क), खण्ड B सार्वजनिक व्यवस्थापन १० प्रश्न (२० अङ्क), भाग II सेवा सम्बन्धित कार्य-ज्ञान ३० प्रश्न (६० अङ्क) । प्रत्येक गलत उत्तरमा २० प्रतिशत अङ्क कट्टा, उत्तर नदिएमा कट्टा नहुने । उत्तर अंग्रेजी ठूलो अक्षर A, B, C, D मा लेख्नुपर्ने । क्याल्कुलेटर प्रयोग गर्न नपाइने ।",
+      "chapters": [
+        {
+          "id": "p1c1",
+          "chapterNumber": 1,
+          "title": "Part I, Section A: General Awareness",
+          "titleNp": "भाग I, खण्ड (A): सामान्य ज्ञान",
+          "weightageMarks": 20,
+          "numberOfQuestions": 10,
+          "summaryNotesEn": "10 MCQs x 2 marks on Nepal's geography, history, economy, environment, science, health, the Constitution (Parts 1-5 and schedules), the UN, regional organizations and current affairs.",
+          "summaryNotesNp": "१० प्रश्न × २ अङ्क: नेपालको भूगोल, इतिहास, अर्थतन्त्र, वातावरण, विज्ञान, स्वास्थ्य, संविधान (भाग १-५ र अनुसूची), संयुक्त राष्ट्रसंघ, क्षेत्रीय संगठन र समसामयिक गतिविधि ।",
+          "topics": [
+            {
+              "id": "p1c1t1",
+              "title": "1.1 Geography and natural resources of Nepal",
+              "titleNp": "१.१ नेपालको भौगोलिक अवस्था, प्राकृतिक स्रोत र साधनहरू",
+              "keyPoints": [
+                "Geographical situation of Nepal",
+                "Natural resources"
+              ],
+              "keyPointsNp": [
+                "नेपालको भौगोलिक अवस्था",
+                "प्राकृतिक स्रोत र साधनहरू"
+              ]
+            },
+            {
+              "id": "p1c1t2",
+              "title": "1.2 Historical, cultural and social situation of Nepal",
+              "titleNp": "१.२ नेपालको ऐतिहासिक, सांस्कृतिक र सामाजिक अवस्था",
+              "keyPoints": [
+                "Historical situation",
+                "Cultural situation",
+                "Social situation"
+              ],
+              "keyPointsNp": [
+                "ऐतिहासिक अवस्था",
+                "सांस्कृतिक अवस्था",
+                "सामाजिक अवस्था"
+              ]
+            },
+            {
+              "id": "p1c1t3",
+              "title": "1.3 Economy of Nepal and the current periodic plan",
+              "titleNp": "१.३ नेपालको आर्थिक अवस्था र चालु आवधिक योजना",
+              "keyPoints": [
+                "Economic situation of Nepal",
+                "Current periodic plan"
+              ],
+              "keyPointsNp": [
+                "नेपालको आर्थिक अवस्था",
+                "चालु आवधिक योजना"
+              ]
+            },
+            {
+              "id": "p1c1t4",
+              "title": "1.4 Environment and population",
+              "titleNp": "१.४ वातावरण र जनसंख्या",
+              "keyPoints": [
+                "Biodiversity",
+                "Sustainable development",
+                "Environment and pollution",
+                "Climate change",
+                "Population management"
+              ],
+              "keyPointsNp": [
+                "जैविक विविधता",
+                "दिगो विकास",
+                "वातावरण र प्रदूषण",
+                "जलवायु परिवर्तन",
+                "जनसंख्या व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c1t5",
+              "title": "1.5 Science and technology",
+              "titleNp": "१.५ विज्ञान र प्रविधि",
+              "keyPoints": [
+                "Important achievements of science and technology that directly affect human life"
+              ],
+              "keyPointsNp": [
+                "मानव जीवनमा प्रत्यक्ष प्रभाव पार्ने विज्ञान र प्रविधिका महत्वपूर्ण उपलब्धिहरू"
+              ]
+            },
+            {
+              "id": "p1c1t6",
+              "title": "1.6 Public health, disease, food and nutrition",
+              "titleNp": "१.६ जनस्वास्थ्य, रोग, खाद्य र पोषण",
+              "keyPoints": [
+                "Public health",
+                "Diseases",
+                "Food and nutrition"
+              ],
+              "keyPointsNp": [
+                "जनस्वास्थ्य",
+                "रोग",
+                "खाद्य र पोषण"
+              ]
+            },
+            {
+              "id": "p1c1t7",
+              "title": "1.7 Constitution of Nepal (Parts 1-5 and Schedules)",
+              "titleNp": "१.७ नेपालको संविधान (भाग १ देखि ५ सम्म र अनुसूचीहरू)",
+              "keyPoints": [
+                "Parts 1 to 5 of the Constitution",
+                "Schedules"
+              ],
+              "keyPointsNp": [
+                "संविधानको भाग १ देखि ५ सम्म",
+                "अनुसूचीहरू"
+              ]
+            },
+            {
+              "id": "p1c1t8",
+              "title": "1.8 United Nations and its specialized agencies",
+              "titleNp": "१.८ संयुक्त राष्ट्रसंघ र यसका विशिष्टीकृत संस्थाहरू",
+              "keyPoints": [
+                "United Nations",
+                "Specialized agencies"
+              ],
+              "keyPointsNp": [
+                "संयुक्त राष्ट्रसंघ",
+                "विशिष्टीकृत संस्थाहरू"
+              ]
+            },
+            {
+              "id": "p1c1t9",
+              "title": "1.9 Regional organizations",
+              "titleNp": "१.९ क्षेत्रीय संगठन",
+              "keyPoints": [
+                "SAARC",
+                "BIMSTEC",
+                "ASEAN",
+                "European Union"
+              ],
+              "keyPointsNp": [
+                "सार्क",
+                "बिमस्टेक",
+                "आसियान",
+                "युरोपियन संघ"
+              ]
+            },
+            {
+              "id": "p1c1t10",
+              "title": "1.10 Current affairs",
+              "titleNp": "१.१० समसामयिक गतिविधि",
+              "keyPoints": [
+                "Current events of national and international importance"
+              ],
+              "keyPointsNp": [
+                "राष्ट्रिय र अन्तर्राष्ट्रिय महत्वका समसामयिक गतिविधिहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c2",
+          "chapterNumber": 2,
+          "title": "Part I, Section B: Public Management",
+          "titleNp": "भाग I, खण्ड (B): सार्वजनिक व्यवस्थापन",
+          "weightageMarks": 20,
+          "numberOfQuestions": 10,
+          "summaryNotesEn": "10 MCQs x 2 marks on office management and procedure, civil service law, MoFAGA, constitutional bodies, budget/accounts/audit, service delivery, human rights and good governance, citizen charter, management functions and civic values.",
+          "summaryNotesNp": "१० प्रश्न × २ अङ्क: कार्यालय व्यवस्थापन र कार्यविधि, निजामती सेवा कानून, संघीय मामिला तथा सामान्य प्रशासन मन्त्रालय, संवैधानिक निकाय, बजेट/लेखा/लेखापरीक्षण, सेवा प्रवाह, मानव अधिकार र सुशासन, बडापत्र, व्यवस्थापकीय कार्य र नागरिक मूल्य ।",
+          "topics": [
+            {
+              "id": "p1c2t1",
+              "title": "2.1 Office management",
+              "titleNp": "२.१ कार्यालय व्यवस्थापन",
+              "keyPoints": [
+                "2.1.1 Office: introduction, importance, functions and types",
+                "2.1.2 Functions and qualities of support staff",
+                "2.1.3 Office resources: introduction and types",
+                "2.1.4 Communication in the office: importance, types and means",
+                "2.1.5 Office procedure: correspondence, registration and dispatch, filing, circular, order (tok adesh), note (tippani) writing and points to consider while preparing a tippani",
+                "2.1.6 Record management"
+              ],
+              "keyPointsNp": [
+                "२.१.१ कार्यालय: परिचय, महत्व, कार्य र प्रकार",
+                "२.१.२ सहायक कर्मचारीका कार्य र गुणहरू",
+                "२.१.३ कार्यालय स्रोत साधन: परिचय र प्रकार",
+                "२.१.४ कार्यालयमा सञ्चारको महत्व, किसिम र साधन",
+                "२.१.५ कार्यालय कार्यविधि: पत्र व्यवहार, दर्ता र चलानी, फाइलिङ, परिपत्र, तोक आदेश, टिप्पणी लेखन र टिप्पणी तयार पार्दा ध्यान दिनुपर्ने कुराहरू",
+                "२.१.६ अभिलेख व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c2t2",
+              "title": "2.2 Provisions of the Civil Service Act and Regulations",
+              "titleNp": "२.२ निजामती सेवा ऐन र नियमावलीमा भएका व्यवस्थाहरू",
+              "keyPoints": [
+                "2.2.1 Formation and organizational structure of the civil service; methods and processes of filling posts",
+                "2.2.2 Appointment, transfer, promotion, leave, departmental punishment and retirement of employees",
+                "2.2.3 Conduct, ethical obligations and duties of employees"
+              ],
+              "keyPointsNp": [
+                "२.२.१ निजामती सेवाको गठन, संगठन संरचना, पदपूर्ति गर्ने तरिका र प्रक्रियाहरू",
+                "२.२.२ कर्मचारीको नियुक्ति, सरुवा, बढुवा, बिदा, विभागीय सजाय र अवकाश",
+                "२.२.३ कर्मचारीले पालन गर्नुपर्ने आचरण, नैतिक दायित्व र कर्तव्यहरू"
+              ]
+            },
+            {
+              "id": "p1c2t3",
+              "title": "2.3 Ministry of Federal Affairs and General Administration",
+              "titleNp": "२.३ संघीय मामिला तथा सामान्य प्रशासन मन्त्रालय",
+              "keyPoints": [
+                "General information about the Ministry of Federal Affairs and General Administration"
+              ],
+              "keyPointsNp": [
+                "संघीय मामिला तथा सामान्य प्रशासन मन्त्रालय सम्बन्धी जानकारी"
+              ]
+            },
+            {
+              "id": "p1c2t4",
+              "title": "2.4 Constitutional bodies",
+              "titleNp": "२.४ संवैधानिक निकाय",
+              "keyPoints": [
+                "General information about constitutional bodies"
+              ],
+              "keyPointsNp": [
+                "संवैधानिक निकाय सम्बन्धी जानकारी"
+              ]
+            },
+            {
+              "id": "p1c2t5",
+              "title": "2.5 Government budget, accounting and auditing",
+              "titleNp": "२.५ सरकारी बजेट, लेखा र लेखापरीक्षण",
+              "keyPoints": [
+                "Government budget",
+                "Accounting system",
+                "Auditing system"
+              ],
+              "keyPointsNp": [
+                "सरकारी बजेट",
+                "लेखा प्रणाली",
+                "लेखापरीक्षण प्रणाली"
+              ]
+            },
+            {
+              "id": "p1c2t6",
+              "title": "2.6 Public service delivery",
+              "titleNp": "२.६ सार्वजनिक सेवा प्रवाह",
+              "keyPoints": [
+                "Meaning of public service delivery",
+                "Service delivery agencies",
+                "Methods and channels"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक सेवा प्रवाहको अर्थ",
+                "सेवा प्रवाह गर्ने निकाय",
+                "तरिका र माध्यमहरू"
+              ]
+            },
+            {
+              "id": "p1c2t7",
+              "title": "2.7 Human rights, good governance and right to information",
+              "titleNp": "२.७ मानव अधिकार, सुशासन र सूचनाको हक",
+              "keyPoints": [
+                "Human rights",
+                "Good governance",
+                "Right to information"
+              ],
+              "keyPointsNp": [
+                "मानव अधिकार",
+                "सुशासन",
+                "सूचनाको हक"
+              ]
+            },
+            {
+              "id": "p1c2t8",
+              "title": "2.8 Public (citizen) charter",
+              "titleNp": "२.८ सार्वजनिक बडापत्र",
+              "keyPoints": [
+                "Public charter"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक बडापत्र"
+              ]
+            },
+            {
+              "id": "p1c2t9",
+              "title": "2.9 Management concepts in public management",
+              "titleNp": "२.९ व्यवस्थापनको अवधारणा र सार्वजनिक व्यवस्थापनका कार्य",
+              "keyPoints": [
+                "Concept of management",
+                "Directing",
+                "Controlling",
+                "Coordination",
+                "Decision-making process",
+                "Motivation",
+                "Leadership"
+              ],
+              "keyPointsNp": [
+                "व्यवस्थापनको अवधारणा",
+                "निर्देशन",
+                "नियन्त्रण",
+                "समन्वय",
+                "निर्णय प्रक्रिया",
+                "उत्प्रेरणा",
+                "नेतृत्व"
+              ]
+            },
+            {
+              "id": "p1c2t10",
+              "title": "2.10 Human values, civic duties and discipline",
+              "titleNp": "२.१० मानवीय मूल्य मान्यता, नागरिक कर्तव्य र अनुशासन",
+              "keyPoints": [
+                "Human values",
+                "Civic duties and responsibilities",
+                "Discipline"
+              ],
+              "keyPointsNp": [
+                "मानवीय मूल्य मान्यता",
+                "नागरिक कर्तव्य र दायित्व",
+                "अनुशासन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c3",
+          "chapterNumber": 3,
+          "title": "Part II - 1. Computer Fundamentals",
+          "titleNp": "भाग II - १. कम्प्युटर आधारभूत ज्ञान",
+          "weightageMarks": 6,
+          "numberOfQuestions": 3,
+          "summaryNotesEn": "3 MCQs x 2 marks (as far as possible) from this unit. Covers: Computer basics; Overview of a computer system; Concept of multimedia; File management; ASCII and Unicode standards.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव ३ प्रश्न × २ अङ्क । समेटिने विषय: कम्प्युटरको आधारभूत परिचय; कम्प्युटर प्रणालीको सिंहावलोकन; मल्टिमिडियाको अवधारणा; फाइल व्यवस्थापन; ASCII र Unicode मापदण्ड ।",
+          "topics": [
+            {
+              "id": "p1c3t1",
+              "title": "1.1 Computer basics",
+              "titleNp": "१.१ कम्प्युटरको आधारभूत परिचय",
+              "keyPoints": [
+                "Definition",
+                "History",
+                "Generations",
+                "Characteristics",
+                "Types",
+                "Applications of computers"
+              ],
+              "keyPointsNp": [
+                "परिभाषा",
+                "इतिहास",
+                "पुस्ता",
+                "विशेषताहरू",
+                "प्रकार",
+                "कम्प्युटरका प्रयोगहरू"
+              ]
+            },
+            {
+              "id": "p1c3t2",
+              "title": "1.2 Overview of a computer system",
+              "titleNp": "१.२ कम्प्युटर प्रणालीको सिंहावलोकन",
+              "keyPoints": [
+                "1.2.1 Data and data processing",
+                "1.2.2 Hardware: definition; input unit, CPU, output unit; storage devices: primary and auxiliary memory",
+                "1.2.3 Software: definition; types of software; programming languages and their types",
+                "1.2.4 Firmware and cache memory"
+              ],
+              "keyPointsNp": [
+                "१.२.१ डाटा र डाटा प्रशोधन",
+                "१.२.२ हार्डवेयर: परिभाषा; इनपुट युनिट, सीपीयू, आउटपुट युनिट; भण्डारण उपकरण: प्राथमिक र सहायक मेमोरी",
+                "१.२.३ सफ्टवेयर: परिभाषा; सफ्टवेयरका प्रकार; प्रोग्रामिङ भाषा र यसका प्रकार",
+                "१.२.४ फर्मवेयर र क्यास मेमोरी"
+              ]
+            },
+            {
+              "id": "p1c3t3",
+              "title": "1.3 Concept of multimedia",
+              "titleNp": "१.३ मल्टिमिडियाको अवधारणा",
+              "keyPoints": [
+                "Concept of multimedia"
+              ],
+              "keyPointsNp": [
+                "मल्टिमिडियाको अवधारणा"
+              ]
+            },
+            {
+              "id": "p1c3t4",
+              "title": "1.4 File management",
+              "titleNp": "१.४ फाइल व्यवस्थापन",
+              "keyPoints": [
+                "1.4.1 Physical structure of the disk",
+                "1.4.2 Concept of file and folder",
+                "1.4.3 Types of files and file extensions"
+              ],
+              "keyPointsNp": [
+                "१.४.१ डिस्कको भौतिक संरचना",
+                "१.४.२ फाइल र फोल्डरको अवधारणा",
+                "१.४.३ फाइलका प्रकार र फाइल एक्स्टेन्सन"
+              ]
+            },
+            {
+              "id": "p1c3t5",
+              "title": "1.5 ASCII and Unicode standards",
+              "titleNp": "१.५ ASCII र Unicode मापदण्ड",
+              "keyPoints": [
+                "Introduction to ASCII",
+                "Introduction to Unicode"
+              ],
+              "keyPointsNp": [
+                "ASCII को परिचय",
+                "Unicode को परिचय"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c4",
+          "chapterNumber": 4,
+          "title": "Part II - 2. Operating System",
+          "titleNp": "भाग II - २. अपरेटिङ सिस्टम",
+          "weightageMarks": 4,
+          "numberOfQuestions": 2,
+          "summaryNotesEn": "2 MCQs x 2 marks (as far as possible) from this unit. Covers: Introduction to operating system; Types of operating system; Functions of operating systems; Command line operation; Windows operating system.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव २ प्रश्न × २ अङ्क । समेटिने विषय: अपरेटिङ सिस्टमको परिचय; अपरेटिङ सिस्टमका प्रकार; अपरेटिङ सिस्टमका कार्यहरू; कमाण्ड लाइन सञ्चालन; विन्डोज अपरेटिङ सिस्टम ।",
+          "topics": [
+            {
+              "id": "p1c4t1",
+              "title": "2.1 Introduction to operating system",
+              "titleNp": "२.१ अपरेटिङ सिस्टमको परिचय",
+              "keyPoints": [
+                "Introduction to operating system"
+              ],
+              "keyPointsNp": [
+                "अपरेटिङ सिस्टमको परिचय"
+              ]
+            },
+            {
+              "id": "p1c4t2",
+              "title": "2.2 Types of operating system",
+              "titleNp": "२.२ अपरेटिङ सिस्टमका प्रकार",
+              "keyPoints": [
+                "Types of operating system"
+              ],
+              "keyPointsNp": [
+                "अपरेटिङ सिस्टमका प्रकार"
+              ]
+            },
+            {
+              "id": "p1c4t3",
+              "title": "2.3 Functions of operating systems",
+              "titleNp": "२.३ अपरेटिङ सिस्टमका कार्यहरू",
+              "keyPoints": [
+                "Functions of operating systems"
+              ],
+              "keyPointsNp": [
+                "अपरेटिङ सिस्टमका कार्यहरू"
+              ]
+            },
+            {
+              "id": "p1c4t4",
+              "title": "2.4 Command line operation",
+              "titleNp": "२.४ कमाण्ड लाइन सञ्चालन",
+              "keyPoints": [
+                "Copy command",
+                "Move command",
+                "Commands to view and set file attributes"
+              ],
+              "keyPointsNp": [
+                "कपी कमाण्ड",
+                "मुभ कमाण्ड",
+                "फाइल एट्रिब्युट हेर्ने र सेट गर्ने कमाण्ड"
+              ]
+            },
+            {
+              "id": "p1c4t5",
+              "title": "2.5 Windows operating system",
+              "titleNp": "२.५ विन्डोज अपरेटिङ सिस्टम",
+              "keyPoints": [
+                "2.5.1 Graphical user interface (GUI)",
+                "2.5.2 Basic Windows elements: desktop, taskbar, My Computer, Recycle Bin",
+                "2.5.3 Starting and shutting down Windows",
+                "2.5.4 File management with Windows Explorer",
+                "2.5.5 Windows applications: Control Panel, Character Map, Paint",
+                "2.5.6 Finding files or folders and saving the result",
+                "2.5.7 Starting a program by command line",
+                "2.5.8 Changing Windows settings: adding/removing programs, clearing the document menu, customizing the taskbar, Control Panel items",
+                "2.5.9 Creating shortcut icons on the desktop",
+                "2.5.10 System tools: disk scanning, disk defragmenter, backup, restore, format"
+              ],
+              "keyPointsNp": [
+                "२.५.१ ग्राफिकल युजर इन्टरफेस (GUI)",
+                "२.५.२ विन्डोजका आधारभूत तत्व: डेस्कटप, टास्कबार, माई कम्प्युटर, रिसाइकल बिन",
+                "२.५.३ विन्डोज सुरु र बन्द गर्ने",
+                "२.५.४ विन्डोज एक्सप्लोररबाट फाइल व्यवस्थापन",
+                "२.५.५ विन्डोज एप्लिकेसन: कन्ट्रोल प्यानल, क्यारेक्टर म्याप, पेन्ट",
+                "२.५.६ फाइल वा फोल्डर खोज्ने र नतिजा सेभ गर्ने",
+                "२.५.७ कमाण्ड लाइनबाट प्रोग्राम सुरु गर्ने",
+                "२.५.८ विन्डोज सेटिङ परिवर्तन: प्रोग्राम थप्ने/हटाउने, डकुमेन्ट मेनु खाली गर्ने, टास्कबार अनुकूलन, कन्ट्रोल प्यानलका आइटम",
+                "२.५.९ डेस्कटपमा सर्टकट (आइकन) बनाउने",
+                "२.५.१० सिस्टम टुल: डिस्क स्क्यानिङ, डिस्क डिफ्र्याग्मेन्टर, ब्याकअप, रिस्टोर, फर्म्याट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c5",
+          "chapterNumber": 5,
+          "title": "Part II - 3. Word Processing",
+          "titleNp": "भाग II - ३. वर्ड प्रोसेसिङ",
+          "weightageMarks": 8,
+          "numberOfQuestions": 4,
+          "summaryNotesEn": "4 MCQs x 2 marks (as far as possible) from this unit. Covers: Concept of word processing; Document handling; Word processing environment; Editing and formatting text; Bullets and numbering; Tables, borders and shading; Indentation, tabs and columns; Inserting elements; Mail merge; Proofing tools; Document security; Devanagari fonts.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव ४ प्रश्न × २ अङ्क । समेटिने विषय: वर्ड प्रोसेसिङको अवधारणा; डकुमेन्ट सञ्चालन; वर्ड प्रोसेसिङ वातावरणका तत्वहरू; Text सम्पादन र फर्म्याटिङ; बुलेट र नम्बरिङ; तालिका, बोर्डर र शेडिङ; इन्डेन्टेसन, ट्याब र कोलम; विभिन्न तत्व राख्ने (Insert); मेल मर्ज; प्रुफिङ टुल; डकुमेन्ट सुरक्षा; देवनागरी फन्ट ।",
+          "topics": [
+            {
+              "id": "p1c5t1",
+              "title": "3.1 Concept of word processing",
+              "titleNp": "३.१ वर्ड प्रोसेसिङको अवधारणा",
+              "keyPoints": [
+                "Concept of word processing"
+              ],
+              "keyPointsNp": [
+                "वर्ड प्रोसेसिङको अवधारणा"
+              ]
+            },
+            {
+              "id": "p1c5t2",
+              "title": "3.2 Document handling",
+              "titleNp": "३.२ डकुमेन्ट सञ्चालन",
+              "keyPoints": [
+                "Creating, saving and opening documents",
+                "Previewing and printing documents",
+                "Changing default settings"
+              ],
+              "keyPointsNp": [
+                "डकुमेन्ट बनाउने, सेभ गर्ने र खोल्ने",
+                "डकुमेन्ट प्रिभ्यु र प्रिन्ट गर्ने",
+                "पूर्वनिर्धारित (default) सेटिङ परिवर्तन"
+              ]
+            },
+            {
+              "id": "p1c5t3",
+              "title": "3.3 Word processing environment",
+              "titleNp": "३.३ वर्ड प्रोसेसिङ वातावरणका तत्वहरू",
+              "keyPoints": [
+                "Menu",
+                "Toolbars",
+                "Status bar",
+                "Rulers",
+                "Scrollbars"
+              ],
+              "keyPointsNp": [
+                "मेनु",
+                "टुलबार",
+                "स्टाटस बार",
+                "रुलर",
+                "स्क्रोलबार"
+              ]
+            },
+            {
+              "id": "p1c5t4",
+              "title": "3.4 Editing and formatting text",
+              "titleNp": "३.४ Text सम्पादन र फर्म्याटिङ",
+              "keyPoints": [
+                "Copying, moving and deleting text",
+                "Formatting text: font, size, colour, alignment, line and paragraph spacing",
+                "Finding and replacing text",
+                "Setting page layout"
+              ],
+              "keyPointsNp": [
+                "Text कपी, मुभ र डिलिट",
+                "Text फर्म्याटिङ: फन्ट, साइज, रङ, alignment, लाइन र अनुच्छेद स्पेसिङ",
+                "Text खोज्ने र प्रतिस्थापन गर्ने",
+                "पेज लेआउट सेट गर्ने"
+              ]
+            },
+            {
+              "id": "p1c5t5",
+              "title": "3.5 Bullets and numbering",
+              "titleNp": "३.५ बुलेट र नम्बरिङ",
+              "keyPoints": [
+                "Creating lists with bullets and numbering"
+              ],
+              "keyPointsNp": [
+                "बुलेट र नम्बरिङसहितको सूची बनाउने"
+              ]
+            },
+            {
+              "id": "p1c5t6",
+              "title": "3.6 Tables, borders and shading",
+              "titleNp": "३.६ तालिका, बोर्डर र शेडिङ",
+              "keyPoints": [
+                "Creating and manipulating tables",
+                "Borders and shading"
+              ],
+              "keyPointsNp": [
+                "तालिका बनाउने र परिमार्जन गर्ने",
+                "बोर्डर र शेडिङ"
+              ]
+            },
+            {
+              "id": "p1c5t7",
+              "title": "3.7 Indentation, tabs and columns",
+              "titleNp": "३.७ इन्डेन्टेसन, ट्याब र कोलम",
+              "keyPoints": [
+                "Use of indentation and tab setting",
+                "Creating newspaper-style documents using columns"
+              ],
+              "keyPointsNp": [
+                "इन्डेन्टेसन र ट्याब सेटिङको प्रयोग",
+                "कोलम प्रयोग गरी पत्रिका शैलीको डकुमेन्ट बनाउने"
+              ]
+            },
+            {
+              "id": "p1c5t8",
+              "title": "3.8 Inserting elements",
+              "titleNp": "३.८ विभिन्न तत्व राख्ने (Insert)",
+              "keyPoints": [
+                "Header, footer, footnotes, endnotes, page numbers",
+                "File, page break, section break",
+                "Graphics, pictures, charts, WordArt",
+                "Symbols and organization chart"
+              ],
+              "keyPointsNp": [
+                "हेडर, फुटर, फुटनोट, इन्डनोट, पृष्ठ नम्बर",
+                "फाइल, पेज ब्रेक, सेक्सन ब्रेक",
+                "ग्राफिक्स, चित्र, चार्ट, वर्ड आर्ट",
+                "चिन्ह (symbols) र संगठन चार्ट"
+              ]
+            },
+            {
+              "id": "p1c5t9",
+              "title": "3.9 Mail merge",
+              "titleNp": "३.९ मेल मर्ज",
+              "keyPoints": [
+                "Mail merge"
+              ],
+              "keyPointsNp": [
+                "मेल मर्ज"
+              ]
+            },
+            {
+              "id": "p1c5t10",
+              "title": "3.10 Proofing tools",
+              "titleNp": "३.१० प्रुफिङ टुल",
+              "keyPoints": [
+                "AutoCorrect",
+                "Spelling and grammar checking",
+                "Thesaurus"
+              ],
+              "keyPointsNp": [
+                "अटोकरेक्ट",
+                "हिज्जे र व्याकरण जाँच",
+                "थिसरस"
+              ]
+            },
+            {
+              "id": "p1c5t11",
+              "title": "3.11 Document security",
+              "titleNp": "३.११ डकुमेन्ट सुरक्षा",
+              "keyPoints": [
+                "Security techniques for documents"
+              ],
+              "keyPointsNp": [
+                "डकुमेन्ट सुरक्षाका तरिका"
+              ]
+            },
+            {
+              "id": "p1c5t12",
+              "title": "3.12 Devanagari fonts",
+              "titleNp": "३.१२ देवनागरी फन्ट",
+              "keyPoints": [
+                "Familiarity with Devanagari fonts"
+              ],
+              "keyPointsNp": [
+                "देवनागरी फन्टसँग परिचय"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c6",
+          "chapterNumber": 6,
+          "title": "Part II - 4. Electronic Spreadsheet",
+          "titleNp": "भाग II - ४. इलेक्ट्रोनिक स्प्रेडसिट",
+          "weightageMarks": 6,
+          "numberOfQuestions": 3,
+          "summaryNotesEn": "3 MCQs x 2 marks (as far as possible) from this unit. Covers: Concept of electronic spreadsheet; Organization of a spreadsheet application; Workbook handling; Spreadsheet environment; Editing and formatting; Formulas and cell references; Basic functions; Data handling; Charts; Header and footer; Spell checking; Import and export; Devanagari fonts.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव ३ प्रश्न × २ अङ्क । समेटिने विषय: इलेक्ट्रोनिक स्प्रेडसिटको अवधारणा; स्प्रेडसिट एप्लिकेसनको संरचना; वर्कबुक सञ्चालन; स्प्रेडसिट वातावरणका तत्वहरू; सम्पादन र फर्म्याटिङ; सूत्र र सेल रेफरेन्स; आधारभूत फङ्सन; डाटा व्यवस्थापन; चार्ट; हेडर र फुटर; हिज्जे जाँच; इम्पोर्ट र एक्सपोर्ट; देवनागरी फन्ट ।",
+          "topics": [
+            {
+              "id": "p1c6t1",
+              "title": "4.1 Concept of electronic spreadsheet",
+              "titleNp": "४.१ इलेक्ट्रोनिक स्प्रेडसिटको अवधारणा",
+              "keyPoints": [
+                "Concept of electronic spreadsheet"
+              ],
+              "keyPointsNp": [
+                "इलेक्ट्रोनिक स्प्रेडसिटको अवधारणा"
+              ]
+            },
+            {
+              "id": "p1c6t2",
+              "title": "4.2 Organization of a spreadsheet application",
+              "titleNp": "४.२ स्प्रेडसिट एप्लिकेसनको संरचना",
+              "keyPoints": [
+                "Cells, rows, columns",
+                "Worksheet, workbook and workspace"
+              ],
+              "keyPointsNp": [
+                "सेल, रो, कोलम",
+                "वर्कसिट, वर्कबुक र वर्कस्पेस"
+              ]
+            },
+            {
+              "id": "p1c6t3",
+              "title": "4.3 Workbook handling",
+              "titleNp": "४.३ वर्कबुक सञ्चालन",
+              "keyPoints": [
+                "Creating, opening and saving workbooks",
+                "Page setting, previewing and printing",
+                "Changing default options"
+              ],
+              "keyPointsNp": [
+                "वर्कबुक बनाउने, खोल्ने र सेभ गर्ने",
+                "पेज सेटिङ, प्रिभ्यु र प्रिन्टिङ",
+                "पूर्वनिर्धारित विकल्प परिवर्तन"
+              ]
+            },
+            {
+              "id": "p1c6t4",
+              "title": "4.4 Spreadsheet environment",
+              "titleNp": "४.४ स्प्रेडसिट वातावरणका तत्वहरू",
+              "keyPoints": [
+                "Menu",
+                "Toolbars",
+                "Status bar",
+                "Rulers",
+                "Scrollbars"
+              ],
+              "keyPointsNp": [
+                "मेनु",
+                "टुलबार",
+                "स्टाटस बार",
+                "रुलर",
+                "स्क्रोलबार"
+              ]
+            },
+            {
+              "id": "p1c6t5",
+              "title": "4.5 Editing and formatting",
+              "titleNp": "४.५ सम्पादन र फर्म्याटिङ",
+              "keyPoints": [
+                "Editing, copying, moving and deleting cell contents",
+                "Formatting cells: font, border, pattern, alignment, number and protection",
+                "Formatting rows, columns and sheets"
+              ],
+              "keyPointsNp": [
+                "सेलका सामग्री सम्पादन, कपी, मुभ र डिलिट",
+                "सेल फर्म्याटिङ: फन्ट, बोर्डर, प्याटर्न, alignment, नम्बर र सुरक्षा",
+                "रो, कोलम र सिट फर्म्याटिङ"
+              ]
+            },
+            {
+              "id": "p1c6t6",
+              "title": "4.6 Formulas and cell references",
+              "titleNp": "४.६ सूत्र र सेल रेफरेन्स",
+              "keyPoints": [
+                "Using formulas",
+                "Relative cell reference",
+                "Absolute cell reference"
+              ],
+              "keyPointsNp": [
+                "सूत्रको प्रयोग",
+                "Relative सेल रेफरेन्स",
+                "Absolute सेल रेफरेन्स"
+              ]
+            },
+            {
+              "id": "p1c6t7",
+              "title": "4.7 Basic functions",
+              "titleNp": "४.७ आधारभूत फङ्सन",
+              "keyPoints": [
+                "Using basic functions"
+              ],
+              "keyPointsNp": [
+                "आधारभूत फङ्सनको प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c6t8",
+              "title": "4.8 Data handling",
+              "titleNp": "४.८ डाटा व्यवस्थापन",
+              "keyPoints": [
+                "Generating series",
+                "Sorting and filtering data",
+                "Summarizing data with subtotals"
+              ],
+              "keyPointsNp": [
+                "श्रृंखला (series) बनाउने",
+                "डाटा सर्टिङ र फिल्टरिङ",
+                "सबटोटलद्वारा डाटा सारांश"
+              ]
+            },
+            {
+              "id": "p1c6t9",
+              "title": "4.9 Charts",
+              "titleNp": "४.९ चार्ट",
+              "keyPoints": [
+                "Creating charts"
+              ],
+              "keyPointsNp": [
+                "चार्ट बनाउने"
+              ]
+            },
+            {
+              "id": "p1c6t10",
+              "title": "4.10 Header and footer",
+              "titleNp": "४.१० हेडर र फुटर",
+              "keyPoints": [
+                "Inserting header and footer"
+              ],
+              "keyPointsNp": [
+                "हेडर र फुटर राख्ने"
+              ]
+            },
+            {
+              "id": "p1c6t11",
+              "title": "4.11 Spell checking",
+              "titleNp": "४.११ हिज्जे जाँच",
+              "keyPoints": [
+                "Spell checking"
+              ],
+              "keyPointsNp": [
+                "हिज्जे जाँच"
+              ]
+            },
+            {
+              "id": "p1c6t12",
+              "title": "4.12 Import and export",
+              "titleNp": "४.१२ इम्पोर्ट र एक्सपोर्ट",
+              "keyPoints": [
+                "Importing data from other formats",
+                "Exporting data into other formats"
+              ],
+              "keyPointsNp": [
+                "अन्य ढाँचाबाट डाटा इम्पोर्ट",
+                "अन्य ढाँचामा डाटा एक्सपोर्ट"
+              ]
+            },
+            {
+              "id": "p1c6t13",
+              "title": "4.13 Devanagari fonts",
+              "titleNp": "४.१३ देवनागरी फन्ट",
+              "keyPoints": [
+                "Familiarity with Devanagari fonts"
+              ],
+              "keyPointsNp": [
+                "देवनागरी फन्टसँग परिचय"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c7",
+          "chapterNumber": 7,
+          "title": "Part II - 5. Database System",
+          "titleNp": "भाग II - ५. डाटाबेस प्रणाली",
+          "weightageMarks": 6,
+          "numberOfQuestions": 3,
+          "summaryNotesEn": "3 MCQs x 2 marks (as far as possible) from this unit. Covers: Data, database and DBMS; Basic database concepts; Introduction to a database application.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव ३ प्रश्न × २ अङ्क । समेटिने विषय: डाटा, डाटाबेस र DBMS; डाटाबेसका आधारभूत अवधारणा; डाटाबेस एप्लिकेसनको परिचय ।",
+          "topics": [
+            {
+              "id": "p1c7t1",
+              "title": "5.1 Data, database and DBMS",
+              "titleNp": "५.१ डाटा, डाटाबेस र DBMS",
+              "keyPoints": [
+                "Introduction to data",
+                "Database",
+                "Database management system (DBMS)"
+              ],
+              "keyPointsNp": [
+                "डाटाको परिचय",
+                "डाटाबेस",
+                "डाटाबेस व्यवस्थापन प्रणाली (DBMS)"
+              ]
+            },
+            {
+              "id": "p1c7t2",
+              "title": "5.2 Basic database concepts",
+              "titleNp": "५.२ डाटाबेसका आधारभूत अवधारणा",
+              "keyPoints": [
+                "Tables",
+                "Fields",
+                "Records",
+                "Relationships",
+                "Indexing"
+              ],
+              "keyPointsNp": [
+                "तालिका (Tables)",
+                "फिल्ड",
+                "रेकर्ड",
+                "सम्बन्ध (Relationships)",
+                "इन्डेक्सिङ"
+              ]
+            },
+            {
+              "id": "p1c7t3",
+              "title": "5.3 Introduction to a database application",
+              "titleNp": "५.३ डाटाबेस एप्लिकेसनको परिचय",
+              "keyPoints": [
+                "5.3.1 Data types",
+                "5.3.2 Creating, modifying and deleting tables",
+                "5.3.3 Establishing relationships among tables",
+                "5.3.4 Formatting and validating field data",
+                "5.3.5 Inserting, modifying and deleting data",
+                "5.3.6 Creating, modifying, deleting and using simple queries, forms and reports"
+              ],
+              "keyPointsNp": [
+                "५.३.१ डाटा प्रकार",
+                "५.३.२ तालिका बनाउने, परिमार्जन र डिलिट गर्ने",
+                "५.३.३ तालिकाहरूबीच सम्बन्ध स्थापना",
+                "५.३.४ फिल्ड डाटाको फर्म्याटिङ र प्रमाणीकरण (validation)",
+                "५.३.५ डाटा थप्ने, परिमार्जन र डिलिट गर्ने",
+                "५.३.६ साधारण क्वेरी, फारम र रिपोर्ट बनाउने, परिमार्जन, डिलिट र प्रयोग गर्ने"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c8",
+          "chapterNumber": 8,
+          "title": "Part II - 6. Presentation System",
+          "titleNp": "भाग II - ६. प्रेजेन्टेसन प्रणाली",
+          "weightageMarks": 4,
+          "numberOfQuestions": 2,
+          "summaryNotesEn": "2 MCQs x 2 marks (as far as possible) from this unit. Covers: Introduction to presentation application; Creating, opening and saving slides; Formatting slides; Slide show; Animation; Inserting objects.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव २ प्रश्न × २ अङ्क । समेटिने विषय: प्रेजेन्टेसन एप्लिकेसनको परिचय; स्लाइड बनाउने, खोल्ने र सेभ गर्ने; स्लाइड फर्म्याटिङ; स्लाइड शो; एनिमेसन; वस्तुहरू राख्ने (Insert) ।",
+          "topics": [
+            {
+              "id": "p1c8t1",
+              "title": "6.1 Introduction to presentation application",
+              "titleNp": "६.१ प्रेजेन्टेसन एप्लिकेसनको परिचय",
+              "keyPoints": [
+                "Introduction to presentation application"
+              ],
+              "keyPointsNp": [
+                "प्रेजेन्टेसन एप्लिकेसनको परिचय"
+              ]
+            },
+            {
+              "id": "p1c8t2",
+              "title": "6.2 Creating, opening and saving slides",
+              "titleNp": "६.२ स्लाइड बनाउने, खोल्ने र सेभ गर्ने",
+              "keyPoints": [
+                "Creating slides",
+                "Opening slides",
+                "Saving slides"
+              ],
+              "keyPointsNp": [
+                "स्लाइड बनाउने",
+                "स्लाइड खोल्ने",
+                "स्लाइड सेभ गर्ने"
+              ]
+            },
+            {
+              "id": "p1c8t3",
+              "title": "6.3 Formatting slides",
+              "titleNp": "६.३ स्लाइड फर्म्याटिङ",
+              "keyPoints": [
+                "Formatting slides"
+              ],
+              "keyPointsNp": [
+                "स्लाइड फर्म्याटिङ"
+              ]
+            },
+            {
+              "id": "p1c8t4",
+              "title": "6.4 Slide show",
+              "titleNp": "६.४ स्लाइड शो",
+              "keyPoints": [
+                "Slide show"
+              ],
+              "keyPointsNp": [
+                "स्लाइड शो"
+              ]
+            },
+            {
+              "id": "p1c8t5",
+              "title": "6.5 Animation",
+              "titleNp": "६.५ एनिमेसन",
+              "keyPoints": [
+                "Animation"
+              ],
+              "keyPointsNp": [
+                "एनिमेसन"
+              ]
+            },
+            {
+              "id": "p1c8t6",
+              "title": "6.6 Inserting objects",
+              "titleNp": "६.६ वस्तुहरू राख्ने (Insert)",
+              "keyPoints": [
+                "Built-in pictures and pictures",
+                "Tables",
+                "Charts and graphs",
+                "Organization chart"
+              ],
+              "keyPointsNp": [
+                "बिल्ट-इन चित्र र चित्र",
+                "तालिका",
+                "चार्ट र ग्राफ",
+                "संगठन चार्ट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c9",
+          "chapterNumber": 9,
+          "title": "Part II - 7. Web Designing and Social Media",
+          "titleNp": "भाग II - ७. वेब डिजाइनिङ र सामाजिक सञ्जाल",
+          "weightageMarks": 4,
+          "numberOfQuestions": 2,
+          "summaryNotesEn": "2 MCQs x 2 marks (as far as possible) from this unit. Covers: Web page and CMS; Designing a simple web page with HTML; CSS, RSS and social networking; Use of social media in governance.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव २ प्रश्न × २ अङ्क । समेटिने विषय: वेब पेज र CMS; HTML बाट साधारण वेब पेज डिजाइन; CSS, RSS र सामाजिक सञ्जाल; शासनमा सामाजिक सञ्जालको प्रयोग ।",
+          "topics": [
+            {
+              "id": "p1c9t1",
+              "title": "7.1 Web page and CMS",
+              "titleNp": "७.१ वेब पेज र CMS",
+              "keyPoints": [
+                "Introduction to web page",
+                "Content Management System (CMS)"
+              ],
+              "keyPointsNp": [
+                "वेब पेजको परिचय",
+                "कन्टेन्ट म्यानेजमेन्ट सिस्टम (CMS)"
+              ]
+            },
+            {
+              "id": "p1c9t2",
+              "title": "7.2 Designing a simple web page with HTML",
+              "titleNp": "७.२ HTML बाट साधारण वेब पेज डिजाइन",
+              "keyPoints": [
+                "7.2.1 HTML document",
+                "7.2.2 HTML tags",
+                "7.2.3 Working with text, hyperlinks, images, lists, forms, tables, frames etc."
+              ],
+              "keyPointsNp": [
+                "७.२.१ HTML डकुमेन्ट",
+                "७.२.२ HTML ट्यागहरू",
+                "७.२.३ Text, हाइपरलिङ्क, चित्र, सूची, फारम, तालिका, फ्रेम आदिसँग काम गर्ने"
+              ]
+            },
+            {
+              "id": "p1c9t3",
+              "title": "7.3 CSS, RSS and social networking",
+              "titleNp": "७.३ CSS, RSS र सामाजिक सञ्जाल",
+              "keyPoints": [
+                "Familiarity with Cascading Style Sheets (CSS)",
+                "Rich Site Summary (RSS)",
+                "Social networking"
+              ],
+              "keyPointsNp": [
+                "Cascading Style Sheet (CSS) सँग परिचय",
+                "Rich Site Summary (RSS)",
+                "सामाजिक सञ्जाल (social networking)"
+              ]
+            },
+            {
+              "id": "p1c9t4",
+              "title": "7.4 Use of social media in governance",
+              "titleNp": "७.४ शासनमा सामाजिक सञ्जालको प्रयोग",
+              "keyPoints": [
+                "7.4.1 Introduction to social media",
+                "7.4.2 Social media platforms",
+                "7.4.3 Applications in government organizations",
+                "7.4.4 Operating and managing social media"
+              ],
+              "keyPointsNp": [
+                "७.४.१ सामाजिक सञ्जालको परिचय",
+                "७.४.२ सामाजिक सञ्जालका प्लेटफर्म",
+                "७.४.३ सरकारी निकायमा प्रयोग",
+                "७.४.४ सामाजिक सञ्जाल सञ्चालन र व्यवस्थापन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c10",
+          "chapterNumber": 10,
+          "title": "Part II - 8. Computer Network",
+          "titleNp": "भाग II - ८. कम्प्युटर नेटवर्क",
+          "weightageMarks": 4,
+          "numberOfQuestions": 2,
+          "summaryNotesEn": "2 MCQs x 2 marks (as far as possible) from this unit. Covers: Basic networking; Connectivity and media; Network devices; Network cabling and cable testing; IP addressing; Network utilities; Email, internet, extranet, intranet and WWW; Internet browsers; Cloud-based services.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव २ प्रश्न × २ अङ्क । समेटिने विषय: आधारभूत नेटवर्किङ; कनेक्टिभिटी र माध्यम; नेटवर्क उपकरण; नेटवर्क केबलिङ र केबल परीक्षण; IP एड्रेसिङ; नेटवर्क युटिलिटी; इमेल, इन्टरनेट, एक्स्ट्रानेट, इन्ट्रानेट र WWW; इन्टरनेट ब्राउजर; क्लाउडमा आधारित सेवा ।",
+          "topics": [
+            {
+              "id": "p1c10t1",
+              "title": "8.1 Basic networking",
+              "titleNp": "८.१ आधारभूत नेटवर्किङ",
+              "keyPoints": [
+                "Definition",
+                "Types",
+                "Topologies"
+              ],
+              "keyPointsNp": [
+                "परिभाषा",
+                "प्रकार",
+                "टोपोलोजी"
+              ]
+            },
+            {
+              "id": "p1c10t2",
+              "title": "8.2 Connectivity and media",
+              "titleNp": "८.२ कनेक्टिभिटी र माध्यम",
+              "keyPoints": [
+                "Network cables",
+                "Connectors"
+              ],
+              "keyPointsNp": [
+                "नेटवर्क केबल",
+                "कनेक्टर"
+              ]
+            },
+            {
+              "id": "p1c10t3",
+              "title": "8.3 Network devices",
+              "titleNp": "८.३ नेटवर्क उपकरण",
+              "keyPoints": [
+                "Hub",
+                "Switch",
+                "Router",
+                "Gateway etc."
+              ],
+              "keyPointsNp": [
+                "हब",
+                "स्विच",
+                "राउटर",
+                "गेटवे आदि"
+              ]
+            },
+            {
+              "id": "p1c10t4",
+              "title": "8.4 Network cabling and cable testing",
+              "titleNp": "८.४ नेटवर्क केबलिङ र केबल परीक्षण",
+              "keyPoints": [
+                "Network cabling",
+                "Cable testing"
+              ],
+              "keyPointsNp": [
+                "नेटवर्क केबलिङ",
+                "केबल परीक्षण"
+              ]
+            },
+            {
+              "id": "p1c10t5",
+              "title": "8.5 IP addressing",
+              "titleNp": "८.५ IP एड्रेसिङ",
+              "keyPoints": [
+                "IP addressing",
+                "Subnet mask",
+                "Gateway",
+                "DNS",
+                "Static and dynamic address assignment"
+              ],
+              "keyPointsNp": [
+                "IP एड्रेसिङ",
+                "सबनेट मास्क",
+                "गेटवे",
+                "DNS",
+                "स्थिर (static) र गतिशील (dynamic) एड्रेस प्रदान"
+              ]
+            },
+            {
+              "id": "p1c10t6",
+              "title": "8.6 Network utilities",
+              "titleNp": "८.६ नेटवर्क युटिलिटी",
+              "keyPoints": [
+                "IPCONFIG",
+                "PING",
+                "TRACERT",
+                "NSLOOKUP"
+              ],
+              "keyPointsNp": [
+                "IPCONFIG",
+                "PING",
+                "TRACERT",
+                "NSLOOKUP"
+              ]
+            },
+            {
+              "id": "p1c10t7",
+              "title": "8.7 Email, internet, extranet, intranet and WWW",
+              "titleNp": "८.७ इमेल, इन्टरनेट, एक्स्ट्रानेट, इन्ट्रानेट र WWW",
+              "keyPoints": [
+                "Concept of e-mail",
+                "Internet",
+                "Extranet / intranet",
+                "World Wide Web (WWW)"
+              ],
+              "keyPointsNp": [
+                "इमेलको अवधारणा",
+                "इन्टरनेट",
+                "एक्स्ट्रानेट / इन्ट्रानेट",
+                "वर्ल्ड वाइड वेब (WWW)"
+              ]
+            },
+            {
+              "id": "p1c10t8",
+              "title": "8.8 Internet browsers",
+              "titleNp": "८.८ इन्टरनेट ब्राउजर",
+              "keyPoints": [
+                "Familiarity with browsers such as Internet Explorer, Firefox, Opera, Safari, Google Chrome"
+              ],
+              "keyPointsNp": [
+                "Internet Explorer, Firefox, Opera, Safari, Google Chrome जस्ता ब्राउजरसँग परिचय"
+              ]
+            },
+            {
+              "id": "p1c10t9",
+              "title": "8.9 Cloud-based services",
+              "titleNp": "८.९ क्लाउडमा आधारित सेवा",
+              "keyPoints": [
+                "Familiarity with cloud services such as Dropbox, Google Cloud, iCloud"
+              ],
+              "keyPointsNp": [
+                "Dropbox, Google Cloud, iCloud जस्ता क्लाउड सेवासँग परिचय"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c11",
+          "chapterNumber": 11,
+          "title": "Part II - 9. Cyber Security",
+          "titleNp": "भाग II - ९. साइबर सुरक्षा",
+          "weightageMarks": 6,
+          "numberOfQuestions": 3,
+          "summaryNotesEn": "3 MCQs x 2 marks (as far as possible) from this unit. Covers: Introduction to cyber security; Common security threats; Security mechanisms; Digital signature.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव ३ प्रश्न × २ अङ्क । समेटिने विषय: साइबर सुरक्षाको परिचय; सामान्य सुरक्षा खतराहरू; सुरक्षा संयन्त्र; डिजिटल हस्ताक्षर ।",
+          "topics": [
+            {
+              "id": "p1c11t1",
+              "title": "9.1 Introduction to cyber security",
+              "titleNp": "९.१ साइबर सुरक्षाको परिचय",
+              "keyPoints": [
+                "Introduction to cyber security"
+              ],
+              "keyPointsNp": [
+                "साइबर सुरक्षाको परिचय"
+              ]
+            },
+            {
+              "id": "p1c11t2",
+              "title": "9.2 Common security threats",
+              "titleNp": "९.२ सामान्य सुरक्षा खतराहरू",
+              "keyPoints": [
+                "Social engineering",
+                "Distributed Denial of Service (DDoS)",
+                "Malware: phishing, spyware, viruses, worms, trojans etc."
+              ],
+              "keyPointsNp": [
+                "सोसियल इन्जिनियरिङ",
+                "डिस्ट्रिब्युटेड डिनायल अफ सर्भिस (DDoS)",
+                "मालवेयर: फिसिङ, स्पाइवेयर, भाइरस, वर्म, ट्रोजन आदि"
+              ]
+            },
+            {
+              "id": "p1c11t3",
+              "title": "9.3 Security mechanisms",
+              "titleNp": "९.३ सुरक्षा संयन्त्र",
+              "keyPoints": [
+                "9.3.1 Identity and access control",
+                "9.3.2 Use of firewalls, IDS and IPS",
+                "9.3.3 Email filtering",
+                "9.3.4 Use of antivirus software"
+              ],
+              "keyPointsNp": [
+                "९.३.१ पहिचान र पहुँच नियन्त्रण",
+                "९.३.२ फायरवाल, IDS र IPS को प्रयोग",
+                "९.३.३ इमेल फिल्टरिङ",
+                "९.३.४ एन्टिभाइरस सफ्टवेयरको प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c11t4",
+              "title": "9.4 Digital signature",
+              "titleNp": "९.४ डिजिटल हस्ताक्षर",
+              "keyPoints": [
+                "Concept",
+                "Applications"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "प्रयोग"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c12",
+          "chapterNumber": 12,
+          "title": "Part II - 10. Hardware Maintenance and Troubleshooting",
+          "titleNp": "भाग II - १०. हार्डवेयर मर्मत र समस्या समाधान",
+          "weightageMarks": 4,
+          "numberOfQuestions": 2,
+          "summaryNotesEn": "2 MCQs x 2 marks (as far as possible) from this unit. Covers: Configuring system components; Display devices; Connectors and cables; Troubleshooting computer and peripherals; Troubleshooting connectivity; Operating system installation and troubleshooting; Drivers, applications and system restore; Data backup.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव २ प्रश्न × २ अङ्क । समेटिने विषय: प्रणालीका अवयव कन्फिगर गर्ने; डिस्प्ले उपकरण; कनेक्टर र केबल; कम्प्युटर र पेरिफेरलको समस्या समाधान; कनेक्टिभिटीको समस्या समाधान; अपरेटिङ सिस्टम जडान र समस्या समाधान; ड्राइभर, एप्लिकेसन र सिस्टम रिस्टोर; डाटा ब्याकअप ।",
+          "topics": [
+            {
+              "id": "p1c12t1",
+              "title": "10.1 Configuring system components",
+              "titleNp": "१०.१ प्रणालीका अवयव कन्फिगर गर्ने",
+              "keyPoints": [
+                "Power supply",
+                "Motherboard and system devices",
+                "BIOS settings",
+                "Input/output devices",
+                "UPS"
+              ],
+              "keyPointsNp": [
+                "पावर सप्लाई",
+                "मदरबोर्ड र सिस्टम उपकरण",
+                "BIOS सेटिङ",
+                "इनपुट/आउटपुट उपकरण",
+                "UPS"
+              ]
+            },
+            {
+              "id": "p1c12t2",
+              "title": "10.2 Display devices",
+              "titleNp": "१०.२ डिस्प्ले उपकरण",
+              "keyPoints": [
+                "Types and features of CRT, LCD, LED and plasma displays"
+              ],
+              "keyPointsNp": [
+                "CRT, LCD, LED र प्लाज्मा डिस्प्लेका प्रकार र विशेषता"
+              ]
+            },
+            {
+              "id": "p1c12t3",
+              "title": "10.3 Connectors and cables",
+              "titleNp": "१०.३ कनेक्टर र केबल",
+              "keyPoints": [
+                "BNC",
+                "RJ45",
+                "HDMI",
+                "Associated cables"
+              ],
+              "keyPointsNp": [
+                "BNC",
+                "RJ45",
+                "HDMI",
+                "सम्बन्धित केबल"
+              ]
+            },
+            {
+              "id": "p1c12t4",
+              "title": "10.4 Troubleshooting computer and peripherals",
+              "titleNp": "१०.४ कम्प्युटर र पेरिफेरलको समस्या समाधान",
+              "keyPoints": [
+                "Keyboard",
+                "Mouse",
+                "Printer",
+                "Scanner",
+                "Speaker"
+              ],
+              "keyPointsNp": [
+                "किबोर्ड",
+                "माउस",
+                "प्रिन्टर",
+                "स्क्यानर",
+                "स्पिकर"
+              ]
+            },
+            {
+              "id": "p1c12t5",
+              "title": "10.5 Troubleshooting connectivity",
+              "titleNp": "१०.५ कनेक्टिभिटीको समस्या समाधान",
+              "keyPoints": [
+                "Cables",
+                "Network etc."
+              ],
+              "keyPointsNp": [
+                "केबल",
+                "नेटवर्क आदि"
+              ]
+            },
+            {
+              "id": "p1c12t6",
+              "title": "10.6 Operating system installation and troubleshooting",
+              "titleNp": "१०.६ अपरेटिङ सिस्टम जडान र समस्या समाधान",
+              "keyPoints": [
+                "Windows",
+                "Linux etc."
+              ],
+              "keyPointsNp": [
+                "विन्डोज",
+                "लिनक्स आदि"
+              ]
+            },
+            {
+              "id": "p1c12t7",
+              "title": "10.7 Drivers, applications and system restore",
+              "titleNp": "१०.७ ड्राइभर, एप्लिकेसन र सिस्टम रिस्टोर",
+              "keyPoints": [
+                "Installation of device drivers",
+                "Configuration and installation of application programs",
+                "System restore"
+              ],
+              "keyPointsNp": [
+                "डिभाइस ड्राइभर जडान",
+                "एप्लिकेसन प्रोग्रामको कन्फिगरेसन र जडान",
+                "सिस्टम रिस्टोर"
+              ]
+            },
+            {
+              "id": "p1c12t8",
+              "title": "10.8 Data backup",
+              "titleNp": "१०.८ डाटा ब्याकअप",
+              "keyPoints": [
+                "Concept",
+                "Methods"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "विधिहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c13",
+          "chapterNumber": 13,
+          "title": "Part II - 11. Relevant Legislations and Institutions",
+          "titleNp": "भाग II - ११. सम्बन्धित कानून र संस्थाहरू",
+          "weightageMarks": 8,
+          "numberOfQuestions": 4,
+          "summaryNotesEn": "4 MCQs x 2 marks (as far as possible) from this unit. Covers: ICT Policy, 2072; Electronic Transaction Act, 2063; ITERT Operation and Management Directive, 2075; Government Website Development and Management Directive, 2078; Roles of related institutions.",
+          "summaryNotesNp": "यस इकाईबाट यथासम्भव ४ प्रश्न × २ अङ्क । समेटिने विषय: सूचना तथा सञ्चार प्रविधि नीति, २०७२; विद्युतीय कारोबार ऐन, २०६३; सूचना प्रविधि आपत्कालीन प्रतिकार्य टोली (ITERT) सञ्चालन तथा व्यवस्थापन निर्देशिका, २०७५; सरकारी वेबसाइट विकास तथा व्यवस्थापन निर्देशिका, २०७८; सम्बन्धित संस्थाहरूको भूमिका ।",
+          "topics": [
+            {
+              "id": "p1c13t1",
+              "title": "11.1 ICT Policy, 2072",
+              "titleNp": "११.१ सूचना तथा सञ्चार प्रविधि नीति, २०७२",
+              "keyPoints": [
+                "ICT Policy, 2072 BS"
+              ],
+              "keyPointsNp": [
+                "सूचना तथा सञ्चार प्रविधि नीति, २०७२"
+              ]
+            },
+            {
+              "id": "p1c13t2",
+              "title": "11.2 Electronic Transaction Act, 2063",
+              "titleNp": "११.२ विद्युतीय कारोबार ऐन, २०६३",
+              "keyPoints": [
+                "Electronic Transaction Act, 2063 BS"
+              ],
+              "keyPointsNp": [
+                "विद्युतीय कारोबार ऐन, २०६३"
+              ]
+            },
+            {
+              "id": "p1c13t3",
+              "title": "11.3 ITERT Operation and Management Directive, 2075",
+              "titleNp": "११.३ सूचना प्रविधि आपत्कालीन प्रतिकार्य टोली (ITERT) सञ्चालन तथा व्यवस्थापन निर्देशिका, २०७५",
+              "keyPoints": [
+                "Information Technology Emergency Response Team (ITERT) Operation and Management Directive, 2075 BS"
+              ],
+              "keyPointsNp": [
+                "सूचना प्रविधि आपत्कालीन प्रतिकार्य टोली (ITERT) सञ्चालन तथा व्यवस्थापन निर्देशिका, २०७५"
+              ]
+            },
+            {
+              "id": "p1c13t4",
+              "title": "11.4 Government Website Development and Management Directive, 2078",
+              "titleNp": "११.४ सरकारी वेबसाइट विकास तथा व्यवस्थापन निर्देशिका, २०७८",
+              "keyPoints": [
+                "Government Website Development and Management Directive, 2078 BS"
+              ],
+              "keyPointsNp": [
+                "सरकारी वेबसाइट विकास तथा व्यवस्थापन निर्देशिका, २०७८"
+              ]
+            },
+            {
+              "id": "p1c13t5",
+              "title": "11.5 Roles of related institutions",
+              "titleNp": "११.५ सम्बन्धित संस्थाहरूको भूमिका",
+              "keyPoints": [
+                "11.5.1 Ministry of Communication and Information Technology",
+                "11.5.2 Department of Information Technology",
+                "11.5.3 National Information Technology Center / Government Integrated Data Center",
+                "11.5.4 Security Operation / Monitoring Center"
+              ],
+              "keyPointsNp": [
+                "११.५.१ सञ्चार तथा सूचना प्रविधि मन्त्रालय",
+                "११.५.२ सूचना प्रविधि विभाग",
+                "११.५.३ राष्ट्रिय सूचना प्रविधि केन्द्र / सरकारी एकीकृत डाटा केन्द्र",
+                "११.५.४ सुरक्षा सञ्चालन / अनुगमन केन्द्र"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "paperNumber": 2,
+      "name": "Paper II: Job-Based Knowledge (Subjective)",
+      "nameNp": "द्वितीय पत्र: सेवा सम्बन्धित कार्य-ज्ञान (विषयगत)",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 135,
+      "questionPattern": "Subjective, 2 hours 15 minutes: 12 short-answer questions x 5 marks + 4 long-answer questions x 10 marks. Section A (units 1-5) 50 marks = 6x5 + 2x10; Section B (units 6-11) 50 marks = 6x5 + 2x10. Separate answer book for each section.",
+      "questionPatternNp": "विषयगत, समय २ घण्टा १५ मिनेट: छोटो उत्तर १२ प्रश्न × ५ अङ्क + लामो उत्तर ४ प्रश्न × १० अङ्क । खण्ड A (इकाई १-५) ५० अङ्क = ६×५ + २×१०; खण्ड B (इकाई ६-११) ५० अङ्क = ६×५ + २×१० । प्रत्येक खण्डका लागि छुट्टाछुट्टै उत्तरपुस्तिका ।",
+      "chapters": [
+        {
+          "id": "p2c1",
+          "chapterNumber": 1,
+          "title": "Section A - 1. Computer Fundamentals",
+          "titleNp": "खण्ड (A) - १. कम्प्युटर आधारभूत ज्ञान",
+          "summaryNotesEn": "Section A (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 1-5). Covers: Computer basics; Overview of a computer system; Concept of multimedia; File management; ASCII and Unicode standards.",
+          "summaryNotesNp": "खण्ड (A) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई १-५ बीच) । समेटिने विषय: कम्प्युटरको आधारभूत परिचय; कम्प्युटर प्रणालीको सिंहावलोकन; मल्टिमिडियाको अवधारणा; फाइल व्यवस्थापन; ASCII र Unicode मापदण्ड ।",
+          "topics": [
+            {
+              "id": "p2c1t1",
+              "title": "1.1 Computer basics",
+              "titleNp": "१.१ कम्प्युटरको आधारभूत परिचय",
+              "keyPoints": [
+                "Definition",
+                "History",
+                "Generations",
+                "Characteristics",
+                "Types",
+                "Applications of computers"
+              ],
+              "keyPointsNp": [
+                "परिभाषा",
+                "इतिहास",
+                "पुस्ता",
+                "विशेषताहरू",
+                "प्रकार",
+                "कम्प्युटरका प्रयोगहरू"
+              ]
+            },
+            {
+              "id": "p2c1t2",
+              "title": "1.2 Overview of a computer system",
+              "titleNp": "१.२ कम्प्युटर प्रणालीको सिंहावलोकन",
+              "keyPoints": [
+                "1.2.1 Data and data processing",
+                "1.2.2 Hardware: definition; input unit, CPU, output unit; storage devices: primary and auxiliary memory",
+                "1.2.3 Software: definition; types of software; programming languages and their types",
+                "1.2.4 Firmware and cache memory"
+              ],
+              "keyPointsNp": [
+                "१.२.१ डाटा र डाटा प्रशोधन",
+                "१.२.२ हार्डवेयर: परिभाषा; इनपुट युनिट, सीपीयू, आउटपुट युनिट; भण्डारण उपकरण: प्राथमिक र सहायक मेमोरी",
+                "१.२.३ सफ्टवेयर: परिभाषा; सफ्टवेयरका प्रकार; प्रोग्रामिङ भाषा र यसका प्रकार",
+                "१.२.४ फर्मवेयर र क्यास मेमोरी"
+              ]
+            },
+            {
+              "id": "p2c1t3",
+              "title": "1.3 Concept of multimedia",
+              "titleNp": "१.३ मल्टिमिडियाको अवधारणा",
+              "keyPoints": [
+                "Concept of multimedia"
+              ],
+              "keyPointsNp": [
+                "मल्टिमिडियाको अवधारणा"
+              ]
+            },
+            {
+              "id": "p2c1t4",
+              "title": "1.4 File management",
+              "titleNp": "१.४ फाइल व्यवस्थापन",
+              "keyPoints": [
+                "1.4.1 Physical structure of the disk",
+                "1.4.2 Concept of file and folder",
+                "1.4.3 Types of files and file extensions"
+              ],
+              "keyPointsNp": [
+                "१.४.१ डिस्कको भौतिक संरचना",
+                "१.४.२ फाइल र फोल्डरको अवधारणा",
+                "१.४.३ फाइलका प्रकार र फाइल एक्स्टेन्सन"
+              ]
+            },
+            {
+              "id": "p2c1t5",
+              "title": "1.5 ASCII and Unicode standards",
+              "titleNp": "१.५ ASCII र Unicode मापदण्ड",
+              "keyPoints": [
+                "Introduction to ASCII",
+                "Introduction to Unicode"
+              ],
+              "keyPointsNp": [
+                "ASCII को परिचय",
+                "Unicode को परिचय"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c2",
+          "chapterNumber": 2,
+          "title": "Section A - 2. Operating System",
+          "titleNp": "खण्ड (A) - २. अपरेटिङ सिस्टम",
+          "summaryNotesEn": "Section A (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 1-5). Covers: Introduction to operating system; Types of operating system; Functions of operating systems; Command line operation; Windows operating system.",
+          "summaryNotesNp": "खण्ड (A) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई १-५ बीच) । समेटिने विषय: अपरेटिङ सिस्टमको परिचय; अपरेटिङ सिस्टमका प्रकार; अपरेटिङ सिस्टमका कार्यहरू; कमाण्ड लाइन सञ्चालन; विन्डोज अपरेटिङ सिस्टम ।",
+          "topics": [
+            {
+              "id": "p2c2t1",
+              "title": "2.1 Introduction to operating system",
+              "titleNp": "२.१ अपरेटिङ सिस्टमको परिचय",
+              "keyPoints": [
+                "Introduction to operating system"
+              ],
+              "keyPointsNp": [
+                "अपरेटिङ सिस्टमको परिचय"
+              ]
+            },
+            {
+              "id": "p2c2t2",
+              "title": "2.2 Types of operating system",
+              "titleNp": "२.२ अपरेटिङ सिस्टमका प्रकार",
+              "keyPoints": [
+                "Types of operating system"
+              ],
+              "keyPointsNp": [
+                "अपरेटिङ सिस्टमका प्रकार"
+              ]
+            },
+            {
+              "id": "p2c2t3",
+              "title": "2.3 Functions of operating systems",
+              "titleNp": "२.३ अपरेटिङ सिस्टमका कार्यहरू",
+              "keyPoints": [
+                "Functions of operating systems"
+              ],
+              "keyPointsNp": [
+                "अपरेटिङ सिस्टमका कार्यहरू"
+              ]
+            },
+            {
+              "id": "p2c2t4",
+              "title": "2.4 Command line operation",
+              "titleNp": "२.४ कमाण्ड लाइन सञ्चालन",
+              "keyPoints": [
+                "Copy command",
+                "Move command",
+                "Commands to view and set file attributes"
+              ],
+              "keyPointsNp": [
+                "कपी कमाण्ड",
+                "मुभ कमाण्ड",
+                "फाइल एट्रिब्युट हेर्ने र सेट गर्ने कमाण्ड"
+              ]
+            },
+            {
+              "id": "p2c2t5",
+              "title": "2.5 Windows operating system",
+              "titleNp": "२.५ विन्डोज अपरेटिङ सिस्टम",
+              "keyPoints": [
+                "2.5.1 Graphical user interface (GUI)",
+                "2.5.2 Basic Windows elements: desktop, taskbar, My Computer, Recycle Bin",
+                "2.5.3 Starting and shutting down Windows",
+                "2.5.4 File management with Windows Explorer",
+                "2.5.5 Windows applications: Control Panel, Character Map, Paint",
+                "2.5.6 Finding files or folders and saving the result",
+                "2.5.7 Starting a program by command line",
+                "2.5.8 Changing Windows settings: adding/removing programs, clearing the document menu, customizing the taskbar, Control Panel items",
+                "2.5.9 Creating shortcut icons on the desktop",
+                "2.5.10 System tools: disk scanning, disk defragmenter, backup, restore, format"
+              ],
+              "keyPointsNp": [
+                "२.५.१ ग्राफिकल युजर इन्टरफेस (GUI)",
+                "२.५.२ विन्डोजका आधारभूत तत्व: डेस्कटप, टास्कबार, माई कम्प्युटर, रिसाइकल बिन",
+                "२.५.३ विन्डोज सुरु र बन्द गर्ने",
+                "२.५.४ विन्डोज एक्सप्लोररबाट फाइल व्यवस्थापन",
+                "२.५.५ विन्डोज एप्लिकेसन: कन्ट्रोल प्यानल, क्यारेक्टर म्याप, पेन्ट",
+                "२.५.६ फाइल वा फोल्डर खोज्ने र नतिजा सेभ गर्ने",
+                "२.५.७ कमाण्ड लाइनबाट प्रोग्राम सुरु गर्ने",
+                "२.५.८ विन्डोज सेटिङ परिवर्तन: प्रोग्राम थप्ने/हटाउने, डकुमेन्ट मेनु खाली गर्ने, टास्कबार अनुकूलन, कन्ट्रोल प्यानलका आइटम",
+                "२.५.९ डेस्कटपमा सर्टकट (आइकन) बनाउने",
+                "२.५.१० सिस्टम टुल: डिस्क स्क्यानिङ, डिस्क डिफ्र्याग्मेन्टर, ब्याकअप, रिस्टोर, फर्म्याट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c3",
+          "chapterNumber": 3,
+          "title": "Section A - 3. Word Processing",
+          "titleNp": "खण्ड (A) - ३. वर्ड प्रोसेसिङ",
+          "summaryNotesEn": "Section A (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 1-5). Covers: Concept of word processing; Document handling; Word processing environment; Editing and formatting text; Bullets and numbering; Tables, borders and shading; Indentation, tabs and columns; Inserting elements; Mail merge; Proofing tools; Document security; Devanagari fonts.",
+          "summaryNotesNp": "खण्ड (A) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई १-५ बीच) । समेटिने विषय: वर्ड प्रोसेसिङको अवधारणा; डकुमेन्ट सञ्चालन; वर्ड प्रोसेसिङ वातावरणका तत्वहरू; Text सम्पादन र फर्म्याटिङ; बुलेट र नम्बरिङ; तालिका, बोर्डर र शेडिङ; इन्डेन्टेसन, ट्याब र कोलम; विभिन्न तत्व राख्ने (Insert); मेल मर्ज; प्रुफिङ टुल; डकुमेन्ट सुरक्षा; देवनागरी फन्ट ।",
+          "topics": [
+            {
+              "id": "p2c3t1",
+              "title": "3.1 Concept of word processing",
+              "titleNp": "३.१ वर्ड प्रोसेसिङको अवधारणा",
+              "keyPoints": [
+                "Concept of word processing"
+              ],
+              "keyPointsNp": [
+                "वर्ड प्रोसेसिङको अवधारणा"
+              ]
+            },
+            {
+              "id": "p2c3t2",
+              "title": "3.2 Document handling",
+              "titleNp": "३.२ डकुमेन्ट सञ्चालन",
+              "keyPoints": [
+                "Creating, saving and opening documents",
+                "Previewing and printing documents",
+                "Changing default settings"
+              ],
+              "keyPointsNp": [
+                "डकुमेन्ट बनाउने, सेभ गर्ने र खोल्ने",
+                "डकुमेन्ट प्रिभ्यु र प्रिन्ट गर्ने",
+                "पूर्वनिर्धारित (default) सेटिङ परिवर्तन"
+              ]
+            },
+            {
+              "id": "p2c3t3",
+              "title": "3.3 Word processing environment",
+              "titleNp": "३.३ वर्ड प्रोसेसिङ वातावरणका तत्वहरू",
+              "keyPoints": [
+                "Menu",
+                "Toolbars",
+                "Status bar",
+                "Rulers",
+                "Scrollbars"
+              ],
+              "keyPointsNp": [
+                "मेनु",
+                "टुलबार",
+                "स्टाटस बार",
+                "रुलर",
+                "स्क्रोलबार"
+              ]
+            },
+            {
+              "id": "p2c3t4",
+              "title": "3.4 Editing and formatting text",
+              "titleNp": "३.४ Text सम्पादन र फर्म्याटिङ",
+              "keyPoints": [
+                "Copying, moving and deleting text",
+                "Formatting text: font, size, colour, alignment, line and paragraph spacing",
+                "Finding and replacing text",
+                "Setting page layout"
+              ],
+              "keyPointsNp": [
+                "Text कपी, मुभ र डिलिट",
+                "Text फर्म्याटिङ: फन्ट, साइज, रङ, alignment, लाइन र अनुच्छेद स्पेसिङ",
+                "Text खोज्ने र प्रतिस्थापन गर्ने",
+                "पेज लेआउट सेट गर्ने"
+              ]
+            },
+            {
+              "id": "p2c3t5",
+              "title": "3.5 Bullets and numbering",
+              "titleNp": "३.५ बुलेट र नम्बरिङ",
+              "keyPoints": [
+                "Creating lists with bullets and numbering"
+              ],
+              "keyPointsNp": [
+                "बुलेट र नम्बरिङसहितको सूची बनाउने"
+              ]
+            },
+            {
+              "id": "p2c3t6",
+              "title": "3.6 Tables, borders and shading",
+              "titleNp": "३.६ तालिका, बोर्डर र शेडिङ",
+              "keyPoints": [
+                "Creating and manipulating tables",
+                "Borders and shading"
+              ],
+              "keyPointsNp": [
+                "तालिका बनाउने र परिमार्जन गर्ने",
+                "बोर्डर र शेडिङ"
+              ]
+            },
+            {
+              "id": "p2c3t7",
+              "title": "3.7 Indentation, tabs and columns",
+              "titleNp": "३.७ इन्डेन्टेसन, ट्याब र कोलम",
+              "keyPoints": [
+                "Use of indentation and tab setting",
+                "Creating newspaper-style documents using columns"
+              ],
+              "keyPointsNp": [
+                "इन्डेन्टेसन र ट्याब सेटिङको प्रयोग",
+                "कोलम प्रयोग गरी पत्रिका शैलीको डकुमेन्ट बनाउने"
+              ]
+            },
+            {
+              "id": "p2c3t8",
+              "title": "3.8 Inserting elements",
+              "titleNp": "३.८ विभिन्न तत्व राख्ने (Insert)",
+              "keyPoints": [
+                "Header, footer, footnotes, endnotes, page numbers",
+                "File, page break, section break",
+                "Graphics, pictures, charts, WordArt",
+                "Symbols and organization chart"
+              ],
+              "keyPointsNp": [
+                "हेडर, फुटर, फुटनोट, इन्डनोट, पृष्ठ नम्बर",
+                "फाइल, पेज ब्रेक, सेक्सन ब्रेक",
+                "ग्राफिक्स, चित्र, चार्ट, वर्ड आर्ट",
+                "चिन्ह (symbols) र संगठन चार्ट"
+              ]
+            },
+            {
+              "id": "p2c3t9",
+              "title": "3.9 Mail merge",
+              "titleNp": "३.९ मेल मर्ज",
+              "keyPoints": [
+                "Mail merge"
+              ],
+              "keyPointsNp": [
+                "मेल मर्ज"
+              ]
+            },
+            {
+              "id": "p2c3t10",
+              "title": "3.10 Proofing tools",
+              "titleNp": "३.१० प्रुफिङ टुल",
+              "keyPoints": [
+                "AutoCorrect",
+                "Spelling and grammar checking",
+                "Thesaurus"
+              ],
+              "keyPointsNp": [
+                "अटोकरेक्ट",
+                "हिज्जे र व्याकरण जाँच",
+                "थिसरस"
+              ]
+            },
+            {
+              "id": "p2c3t11",
+              "title": "3.11 Document security",
+              "titleNp": "३.११ डकुमेन्ट सुरक्षा",
+              "keyPoints": [
+                "Security techniques for documents"
+              ],
+              "keyPointsNp": [
+                "डकुमेन्ट सुरक्षाका तरिका"
+              ]
+            },
+            {
+              "id": "p2c3t12",
+              "title": "3.12 Devanagari fonts",
+              "titleNp": "३.१२ देवनागरी फन्ट",
+              "keyPoints": [
+                "Familiarity with Devanagari fonts"
+              ],
+              "keyPointsNp": [
+                "देवनागरी फन्टसँग परिचय"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c4",
+          "chapterNumber": 4,
+          "title": "Section A - 4. Electronic Spreadsheet",
+          "titleNp": "खण्ड (A) - ४. इलेक्ट्रोनिक स्प्रेडसिट",
+          "summaryNotesEn": "Section A (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 1-5). Covers: Concept of electronic spreadsheet; Organization of a spreadsheet application; Workbook handling; Spreadsheet environment; Editing and formatting; Formulas and cell references; Basic functions; Data handling; Charts; Header and footer; Spell checking; Import and export; Devanagari fonts.",
+          "summaryNotesNp": "खण्ड (A) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई १-५ बीच) । समेटिने विषय: इलेक्ट्रोनिक स्प्रेडसिटको अवधारणा; स्प्रेडसिट एप्लिकेसनको संरचना; वर्कबुक सञ्चालन; स्प्रेडसिट वातावरणका तत्वहरू; सम्पादन र फर्म्याटिङ; सूत्र र सेल रेफरेन्स; आधारभूत फङ्सन; डाटा व्यवस्थापन; चार्ट; हेडर र फुटर; हिज्जे जाँच; इम्पोर्ट र एक्सपोर्ट; देवनागरी फन्ट ।",
+          "topics": [
+            {
+              "id": "p2c4t1",
+              "title": "4.1 Concept of electronic spreadsheet",
+              "titleNp": "४.१ इलेक्ट्रोनिक स्प्रेडसिटको अवधारणा",
+              "keyPoints": [
+                "Concept of electronic spreadsheet"
+              ],
+              "keyPointsNp": [
+                "इलेक्ट्रोनिक स्प्रेडसिटको अवधारणा"
+              ]
+            },
+            {
+              "id": "p2c4t2",
+              "title": "4.2 Organization of a spreadsheet application",
+              "titleNp": "४.२ स्प्रेडसिट एप्लिकेसनको संरचना",
+              "keyPoints": [
+                "Cells, rows, columns",
+                "Worksheet, workbook and workspace"
+              ],
+              "keyPointsNp": [
+                "सेल, रो, कोलम",
+                "वर्कसिट, वर्कबुक र वर्कस्पेस"
+              ]
+            },
+            {
+              "id": "p2c4t3",
+              "title": "4.3 Workbook handling",
+              "titleNp": "४.३ वर्कबुक सञ्चालन",
+              "keyPoints": [
+                "Creating, opening and saving workbooks",
+                "Page setting, previewing and printing",
+                "Changing default options"
+              ],
+              "keyPointsNp": [
+                "वर्कबुक बनाउने, खोल्ने र सेभ गर्ने",
+                "पेज सेटिङ, प्रिभ्यु र प्रिन्टिङ",
+                "पूर्वनिर्धारित विकल्प परिवर्तन"
+              ]
+            },
+            {
+              "id": "p2c4t4",
+              "title": "4.4 Spreadsheet environment",
+              "titleNp": "४.४ स्प्रेडसिट वातावरणका तत्वहरू",
+              "keyPoints": [
+                "Menu",
+                "Toolbars",
+                "Status bar",
+                "Rulers",
+                "Scrollbars"
+              ],
+              "keyPointsNp": [
+                "मेनु",
+                "टुलबार",
+                "स्टाटस बार",
+                "रुलर",
+                "स्क्रोलबार"
+              ]
+            },
+            {
+              "id": "p2c4t5",
+              "title": "4.5 Editing and formatting",
+              "titleNp": "४.५ सम्पादन र फर्म्याटिङ",
+              "keyPoints": [
+                "Editing, copying, moving and deleting cell contents",
+                "Formatting cells: font, border, pattern, alignment, number and protection",
+                "Formatting rows, columns and sheets"
+              ],
+              "keyPointsNp": [
+                "सेलका सामग्री सम्पादन, कपी, मुभ र डिलिट",
+                "सेल फर्म्याटिङ: फन्ट, बोर्डर, प्याटर्न, alignment, नम्बर र सुरक्षा",
+                "रो, कोलम र सिट फर्म्याटिङ"
+              ]
+            },
+            {
+              "id": "p2c4t6",
+              "title": "4.6 Formulas and cell references",
+              "titleNp": "४.६ सूत्र र सेल रेफरेन्स",
+              "keyPoints": [
+                "Using formulas",
+                "Relative cell reference",
+                "Absolute cell reference"
+              ],
+              "keyPointsNp": [
+                "सूत्रको प्रयोग",
+                "Relative सेल रेफरेन्स",
+                "Absolute सेल रेफरेन्स"
+              ]
+            },
+            {
+              "id": "p2c4t7",
+              "title": "4.7 Basic functions",
+              "titleNp": "४.७ आधारभूत फङ्सन",
+              "keyPoints": [
+                "Using basic functions"
+              ],
+              "keyPointsNp": [
+                "आधारभूत फङ्सनको प्रयोग"
+              ]
+            },
+            {
+              "id": "p2c4t8",
+              "title": "4.8 Data handling",
+              "titleNp": "४.८ डाटा व्यवस्थापन",
+              "keyPoints": [
+                "Generating series",
+                "Sorting and filtering data",
+                "Summarizing data with subtotals"
+              ],
+              "keyPointsNp": [
+                "श्रृंखला (series) बनाउने",
+                "डाटा सर्टिङ र फिल्टरिङ",
+                "सबटोटलद्वारा डाटा सारांश"
+              ]
+            },
+            {
+              "id": "p2c4t9",
+              "title": "4.9 Charts",
+              "titleNp": "४.९ चार्ट",
+              "keyPoints": [
+                "Creating charts"
+              ],
+              "keyPointsNp": [
+                "चार्ट बनाउने"
+              ]
+            },
+            {
+              "id": "p2c4t10",
+              "title": "4.10 Header and footer",
+              "titleNp": "४.१० हेडर र फुटर",
+              "keyPoints": [
+                "Inserting header and footer"
+              ],
+              "keyPointsNp": [
+                "हेडर र फुटर राख्ने"
+              ]
+            },
+            {
+              "id": "p2c4t11",
+              "title": "4.11 Spell checking",
+              "titleNp": "४.११ हिज्जे जाँच",
+              "keyPoints": [
+                "Spell checking"
+              ],
+              "keyPointsNp": [
+                "हिज्जे जाँच"
+              ]
+            },
+            {
+              "id": "p2c4t12",
+              "title": "4.12 Import and export",
+              "titleNp": "४.१२ इम्पोर्ट र एक्सपोर्ट",
+              "keyPoints": [
+                "Importing data from other formats",
+                "Exporting data into other formats"
+              ],
+              "keyPointsNp": [
+                "अन्य ढाँचाबाट डाटा इम्पोर्ट",
+                "अन्य ढाँचामा डाटा एक्सपोर्ट"
+              ]
+            },
+            {
+              "id": "p2c4t13",
+              "title": "4.13 Devanagari fonts",
+              "titleNp": "४.१३ देवनागरी फन्ट",
+              "keyPoints": [
+                "Familiarity with Devanagari fonts"
+              ],
+              "keyPointsNp": [
+                "देवनागरी फन्टसँग परिचय"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c5",
+          "chapterNumber": 5,
+          "title": "Section A - 5. Database System",
+          "titleNp": "खण्ड (A) - ५. डाटाबेस प्रणाली",
+          "summaryNotesEn": "Section A (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 1-5). Covers: Data, database and DBMS; Basic database concepts; Introduction to a database application.",
+          "summaryNotesNp": "खण्ड (A) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई १-५ बीच) । समेटिने विषय: डाटा, डाटाबेस र DBMS; डाटाबेसका आधारभूत अवधारणा; डाटाबेस एप्लिकेसनको परिचय ।",
+          "topics": [
+            {
+              "id": "p2c5t1",
+              "title": "5.1 Data, database and DBMS",
+              "titleNp": "५.१ डाटा, डाटाबेस र DBMS",
+              "keyPoints": [
+                "Introduction to data",
+                "Database",
+                "Database management system (DBMS)"
+              ],
+              "keyPointsNp": [
+                "डाटाको परिचय",
+                "डाटाबेस",
+                "डाटाबेस व्यवस्थापन प्रणाली (DBMS)"
+              ]
+            },
+            {
+              "id": "p2c5t2",
+              "title": "5.2 Basic database concepts",
+              "titleNp": "५.२ डाटाबेसका आधारभूत अवधारणा",
+              "keyPoints": [
+                "Tables",
+                "Fields",
+                "Records",
+                "Relationships",
+                "Indexing"
+              ],
+              "keyPointsNp": [
+                "तालिका (Tables)",
+                "फिल्ड",
+                "रेकर्ड",
+                "सम्बन्ध (Relationships)",
+                "इन्डेक्सिङ"
+              ]
+            },
+            {
+              "id": "p2c5t3",
+              "title": "5.3 Introduction to a database application",
+              "titleNp": "५.३ डाटाबेस एप्लिकेसनको परिचय",
+              "keyPoints": [
+                "5.3.1 Data types",
+                "5.3.2 Creating, modifying and deleting tables",
+                "5.3.3 Establishing relationships among tables",
+                "5.3.4 Formatting and validating field data",
+                "5.3.5 Inserting, modifying and deleting data",
+                "5.3.6 Creating, modifying, deleting and using simple queries, forms and reports"
+              ],
+              "keyPointsNp": [
+                "५.३.१ डाटा प्रकार",
+                "५.३.२ तालिका बनाउने, परिमार्जन र डिलिट गर्ने",
+                "५.३.३ तालिकाहरूबीच सम्बन्ध स्थापना",
+                "५.३.४ फिल्ड डाटाको फर्म्याटिङ र प्रमाणीकरण (validation)",
+                "५.३.५ डाटा थप्ने, परिमार्जन र डिलिट गर्ने",
+                "५.३.६ साधारण क्वेरी, फारम र रिपोर्ट बनाउने, परिमार्जन, डिलिट र प्रयोग गर्ने"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c6",
+          "chapterNumber": 6,
+          "title": "Section B - 6. Presentation System",
+          "titleNp": "खण्ड (B) - ६. प्रेजेन्टेसन प्रणाली",
+          "summaryNotesEn": "Section B (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 6-11). Covers: Introduction to presentation application; Creating, opening and saving slides; Formatting slides; Slide show; Animation; Inserting objects.",
+          "summaryNotesNp": "खण्ड (B) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई ६-११ बीच) । समेटिने विषय: प्रेजेन्टेसन एप्लिकेसनको परिचय; स्लाइड बनाउने, खोल्ने र सेभ गर्ने; स्लाइड फर्म्याटिङ; स्लाइड शो; एनिमेसन; वस्तुहरू राख्ने (Insert) ।",
+          "topics": [
+            {
+              "id": "p2c6t1",
+              "title": "6.1 Introduction to presentation application",
+              "titleNp": "६.१ प्रेजेन्टेसन एप्लिकेसनको परिचय",
+              "keyPoints": [
+                "Introduction to presentation application"
+              ],
+              "keyPointsNp": [
+                "प्रेजेन्टेसन एप्लिकेसनको परिचय"
+              ]
+            },
+            {
+              "id": "p2c6t2",
+              "title": "6.2 Creating, opening and saving slides",
+              "titleNp": "६.२ स्लाइड बनाउने, खोल्ने र सेभ गर्ने",
+              "keyPoints": [
+                "Creating slides",
+                "Opening slides",
+                "Saving slides"
+              ],
+              "keyPointsNp": [
+                "स्लाइड बनाउने",
+                "स्लाइड खोल्ने",
+                "स्लाइड सेभ गर्ने"
+              ]
+            },
+            {
+              "id": "p2c6t3",
+              "title": "6.3 Formatting slides",
+              "titleNp": "६.३ स्लाइड फर्म्याटिङ",
+              "keyPoints": [
+                "Formatting slides"
+              ],
+              "keyPointsNp": [
+                "स्लाइड फर्म्याटिङ"
+              ]
+            },
+            {
+              "id": "p2c6t4",
+              "title": "6.4 Slide show",
+              "titleNp": "६.४ स्लाइड शो",
+              "keyPoints": [
+                "Slide show"
+              ],
+              "keyPointsNp": [
+                "स्लाइड शो"
+              ]
+            },
+            {
+              "id": "p2c6t5",
+              "title": "6.5 Animation",
+              "titleNp": "६.५ एनिमेसन",
+              "keyPoints": [
+                "Animation"
+              ],
+              "keyPointsNp": [
+                "एनिमेसन"
+              ]
+            },
+            {
+              "id": "p2c6t6",
+              "title": "6.6 Inserting objects",
+              "titleNp": "६.६ वस्तुहरू राख्ने (Insert)",
+              "keyPoints": [
+                "Built-in pictures and pictures",
+                "Tables",
+                "Charts and graphs",
+                "Organization chart"
+              ],
+              "keyPointsNp": [
+                "बिल्ट-इन चित्र र चित्र",
+                "तालिका",
+                "चार्ट र ग्राफ",
+                "संगठन चार्ट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c7",
+          "chapterNumber": 7,
+          "title": "Section B - 7. Web Designing and Social Media",
+          "titleNp": "खण्ड (B) - ७. वेब डिजाइनिङ र सामाजिक सञ्जाल",
+          "summaryNotesEn": "Section B (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 6-11). Covers: Web page and CMS; Designing a simple web page with HTML; CSS, RSS and social networking; Use of social media in governance.",
+          "summaryNotesNp": "खण्ड (B) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई ६-११ बीच) । समेटिने विषय: वेब पेज र CMS; HTML बाट साधारण वेब पेज डिजाइन; CSS, RSS र सामाजिक सञ्जाल; शासनमा सामाजिक सञ्जालको प्रयोग ।",
+          "topics": [
+            {
+              "id": "p2c7t1",
+              "title": "7.1 Web page and CMS",
+              "titleNp": "७.१ वेब पेज र CMS",
+              "keyPoints": [
+                "Introduction to web page",
+                "Content Management System (CMS)"
+              ],
+              "keyPointsNp": [
+                "वेब पेजको परिचय",
+                "कन्टेन्ट म्यानेजमेन्ट सिस्टम (CMS)"
+              ]
+            },
+            {
+              "id": "p2c7t2",
+              "title": "7.2 Designing a simple web page with HTML",
+              "titleNp": "७.२ HTML बाट साधारण वेब पेज डिजाइन",
+              "keyPoints": [
+                "7.2.1 HTML document",
+                "7.2.2 HTML tags",
+                "7.2.3 Working with text, hyperlinks, images, lists, forms, tables, frames etc."
+              ],
+              "keyPointsNp": [
+                "७.२.१ HTML डकुमेन्ट",
+                "७.२.२ HTML ट्यागहरू",
+                "७.२.३ Text, हाइपरलिङ्क, चित्र, सूची, फारम, तालिका, फ्रेम आदिसँग काम गर्ने"
+              ]
+            },
+            {
+              "id": "p2c7t3",
+              "title": "7.3 CSS, RSS and social networking",
+              "titleNp": "७.३ CSS, RSS र सामाजिक सञ्जाल",
+              "keyPoints": [
+                "Familiarity with Cascading Style Sheets (CSS)",
+                "Rich Site Summary (RSS)",
+                "Social networking"
+              ],
+              "keyPointsNp": [
+                "Cascading Style Sheet (CSS) सँग परिचय",
+                "Rich Site Summary (RSS)",
+                "सामाजिक सञ्जाल (social networking)"
+              ]
+            },
+            {
+              "id": "p2c7t4",
+              "title": "7.4 Use of social media in governance",
+              "titleNp": "७.४ शासनमा सामाजिक सञ्जालको प्रयोग",
+              "keyPoints": [
+                "7.4.1 Introduction to social media",
+                "7.4.2 Social media platforms",
+                "7.4.3 Applications in government organizations",
+                "7.4.4 Operating and managing social media"
+              ],
+              "keyPointsNp": [
+                "७.४.१ सामाजिक सञ्जालको परिचय",
+                "७.४.२ सामाजिक सञ्जालका प्लेटफर्म",
+                "७.४.३ सरकारी निकायमा प्रयोग",
+                "७.४.४ सामाजिक सञ्जाल सञ्चालन र व्यवस्थापन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c8",
+          "chapterNumber": 8,
+          "title": "Section B - 8. Computer Network",
+          "titleNp": "खण्ड (B) - ८. कम्प्युटर नेटवर्क",
+          "summaryNotesEn": "Section B (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 6-11). Covers: Basic networking; Connectivity and media; Network devices; Network cabling and cable testing; IP addressing; Network utilities; Email, internet, extranet, intranet and WWW; Internet browsers; Cloud-based services.",
+          "summaryNotesNp": "खण्ड (B) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई ६-११ बीच) । समेटिने विषय: आधारभूत नेटवर्किङ; कनेक्टिभिटी र माध्यम; नेटवर्क उपकरण; नेटवर्क केबलिङ र केबल परीक्षण; IP एड्रेसिङ; नेटवर्क युटिलिटी; इमेल, इन्टरनेट, एक्स्ट्रानेट, इन्ट्रानेट र WWW; इन्टरनेट ब्राउजर; क्लाउडमा आधारित सेवा ।",
+          "topics": [
+            {
+              "id": "p2c8t1",
+              "title": "8.1 Basic networking",
+              "titleNp": "८.१ आधारभूत नेटवर्किङ",
+              "keyPoints": [
+                "Definition",
+                "Types",
+                "Topologies"
+              ],
+              "keyPointsNp": [
+                "परिभाषा",
+                "प्रकार",
+                "टोपोलोजी"
+              ]
+            },
+            {
+              "id": "p2c8t2",
+              "title": "8.2 Connectivity and media",
+              "titleNp": "८.२ कनेक्टिभिटी र माध्यम",
+              "keyPoints": [
+                "Network cables",
+                "Connectors"
+              ],
+              "keyPointsNp": [
+                "नेटवर्क केबल",
+                "कनेक्टर"
+              ]
+            },
+            {
+              "id": "p2c8t3",
+              "title": "8.3 Network devices",
+              "titleNp": "८.३ नेटवर्क उपकरण",
+              "keyPoints": [
+                "Hub",
+                "Switch",
+                "Router",
+                "Gateway etc."
+              ],
+              "keyPointsNp": [
+                "हब",
+                "स्विच",
+                "राउटर",
+                "गेटवे आदि"
+              ]
+            },
+            {
+              "id": "p2c8t4",
+              "title": "8.4 Network cabling and cable testing",
+              "titleNp": "८.४ नेटवर्क केबलिङ र केबल परीक्षण",
+              "keyPoints": [
+                "Network cabling",
+                "Cable testing"
+              ],
+              "keyPointsNp": [
+                "नेटवर्क केबलिङ",
+                "केबल परीक्षण"
+              ]
+            },
+            {
+              "id": "p2c8t5",
+              "title": "8.5 IP addressing",
+              "titleNp": "८.५ IP एड्रेसिङ",
+              "keyPoints": [
+                "IP addressing",
+                "Subnet mask",
+                "Gateway",
+                "DNS",
+                "Static and dynamic address assignment"
+              ],
+              "keyPointsNp": [
+                "IP एड्रेसिङ",
+                "सबनेट मास्क",
+                "गेटवे",
+                "DNS",
+                "स्थिर (static) र गतिशील (dynamic) एड्रेस प्रदान"
+              ]
+            },
+            {
+              "id": "p2c8t6",
+              "title": "8.6 Network utilities",
+              "titleNp": "८.६ नेटवर्क युटिलिटी",
+              "keyPoints": [
+                "IPCONFIG",
+                "PING",
+                "TRACERT",
+                "NSLOOKUP"
+              ],
+              "keyPointsNp": [
+                "IPCONFIG",
+                "PING",
+                "TRACERT",
+                "NSLOOKUP"
+              ]
+            },
+            {
+              "id": "p2c8t7",
+              "title": "8.7 Email, internet, extranet, intranet and WWW",
+              "titleNp": "८.७ इमेल, इन्टरनेट, एक्स्ट्रानेट, इन्ट्रानेट र WWW",
+              "keyPoints": [
+                "Concept of e-mail",
+                "Internet",
+                "Extranet / intranet",
+                "World Wide Web (WWW)"
+              ],
+              "keyPointsNp": [
+                "इमेलको अवधारणा",
+                "इन्टरनेट",
+                "एक्स्ट्रानेट / इन्ट्रानेट",
+                "वर्ल्ड वाइड वेब (WWW)"
+              ]
+            },
+            {
+              "id": "p2c8t8",
+              "title": "8.8 Internet browsers",
+              "titleNp": "८.८ इन्टरनेट ब्राउजर",
+              "keyPoints": [
+                "Familiarity with browsers such as Internet Explorer, Firefox, Opera, Safari, Google Chrome"
+              ],
+              "keyPointsNp": [
+                "Internet Explorer, Firefox, Opera, Safari, Google Chrome जस्ता ब्राउजरसँग परिचय"
+              ]
+            },
+            {
+              "id": "p2c8t9",
+              "title": "8.9 Cloud-based services",
+              "titleNp": "८.९ क्लाउडमा आधारित सेवा",
+              "keyPoints": [
+                "Familiarity with cloud services such as Dropbox, Google Cloud, iCloud"
+              ],
+              "keyPointsNp": [
+                "Dropbox, Google Cloud, iCloud जस्ता क्लाउड सेवासँग परिचय"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c9",
+          "chapterNumber": 9,
+          "title": "Section B - 9. Cyber Security",
+          "titleNp": "खण्ड (B) - ९. साइबर सुरक्षा",
+          "summaryNotesEn": "Section B (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 6-11). Covers: Introduction to cyber security; Common security threats; Security mechanisms; Digital signature.",
+          "summaryNotesNp": "खण्ड (B) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई ६-११ बीच) । समेटिने विषय: साइबर सुरक्षाको परिचय; सामान्य सुरक्षा खतराहरू; सुरक्षा संयन्त्र; डिजिटल हस्ताक्षर ।",
+          "topics": [
+            {
+              "id": "p2c9t1",
+              "title": "9.1 Introduction to cyber security",
+              "titleNp": "९.१ साइबर सुरक्षाको परिचय",
+              "keyPoints": [
+                "Introduction to cyber security"
+              ],
+              "keyPointsNp": [
+                "साइबर सुरक्षाको परिचय"
+              ]
+            },
+            {
+              "id": "p2c9t2",
+              "title": "9.2 Common security threats",
+              "titleNp": "९.२ सामान्य सुरक्षा खतराहरू",
+              "keyPoints": [
+                "Social engineering",
+                "Distributed Denial of Service (DDoS)",
+                "Malware: phishing, spyware, viruses, worms, trojans etc."
+              ],
+              "keyPointsNp": [
+                "सोसियल इन्जिनियरिङ",
+                "डिस्ट्रिब्युटेड डिनायल अफ सर्भिस (DDoS)",
+                "मालवेयर: फिसिङ, स्पाइवेयर, भाइरस, वर्म, ट्रोजन आदि"
+              ]
+            },
+            {
+              "id": "p2c9t3",
+              "title": "9.3 Security mechanisms",
+              "titleNp": "९.३ सुरक्षा संयन्त्र",
+              "keyPoints": [
+                "9.3.1 Identity and access control",
+                "9.3.2 Use of firewalls, IDS and IPS",
+                "9.3.3 Email filtering",
+                "9.3.4 Use of antivirus software"
+              ],
+              "keyPointsNp": [
+                "९.३.१ पहिचान र पहुँच नियन्त्रण",
+                "९.३.२ फायरवाल, IDS र IPS को प्रयोग",
+                "९.३.३ इमेल फिल्टरिङ",
+                "९.३.४ एन्टिभाइरस सफ्टवेयरको प्रयोग"
+              ]
+            },
+            {
+              "id": "p2c9t4",
+              "title": "9.4 Digital signature",
+              "titleNp": "९.४ डिजिटल हस्ताक्षर",
+              "keyPoints": [
+                "Concept",
+                "Applications"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "प्रयोग"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c10",
+          "chapterNumber": 10,
+          "title": "Section B - 10. Hardware Maintenance and Troubleshooting",
+          "titleNp": "खण्ड (B) - १०. हार्डवेयर मर्मत र समस्या समाधान",
+          "summaryNotesEn": "Section B (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 6-11). Covers: Configuring system components; Display devices; Connectors and cables; Troubleshooting computer and peripherals; Troubleshooting connectivity; Operating system installation and troubleshooting; Drivers, applications and system restore; Data backup.",
+          "summaryNotesNp": "खण्ड (B) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई ६-११ बीच) । समेटिने विषय: प्रणालीका अवयव कन्फिगर गर्ने; डिस्प्ले उपकरण; कनेक्टर र केबल; कम्प्युटर र पेरिफेरलको समस्या समाधान; कनेक्टिभिटीको समस्या समाधान; अपरेटिङ सिस्टम जडान र समस्या समाधान; ड्राइभर, एप्लिकेसन र सिस्टम रिस्टोर; डाटा ब्याकअप ।",
+          "topics": [
+            {
+              "id": "p2c10t1",
+              "title": "10.1 Configuring system components",
+              "titleNp": "१०.१ प्रणालीका अवयव कन्फिगर गर्ने",
+              "keyPoints": [
+                "Power supply",
+                "Motherboard and system devices",
+                "BIOS settings",
+                "Input/output devices",
+                "UPS"
+              ],
+              "keyPointsNp": [
+                "पावर सप्लाई",
+                "मदरबोर्ड र सिस्टम उपकरण",
+                "BIOS सेटिङ",
+                "इनपुट/आउटपुट उपकरण",
+                "UPS"
+              ]
+            },
+            {
+              "id": "p2c10t2",
+              "title": "10.2 Display devices",
+              "titleNp": "१०.२ डिस्प्ले उपकरण",
+              "keyPoints": [
+                "Types and features of CRT, LCD, LED and plasma displays"
+              ],
+              "keyPointsNp": [
+                "CRT, LCD, LED र प्लाज्मा डिस्प्लेका प्रकार र विशेषता"
+              ]
+            },
+            {
+              "id": "p2c10t3",
+              "title": "10.3 Connectors and cables",
+              "titleNp": "१०.३ कनेक्टर र केबल",
+              "keyPoints": [
+                "BNC",
+                "RJ45",
+                "HDMI",
+                "Associated cables"
+              ],
+              "keyPointsNp": [
+                "BNC",
+                "RJ45",
+                "HDMI",
+                "सम्बन्धित केबल"
+              ]
+            },
+            {
+              "id": "p2c10t4",
+              "title": "10.4 Troubleshooting computer and peripherals",
+              "titleNp": "१०.४ कम्प्युटर र पेरिफेरलको समस्या समाधान",
+              "keyPoints": [
+                "Keyboard",
+                "Mouse",
+                "Printer",
+                "Scanner",
+                "Speaker"
+              ],
+              "keyPointsNp": [
+                "किबोर्ड",
+                "माउस",
+                "प्रिन्टर",
+                "स्क्यानर",
+                "स्पिकर"
+              ]
+            },
+            {
+              "id": "p2c10t5",
+              "title": "10.5 Troubleshooting connectivity",
+              "titleNp": "१०.५ कनेक्टिभिटीको समस्या समाधान",
+              "keyPoints": [
+                "Cables",
+                "Network etc."
+              ],
+              "keyPointsNp": [
+                "केबल",
+                "नेटवर्क आदि"
+              ]
+            },
+            {
+              "id": "p2c10t6",
+              "title": "10.6 Operating system installation and troubleshooting",
+              "titleNp": "१०.६ अपरेटिङ सिस्टम जडान र समस्या समाधान",
+              "keyPoints": [
+                "Windows",
+                "Linux etc."
+              ],
+              "keyPointsNp": [
+                "विन्डोज",
+                "लिनक्स आदि"
+              ]
+            },
+            {
+              "id": "p2c10t7",
+              "title": "10.7 Drivers, applications and system restore",
+              "titleNp": "१०.७ ड्राइभर, एप्लिकेसन र सिस्टम रिस्टोर",
+              "keyPoints": [
+                "Installation of device drivers",
+                "Configuration and installation of application programs",
+                "System restore"
+              ],
+              "keyPointsNp": [
+                "डिभाइस ड्राइभर जडान",
+                "एप्लिकेसन प्रोग्रामको कन्फिगरेसन र जडान",
+                "सिस्टम रिस्टोर"
+              ]
+            },
+            {
+              "id": "p2c10t8",
+              "title": "10.8 Data backup",
+              "titleNp": "१०.८ डाटा ब्याकअप",
+              "keyPoints": [
+                "Concept",
+                "Methods"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "विधिहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c11",
+          "chapterNumber": 11,
+          "title": "Section B - 11. Relevant Legislations and Institutions",
+          "titleNp": "खण्ड (B) - ११. सम्बन्धित कानून र संस्थाहरू",
+          "summaryNotesEn": "Section B (50 marks: 6 short-answer x 5 + 2 long-answer x 10, shared across units 6-11). Covers: ICT Policy, 2072; Electronic Transaction Act, 2063; ITERT Operation and Management Directive, 2075; Government Website Development and Management Directive, 2078; Roles of related institutions.",
+          "summaryNotesNp": "खण्ड (B) (५० अङ्क: छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०, इकाई ६-११ बीच) । समेटिने विषय: सूचना तथा सञ्चार प्रविधि नीति, २०७२; विद्युतीय कारोबार ऐन, २०६३; सूचना प्रविधि आपत्कालीन प्रतिकार्य टोली (ITERT) सञ्चालन तथा व्यवस्थापन निर्देशिका, २०७५; सरकारी वेबसाइट विकास तथा व्यवस्थापन निर्देशिका, २०७८; सम्बन्धित संस्थाहरूको भूमिका ।",
+          "topics": [
+            {
+              "id": "p2c11t1",
+              "title": "11.1 ICT Policy, 2072",
+              "titleNp": "११.१ सूचना तथा सञ्चार प्रविधि नीति, २०७२",
+              "keyPoints": [
+                "ICT Policy, 2072 BS"
+              ],
+              "keyPointsNp": [
+                "सूचना तथा सञ्चार प्रविधि नीति, २०७२"
+              ]
+            },
+            {
+              "id": "p2c11t2",
+              "title": "11.2 Electronic Transaction Act, 2063",
+              "titleNp": "११.२ विद्युतीय कारोबार ऐन, २०६३",
+              "keyPoints": [
+                "Electronic Transaction Act, 2063 BS"
+              ],
+              "keyPointsNp": [
+                "विद्युतीय कारोबार ऐन, २०६३"
+              ]
+            },
+            {
+              "id": "p2c11t3",
+              "title": "11.3 ITERT Operation and Management Directive, 2075",
+              "titleNp": "११.३ सूचना प्रविधि आपत्कालीन प्रतिकार्य टोली (ITERT) सञ्चालन तथा व्यवस्थापन निर्देशिका, २०७५",
+              "keyPoints": [
+                "Information Technology Emergency Response Team (ITERT) Operation and Management Directive, 2075 BS"
+              ],
+              "keyPointsNp": [
+                "सूचना प्रविधि आपत्कालीन प्रतिकार्य टोली (ITERT) सञ्चालन तथा व्यवस्थापन निर्देशिका, २०७५"
+              ]
+            },
+            {
+              "id": "p2c11t4",
+              "title": "11.4 Government Website Development and Management Directive, 2078",
+              "titleNp": "११.४ सरकारी वेबसाइट विकास तथा व्यवस्थापन निर्देशिका, २०७८",
+              "keyPoints": [
+                "Government Website Development and Management Directive, 2078 BS"
+              ],
+              "keyPointsNp": [
+                "सरकारी वेबसाइट विकास तथा व्यवस्थापन निर्देशिका, २०७८"
+              ]
+            },
+            {
+              "id": "p2c11t5",
+              "title": "11.5 Roles of related institutions",
+              "titleNp": "११.५ सम्बन्धित संस्थाहरूको भूमिका",
+              "keyPoints": [
+                "11.5.1 Ministry of Communication and Information Technology",
+                "11.5.2 Department of Information Technology",
+                "11.5.3 National Information Technology Center / Government Integrated Data Center",
+                "11.5.4 Security Operation / Monitoring Center"
+              ],
+              "keyPointsNp": [
+                "११.५.१ सञ्चार तथा सूचना प्रविधि मन्त्रालय",
+                "११.५.२ सूचना प्रविधि विभाग",
+                "११.५.३ राष्ट्रिय सूचना प्रविधि केन्द्र / सरकारी एकीकृत डाटा केन्द्र",
+                "११.५.४ सुरक्षा सञ्चालन / अनुगमन केन्द्र"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "paperNumber": 3,
+      "name": "Practical Examination (Computer Skill Test)",
+      "nameNp": "प्रयोगात्मक परीक्षा (कम्प्युटर सीप परीक्षण)",
+      "paperType": "practical",
+      "fullMarks": 50,
+      "passMarks": 25,
+      "timeDurationMinutes": 45,
+      "questionPattern": "7 practical questions, 50 marks, 45 minutes: Devanagari typing 5 marks (5 min), English typing 5 marks (5 min), then word processing 12 + electronic spreadsheet 12 + database 6 + presentation 5 + web page designing 5 marks in 35 minutes combined.",
+      "questionPatternNp": "७ प्रयोगात्मक प्रश्न, ५० अङ्क, ४५ मिनेट: देवनागरी टाइपिङ ५ अङ्क (५ मिनेट), अंग्रेजी टाइपिङ ५ अङ्क (५ मिनेट), त्यसपछि वर्ड प्रोसेसिङ १२ + इलेक्ट्रोनिक स्प्रेडसिट १२ + डाटाबेस ६ + प्रेजेन्टेसन ५ + वेब पेज डिजाइनिङ ५ अङ्क जम्मा ३५ मिनेटमा ।",
+      "chapters": [
+        {
+          "id": "p3c1",
+          "chapterNumber": 1,
+          "title": "Devanagari Typing",
+          "titleNp": "देवनागरी टाइपिङ",
+          "weightageMarks": 5,
+          "numberOfQuestions": 1,
+          "summaryNotesEn": "1 question, 5 minutes, a 200-word Devanagari text. Correct words per minute = (total words typed - wrong words) / 5. A word with missing punctuation (where shown in the text) is not counted.",
+          "summaryNotesNp": "१ प्रश्न, ५ मिनेट, २०० शब्दको देवनागरी Text । शुद्ध शब्द प्रति मिनेट = (टाइप गरिएका जम्मा शब्द - गलत शब्द) / ५ । Text मा उल्लेखित स्थानमा Punctuation नभएको शब्द गणना हुँदैन ।",
+          "topics": [
+            {
+              "id": "p3c1t1",
+              "title": "Scoring bands (correct words per minute)",
+              "titleNp": "अङ्क प्रदान (शुद्ध शब्द प्रति मिनेट)",
+              "keyPoints": [
+                "Below 3.5 cwpm: 0",
+                "3.5 to below 7: 0.50",
+                "7 to below 10.5: 1.00",
+                "10.5 to below 14: 1.50",
+                "14 to below 17.5: 2.00",
+                "17.5 to below 21: 2.50",
+                "21 to below 24.5: 3.00",
+                "24.5 to below 28: 3.50",
+                "28 to below 31.5: 4.00",
+                "31.5 to below 35: 4.50",
+                "35 or more: 5.00"
+              ],
+              "keyPointsNp": [
+                "३.५ भन्दा कम: ० अङ्क",
+                "३.५ देखि ७ भन्दा कम: ०.५० अङ्क",
+                "७ देखि १०.५ भन्दा कम: १.०० अङ्क",
+                "१०.५ देखि १४ भन्दा कम: १.५० अङ्क",
+                "१४ देखि १७.५ भन्दा कम: २.०० अङ्क",
+                "१७.५ देखि २१ भन्दा कम: २.५० अङ्क",
+                "२१ देखि २४.५ भन्दा कम: ३.०० अङ्क",
+                "२४.५ देखि २८ भन्दा कम: ३.५० अङ्क",
+                "२८ देखि ३१.५ भन्दा कम: ४.०० अङ्क",
+                "३१.५ देखि ३५ भन्दा कम: ४.५० अङ्क",
+                "३५ वा सोभन्दा बढी: ५.०० अङ्क"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c2",
+          "chapterNumber": 2,
+          "title": "English Typing",
+          "titleNp": "अंग्रेजी टाइपिङ",
+          "weightageMarks": 5,
+          "numberOfQuestions": 1,
+          "summaryNotesEn": "1 question, 5 minutes, a 225-word English text; same correct-words-per-minute formula.",
+          "summaryNotesNp": "१ प्रश्न, ५ मिनेट, २२५ शब्दको अंग्रेजी Text; शुद्ध शब्द प्रति मिनेट निकाल्ने सूत्र उही ।",
+          "topics": [
+            {
+              "id": "p3c2t1",
+              "title": "Scoring bands (correct words per minute)",
+              "titleNp": "अङ्क प्रदान (शुद्ध शब्द प्रति मिनेट)",
+              "keyPoints": [
+                "Below 4 cwpm: 0",
+                "4 to below 8: 0.50",
+                "8 to below 12: 1.00",
+                "12 to below 16: 1.50",
+                "16 to below 20: 2.00",
+                "20 to below 24: 2.50",
+                "24 to below 28: 3.00",
+                "28 to below 32: 3.50",
+                "32 to below 36: 4.00",
+                "36 to below 40: 4.50",
+                "40 or more: 5.00"
+              ],
+              "keyPointsNp": [
+                "४ भन्दा कम: ० अङ्क",
+                "४ देखि ८ भन्दा कम: ०.५० अङ्क",
+                "८ देखि १२ भन्दा कम: १.०० अङ्क",
+                "१२ देखि १६ भन्दा कम: १.५० अङ्क",
+                "१६ देखि २० भन्दा कम: २.०० अङ्क",
+                "२० देखि २४ भन्दा कम: २.५० अङ्क",
+                "२४ देखि २८ भन्दा कम: ३.०० अङ्क",
+                "२८ देखि ३२ भन्दा कम: ३.५० अङ्क",
+                "३२ देखि ३६ भन्दा कम: ४.०० अङ्क",
+                "३६ देखि ४० भन्दा कम: ४.५० अङ्क",
+                "४० वा सोभन्दा बढी: ५.०० अङ्क"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c3",
+          "chapterNumber": 3,
+          "title": "Word Processing",
+          "titleNp": "वर्ड प्रोसेसिङ",
+          "weightageMarks": 12,
+          "numberOfQuestions": 1,
+          "summaryNotesEn": "1 practical question (part of the 35-minute block). Tasks are drawn from syllabus unit 3.",
+          "summaryNotesNp": "१ प्रयोगात्मक प्रश्न (३५ मिनेटको संयुक्त समयभित्र) । पाठ्यक्रमको इकाई ३ बाट ।",
+          "topics": [
+            {
+              "id": "p3c3t1",
+              "title": "Syllabus unit 3: Word Processing",
+              "titleNp": "पाठ्यक्रम इकाई ३: वर्ड प्रोसेसिङ",
+              "keyPoints": [
+                "3.1 Concept of word processing",
+                "3.2 Document handling",
+                "3.3 Word processing environment",
+                "3.4 Editing and formatting text",
+                "3.5 Bullets and numbering",
+                "3.6 Tables, borders and shading",
+                "3.7 Indentation, tabs and columns",
+                "3.8 Inserting elements",
+                "3.9 Mail merge",
+                "3.10 Proofing tools",
+                "3.11 Document security",
+                "3.12 Devanagari fonts"
+              ],
+              "keyPointsNp": [
+                "३.१ वर्ड प्रोसेसिङको अवधारणा",
+                "३.२ डकुमेन्ट सञ्चालन",
+                "३.३ वर्ड प्रोसेसिङ वातावरणका तत्वहरू",
+                "३.४ Text सम्पादन र फर्म्याटिङ",
+                "३.५ बुलेट र नम्बरिङ",
+                "३.६ तालिका, बोर्डर र शेडिङ",
+                "३.७ इन्डेन्टेसन, ट्याब र कोलम",
+                "३.८ विभिन्न तत्व राख्ने (Insert)",
+                "३.९ मेल मर्ज",
+                "३.१० प्रुफिङ टुल",
+                "३.११ डकुमेन्ट सुरक्षा",
+                "३.१२ देवनागरी फन्ट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c4",
+          "chapterNumber": 4,
+          "title": "Electronic Spreadsheet",
+          "titleNp": "इलेक्ट्रोनिक स्प्रेडसिट",
+          "weightageMarks": 12,
+          "numberOfQuestions": 1,
+          "summaryNotesEn": "1 practical question (part of the 35-minute block). Tasks are drawn from syllabus unit 4.",
+          "summaryNotesNp": "१ प्रयोगात्मक प्रश्न (३५ मिनेटको संयुक्त समयभित्र) । पाठ्यक्रमको इकाई ४ बाट ।",
+          "topics": [
+            {
+              "id": "p3c4t1",
+              "title": "Syllabus unit 4: Electronic Spreadsheet",
+              "titleNp": "पाठ्यक्रम इकाई ४: इलेक्ट्रोनिक स्प्रेडसिट",
+              "keyPoints": [
+                "4.1 Concept of electronic spreadsheet",
+                "4.2 Organization of a spreadsheet application",
+                "4.3 Workbook handling",
+                "4.4 Spreadsheet environment",
+                "4.5 Editing and formatting",
+                "4.6 Formulas and cell references",
+                "4.7 Basic functions",
+                "4.8 Data handling",
+                "4.9 Charts",
+                "4.10 Header and footer",
+                "4.11 Spell checking",
+                "4.12 Import and export",
+                "4.13 Devanagari fonts"
+              ],
+              "keyPointsNp": [
+                "४.१ इलेक्ट्रोनिक स्प्रेडसिटको अवधारणा",
+                "४.२ स्प्रेडसिट एप्लिकेसनको संरचना",
+                "४.३ वर्कबुक सञ्चालन",
+                "४.४ स्प्रेडसिट वातावरणका तत्वहरू",
+                "४.५ सम्पादन र फर्म्याटिङ",
+                "४.६ सूत्र र सेल रेफरेन्स",
+                "४.७ आधारभूत फङ्सन",
+                "४.८ डाटा व्यवस्थापन",
+                "४.९ चार्ट",
+                "४.१० हेडर र फुटर",
+                "४.११ हिज्जे जाँच",
+                "४.१२ इम्पोर्ट र एक्सपोर्ट",
+                "४.१३ देवनागरी फन्ट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c5",
+          "chapterNumber": 5,
+          "title": "Database Management System",
+          "titleNp": "डाटाबेस व्यवस्थापन प्रणाली",
+          "weightageMarks": 6,
+          "numberOfQuestions": 1,
+          "summaryNotesEn": "1 practical question (part of the 35-minute block). Tasks are drawn from syllabus unit 5.",
+          "summaryNotesNp": "१ प्रयोगात्मक प्रश्न (३५ मिनेटको संयुक्त समयभित्र) । पाठ्यक्रमको इकाई ५ बाट ।",
+          "topics": [
+            {
+              "id": "p3c5t1",
+              "title": "Syllabus unit 5: Database System",
+              "titleNp": "पाठ्यक्रम इकाई ५: डाटाबेस प्रणाली",
+              "keyPoints": [
+                "5.1 Data, database and DBMS",
+                "5.2 Basic database concepts",
+                "5.3 Introduction to a database application"
+              ],
+              "keyPointsNp": [
+                "५.१ डाटा, डाटाबेस र DBMS",
+                "५.२ डाटाबेसका आधारभूत अवधारणा",
+                "५.३ डाटाबेस एप्लिकेसनको परिचय"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c6",
+          "chapterNumber": 6,
+          "title": "Presentation System",
+          "titleNp": "प्रेजेन्टेसन प्रणाली",
+          "weightageMarks": 5,
+          "numberOfQuestions": 1,
+          "summaryNotesEn": "1 practical question (part of the 35-minute block). Tasks are drawn from syllabus unit 6.",
+          "summaryNotesNp": "१ प्रयोगात्मक प्रश्न (३५ मिनेटको संयुक्त समयभित्र) । पाठ्यक्रमको इकाई ६ बाट ।",
+          "topics": [
+            {
+              "id": "p3c6t1",
+              "title": "Syllabus unit 6: Presentation System",
+              "titleNp": "पाठ्यक्रम इकाई ६: प्रेजेन्टेसन प्रणाली",
+              "keyPoints": [
+                "6.1 Introduction to presentation application",
+                "6.2 Creating, opening and saving slides",
+                "6.3 Formatting slides",
+                "6.4 Slide show",
+                "6.5 Animation",
+                "6.6 Inserting objects"
+              ],
+              "keyPointsNp": [
+                "६.१ प्रेजेन्टेसन एप्लिकेसनको परिचय",
+                "६.२ स्लाइड बनाउने, खोल्ने र सेभ गर्ने",
+                "६.३ स्लाइड फर्म्याटिङ",
+                "६.४ स्लाइड शो",
+                "६.५ एनिमेसन",
+                "६.६ वस्तुहरू राख्ने (Insert)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c7",
+          "chapterNumber": 7,
+          "title": "Web Page Designing",
+          "titleNp": "वेब पेज डिजाइनिङ",
+          "weightageMarks": 5,
+          "numberOfQuestions": 1,
+          "summaryNotesEn": "1 practical question (part of the 35-minute block). Tasks are drawn from syllabus unit 7 (HTML web page).",
+          "summaryNotesNp": "१ प्रयोगात्मक प्रश्न (३५ मिनेटको संयुक्त समयभित्र) । पाठ्यक्रमको इकाई ७ (HTML वेब पेज) बाट ।",
+          "topics": [
+            {
+              "id": "p3c7t1",
+              "title": "Syllabus unit 7: Web Designing and Social Media",
+              "titleNp": "पाठ्यक्रम इकाई ७: वेब डिजाइनिङ र सामाजिक सञ्जाल",
+              "keyPoints": [
+                "7.1 Web page and CMS",
+                "7.2 Designing a simple web page with HTML",
+                "7.3 CSS, RSS and social networking",
+                "7.4 Use of social media in governance"
+              ],
+              "keyPointsNp": [
+                "७.१ वेब पेज र CMS",
+                "७.२ HTML बाट साधारण वेब पेज डिजाइन",
+                "७.३ CSS, RSS र सामाजिक सञ्जाल",
+                "७.४ शासनमा सामाजिक सञ्जालको प्रयोग"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "paperNumber": 4,
+      "name": "Interview",
+      "nameNp": "अन्तर्वार्ता",
+      "paperType": "practical",
+      "fullMarks": 30,
+      "questionPattern": "Oral interview, 30 marks (second stage, together with the practical exam).",
+      "questionPatternNp": "मौखिक अन्तर्वार्ता, ३० अङ्क (द्वितीय चरण, प्रयोगात्मक परीक्षासँगै) ।",
+      "chapters": [
+        {
+          "id": "p4c1",
+          "chapterNumber": 1,
+          "title": "Interview",
+          "titleNp": "अन्तर्वार्ता",
+          "weightageMarks": 30,
+          "summaryNotesEn": "Oral interview. The syllabus gives no topic list.",
+          "summaryNotesNp": "मौखिक अन्तर्वार्ता । पाठ्यक्रममा विषयसूची दिइएको छैन ।",
+          "topics": [
+            {
+              "id": "p4c1t1",
+              "title": "Interview format",
+              "titleNp": "अन्तर्वार्ताको ढाँचा",
+              "keyPoints": [
+                "Oral (maukhik)",
+                "Only candidates who pass the first-stage written exam sit the second stage"
+              ],
+              "keyPointsNp": [
+                "मौखिक",
+                "प्रथम चरणको परीक्षाबाट छनोट भएका उम्मेदवार मात्र द्वितीय चरणमा सम्मिलित हुने"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -676,7 +676,17 @@ export interface SyllabusPaper {
   fullMarks: number;
   passMarks: number;
   timeDurationMinutes: number;
+  /** e.g. "50 MCQs x 2 marks, 20% negative marking" (from the official syllabus). */
+  questionPattern?: string;
+  questionPatternNp?: string;
   chapters: SyllabusChapter[];
+}
+
+export interface SyllabusExamStage {
+  name: string;
+  nameNp?: string;
+  fullMarks?: number;
+  note?: string;
 }
 
 export interface SyllabusPost {
@@ -690,6 +700,12 @@ export interface SyllabusPost {
   description: string;
   descriptionNp: string;
   papers: SyllabusPaper[];
+  examStages?: SyllabusExamStage[];
+  officialSourceName?: string;
+  officialSourceUrl?: string;
+  syllabusDate?: string;
+  verifiedAt?: string;
+  notes?: string;
 }
 
 // ----------------------------------------------------
