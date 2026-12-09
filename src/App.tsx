@@ -191,6 +191,8 @@ export default function App() {
     const newPath = tab === 'vacancies' ? '/' : `/${tab}`;
     if (window.location.pathname !== newPath) {
       window.history.pushState({ tab }, '', newPath);
+      // Pages with their own sub-routes (e.g. /syllabus/:exam) listen for this.
+      window.dispatchEvent(new Event('ss:navigate'));
     }
   };
 

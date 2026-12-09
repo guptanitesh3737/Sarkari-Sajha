@@ -40,7 +40,38 @@ export function SyllabusBrowser({
   subscription
 }: SyllabusBrowserProps) {
   const [posts, setPosts] = useState<SyllabusPost[]>([]);
-  const [selectedPostId, setSelectedPostId] = useState<string>('');
+  const slugFromPath = () => {
+    const m = window.location.pathname.match(/^\/syllabus\/([^/?#]+)/i);
+    return m ? decodeURIComponent(m[1]).toLowerCase() : '';
+  };
+  const [slug, setSlug] = useState<string>(slugFromPath);
+  useEffect(() => {
+    const sync = () => {
+      setSlug(slugFromPath());
+      setSearchQuery('');
+    };
+    window.addEventListener('popstate', sync);
+    window.addEventListener('ss:navigate', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('ss:navigate', sync);
+    };
+  }, []);
+  const openExam = (p: SyllabusPost) => {
+    const next = `/syllabus/${(p as any).slug || p.id}`;
+    window.history.pushState({ tab: 'syllabus' }, '', next);
+    setSlug(((p as any).slug || p.id).toLowerCase());
+    setSearchQuery('');
+    setOpenPapers({});
+    setExpandedChapterId(null);
+    window.scrollTo({ top: 0 });
+  };
+  const backToList = () => {
+    window.history.pushState({ tab: 'syllabus' }, '', '/syllabus');
+    setSlug('');
+    setSearchQuery('');
+    window.scrollTo({ top: 0 });
+  };
   const [selectedPaperIndex, setSelectedPaperIndex] = useState<number>(0);
   const [expandedChapterId, setExpandedChapterId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -66,16 +97,13 @@ export function SyllabusBrowser({
         if (Array.isArray(data)) {
           data.sort((a: any, b: any) => (Number(a.rank) || 99) - (Number(b.rank) || 99));
           setPosts(data);
-          if (data.length > 0) {
-            setSelectedPostId(data[0].id);
-          }
         }
       })
       .catch(err => console.error('Error fetching syllabus:', err))
       .finally(() => setLoading(false));
   }, []);
 
-  const activePost = posts.find(p => p.id === selectedPostId) || posts[0];
+  const activePost = slug ? posts.find((p) => ((p as any).slug || p.id).toLowerCase() === slug || p.id.toLowerCase() === slug) : undefined;
   const activePaper: SyllabusPaper | undefined = activePost?.papers?.[selectedPaperIndex] || activePost?.papers?.[0];
 
   // Dynamic Syllabus Post SEO & Structured Schema
@@ -86,13 +114,13 @@ export function SyllabusBrowser({
           ? `${activePost.nameNp} (${activePost.name}) पाठ्यक्रम, परीक्षा योजना तथा संक्षिप्त नोटहरू – SarkariSajha`
           : `${activePost.name} (${activePost.level}) Official PSC Syllabus & Study Guide – SarkariSajha`,
         description: `Official Lok Sewa Aayog curriculum for ${activePost.name} (${activePost.level}). View syllabus papers, key constitutional articles, and revision digests.`,
-        canonicalUrl: `${window.location.origin}/syllabus`
+        canonicalUrl: `${window.location.origin}/syllabus/${(activePost as any).slug || activePost.id}`
       });
       setSyllabusSchema(activePost);
       setBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Syllabus', path: '/syllabus' },
-        { name: activePost.name, path: `/syllabus` }
+        { name: activePost.name, path: `/syllabus/${(activePost as any).slug || activePost.id}` }
       ]);
     }
   }, [activePost, lang]);
@@ -157,7 +185,7 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
 
   const tr = L(lang);
   const np = lang === 'np';
-  const PAPER_TINTS = ['#cfe4ff', '#c9f3e1', '#ffe0c7', '#ffd6e3', '#e3f7c4', '#e6d9ff'];
+  const PAPER_TINTS = ['#cfe4ff', '#c9f3e1', '#ffe0c7', '#ffd6e3', '#e3f7c4', '#d9effd'];
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const [openPapers, setOpenPapers] = useState<Record<string, boolean>>({});
   const q = searchQuery.trim().toLowerCase();
@@ -171,81 +199,98 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
     p.paperType === 'objective_mcq' ? tr('MCQ', 'वस्तुगत') : p.paperType === 'practical' ? tr('Practical', 'प्रयोगात्मक') : tr('Subjective', 'विषयगत');
   const duration = (m: number) => (m >= 60 ? tr(`${m / 60} hr`, `${num(m / 60, lang)} घण्टा`) : tr(`${m} min`, `${num(m, lang)} मिनेट`));
 
-  return (
-    <div className="flex flex-col gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
-      <header className="flex flex-col gap-2">
-        <h1 className={H1.replace('lg:text-[56px]', 'lg:text-[48px]')}>{tr('Syllabus & papers', 'पाठ्यक्रम र पत्रहरू')}</h1>
-        <p className="max-w-[38rem] text-[15px] leading-relaxed text-ink-soft">
-          {tr('Official syllabi for the most-taken exams (PSC, TSC, Nepal Police, NRB), broken down by paper, unit and topic.', 'सबैभन्दा धेरै परीक्षार्थी सहभागी हुने परीक्षाहरूको आधिकारिक पाठ्यक्रम (लोक सेवा, शिक्षक सेवा, नेपाल प्रहरी, राष्ट्र बैंक), पत्र, एकाइ र विषय अनुसार।')}
-        </p>
-      </header>
+  const ORG_SHORT = (o = '') =>
+    /teacher service/i.test(o) ? 'TSC' : /police/i.test(o) ? tr('Nepal Police', 'नेपाल प्रहरी') : /rastra bank|nrb/i.test(o) ? 'NRB' : /public service/i.test(o) ? tr('Lok Sewa (PSC)', 'लोक सेवा') : o;
+  const topicCount = (p: SyllabusPost) => (p.papers || []).reduce((n, pp) => n + pp.chapters.reduce((m, c) => m + (c.topics?.length || 0), 0), 0);
+  const listQ = searchQuery.trim().toLowerCase();
+  const visiblePosts = posts.filter(
+    (p) =>
+      !listQ ||
+      [p.name, p.nameNp, (p as any).shortName, (p as any).shortNameNp, p.organization, p.level].some((v) => String(v || '').toLowerCase().includes(listQ)),
+  );
 
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between min-w-0">
-        <div className="flex gap-2 overflow-x-auto no-scrollbar min-w-0 max-w-full sm:flex-1" role="tablist" aria-label={tr('Exam', 'परीक्षा')}>
-          {posts.map((p) => {
-            const active = p.id === activePost?.id;
-            return (
-              <button
-                key={p.id}
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  setSelectedPostId(p.id);
-                  setSelectedPaperIndex(0);
-                  setOpenPapers({});
-                }}
-                className={`flex-none h-9 px-3.5 rounded-full text-[13px] whitespace-nowrap border transition ${active ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-300'}`}
-              >
-                {np ? (p as any).shortNameNp || p.nameNp : (p as any).shortName || p.name}
-              </button>
-            );
-          })}
-        </div>
-        <label className="flex items-center gap-2 h-10 pl-4 pr-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 w-full sm:w-72 shrink-0">
-          <Search className="w-4 h-4 text-[#98a2b3] shrink-0" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={tr('Search a topic…', 'विषय खोज्नुहोस्…')}
-            aria-label={tr('Search a topic', 'विषय खोज्नुहोस्')}
-            className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-ink dark:text-white placeholder:text-[#98a2b3] focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={toggleListening}
-            aria-label={tr('Voice search', 'बोलेर खोज्नुहोस्')}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition ${isListening ? 'bg-rose-500 text-white' : 'text-[#667085] hover:bg-sky-50'}`}
-          >
-            {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-          </button>
-        </label>
-      </div>
+  const searchBox = (placeholder: string, label: string) => (
+    <label className="flex items-center gap-2 h-11 pl-4 pr-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 w-full sm:max-w-[420px] lg:w-80 shrink-0">
+      <Search className="w-4 h-4 text-[#98a2b3] shrink-0" />
+      <input
+        type="text"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder={placeholder}
+        aria-label={label}
+        className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-ink dark:text-white placeholder:text-[#98a2b3] focus:outline-none"
+      />
+      <button
+        type="button"
+        onClick={toggleListening}
+        aria-label={tr('Voice search', 'बोलेर खोज्नुहोस्')}
+        className={`w-8 h-8 rounded-full flex items-center justify-center transition ${isListening ? 'bg-rose-500 text-white' : 'text-[#667085] hover:bg-sky-50'}`}
+      >
+        {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+      </button>
+    </label>
+  );
 
-      {loading && posts.length === 0 ? (
-        <div className="flex flex-col gap-3" aria-busy="true" aria-label={tr('Loading syllabus', 'पाठ्यक्रम लोड हुँदैछ')}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 sm:px-[22px] py-4 flex items-center gap-3.5 animate-pulse">
-              <span className="w-11 h-11 flex-none rounded-xl bg-slate-100 dark:bg-slate-800" />
-              <span className="flex-1 min-w-0 flex flex-col gap-2">
-                <span className="h-3.5 w-2/3 rounded bg-slate-100 dark:bg-slate-800" />
-                <span className="h-3 w-1/2 rounded bg-slate-100 dark:bg-slate-800" />
-              </span>
-            </div>
+  // ----- Loading / empty
+  if (loading && posts.length === 0) {
+    return (
+      <div className="flex flex-col gap-5 pt-5 sm:pt-7 pb-6 min-w-0" aria-busy="true" aria-label={tr('Loading syllabus', 'पाठ्यक्रम लोड हुँदैछ')}>
+        <div className="h-12 w-72 rounded-2xl bg-white/70 dark:bg-slate-800 animate-pulse" />
+        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="h-[300px] rounded-[24px] bg-white/80 dark:bg-slate-900 animate-pulse" />
           ))}
         </div>
-      ) : posts.length === 0 ? (
+      </div>
+    );
+  }
+  if (posts.length === 0) {
+    return (
+      <div className="flex flex-col gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
+        <h1 className={H1.replace('lg:text-[56px]', 'lg:text-[48px]')}>{tr('Syllabus & papers', 'पाठ्यक्रम र पत्रहरू')}</h1>
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-6 py-10 text-center flex flex-col items-center gap-2">
           <Character pose="read" size={132} className="ss-ch-pop" />
           <p className="font-semibold text-ink dark:text-white">{tr('Syllabus coming soon', 'पाठ्यक्रम छिट्टै आउँदैछ')}</p>
-          <p className="max-w-md text-sm text-ink-soft">
-            {tr('We are adding official PSC syllabi, checked against the commission’s published papers. Meanwhile, each vacancy links to its official notice.', 'लोक सेवा आयोगले प्रकाशित गरेका आधिकारिक पाठ्यक्रम थप्दैछौं। त्यतिन्जेल हरेक विज्ञापनमा आधिकारिक सूचनाको लिङ्क छ।')}
-          </p>
         </div>
-      ) : (
+      </div>
+    );
+  }
+
+  // ----- Exam page (/syllabus/:exam)
+  if (slug) {
+    if (!activePost) {
+      return (
+        <div className="flex flex-col items-center gap-3 py-12 text-center">
+          <Character pose="search" size={140} className="ss-ch-pop" />
+          <p className="font-semibold text-ink dark:text-white">{tr('Exam not found', 'परीक्षा भेटिएन')}</p>
+          <button onClick={backToList} className="h-10 px-5 rounded-full bg-ink text-white text-sm">
+            {tr('See all exams', 'सबै परीक्षा हेर्नुहोस्')}
+          </button>
+        </div>
+      );
+    }
+    return (
+      <div className="flex flex-col gap-4 pt-5 sm:pt-7 pb-6 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between min-w-0">
+          <button
+            onClick={backToList}
+            className="self-start inline-flex items-center gap-1.5 h-10 pl-3 pr-4 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[13px] text-ink dark:text-white hover:bg-sky-50 transition"
+          >
+            <ChevronRight className="w-4 h-4 rotate-180" />
+            {tr('All exams', 'सबै परीक्षा')}
+          </button>
+          {searchBox(tr('Search a topic in this exam…', 'यस परीक्षाको विषय खोज्नुहोस्…'), tr('Search a topic', 'विषय खोज्नुहोस्'))}
+        </div>
         <div className="flex flex-col gap-3">
           {activePost && (
-            <section className="ss-hero p-5 sm:p-6 flex flex-col gap-3 min-w-0">
+            <section className="ss-hero p-5 sm:p-7 sm:pr-[250px] flex flex-col gap-3 min-w-0 relative">
+              <img
+                src={`/illustrations/exams/${(activePost as any).slug || activePost.id}.svg`}
+                alt=""
+                aria-hidden="true"
+                className="ss-float self-center -mt-2 -mb-3 w-[150px] h-[150px] sm:absolute sm:m-0 sm:right-5 sm:top-1/2 sm:-translate-y-1/2 sm:w-[220px] sm:h-[220px] pointer-events-none"
+                onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
+              />
               <div className="flex flex-col gap-1 min-w-0">
                 <span className="text-[12px] font-semibold uppercase tracking-wide text-sky-500">{activePost.organization}</span>
                 <h2 className="font-display font-semibold text-[22px] sm:text-[26px] leading-tight text-ink dark:text-white break-words">
@@ -393,7 +438,83 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
             </p>
           )}
         </div>
-      )}
+      </div>
+    );
+  }
+
+  // ----- Exam list (/syllabus)
+  return (
+    <div className="flex flex-col gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
+      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className={H1.replace('lg:text-[56px]', 'lg:text-[48px]')}>
+            {tr('Syllabus for the ', 'सबैभन्दा धेरै दिइने ')}
+            <span className="marker">{tr('top 10 exams', 'शीर्ष १० परीक्षा')}</span>
+          </h1>
+          <p className="max-w-[40rem] text-[15px] leading-relaxed text-ink-soft">
+            {tr(
+              'Official syllabi from PSC, TSC, Nepal Police and Nepal Rastra Bank — every paper, unit and topic, in English and Nepali.',
+              'लोक सेवा, शिक्षक सेवा, नेपाल प्रहरी र राष्ट्र बैंकको आधिकारिक पाठ्यक्रम — हरेक पत्र, एकाइ र विषय, नेपाली र अंग्रेजीमा।',
+            )}
+          </p>
+        </div>
+        {searchBox(tr('Search an exam…', 'परीक्षा खोज्नुहोस्…'), tr('Search an exam', 'परीक्षा खोज्नुहोस्'))}
+      </header>
+
+      <div className="grid gap-4 sm:gap-[18px] [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
+        {visiblePosts.map((p, i) => {
+          const pslug = (p as any).slug || p.id;
+          const papersCount = (p.papers || []).length;
+          return (
+            <a
+              key={p.id}
+              href={`/syllabus/${pslug}`}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                openExam(p);
+              }}
+              className="group flex flex-col rounded-[24px] bg-white dark:bg-slate-900 overflow-hidden shadow-[var(--shadow-soft)] hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-16px_rgb(11_18_32/0.28)] transition min-w-0"
+            >
+              <div
+                className="relative h-[172px] flex items-end justify-center overflow-hidden"
+                style={{ background: `linear-gradient(180deg, ${PAPER_TINTS[i % PAPER_TINTS.length]}, #ffffff)` }}
+              >
+                <span className="absolute left-3.5 top-3.5 h-7 px-3 rounded-full bg-white/85 dark:bg-slate-900/70 text-[11.5px] font-semibold text-ink dark:text-white flex items-center">
+                  {ORG_SHORT(p.organization)}
+                </span>
+                <span className="absolute right-3.5 top-3.5 h-7 min-w-7 px-2 rounded-full bg-ink text-white text-[11.5px] font-semibold flex items-center justify-center">
+                  #{num(i + 1, lang)}
+                </span>
+                <img
+                  src={`/illustrations/exams/${pslug}.svg`}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  className="ss-hover-bob h-[190px] w-[190px] translate-y-[18px] group-hover:translate-y-[12px]"
+                  onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')}
+                />
+              </div>
+              <div className="flex flex-col gap-1 px-[18px] pt-3.5 pb-4 flex-1 min-w-0">
+                <span className="font-display font-semibold text-[18px] leading-tight text-ink dark:text-white">
+                  {np ? (p as any).shortNameNp || p.nameNp : (p as any).shortName || p.name}
+                </span>
+                <span className="text-[13px] text-ink-soft">{np ? (p as any).shortName || p.name : (p as any).shortNameNp || p.nameNp}</span>
+                <span className="text-[12.5px] text-[#667085] line-clamp-1">{p.level}</span>
+                <div className="mt-auto pt-3 flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] text-ink-soft">
+                    {num(papersCount, lang)} {tr(papersCount === 1 ? 'paper' : 'papers', 'पत्र')} · {num(topicCount(p), lang)} {tr('topics', 'विषय')}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-ink dark:text-white group-hover:gap-1.5 transition-all">
+                    {tr('View', 'हेर्नुहोस्')} <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+      {visiblePosts.length === 0 && <p className="py-8 text-center text-sm text-[#667085]">{tr('No exam matches that search.', 'खोजसँग मिल्ने परीक्षा भेटिएन।')}</p>}
     </div>
   );
 }

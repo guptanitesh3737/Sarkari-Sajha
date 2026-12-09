@@ -22,6 +22,7 @@ const SHORT = {
   syl_police_inspector: ['Police Inspector', 'प्रहरी निरीक्षक'],
   syl_nrb_assistant: ['NRB Assistant', 'राष्ट्र बैंक सहायक'],
 };
+const slugify = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const files = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
 const errors = [];
 const docs = files.map((f) => {
@@ -50,11 +51,13 @@ const lines = [
   '',
   `const RANK: Record<string, number> = ${JSON.stringify(Object.fromEntries(docs.map((d) => [d.id, rankOf(d.id)])))};`,
   `const SHORT: Record<string, string[]> = ${JSON.stringify(SHORT)};`,
+  `const SLUG: Record<string, string> = ${JSON.stringify(Object.fromEntries(Object.entries(SHORT).map(([id, [en]]) => [id, slugify(en)])))};`,
   `export const OFFICIAL_SYLLABI: any[] = [${docs.map((_, i) => `s${i}`).join(', ')}].map((s: any) => ({`,
   `  ...s,`,
   `  rank: RANK[s.id] ?? 99,`,
   `  shortName: SHORT[s.id]?.[0] ?? s.name,`,
   `  shortNameNp: SHORT[s.id]?.[1] ?? s.nameNp,`,
+  `  slug: SLUG[s.id] ?? s.id,`,
   `}));`,
   '',
 ];

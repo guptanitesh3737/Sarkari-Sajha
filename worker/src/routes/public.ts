@@ -120,6 +120,9 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
       const lastMod = String(v.updatedAt || v.published_at || v.createdAt || day).substring(0, 10);
       out += `  <url>\n    <loc>${xml(`${base}/vacancies/${encodeURIComponent(slug)}`)}</loc>\n    <lastmod>${lastMod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.85</priority>\n  </url>\n`;
     }
+    for (const s of OFFICIAL_SYLLABI) {
+      out += `  <url>\n    <loc>${xml(`${base}/syllabus/${encodeURIComponent(s.slug)}`)}</loc>\n    <lastmod>${String(s.verifiedAt || day).substring(0, 10)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    }
     out += `</urlset>`;
     return c.body(out, 200, { 'Content-Type': 'application/xml; charset=UTF-8', 'Cache-Control': 'public, max-age=900' });
   });
@@ -288,7 +291,7 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
   api.get('/syllabus/:id', async (c) => {
     const ident = c.req.param('id');
     const list = await loadSyllabus(c.env);
-    const post = list.find((p) => p.id === ident || String(p.code || '').toLowerCase() === ident.toLowerCase());
+    const post = list.find((p) => p.id === ident || p.slug === ident.toLowerCase() || String(p.code || '').toLowerCase() === ident.toLowerCase());
     if (!post) return c.json({ error: 'Syllabus post not found' }, 404);
     c.header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
     return c.json(post);

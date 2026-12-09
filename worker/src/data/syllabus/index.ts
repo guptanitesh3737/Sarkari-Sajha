@@ -13,9 +13,11 @@ import s9 from './syl_nrb_assistant.json';
 
 const RANK: Record<string, number> = {"syl_psc_kharidar":1,"syl_psc_nayab_subba":2,"syl_psc_section_officer":3,"syl_tsc_licence_basic":4,"syl_police_constable":5,"syl_psc_computer_operator":6,"syl_psc_sub_engineer_civil":7,"syl_psc_staff_nurse":8,"syl_police_inspector":9,"syl_nrb_assistant":10};
 const SHORT: Record<string, string[]> = {"syl_psc_kharidar":["Kharidar","खरिदार"],"syl_psc_nayab_subba":["Nayab Subba","नायब सुब्बा"],"syl_psc_section_officer":["Section Officer","शाखा अधिकृत"],"syl_tsc_licence_basic":["Teaching Licence","अध्यापन अनुमतिपत्र"],"syl_police_constable":["Police Constable","प्रहरी जवान"],"syl_psc_computer_operator":["Computer Operator","कम्प्युटर अपरेटर"],"syl_psc_sub_engineer_civil":["Sub-Engineer (Civil)","सब-इन्जिनियर (सिभिल)"],"syl_psc_staff_nurse":["Staff Nurse","स्टाफ नर्स"],"syl_police_inspector":["Police Inspector","प्रहरी निरीक्षक"],"syl_nrb_assistant":["NRB Assistant","राष्ट्र बैंक सहायक"]};
+const SLUG: Record<string, string> = {"syl_psc_kharidar":"kharidar","syl_psc_nayab_subba":"nayab-subba","syl_psc_section_officer":"section-officer","syl_tsc_licence_basic":"teaching-licence","syl_police_constable":"police-constable","syl_psc_computer_operator":"computer-operator","syl_psc_sub_engineer_civil":"sub-engineer-civil","syl_psc_staff_nurse":"staff-nurse","syl_police_inspector":"police-inspector","syl_nrb_assistant":"nrb-assistant"};
 export const OFFICIAL_SYLLABI: any[] = [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9].map((s: any) => ({
   ...s,
   rank: RANK[s.id] ?? 99,
   shortName: SHORT[s.id]?.[0] ?? s.name,
   shortNameNp: SHORT[s.id]?.[1] ?? s.nameNp,
+  slug: SLUG[s.id] ?? s.id,
 }));
