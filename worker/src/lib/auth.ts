@@ -6,9 +6,12 @@ import { getDoc } from './firestore';
 
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const ADMIN_ROLES = new Set(['super_admin', 'admin', 'editor']);
-const BOOTSTRAP_ADMIN_EMAILS = new Set(['vlamdirp97@gmail.com']);
 
 export const isAdminRole = (role: string) => ADMIN_ROLES.has(role);
+
+/** Admin role AND this sign-in session passed the authenticator-app check (routes/admin-mfa.ts). */
+export const hasAdminAccess = (u: AuthUser | null | undefined): boolean =>
+  !!u && isAdminRole(u.role) && u.adminMfaUntil > Date.now() / 1000;
 
 const jwks = createRemoteJWKSet(new URL(JWKS_URL)); // keys cached in isolate by jose
 const cache = new Map<string, { user: AuthUser | null; exp: number }>();
@@ -43,9 +46,11 @@ export async function authenticate(env: Env, authorization: string | undefined):
     const emailVerified = p.email_verified === true;
     const profile = await getDoc(env, `users/${uid}`).catch(() => null);
     const claimRole = typeof p.role === 'string' ? p.role : '';
-    let role = claimRole || (profile?.role as string) || 'candidate';
-    if (emailVerified && BOOTSTRAP_ADMIN_EMAILS.has(email)) role = 'super_admin';
-    user = { uid, email, emailVerified, name: String(profile?.name || p.name || email.split('@')[0] || ''), role, profile };
+    const role = claimRole || (profile?.role as string) || 'candidate';
+    const authTime = Number(p.auth_time) || 0;
+    // The 2-step claim is bound to one sign-in session: a fresh sign-in elsewhere has another auth_time.
+    const adminMfaUntil = authTime > 0 && p.amfa === authTime ? Number(p.amfaExp) || 0 : 0;
+    user = { uid, email, emailVerified, name: String(profile?.name || p.name || email.split('@')[0] || ''), role, profile, authTime, adminMfaUntil };
   } catch {
     user = null;
   }
@@ -72,11 +77,22 @@ export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
 };
 
-/** admin / editor / super_admin only. */
-export const requireAdmin: MiddlewareHandler<AppEnv> = async (c, next) => {
+/** admin / editor / super_admin role, WITHOUT the 2-step check. Only for the 2-step routes themselves. */
+export const requireAdminRole: MiddlewareHandler<AppEnv> = async (c, next) => {
   const res = await requireUser(c, async () => {});
   if (res) return res;
   if (!isAdminRole(c.var.user!.role)) return c.json({ error: 'Admin access required.' }, 403);
+  await next();
+};
+
+const mfaRequired = (c: any) =>
+  c.json({ error: 'Two-step verification required. Enter the code from your authenticator app.', code: 'admin_mfa_required' }, 403);
+
+/** admin / editor / super_admin who passed 2-step verification in this session. */
+export const requireAdmin: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const res = await requireAdminRole(c, async () => {});
+  if (res) return res;
+  if (!hasAdminAccess(c.var.user)) return mfaRequired(c);
   await next();
 };
 
@@ -84,5 +100,6 @@ export const requireSuperAdmin: MiddlewareHandler<AppEnv> = async (c, next) => {
   const res = await requireUser(c, async () => {});
   if (res) return res;
   if (c.var.user!.role !== 'super_admin') return c.json({ error: 'Super admin access required.' }, 403);
+  if (!hasAdminAccess(c.var.user)) return mfaRequired(c);
   await next();
 };

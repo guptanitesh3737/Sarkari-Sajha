@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
 import type { App, AppEnv } from '../env';
-import { optionalAuth, requireAdmin, requireUser, isAdminRole } from '../lib/auth';
+import { optionalAuth, requireAdmin, requireUser, hasAdminAccess } from '../lib/auth';
 import { batchWrite, deleteDoc, getDoc, incrementDoc, runQuery, setDoc, wSet, type Json } from '../lib/firestore';
 import { INITIAL_NOTIFICATION_LOGS, INITIAL_USER_PROFILE } from '../../../src/data/seedData';
 import { runDaily } from '../cron';
@@ -93,7 +93,7 @@ export function registerUser(api: App, _root: App) {
   api.get('/notifications/in-app', requireUser, async (c) => {
     const user = c.var.user!;
     let list: Json[];
-    if (isAdminRole(user.role) && c.req.query('scope') === 'all') {
+    if (hasAdminAccess(user) && c.req.query('scope') === 'all') {
       list = await runQuery(c.env, { collection: 'in_app_notifications', orderBy: [['createdAt', 'desc']], limit: 300 });
     } else {
       list = await loadUserNotifications(c.env, user.uid);
@@ -329,7 +329,7 @@ export function registerUser(api: App, _root: App) {
   // Delivery logs: admins see all (newest 50), everyone else only entries addressed to their own email.
   api.get('/notifications', requireUser, async (c) => {
     const user = c.var.user!;
-    if (isAdminRole(user.role)) {
+    if (hasAdminAccess(user)) {
       const logs = await runQuery(c.env, { collection: 'notification_logs', orderBy: [['sentAt', 'desc']], limit: 50 });
       return c.json(logs.length ? logs : INITIAL_NOTIFICATION_LOGS);
     }

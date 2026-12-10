@@ -55,7 +55,7 @@ export async function api<T = any>(
 
 // ---------------------------------------------------------------- users
 
-export interface TestUser { uid: string; email: string; password: string; token: string; role: string }
+export interface TestUser { uid: string; email: string; password: string; token: string; role: string; refreshToken?: string }
 
 const created: { uid: string; email: string }[] = [];
 const extraDocs: { collection: string; id: string }[] = [];
@@ -78,7 +78,7 @@ async function emulatorUser(role: string | null): Promise<TestUser> {
   if (role) update.customAttributes = JSON.stringify({ role });
   await post(`${base}/projects/${PROJECT_ID}/accounts:update`, update, { Authorization: 'Bearer owner' });
   const signIn = await post(`${base}/accounts:signInWithPassword?key=fake`, { email, password, returnSecureToken: true });
-  return { uid, email, password, token: signIn.idToken, role: role || 'candidate' };
+  return { uid, email, password, token: signIn.idToken, role: role || 'candidate', refreshToken: signIn.refreshToken };
 }
 
 let adminSdk: Promise<{ auth: import('firebase-admin/auth').Auth; db: import('firebase-admin/firestore').Firestore } | null> | null = null;
@@ -115,11 +115,36 @@ async function liveUser(role: string | null): Promise<TestUser> {
   });
   const j: any = await r.json();
   if (!r.ok) throw new Error(`signInWithCustomToken failed: ${JSON.stringify(j)}`);
-  return { uid: rec.uid, email, password, token: j.idToken, role: role || 'candidate' };
+  return { uid: rec.uid, email, password, token: j.idToken, role: role || 'candidate', refreshToken: j.refreshToken };
 }
 
 /** Create a verified user. role=null gives a normal candidate; 'admin' (etc.) sets the custom claim. */
 export const createUser = (role: string | null = null) => (MODE === 'emulator' ? emulatorUser(role) : liveUser(role));
+
+/** A brand-new sign-in (new auth_time) for an existing test user: a second device/session. */
+export async function createUserSession(u: TestUser): Promise<TestUser> {
+  const url = MODE === 'emulator'
+    ? `http://${EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake`
+    : `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${appletConfig.apiKey}`;
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: u.email, password: u.password, returnSecureToken: true }) });
+  const j: any = await r.json();
+  if (!r.ok) throw new Error(`sign-in failed: ${JSON.stringify(j)}`);
+  return { ...u, token: j.idToken, refreshToken: j.refreshToken };
+}
+
+/** Fresh ID token for the SAME sign-in session (keeps auth_time), so new custom claims show up. */
+export async function refreshToken(u: TestUser): Promise<void> {
+  const url = MODE === 'emulator'
+    ? `http://${EMULATOR_HOST}/securetoken.googleapis.com/v1/token?key=fake`
+    : `https://securetoken.googleapis.com/v1/token?key=${appletConfig.apiKey}`;
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: u.refreshToken || '' }) });
+  const j: any = await r.json();
+  if (!r.ok) throw new Error(`token refresh failed: ${JSON.stringify(j)}`);
+  u.token = j.id_token;
+  u.refreshToken = j.refresh_token;
+}
 
 /** Register a Firestore doc to delete at cleanup (e.g. a broadcast notification). */
 export const trackDoc = (collection: string, id: string) => { extraDocs.push({ collection, id }); };

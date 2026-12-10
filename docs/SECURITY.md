@@ -19,7 +19,7 @@ Last reviewed against code: 2026-12-08. Describes what the code does now. Planne
   - mirrors the role to `users/{uid}.role`,
   - revokes the user's refresh tokens. The user must sign out and back in.
 - Clients cannot change `role`, `status` or subscription fields (see `docs/DATABASE.md`).
-- **Bootstrap super-admin:** one verified email is hard-coded in `firestore.rules`, `storage.rules` and `worker/src/lib/auth.ts` and gets super-admin rights with no claim. It is the only in-code admin identity and is planned for removal in favour of claims only.
+- **No hard-coded admins.** Roles come only from the `role` claim (`npm run admin:set`). The old bootstrap email was removed from the rules, the Worker and the web app on 2026-12-11.
 - **Editors** have the same rules access as admins for content collections (vacancies, quizzes, syllabus, alerts), and also for `user_subscriptions`, `coupons` and `audit_logs`. They cannot read `users`, or write `admin_team` or `settings` (these need full admin).
 
 ### Worker routes
@@ -28,12 +28,18 @@ Last reviewed against code: 2026-12-08. Describes what the code does now. Planne
 - `requireUser` guards per-user routes (profile, applications, notifications, quiz submit, subscription read).
 - Public write endpoints need no sign-in. These are analytics tracking, error logs, beta feedback and surveys, vacancy reports, and AI assistant feedback.
 
-### Two-step verification (TOTP) - NOT ENFORCED
+### Admin panel address
 
-- Planned: admin access requires TOTP 2-step verification.
-- Current state: **off**. Enabling it needs Firebase Authentication upgraded to Identity Platform. `npm run mfa:enable` (`scripts/enable-mfa.ts`) fails until that upgrade is done.
-- `set-admin.ts` warns when an admin has no TOTP factor. Neither the rules nor the server checks a second factor yet.
-- Once enabled, the check is planned in both the rules and the server.
+- The panel is not on `/admin`. It lives on a random secret path (Worker secret `ADMIN_PATH`). The web bundle only has a salted SHA-256 of it (`src/lib/adminPath.ts`); signed-in admins get the path from `GET /api/auth/admin-path`. `robots.txt` does not mention it. `/admin` is now an ordinary unknown page.
+- This only hides the door. The lock is the role plus 2-step verification.
+
+### Two-step verification (TOTP) - ENFORCED for every admin, editor and super admin
+
+- Built into the Worker (`worker/src/routes/admin-mfa.ts`, `lib/totp.ts`), free, works with any authenticator app. Firebase's own MFA was not used: it needs the Identity Platform upgrade, which caps sign-ins at 3,000 users/day on the free plan and cannot be undone.
+- First visit: scan a QR code, enter a code, save 8 single-use backup codes. Each new sign-in: enter a 6-digit code (`src/components/AdminMfaGate.tsx`).
+- A correct code adds claims `{ amfa: <auth_time>, amfaExp }`. `requireAdmin` / `requireSuperAdmin` / `hasAdminAccess` and `firestore.rules` / `storage.rules` (`adminMfaOk()`) accept admin rights only when `amfa` equals the token's own `auth_time` (this sign-in session) and the pass is under 12 hours old. An older session on another device loses its pass at its next token refresh (at most 1 hour).
+- Secrets: `admin_mfa/{uid}` (no client access), AES-256-GCM with Worker secret `ADMIN_MFA_KEY`, bound to the uid. Codes cannot be replayed (`lastStep`); 5 wrong codes lock for 15 minutes (counted in Firestore, so across data centres). Backup codes are stored as hashes.
+- Lost phone: a super admin uses `POST /api/admin/mfa-reset`; last resort `npm run admin:mfa-reset -- <email>`. Changes are written to `admin_activity` (category `SECURITY`).
 
 ## 3. Firestore and Storage rules
 
@@ -78,8 +84,6 @@ Last reviewed against code: 2026-12-08. Describes what the code does now. Planne
 
 ## 9. Known gaps
 
-- 2-step verification is not enforced (section 2).
-- The bootstrap super-admin email is hard-coded in three files (section 2).
 - Rate limits hold per data centre, not worldwide (section 5).
 
 ## Testing

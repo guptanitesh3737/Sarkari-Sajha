@@ -5,7 +5,23 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { api, cleanupAll, createUser, trackDoc, BASE_URL, MODE, type TestUser } from './helpers.ts';
+import { api, cleanupAll, createUser, createUserSession, refreshToken, trackDoc, BASE_URL, MODE, type TestUser } from './helpers.ts';
+import { base32Decode, hotp } from '../../worker/src/lib/totp.ts';
+
+/** Current 6-digit authenticator code for a base32 secret (offset in 30 s steps). */
+const totpNow = (secretB32: string, offset = 0) => hotp(base32Decode(secretB32), Math.floor(Date.now() / 30000) + offset);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Enrol an admin in 2-step verification and refresh their token so the session pass is on it. */
+async function passAdminMfa(u: TestUser): Promise<{ secret: string; backupCodes: string[] }> {
+  trackDoc('admin_mfa', u.uid);
+  const setup = await api('POST', '/api/auth/admin-mfa/setup', { token: u.token, body: {} });
+  assert.equal(setup.status, 200, setup.text);
+  const en = await api('POST', '/api/auth/admin-mfa/enable', { token: u.token, body: { code: await totpNow(setup.json.secret) } });
+  assert.equal(en.status, 200, en.text);
+  await refreshToken(u);
+  return { secret: setup.json.secret, backupCodes: en.json.backupCodes };
+}
 
 const tag = () => randomBytes(4).toString('hex');
 const arr = (x: any): any[] => (Array.isArray(x) ? x : Array.isArray(x?.data) ? x.data : []);
@@ -20,6 +36,7 @@ const cleanup = { vacancies: [] as string[], questions: [] as string[], team: []
 before(async () => {
   console.log(`[e2e] base=${BASE_URL} mode=${MODE}`);
   [A, B, ADMIN] = await Promise.all([createUser(null), createUser(null), createUser('admin')]);
+  await passAdminMfa(ADMIN);
 });
 
 after(async () => {
@@ -195,7 +212,7 @@ describe('public routes', () => {
     assert.equal(r.status, 200);
     assert.match(r.headers.get('content-type') || '', /text\/plain/);
     assert.match(r.text, /User-agent/i);
-    assert.match(r.text, /Disallow: \/admin/);
+    assert.doesNotMatch(r.text, /admin/i, 'the admin panel path is secret: never listed');
   });
 
   it('GET /api/profile as guest returns a default profile', async () => {
@@ -673,6 +690,91 @@ describe('user flows', () => {
       assert.equal(rep.status, 201);
       assert.equal(rep.json.report.userId, A.uid);
     });
+  });
+});
+
+// ===================================================================== ADMIN 2-STEP VERIFICATION
+describe('admin 2-step verification', () => {
+  let M: TestUser;
+  let secret = '';
+  let backup: string[] = [];
+  before(async () => { M = await createUser('admin'); trackDoc('admin_mfa', M.uid); });
+
+  it('admin role alone is not enough', async () => {
+    const r = await api('GET', '/api/admin/team', { token: M.token });
+    assert.equal(r.status, 403);
+    assert.equal(r.json.code, 'admin_mfa_required');
+    assert.equal((await api('POST', '/api/vacancies', { token: M.token, body: { title: 'x', organization: 'y' } })).status, 403);
+    const st = await api('GET', '/api/auth/admin-mfa/status', { token: M.token });
+    assert.equal(st.status, 200);
+    assert.equal(st.json.enrolled, false);
+    assert.equal(st.json.verified, false);
+  });
+
+  it('candidates cannot use the 2-step routes or learn the admin path', async () => {
+    assert.equal((await api('GET', '/api/auth/admin-mfa/status', { token: A.token })).status, 403);
+    assert.equal((await api('POST', '/api/auth/admin-mfa/setup', { token: A.token, body: {} })).status, 403);
+    assert.equal((await api('GET', '/api/auth/admin-path', { token: A.token })).status, 403);
+    assert.equal((await api('GET', '/api/auth/admin-path')).status, 401);
+  });
+
+  it('enrol: wrong code refused, right code gives 8 backup codes and a session pass', async () => {
+    const setup = await api('POST', '/api/auth/admin-mfa/setup', { token: M.token, body: {} });
+    assert.equal(setup.status, 200);
+    secret = setup.json.secret;
+    assert.match(setup.json.otpauthUrl, /^otpauth:\/\/totp\//);
+    assert.equal((await api('POST', '/api/auth/admin-mfa/enable', { token: M.token, body: { code: '000000' } })).status, 400);
+    const en = await api('POST', '/api/auth/admin-mfa/enable', { token: M.token, body: { code: await totpNow(secret) } });
+    assert.equal(en.status, 200, en.text);
+    backup = en.json.backupCodes;
+    assert.equal(backup.length, 8);
+    assert.equal((await api('POST', '/api/auth/admin-mfa/setup', { token: M.token, body: {} })).status, 409, 'no second enrolment');
+    assert.equal((await api('GET', '/api/admin/team', { token: M.token })).status, 403, 'old token has no pass yet');
+    await refreshToken(M);
+    assert.equal((await api('GET', '/api/admin/team', { token: M.token })).status, 200);
+    const path = await api('GET', '/api/auth/admin-path', { token: M.token });
+    assert.ok([200, 503].includes(path.status));
+    if (path.status === 200) assert.match(path.json.path, /^\/[a-z0-9]{8,16}$/);
+  });
+
+  it('a new sign-in needs the code again; codes cannot be replayed; backup codes work once', async () => {
+    await sleep(1100); // auth_time has 1 s resolution
+    const fresh = await createUserSession(M);
+    assert.equal((await api('GET', '/api/admin/team', { token: fresh.token })).status, 403, 'new session must verify');
+    // the code used at enrolment (same step) is refused as a replay; a later/adjacent unused one works
+    let ok = await api('POST', '/api/auth/admin-mfa/verify', { token: fresh.token, body: { code: await totpNow(secret) } });
+    if (ok.status !== 200) ok = await api('POST', '/api/auth/admin-mfa/verify', { token: fresh.token, body: { code: await totpNow(secret, 1) } });
+    assert.equal(ok.status, 200, ok.text);
+    await refreshToken(fresh);
+    assert.equal((await api('GET', '/api/admin/team', { token: fresh.token })).status, 200);
+    // ID tokens are self-contained: the older session loses its pass at its next token refresh (<= 1 hour).
+    // Only checkable live: the Auth emulator stamps refreshed tokens with the user's LATEST auth_time,
+    // while production keeps each session's own sign-in time.
+    if (MODE === 'live') {
+      await refreshToken(M);
+      assert.equal((await api('GET', '/api/admin/team', { token: M.token })).status, 403, 'the older session lost its pass');
+    }
+
+    const b1 = await api('POST', '/api/auth/admin-mfa/verify', { token: M.token, body: { code: backup[0].toUpperCase() } });
+    assert.equal(b1.status, 200, b1.text);
+    assert.equal(b1.json.backupCodesLeft, 7);
+    assert.equal((await api('POST', '/api/auth/admin-mfa/verify', { token: M.token, body: { code: backup[0] } })).status, 400, 'backup code is single-use');
+  });
+
+  it('locks after 5 wrong codes', async () => {
+    // The reused backup code above already counted as one wrong try.
+    let last: any;
+    for (let i = 0; i < 5; i++) {
+      last = await api('POST', '/api/auth/admin-mfa/verify', { token: M.token, body: { code: '000001' } });
+      if (last.status !== 400 || last.json.attemptsLeft === 0) break;
+    }
+    assert.ok(last.json.attemptsLeft === 0 || last.status === 429, `locked within 5 wrong codes: ${last.text}`);
+    const locked = await api('POST', '/api/auth/admin-mfa/verify', { token: M.token, body: { code: backup[1] } });
+    assert.equal(locked.status, 429, 'even a right code waits out the lock');
+  });
+
+  it('super admin reset requires super admin', async () => {
+    assert.equal((await api('POST', '/api/admin/mfa-reset', { token: ADMIN.token, body: { uid: M.uid } })).status, 403);
   });
 });
 

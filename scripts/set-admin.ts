@@ -32,10 +32,10 @@ async function main() {
   console.log(`Set role "${role}" for ${email} (uid ${user.uid}).`);
   console.log('The user must sign out and sign in again for the new claim to apply.');
 
-  const totp = (user.multiFactor?.enrolledFactors ?? []).some((f) => f.factorId === 'totp');
-  console.log(`TOTP second factor enrolled: ${totp ? 'yes' : 'NO'}`);
-  if (!totp && role !== 'none') {
-    console.warn('WARNING: admin access requires TOTP 2-step verification. The user must enroll before using admin features.');
+  if (role !== 'none') {
+    const enrolled = (await getFirestore(app).doc(`admin_mfa/${user.uid}`).get()).get('secret');
+    console.log(`Authenticator app set up: ${enrolled ? 'yes' : 'not yet'}`);
+    if (!enrolled) console.log('On first visit to the admin panel they will be asked to set up 2-step verification.');
   }
 }
 

@@ -21,6 +21,13 @@ export async function setCustomClaims(env: Env, uid: string, claims: Record<stri
   await itk(env, 'accounts:update', { localId: uid, customAttributes: JSON.stringify(claims) });
 }
 
+/** The user's current custom claims ({} when none). */
+export async function getCustomClaims(env: Env, uid: string): Promise<Record<string, unknown>> {
+  const r = await itk(env, 'accounts:lookup', { localId: [uid] });
+  const raw = r.users?.[0]?.customAttributes;
+  try { return raw ? JSON.parse(raw) : {}; } catch { return {}; }
+}
+
 export interface AuthAccount { uid: string; email?: string; emailVerified?: boolean; displayName?: string; disabled?: boolean; customAttributes?: string }
 
 export async function getUserByEmail(env: Env, email: string): Promise<AuthAccount | null> {

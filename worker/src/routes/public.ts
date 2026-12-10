@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
 import type { App, AppEnv } from '../env';
-import { isAdminRole, optionalAuth, requireAdmin } from '../lib/auth';
+import { hasAdminAccess, optionalAuth, requireAdmin } from '../lib/auth';
 import { cached, edgeCache, invalidate } from '../lib/cache';
 import { deleteDoc, getDoc, incrementDoc, setDoc } from '../lib/firestore';
 import { bumpCounter, discardCounter, pendingCounter } from '../lib/counters';
@@ -122,8 +122,6 @@ Allow: /vacancy/*
 Allow: /quiz
 Allow: /quizzes
 Allow: /syllabus
-Disallow: /admin
-Disallow: /admin/*
 Disallow: /api/
 
 Sitemap: ${baseUrl(c)}/sitemap.xml
@@ -158,7 +156,7 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
   });
 
   // ------------------------------------------------------------ Vacancies (read)
-  const isAdminCaller = (c: Context<AppEnv>) => !!c.var.user && isAdminRole(c.var.user.role);
+  const isAdminCaller = (c: Context<AppEnv>) => hasAdminAccess(c.var.user);
 
   // Public list: edge-cached 60s (admin `includeUnpublished` views bypass it and are never stored).
   api.get('/vacancies', edgeCache('vacancies', 60, 'public, max-age=30, stale-while-revalidate=120'), optionalAuth, async (c) => {

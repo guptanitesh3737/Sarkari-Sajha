@@ -7,6 +7,7 @@ import { registerAi } from './ai';
 import { registerAdmin } from './admin';
 import { registerAuthOtp } from './auth-otp';
 import { registerAuthEmailLink } from './auth-email-link';
+import { registerAdminMfa } from './admin-mfa';
 import { registerAvatar } from './avatar';
 import { registerPush } from './push';
 import { registerDownloads } from './downloads';
@@ -22,6 +23,7 @@ export function registerRoutes(api: App, root: App) {
   registerQuiz(api, root);
   registerUser(api, root);
   registerAi(api, root);
+  registerAdminMfa(api, root);
   registerAdmin(api, root);
   registerAuthOtp(api, root);
   registerAuthEmailLink(api, root);

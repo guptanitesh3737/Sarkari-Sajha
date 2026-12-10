@@ -11,6 +11,10 @@ export interface Env {
   FIREBASE_SERVICE_ACCOUNT?: string;
   GEMINI_API_KEY?: string;
   TURNSTILE_SECRET?: string;
+  /** AES-256 key (base64, 32 bytes) that encrypts admins' authenticator secrets in Firestore. */
+  ADMIN_MFA_KEY?: string;
+  /** Secret admin-panel path segment (e.g. "k3x9q2m7wa"); the web bundle only holds its hash. */
+  ADMIN_PATH?: string;
   /** Email one-time codes (Zoho ZeptoMail "Send Mail" token). Sender domain verified in ZeptoMail. */
   ZEPTOMAIL_TOKEN?: string;
   /** "api.zeptomail.in" for zoho.in accounts; default api.zeptomail.com. */
@@ -41,6 +45,10 @@ export interface AuthUser {
   role: UserRole;
   /** Raw `users/{uid}` Firestore doc (null if none). */
   profile: Record<string, any> | null;
+  /** Token `auth_time` (seconds): identifies this sign-in session. */
+  authTime: number;
+  /** Unix seconds until which this session passed admin 2-step verification (0 = not verified). */
+  adminMfaUntil: number;
 }
 
 export type AppEnv = {

@@ -70,9 +70,7 @@ export const AdminUsersManagement: React.FC<AdminUsersManagementProps> = ({
   currentAdminName,
   lang
 }) => {
-  const isSuperAdmin =
-    userRole === 'super_admin' ||
-    currentAdminEmail.toLowerCase().trim() === 'vlamdirp97@gmail.com';
+  const isSuperAdmin = userRole === 'super_admin';
 
   const isNormalAdmin = userRole === 'admin';
   const isEditor = userRole === 'editor';

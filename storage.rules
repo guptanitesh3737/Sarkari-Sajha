@@ -9,16 +9,14 @@ service firebase.storage {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    function isBootstrappedAdmin() {
-      return isAuthenticated() && 
-        request.auth.token.get('email', null) != null &&
-        request.auth.token.get('email_verified', false) == true && (
-          request.auth.token.get('email', '') == 'vlamdirp97@gmail.com'
-        );
+    // Admin 2-step pass bound to this sign-in session (see firestore.rules adminMfaOk).
+    function adminMfaOk() {
+      return request.auth.token.get('amfa', -1) == request.auth.token.get('auth_time', -2) &&
+        request.auth.token.get('amfaExp', 0) > request.time.toMillis() / 1000;
     }
 
     function isAdminToken() {
-      return isAuthenticated() && request.auth.token.get('role', '') in ['super_admin', 'admin', 'editor'];
+      return isAuthenticated() && request.auth.token.get('role', '') in ['super_admin', 'admin', 'editor'] && adminMfaOk();
     }
 
     function isValidResumeContentType() {
@@ -31,7 +29,7 @@ service firebase.storage {
 
     // User resumes & attachments: Private to the authenticated owner
     match /users/{userId}/resumes/{allPaths=**} {
-      allow read: if isOwner(userId) || (isBootstrappedAdmin() || isAdminToken());
+      allow read: if isOwner(userId) || isAdminToken();
       allow write: if isOwner(userId) && 
         request.resource.size < 10 * 1024 * 1024 && // 10MB limit
         isValidResumeContentType();
@@ -40,14 +38,14 @@ service firebase.storage {
     // Official Gazette Notices & Vacancy PDFs: Public read; write restricted to verified admins
     match /notices/{allPaths=**} {
       allow read: if true;
-      allow write: if (isBootstrappedAdmin() || isAdminToken()) && 
+      allow write: if isAdminToken() && 
         request.resource.size < 25 * 1024 * 1024 && // 25MB limit
         isValidNoticeContentType();
     }
 
     // General user uploads: strictly scoped to owner
     match /uploads/{userId}/{allPaths=**} {
-      allow read: if isOwner(userId) || (isBootstrappedAdmin() || isAdminToken());
+      allow read: if isOwner(userId) || isAdminToken();
       allow write: if isOwner(userId) && 
         request.resource.size < 10 * 1024 * 1024 &&
         isValidResumeContentType();

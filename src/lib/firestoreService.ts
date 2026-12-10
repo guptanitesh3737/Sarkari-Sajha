@@ -44,9 +44,9 @@ import {
 // USER PROFILE FIRESTORE SERVICES
 // ==========================================
 
-export const BOOTSTRAPPED_SUPERADMIN_EMAILS = [
-  'vlamdirp97@gmail.com'
-];
+// No admin identity is hard-coded any more: roles come only from the account's `role` claim
+// (`npm run admin:set -- <email> super_admin`). Kept empty so older call sites stay harmless.
+export const BOOTSTRAPPED_SUPERADMIN_EMAILS: string[] = [];
 
 /**
  * Checks if an email belongs to the bootstrapped super admin list

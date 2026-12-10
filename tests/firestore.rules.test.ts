@@ -62,13 +62,9 @@ describe('users', () => {
     const c = env.authenticatedContext('sus').firestore();
     await assertFails(updateDoc(doc(c, 'users/sus'), { displayName: 'Z' }));
   });
-  test('bootstrapped verified email can set own role', async () => {
+  test('no email is special any more: nobody can give themselves a role', async () => {
     const c = env.authenticatedContext('boot', { email: 'vlamdirp97@gmail.com', email_verified: true }).firestore();
-    await assertSucceeds(setDoc(doc(c, 'users/boot'), { role: 'super_admin' }));
-  });
-  test('unverified bootstrapped email cannot', async () => {
-    const c = env.authenticatedContext('boot2', { email: 'vlamdirp97@gmail.com', email_verified: false }).firestore();
-    await assertFails(setDoc(doc(c, 'users/boot2'), { role: 'super_admin' }));
+    await assertFails(setDoc(doc(c, 'users/boot'), { role: 'super_admin' }));
   });
   test('non-owner cannot read another user', async () => {
     const c = env.authenticatedContext('bob').firestore();
@@ -136,13 +132,31 @@ describe('public submissions', () => {
 });
 
 describe('admin claims', () => {
-  test('custom-claim admin can write vacancies, normal user cannot', async () => {
-    const admin = env.authenticatedContext('adm', { role: 'admin' }).firestore();
-    await assertSucceeds(setDoc(doc(admin, 'vacancies/v1'), { title: 'T' }));
+  // Admin rights need the role AND the 2-step pass for this sign-in session (amfa == auth_time, not expired).
+  const now = () => Math.floor(Date.now() / 1000);
+  const adminCtx = (uid: string, role: string, extra: Record<string, unknown> = {}) =>
+    env.authenticatedContext(uid, { role, auth_time: 1000, amfa: 1000, amfaExp: now() + 3600, ...extra }).firestore();
+
+  test('admin with 2-step pass can write vacancies, normal user cannot', async () => {
+    await assertSucceeds(setDoc(doc(adminCtx('adm', 'admin'), 'vacancies/v1'), { title: 'T' }));
     await assertFails(setDoc(doc(alice(), 'vacancies/v2'), { title: 'T' }));
   });
-  test('editor claim cannot read users; admin claim can', async () => {
-    await assertFails(getDoc(doc(env.authenticatedContext('ed', { role: 'editor' }).firestore(), 'users/alice')));
-    await assertSucceeds(getDoc(doc(env.authenticatedContext('adm', { role: 'admin' }).firestore(), 'users/alice')));
+  test('admin role without the 2-step pass is refused', async () => {
+    await assertFails(setDoc(doc(env.authenticatedContext('adm', { role: 'admin' }).firestore(), 'vacancies/v3'), { title: 'T' }));
+  });
+  test('a pass from another sign-in session is refused', async () => {
+    await assertFails(setDoc(doc(adminCtx('adm', 'admin', { auth_time: 2000 }), 'vacancies/v4'), { title: 'T' }));
+  });
+  test('an expired pass is refused', async () => {
+    await assertFails(setDoc(doc(adminCtx('adm', 'admin', { amfaExp: now() - 10 }), 'vacancies/v5'), { title: 'T' }));
+  });
+  test('editor cannot read users; admin can', async () => {
+    await assertFails(getDoc(doc(adminCtx('ed', 'editor'), 'users/alice')));
+    await assertSucceeds(getDoc(doc(adminCtx('adm', 'admin'), 'users/alice')));
+  });
+  test('admin_mfa secrets are never readable by clients, even admins', async () => {
+    await assertFails(getDoc(doc(adminCtx('adm', 'super_admin'), 'admin_mfa/adm')));
+    await assertFails(getDoc(doc(env.authenticatedContext('adm').firestore(), 'admin_mfa/adm')));
   });
 });
+

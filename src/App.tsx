@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { getAdminBase, isAdminPath } from './lib/adminPath';
 import { Character } from './components/characters/Character';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from './lib/firebase';
@@ -59,6 +60,7 @@ const DisclaimerPage = named(() => import('./components/DisclaimerPage'), 'Discl
 const ContactPage = named(() => import('./components/ContactPage'), 'ContactPage');
 const NotFoundPage = named(() => import('./components/NotFoundPage'), 'NotFoundPage');
 const AdminLayout = named(() => import('./components/AdminLayout'), 'AdminLayout');
+const AdminMfaGate = named(() => import('./components/AdminMfaGate'), 'AdminMfaGate');
 const AdminPortal = named(() => import('./components/AdminPortal'), 'AdminPortal');
 /** Firestore SDK + user-data helpers, downloaded only once someone is signed in (or an admin view needs it). */
 const firestoreService = () => import('./lib/firestoreService');
@@ -87,7 +89,7 @@ function vacancySlugFromPath(path: string): string {
 /**
  * Maps a URL path to the top-level tab. Covers every path the sitemap lists
  * ('/', /vacancies, /vacancies/<slug>, /quiz, /syllabus, /syllabus/<slug>, /about, /disclaimer, /privacy, /terms, /contact).
- * `/admin` and removed paths are handled by the callers.
+ * The secret admin path (src/lib/adminPath.ts) and removed paths are handled by the callers.
  */
 function tabFromPath(rawPath: string): string {
   // Ignore trailing slashes and case: '/Vacancies/' === '/vacancies'.
@@ -141,7 +143,7 @@ export default function App() {
 
   const [activeTab, setActiveTabState] = useState<string>(() => {
     const path = window.location.pathname.toLowerCase();
-    if (path.startsWith('/admin')) return 'admin';
+    if (isAdminPath(path)) return 'admin';
     // Removed features: send old links to the vacancy list.
     if (REMOVED_PATHS.test(path)) {
       window.history.replaceState(null, '', '/');
@@ -223,6 +225,13 @@ export default function App() {
   // Sync activeTab with URL pushState
   const setActiveTab = (tab: string) => {
     setActiveTabState(tab);
+    if (tab === 'admin') {
+      // The admin URL is secret: ask the Worker for it (admins only) instead of using /admin.
+      getAdminBase().then((base) => {
+        if (base && window.location.pathname !== base) window.history.pushState({ tab }, '', base);
+      });
+      return;
+    }
     const newPath = tab === 'vacancies' ? '/' : `/${tab}`;
     if (window.location.pathname !== newPath) {
       window.history.pushState({ tab }, '', newPath);
@@ -234,7 +243,7 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname.toLowerCase();
-      if (path.startsWith('/admin')) {
+      if (isAdminPath(path)) {
         setActiveTabState('admin');
         if (path.includes('vacancy-extractor')) setAdminSubTab('ai_vacancy_extractor');
         else if (path.includes('quiz-generator')) setAdminSubTab('ai_quiz_generator');
@@ -348,7 +357,7 @@ export default function App() {
       setPageSEO({
         title: 'Editorial & Administration Portal – SarkariSajha',
         description: 'SarkariSajha editorial team portal for vacancy ingestion, AI question generation, and user management.',
-        canonicalUrl: `${window.location.origin}/admin`,
+        canonicalUrl: `${window.location.origin}${window.location.pathname}`,
         noIndex: true
       });
     }
@@ -968,6 +977,7 @@ export default function App() {
                   setActiveTab={setAdminSubTab}
                 >
                   <Suspense fallback={<PageSkeleton label="Loading Editorial Management Console..." />}>
+                    <AdminMfaGate user={firebaseUser} lang={lang} onExit={() => setActiveTab('vacancies')}>
                     <AdminPortal
                       vacancies={vacancies}
                       lang={lang}
@@ -980,6 +990,7 @@ export default function App() {
                       onDeleteVacancy={(id) => setVacancies((prev) => prev.filter((v) => v.id !== id))}
                       onRefreshVacancies={handleRefreshVacancies}
                     />
+                    </AdminMfaGate>
                   </Suspense>
                 </AdminLayout>
               )}

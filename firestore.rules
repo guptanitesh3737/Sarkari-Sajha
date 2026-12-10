@@ -26,30 +26,28 @@ service cloud.firestore {
       return request.auth.token.get('role', '');
     }
 
-    function isBootstrappedAdmin() {
+    // Admin 2-step verification (worker/src/routes/admin-mfa.ts): the pass is a claim bound to this
+    // sign-in session (amfa == auth_time) with an expiry. Admin rights need it on top of the role.
+    function adminMfaOk() {
       return isAuthenticated() &&
-        request.auth.token.get('email', null) != null &&
-        request.auth.token.get('email_verified', false) == true && (
-          request.auth.token.get('email', '') == 'vlamdirp97@gmail.com'
-        );
+        request.auth.token.get('amfa', -1) == request.auth.token.get('auth_time', -2) &&
+        request.auth.token.get('amfaExp', 0) > request.time.toMillis() / 1000;
     }
 
     function isAdmin() {
-      return isBootstrappedAdmin() ||
-        (isAuthenticated() && tokenRole() in ['super_admin', 'admin', 'editor']) || (
-        isAuthenticated() &&
+      return adminMfaOk() && (
+        tokenRole() in ['super_admin', 'admin', 'editor'] || (
         exists(userDocPath()) &&
         getUserData().get('role', '') in ['admin', 'super_admin', 'editor']
-      );
+      ));
     }
 
     function isFullAdmin() {
-      return isBootstrappedAdmin() ||
-        (isAuthenticated() && tokenRole() in ['super_admin', 'admin']) || (
-        isAuthenticated() &&
+      return adminMfaOk() && (
+        tokenRole() in ['super_admin', 'admin'] || (
         exists(userDocPath()) &&
         getUserData().get('role', '') in ['admin', 'super_admin']
-      );
+      ));
     }
 
     function isSuspended() {
@@ -111,12 +109,11 @@ service cloud.firestore {
       allow read: if isOwner(userId) || isFullAdmin();
 
       allow create: if (isOwner(userId) && !isSuspended() &&
-        (hasDefaultPrivileges(request.resource.data) || isBootstrappedAdmin())) ||
+        hasDefaultPrivileges(request.resource.data)) ||
         isFullAdmin();
 
       allow update: if (isOwner(userId) && !isSuspended() &&
-        (isBootstrappedAdmin() ||
-         !request.resource.data.diff(resource.data).affectedKeys().hasAny(protectedUserKeys()))) ||
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(protectedUserKeys())) ||
         isFullAdmin();
 
       allow delete: if isFullAdmin();

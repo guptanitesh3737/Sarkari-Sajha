@@ -14,6 +14,7 @@ STATE_DIR="$(mktemp -d)"
   --var "FIRESTORE_EMULATOR_HOST:$FIRESTORE_EMULATOR_HOST" \
   --var "FIREBASE_AUTH_EMULATOR_HOST:$FIREBASE_AUTH_EMULATOR_HOST" \
   --var "OTP_DEV_ECHO:true" --var "ZEPTOMAIL_TOKEN:" --var "AI_DAILY_LIMIT:${AI_DAILY_LIMIT:-50}" \
+  --var "ADMIN_MFA_KEY:$(openssl rand -base64 32)" --var "ADMIN_PATH:e2eadminpath" \
   > /tmp/e2e-worker.log 2>&1 &
 SERVER_PID=$!
 trap 'pkill -P $SERVER_PID 2>/dev/null; kill $SERVER_PID 2>/dev/null; rm -rf "$STATE_DIR"' EXIT

@@ -15,12 +15,12 @@
     "test:memory": "tsx --test tests/*.test.ts",
     "test:unit": "tsx --test tests/unit/*.test.ts",
     "admin:set": "tsx scripts/set-admin.ts",
-    "mfa:enable": "tsx scripts/enable-mfa.ts",
     "worker:dev": "wrangler dev",
     "worker:deploy": "wrangler deploy",
     "worker:types": "wrangler types",
     "upload:apk": "wrangler r2 object put sarkari-sanjha-avatars/downloads/SarkariSajha.apk --file public/downloads/SarkariSajha.apk --content-type application/vnd.android.package-archive --remote",
-    "test:e2e": "firebase emulators:exec --only firestore,auth --project sarkari-sanjha tests/e2e/run-emulator.sh"
+    "test:e2e": "firebase emulators:exec --only firestore,auth --project sarkari-sanjha tests/e2e/run-emulator.sh",
+    "admin:mfa-reset": "tsx scripts/reset-admin-mfa.ts"
   },
   "dependencies": {
     "@jsquash/webp": "^1.5.0",
@@ -36,6 +36,7 @@
     "jose": "^6.3.0",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
+    "qrcode": "^1.5.4",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "recharts": "^3.10.1",
@@ -46,6 +47,7 @@
     "@firebase/rules-unit-testing": "^5.0.2",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^22.14.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "autoprefixer": "^10.4.21",
