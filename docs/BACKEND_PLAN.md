@@ -116,7 +116,7 @@ Main har hissa review karunga, aur `npm run lint` + emulator tests chala kar hi 
 **2FA ka ek trade-off:** TOTP MFA ke liye Firebase Auth ko "Identity Platform" par upgrade karna padta hai. Spark (free) plan par Identity Platform ki limit **3,000 daily active users** hai. Usse zyada users hue to Blaze lena hoga.
 
 ## Status — 2026-12-08 (overnight build)
-- **Live:** https://sarkari-sanjha.sarkari-sanjha.workers.dev (Cloudflare Worker + static assets, free plan). Daily cron `0 1 * * *` sends deadline reminders.
+- **Live:** https://sarkari-sajha.com (Cloudflare Worker + static assets, free plan). Daily cron `0 1 * * *` sends deadline reminders.
 - **Backend:** all `/api` routes run on the Worker (`worker/src/routes/{public,quiz,user,ai,admin}.ts`), Firestore via REST, KV cache 60 s. `server.ts` (Express) is still there for local dev only.
 - **Tests:** 106/106 e2e on emulator, 106/106 on the live deployment (temp users auto-deleted), 25/25 rules tests.
 - **Firestore:** rules + 2 composite indexes (`quiz_attempts` by `quizSetId` + `percentage`/`score`) deployed.
@@ -131,7 +131,7 @@ Main har hissa review karunga, aur `npm run lint` + emulator tests chala kar hi 
   - `POST /api/auth/email-otp/send` and `/verify`, with purpose `login` (passwordless; returns a Firebase custom token, creates the account if new) or `verify` (signed-in user; sets Firebase `emailVerified`).
   - Codes: 10 min expiry, 60 s resend gap, 5 sends/hour per email, 5 attempts, single use. Stored only as salted SHA-256 in `email_otps` (rules deny clients).
   - If an unverified password account already exists for the email, OTP login drops that password (pre-hijack protection).
-  - Email is sent with Brevo (free plan). Needs secrets `BREVO_API_KEY` and `OTP_FROM_EMAIL` (a sender verified in Brevo). Without them the API answers 503 `otp_not_configured` and the UI falls back to links.
+  - Email is sent with Zoho ZeptoMail from `noreply@sarkari-sajha.com`. Needs the secret `ZEPTOMAIL_TOKEN` (Send Mail token of a Mail Agent with sarkari-sajha.com verified; `ZEPTOMAIL_API_HOST=api.zeptomail.in` for zoho.in accounts). Without them the API answers 503 `otp_not_configured` and the UI falls back to links.
 - **Email link (Firebase built-in, free):** enabled on the project (`scripts/enable-email-link.ts`); the client uses `sendSignInLinkToEmail` and completes the link on app start.
 
 ### Open items

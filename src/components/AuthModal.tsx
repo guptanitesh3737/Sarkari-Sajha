@@ -23,8 +23,6 @@ import {
   ConfirmationResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  sendEmailVerification,
   signInWithPopup,
   signInWithCustomToken,
   updateProfile,
@@ -39,7 +37,7 @@ const syncUserProfileToFirestore: typeof import('../lib/firestoreService').syncU
   import('../lib/firestoreService').then((m) => m.syncUserProfileToFirestore(...args));
 import { Language } from '../types';
 import { EmailCodeStep, EmailCodeResult, OtpApiError, sendEmailOtp } from './EmailCodeStep';
-import { sendLoginLink } from '../lib/emailLink';
+import { sendLoginLink, sendResetEmail, sendVerifyEmail } from '../lib/emailLink';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -286,7 +284,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     try {
       setLoading(true);
-      await sendPasswordResetEmail(auth, cleanEmail);
+      await sendResetEmail(cleanEmail);
       setResetEmailTarget(cleanEmail);
       setResetSent(true);
       setResetCooldown(60);
@@ -411,14 +409,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
-  const sendVerifyLinkFallback = async (user: FirebaseUser) => {
-    try {
-      await sendEmailVerification(user);
-    } catch (verifErr) {
-      console.error('Error sending email verification:', verifErr);
-    }
-  };
-
   // EMAIL LOGIN / SIGNUP / RESET
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -472,13 +462,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           email: userCred.user.email,
           displayName: fullName.trim() || userCred.user.displayName
         });
+        // Verification goes by email link first (sent free by Firebase). Email codes cost credits
+        // and are only used when the link cannot be sent.
         let codeSent: { resendIn: number; devCode?: string } | null = null;
         try {
-          const r = await sendEmailOtp('verify');
-          if (!r.alreadyVerified) codeSent = r;
-        } catch (otpErr) {
-          console.warn('Email code unavailable, falling back to link:', otpErr);
-          await sendVerifyLinkFallback(userCred.user);
+          await sendVerifyEmail(userCred.user);
+        } catch (linkErr) {
+          console.warn('Verification link failed, trying an email code:', linkErr);
+          try {
+            const r = await sendEmailOtp('verify');
+            if (!r.alreadyVerified) codeSent = r;
+          } catch (otpErr) {
+            console.error('Email code also unavailable:', otpErr);
+          }
         }
         if (onAuthSuccess) onAuthSuccess(userCred.user);
         if (codeSent) {
@@ -731,7 +727,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 onClick={async () => {
                   try {
                     setLoading(true);
-                    await sendEmailVerification(currentUser);
+                    await sendVerifyEmail(currentUser);
                     setSuccessMsg(tr(`Verification email sent to ${currentUser.email}.`, `इमेल पुष्टीकरण लिङ्क ${currentUser.email} मा पठाइयो।`));
                   } catch (err: any) {
                     setErrorMsg(err.message || 'Failed to send verification email.');
@@ -876,7 +872,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           label: tr('Send a verification link instead', 'बरु पुष्टीकरण लिङ्क पठाउनुहोस्'),
                           onClick: async () => {
                             try {
-                              await sendEmailVerification(auth.currentUser!);
+                              await sendVerifyEmail(auth.currentUser!);
                               setCodeStep(null);
                               setSuccessMsg(tr(`Verification email sent to ${codeStep.email}.`, `इमेल पुष्टीकरण लिङ्क ${codeStep.email} मा पठाइयो।`));
                               setTimeout(() => onClose(), 2200);
@@ -1011,11 +1007,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </button>
                   {emailMode === 'login' && (
                     <div className="flex flex-col items-center gap-1.5">
-                      <button type="button" onClick={handleStartCodeLogin} disabled={loading} className={linkBtn}>
-                        {tr('Email me a 6-digit code', 'मलाई ६ अङ्कको कोड इमेल गर्नुहोस्')}
-                      </button>
                       <button type="button" onClick={() => handleSendLink()} disabled={loading} className={linkBtn}>
                         {tr('Email me a sign-in link', 'मलाई लगइन लिङ्क इमेल गर्नुहोस्')}
+                      </button>
+                      <button type="button" onClick={handleStartCodeLogin} disabled={loading} className="text-[12px] text-ink-soft underline underline-offset-2 hover:text-ink">
+                        {tr('Link not working? Get a 6-digit code', 'लिङ्क आएन? ६ अङ्कको कोड लिनुहोस्')}
                       </button>
                     </div>
                   )}

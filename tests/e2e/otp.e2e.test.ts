@@ -1,6 +1,6 @@
 /**
  * E2E tests for the email one-time-code routes (/api/auth/email-otp/send + /verify).
- * Needs the Worker started with OTP_DEV_ECHO=true (and no BREVO_API_KEY) so `send` returns `devCode`,
+ * Needs the Worker started with OTP_DEV_ECHO=true (and no ZEPTOMAIL_TOKEN) so `send` returns `devCode`,
  * plus the Auth + Firestore emulators. See README.md.
  */
 import { describe, it, after } from 'node:test';

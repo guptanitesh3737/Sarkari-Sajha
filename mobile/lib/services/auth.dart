@@ -9,8 +9,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config.dart';
 
 class AuthException implements Exception {
-  AuthException(this.message);
+  AuthException(this.message, [this.code]);
   final String message;
+  /// Raw Identity Toolkit code (e.g. EMAIL_NOT_FOUND) when the error came from Firebase.
+  final String? code;
   @override
   String toString() => message;
 }
@@ -145,8 +147,34 @@ class AuthService extends ChangeNotifier {
     await _adopt(j);
   }
 
+  // Firebase (free on Spark: 1,000 verification and 150 reset emails a day) sends these first.
+  // Only when Firebase cannot send (e.g. its daily quota is used up) does the Worker send a
+  // branded copy through Zoho ZeptoMail, which costs credits.
+  static bool _firebaseCouldNotSend(AuthException e) {
+    final c = (e.code ?? '').split(' ').first.split(':').first.trim();
+    return c.isNotEmpty && !const {'EMAIL_NOT_FOUND', 'INVALID_EMAIL', 'MISSING_EMAIL', 'USER_DISABLED', 'INVALID_ID_TOKEN', 'USER_NOT_FOUND'}.contains(c);
+  }
+
+  /// Branded email via the Worker. Returns false if the Worker could not send it.
+  Future<bool> _sendBranded(String kind, {String? email, String? idToken}) async {
+    try {
+      final res = await _http
+          .post(Uri.parse('${AppConfig.apiBase}/auth/email-link'),
+              headers: {'Content-Type': 'application/json', if (idToken != null) 'Authorization': 'Bearer $idToken'},
+              body: jsonEncode({'kind': kind, 'email': ?email}))
+          .timeout(const Duration(seconds: 20));
+      return res.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> sendPasswordReset(String email) async {
-    await _post(_idUri('sendOobCode'), {'requestType': 'PASSWORD_RESET', 'email': email.trim()});
+    try {
+      await _post(_idUri('sendOobCode'), {'requestType': 'PASSWORD_RESET', 'email': email.trim()});
+    } on AuthException catch (e) {
+      if (!_firebaseCouldNotSend(e) || !await _sendBranded('reset', email: email.trim())) rethrow;
+    }
   }
 
   /// Whether the signed-in account's email is verified (null if unknown).
@@ -165,7 +193,11 @@ class AuthService extends ChangeNotifier {
   Future<void> sendVerificationEmail() async {
     final t = await idToken();
     if (t == null) throw AuthException('Please sign in first.');
-    await _post(_idUri('sendOobCode'), {'requestType': 'VERIFY_EMAIL', 'idToken': t});
+    try {
+      await _post(_idUri('sendOobCode'), {'requestType': 'VERIFY_EMAIL', 'idToken': t});
+    } on AuthException catch (e) {
+      if (!_firebaseCouldNotSend(e) || !await _sendBranded('verify', idToken: t)) rethrow;
+    }
   }
 
   Future<void> signOut() async {
@@ -279,7 +311,10 @@ class AuthService extends ChangeNotifier {
       throw AuthException('Could not reach the sign-in service. Check your connection.');
     }
     final j = _decode(res.body);
-    if (res.statusCode != 200) throw AuthException(friendlyAuthError(_errorCode(j)));
+    if (res.statusCode != 200) {
+      final code = _errorCode(j);
+      throw AuthException(friendlyAuthError(code), code);
+    }
     return j;
   }
 

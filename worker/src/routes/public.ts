@@ -80,7 +80,7 @@ export function registerPublic(api: App, root: App) {
   // ------------------------------------------------------------ SEO
   const baseUrl = (c: Context<AppEnv>) => {
     const u = new URL(c.req.url);
-    const host = c.req.header('host') || u.host || 'sarkarisajha.gov.np';
+    const host = c.req.header('host') || u.host || 'sarkari-sajha.com';
     return `${u.protocol}//${host}`;
   };
 

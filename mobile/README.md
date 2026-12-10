@@ -1,7 +1,7 @@
 # SarkariSajha mobile app (Flutter)
 
 Native Android app for SarkariSajha. It covers Nepal government vacancies, syllabus and exam practice. It talks to the live
-Cloudflare Worker API (`https://sarkari-sanjha.sarkari-sanjha.workers.dev/api`) and signs users in with
+Cloudflare Worker API (`https://sarkari-sajha.com/api`) and signs users in with
 Firebase Auth over the Identity Toolkit REST API. It uses no Firebase native SDK and needs no `google-services.json`.
 
 ## Features (v1)

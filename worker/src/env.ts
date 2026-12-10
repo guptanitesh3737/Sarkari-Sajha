@@ -11,8 +11,10 @@ export interface Env {
   FIREBASE_SERVICE_ACCOUNT?: string;
   GEMINI_API_KEY?: string;
   TURNSTILE_SECRET?: string;
-  /** Email one-time codes (Brevo). Sender must be verified in Brevo. */
-  BREVO_API_KEY?: string;
+  /** Email one-time codes (Zoho ZeptoMail "Send Mail" token). Sender domain verified in ZeptoMail. */
+  ZEPTOMAIL_TOKEN?: string;
+  /** "api.zeptomail.in" for zoho.in accounts; default api.zeptomail.com. */
+  ZEPTOMAIL_API_HOST?: string;
   OTP_FROM_EMAIL?: string;
   OTP_FROM_NAME?: string;
   /** Extra secret mixed into stored code hashes. */

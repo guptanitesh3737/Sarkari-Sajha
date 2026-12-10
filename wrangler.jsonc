@@ -5,14 +5,20 @@
   "main": "worker/src/index.ts",
   "workers_dev": true,
   "preview_urls": false,
+  // Live on the custom domain (zone sarkari-sajha.com on this account) via Worker routes.
+  // DNS (Cloudflare dashboard): proxied AAAA records "@" and "www" -> 100:: (placeholder; the Worker answers).
+  "routes": [
+    { "pattern": "sarkari-sajha.com/*", "zone_name": "sarkari-sajha.com" },
+    { "pattern": "www.sarkari-sajha.com/*", "zone_name": "sarkari-sajha.com" }
+  ],
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     // Only these paths hit the Worker first; everything else is served from assets.
-    // /downloads/* is served from R2 with Range support (worker/src/routes/downloads.ts).
-    "run_worker_first": ["/api/*", "/sitemap.xml", "/robots.txt", "/downloads/*"]
+    // /__/* proxies Firebase Auth handlers (worker/src/index.ts). /downloads/* is served from R2 with Range support (worker/src/routes/downloads.ts).
+    "run_worker_first": ["/api/*", "/sitemap.xml", "/robots.txt", "/downloads/*", "/__/*"]
   },
   // Profile photos (avatars/{uid}.webp) and app downloads (downloads/*.apk, `npm run upload:apk`).
   // Create once: npx wrangler r2 bucket create sarkari-sanjha-avatars
@@ -26,7 +32,9 @@
   "vars": {
     "FIREBASE_PROJECT_ID": "sarkari-sanjha",
     "AI_DAILY_LIMIT": "50",
-    "OTP_FROM_NAME": "SarkariSajha"
+    "OTP_FROM_NAME": "SarkariSajha",
+    "OTP_FROM_EMAIL": "noreply@sarkari-sajha.com",
+    "ZEPTOMAIL_API_HOST": "api.zeptomail.in"
   },
   // Daily maintenance (01:00 UTC) -> worker/src/cron.ts
   "triggers": { "crons": ["0 1 * * *"] }
@@ -34,7 +42,7 @@
   //   FIREBASE_SERVICE_ACCOUNT  (full service-account JSON)
   //   GEMINI_API_KEY            (optional)
   //   TURNSTILE_SECRET          (optional)
-  //   BREVO_API_KEY, OTP_FROM_EMAIL  (email one-time codes; sender verified in Brevo)
+  //   ZEPTOMAIL_TOKEN           (email one-time codes via Zoho ZeptoMail; sarkari-sajha.com verified there)
   //   OTP_PEPPER                (optional, extra secret for stored code hashes)
   // Local dev: put them in .dev.vars (gitignored), plus optionally
   //   FIRESTORE_EMULATOR_HOST=127.0.0.1:8080

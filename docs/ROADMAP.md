@@ -18,12 +18,12 @@
 ## Track 2 — Android app in Flutter (`mobile/`)
 
 - Flutter (not Capacitor). Android first; iOS later when Xcode is installed.
-- Talks to the same API: `https://sarkari-sanjha.sarkari-sanjha.workers.dev/api`, same Firebase project `sarkari-sanjha`.
+- Talks to the same API: `https://sarkari-sajha.com/api`, same Firebase project `sarkari-sanjha`.
 - v1 screens: Vacancies (list + search + detail), Syllabus, Quiz (daily + sets, submit), Dashboard (saved/applications), Profile, Sign in (email + password via Firebase Auth REST).
 - Build a debug APK and test it on the `sarkari_pixel` emulator.
 
 ## Later (needs the owner)
-- Email OTP: create a Brevo account and set the `BREVO_API_KEY`, `OTP_FROM_EMAIL`, `OTP_PEPPER` secrets.
+- Email OTP: create a Zoho ZeptoMail Mail Agent, verify sarkari-sajha.com (DKIM + bounce CNAME, merge SPF with Firebase's), set the `ZEPTOMAIL_TOKEN` and `OTP_PEPPER` secrets.
 - Play Store: signing key, store listing, privacy policy URL.
 - iOS build: install Xcode.
 - Refresh demo vacancy data (seed deadlines are in the past, so everything shows Closed).

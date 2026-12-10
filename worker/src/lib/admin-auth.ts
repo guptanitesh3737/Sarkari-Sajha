@@ -55,3 +55,25 @@ export async function createVerifiedUser(env: Env, email: string): Promise<strin
   const r = await itk(env, 'accounts', { email, emailVerified: true });
   return String(r.localId);
 }
+
+export type OobRequest = 'PASSWORD_RESET' | 'VERIFY_EMAIL' | 'EMAIL_SIGNIN';
+
+/**
+ * Create a Firebase email action link without Firebase sending an email (Admin `returnOobLink`),
+ * so we can send it in our own template. Returns null when there is no account for the email
+ * (reset / verify), which callers must not reveal.
+ */
+export async function generateOobLink(env: Env, requestType: OobRequest, email: string, continueUrl?: string): Promise<string | null> {
+  try {
+    const r = await itk(env, 'accounts:sendOobCode', {
+      requestType,
+      email,
+      returnOobLink: true,
+      ...(continueUrl ? { continueUrl, canHandleCodeInApp: requestType === 'EMAIL_SIGNIN' } : {}),
+    });
+    return r.oobLink ? String(r.oobLink) : null;
+  } catch (err) {
+    if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/.test((err as Error).message)) return null;
+    throw err;
+  }
+}

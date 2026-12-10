@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { User as FirebaseUser, sendEmailVerification } from 'firebase/auth';
+import { User as FirebaseUser } from 'firebase/auth';
+import { sendVerifyEmail } from '../lib/emailLink';
 import { ShieldAlert, Mail, RefreshCw, KeyRound, LogOut, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Language } from '../types';
 import { EmailCodeStep, sendEmailOtp } from './EmailCodeStep';
@@ -45,7 +46,7 @@ export const UnverifiedEmailGuard: React.FC<UnverifiedEmailGuardProps> = ({
     try {
       setLoading(true);
       setMsg(null);
-      await sendEmailVerification(firebaseUser);
+      await sendVerifyEmail(firebaseUser);
       setMsg({
         type: 'success',
         text:

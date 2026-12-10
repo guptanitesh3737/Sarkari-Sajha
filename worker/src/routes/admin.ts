@@ -3,6 +3,7 @@ import { requireAdmin, requireSuperAdmin } from '../lib/auth';
 import { revokeRefreshTokens, setCustomClaims } from '../lib/admin-auth';
 import { batchWrite, countDocs, deleteDoc, getDoc, runQuery, setDoc, updateDoc, wDelete, type Doc } from '../lib/firestore';
 import { cached } from '../lib/cache';
+import { emailConfigured, emailSenderLabel } from '../lib/email';
 import { buildOverview, parseRangeDays, recentDailyDocs } from '../lib/admin-ops-analytics';
 import { BACKUP_COLLECTIONS, BACKUP_LIMIT } from '../lib/admin-ops-maintenance';
 import { lookupAuthUser } from '../lib/admin-ops-users';
@@ -45,7 +46,7 @@ export function registerAdmin(api: App, _root: App) {
         kv,
         r2,
         serviceAccount: { ok: secret(env.FIREBASE_SERVICE_ACCOUNT), detail: secret(env.FIREBASE_SERVICE_ACCOUNT) ? 'Set' : 'Not set' },
-        email: { ok: secret(env.BREVO_API_KEY), detail: secret(env.BREVO_API_KEY) ? `Brevo, from ${env.OTP_FROM_EMAIL || '(sender not set)'}` : 'BREVO_API_KEY not set: sign-in codes cannot be emailed' },
+        email: { ok: emailConfigured(env), detail: emailConfigured(env) ? emailSenderLabel(env) : 'ZEPTOMAIL_TOKEN not set: sign-in codes cannot be emailed' },
         turnstile: { ok: secret(env.TURNSTILE_SECRET), detail: secret(env.TURNSTILE_SECRET) ? 'Bot check on' : 'TURNSTILE_SECRET not set' },
         gemini: { ok: secret(env.GEMINI_API_KEY), detail: secret(env.GEMINI_API_KEY) ? `Quiz explanations, ${env.AI_DAILY_LIMIT || 50}/user/day` : 'GEMINI_API_KEY not set: quiz "Explain" uses a fallback' },
       },
@@ -163,7 +164,7 @@ export function registerAdmin(api: App, _root: App) {
       timestamp: new Date().toISOString(),
       environment: 'production',
       platform: 'SarkariSajha Unified System',
-      targetDomain: 'https://sarkarisajha.com',
+      targetDomain: 'https://sarkari-sajha.com',
       androidPackage: 'com.sarkarisajha.app',
       firebaseProjectId: c.env.FIREBASE_PROJECT_ID,
       exportMetadata: {

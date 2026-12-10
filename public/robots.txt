@@ -8,4 +8,4 @@ Allow: /leaderboard
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://sarkarisajha.com/sitemap.xml
+Sitemap: https://sarkari-sajha.com/sitemap.xml

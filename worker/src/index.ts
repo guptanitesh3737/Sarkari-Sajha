@@ -11,6 +11,13 @@ registerRoutes(api, app);
 api.notFound((c) => c.json({ error: 'Not found' }, 404));
 app.route('/api', api);
 
+// Firebase Auth's hosted handlers (email action links, sign-in helpers) served on our own domain:
+// a pass-through to the project's default Firebase host, so links in auth emails use sarkari-sajha.com.
+app.all('/__/*', (c) => {
+  const u = new URL(c.req.url);
+  return fetch(new Request(`https://sarkari-sanjha.firebaseapp.com${u.pathname}${u.search}`, c.req.raw));
+});
+
 // Anything else that reaches the Worker: fall through to static assets (SPA) when bound.
 app.notFound(async (c) => {
   const assets = (c.env as Env).ASSETS;
