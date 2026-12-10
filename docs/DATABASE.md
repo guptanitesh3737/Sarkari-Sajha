@@ -13,7 +13,7 @@ Last reviewed against code: 2026-12-08.
 ## Who writes what
 
 - **Browser (Firebase JS SDK):** reads public content directly, and writes only what `firestore.rules` allows (own profile, saved vacancies, applications, job alert preferences, mistake notebook, public feedback forms). See `src/lib/firestoreService.ts`.
-- **Express server (`server.ts`, Firebase Admin SDK):** bypasses rules. It serves `/api/*`, writes the server-owned collections below, and owns the admin routes. Admin SDK setup is in `server/firebase.ts`.
+- **Cloudflare Worker (`worker/`, service account over REST):** bypasses rules. It serves `/api/*`, writes the server-owned collections below, and owns the admin routes.
 - **Default deny:** any collection or path not matched in the rules is unreadable and unwritable by clients.
 
 ## Roles and access helpers (from `firestore.rules`)
@@ -21,7 +21,7 @@ Last reviewed against code: 2026-12-08.
 - **Full admin** (`isFullAdmin`): custom claim `role` in `super_admin` or `admin`, or the bootstrap super-admin (below), or the matching `users/{uid}.role` value.
 - **Admin / editor** (`isAdmin`): full admin plus `editor`. Editors have the same access as admins for content and for `user_subscriptions`, `coupons` and `audit_logs`. They cannot read `users` or write `admin_team` or `settings` (full admin only).
 - **Active user** (`isActiveUser`): signed in and `users/{uid}.status != 'suspended'`. Suspended users cannot write their own data.
-- **Bootstrap super-admin:** one verified email hard-coded in `firestore.rules`, `storage.rules` and `server.ts`. It gets full admin rights without a claim. This is temporary. The plan is to remove it and rely on claims only.
+- **Bootstrap super-admin:** one verified email hard-coded in `firestore.rules`, `storage.rules` and `worker/src/lib/auth.ts`. It gets full admin rights without a claim. This is temporary. The plan is to remove it and rely on claims only.
 
 The `role` claim is set with `npm run admin:set -- <email> <role>` and mirrored to `users/{uid}.role`. See `docs/SECURITY.md`.
 
@@ -52,9 +52,9 @@ Owner = the document's `userId` (or the doc id for `users`, `job_alert_preferenc
 
 **Server-only collections** (not in the rules, so clients are denied; written and read through the Admin SDK):
 
-- `ai_usage/{uid}_{YYYY-MM-DD}`: daily AI request counter (`count`, `date`, `userId`, `updatedAt`). Used by `requireAiQuota`.
+- `ai_usage/{uid}_{YYYY-MM-DD}`: daily AI request counter (`count`, `date`, `userId`, `updatedAt`). Used by `aiDailyCap` (`worker/src/lib/ratelimit.ts`).
 - `notification_reads/{uid}`: per-user read state (`readIds`) and dismissed broadcasts (`hiddenIds`).
-- `_meta/versions`: version stamps used by `server/store.ts` to decide which shared collections to reload.
+- `_meta/versions`: version stamps from the former Express server; no longer read.
 - `subjective_questions`, `subjective_evaluations`, `extracted_notices`, `ai_feedback`: read and written through `/api/*` routes.
 
 ## Protected user fields

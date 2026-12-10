@@ -6,9 +6,7 @@ Last reviewed against code: 2026-12-08. Describes what the code does now. Planne
 
 - Sign-in uses Firebase Auth (Google and email/password). Phone OTP is off (`src/config/features.ts`).
 - The browser sends the Firebase ID token as `Authorization: Bearer <token>`.
-- The server verifies it in one of two ways (`verifyIdToken` in `server.ts`):
-  - With Admin credentials: `adminAuth.verifyIdToken()`.
-  - Without them: a server-side lookup against Google Identity Toolkit (`accounts:lookup`) using the public web API key from `firebase-applet-config.json`.
+- The Worker verifies it (`authenticate` in `worker/src/lib/auth.ts`): signature against Google's public keys, issuer/audience for project `sarkari-sanjha`, expiry (`jose`). With `FIREBASE_AUTH_EMULATOR_HOST` set, emulator tokens are accepted instead (local/e2e only).
 - Verified results are cached for 60 seconds. Failed results are cached for 30 seconds.
 - Identity comes only from the verified token. Client-supplied `userId`, `userEmail`, `x-admin-role` and similar headers are ignored.
 - Suspended users (`users/{uid}.status == 'suspended'`) get 403 on `requireUserAuth` routes. Firestore rules also block their writes.
@@ -21,13 +19,13 @@ Last reviewed against code: 2026-12-08. Describes what the code does now. Planne
   - mirrors the role to `users/{uid}.role`,
   - revokes the user's refresh tokens. The user must sign out and back in.
 - Clients cannot change `role`, `status` or subscription fields (see `docs/DATABASE.md`).
-- **Bootstrap super-admin:** one verified email is hard-coded in `firestore.rules`, `storage.rules` and `server.ts` and gets super-admin rights with no claim. It is the only in-code admin identity and is planned for removal in favour of claims only.
+- **Bootstrap super-admin:** one verified email is hard-coded in `firestore.rules`, `storage.rules` and `worker/src/lib/auth.ts` and gets super-admin rights with no claim. It is the only in-code admin identity and is planned for removal in favour of claims only.
 - **Editors** have the same rules access as admins for content collections (vacancies, quizzes, syllabus, alerts), and also for `user_subscriptions`, `coupons` and `audit_logs`. They cannot read `users`, or write `admin_team` or `settings` (these need full admin).
 
-### Server routes
+### Worker routes
 
-- `app.use('/api/admin', requireAdminAuth)` (`server.ts`) guards every `/api/admin/*` route. It needs an admin or editor token.
-- `requireUserAuth` guards per-user routes (profile, applications, notifications, quiz submit, subscription read).
+- `requireAdmin` / `requireSuperAdmin` (`worker/src/lib/auth.ts`) guard every `/api/admin/*` route. They need an admin or editor token.
+- `requireUser` guards per-user routes (profile, applications, notifications, quiz submit, subscription read).
 - Public write endpoints need no sign-in. These are analytics tracking, error logs, beta feedback and surveys, vacancy reports, and AI assistant feedback.
 
 ### Two-step verification (TOTP) - NOT ENFORCED

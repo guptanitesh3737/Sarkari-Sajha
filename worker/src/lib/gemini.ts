@@ -1,4 +1,4 @@
-// Gemini JSON helper over plain fetch (same model fallback chain/retries as server.ts).
+// Gemini JSON helper over plain fetch (same model fallback chain/retries as the former Express server).
 import type { Env } from '../env';
 
 const MODELS = ['gemini-3.7-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite'];

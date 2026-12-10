@@ -176,12 +176,10 @@ describe('public routes', () => {
     assert.ok(r.json[0].id);
   });
 
-  it('GET /api/admin-alerts and suggested prompts are public', async () => {
+  it('GET /api/admin-alerts is public', async () => {
     const a = await api('GET', '/api/admin-alerts');
     assert.equal(a.status, 200);
     assert.ok(Array.isArray(a.json));
-    const p = await api('GET', '/api/ai-assistant/suggested-prompts');
-    assert.equal(p.status, 200);
   });
 
   it('GET /sitemap.xml is XML and lists vacancies', async () => {
@@ -280,8 +278,6 @@ describe('security', () => {
     ['GET', '/api/admin/activity-logs'],
     ['GET', '/api/admin/analytics/overview'],
     ['GET', '/api/admin/notifications/in-app'],
-    ['GET', '/api/admin/extracted-vacancies'],
-    ['GET', '/api/admin/maintenance/audit-data'],
     ['GET', '/api/admin/errors'],
     ['GET', '/api/admin/beta/feedback'],
     ['POST', '/api/admin/notifications/broadcast'],
@@ -796,26 +792,6 @@ describe('admin flows', () => {
       assert.ok(Object.keys(r.json).length > 0);
     });
 
-    it('GET /api/admin/maintenance/audit-data', async () => {
-      const r = await api('GET', '/api/admin/maintenance/audit-data', { token: ADMIN.token });
-      assert.equal(r.status, 200);
-      assert.equal(typeof r.json.totalVacancies, 'number');
-      assert.equal(typeof r.json.totalQuestions, 'number');
-      assert.ok(Array.isArray(r.json.demoItems));
-    });
-
-    it('GET /api/admin/extracted-vacancies (+ status filter + single)', async () => {
-      const r = await api('GET', '/api/admin/extracted-vacancies', { token: ADMIN.token });
-      assert.equal(r.status, 200);
-      assert.ok(Array.isArray(r.json));
-      if (r.json.length) {
-        const one = await api('GET', `/api/admin/extracted-vacancies/${r.json[0].id}`, { token: ADMIN.token });
-        assert.equal(one.status, 200);
-        assert.equal(one.json.id, r.json[0].id);
-      }
-      assert.equal((await api('GET', `/api/admin/extracted-vacancies/missing_${tag()}`, { token: ADMIN.token })).status, 404);
-    });
-
     it('error log: anon ingest then admin list + resolve', async () => {
       const msg = `e2e admin-visible error ${tag()}`;
       const ing = await api('POST', '/api/errors/log', { body: { source: 'frontend', message: msg } });
@@ -849,7 +825,6 @@ describe('admin flows', () => {
       assert.ok(list.json.reports.some((r: any) => r.id === rep.json.report.id));
       const up = await api('PATCH', `/api/admin/vacancy-reports/${rep.json.report.id}`, { token: ADMIN.token, body: { status: 'resolved' } });
       assert.ok([200, 400].includes(up.status));
-      assert.equal((await api('GET', '/api/admin/ai-feedback', { token: ADMIN.token })).status, 200);
       assert.equal((await api('GET', '/api/admin/beta/survey', { token: ADMIN.token })).status, 200);
       assert.equal((await api('GET', '/api/admin/beta-observability', { token: ADMIN.token })).status, 200);
     });

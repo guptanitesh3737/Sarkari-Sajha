@@ -1,4 +1,4 @@
-// Prompts and deterministic fallbacks for AI routes, ported verbatim from server.ts.
+// Prompts and deterministic fallbacks for AI routes, ported verbatim from the former Express server.
 import type { PdfParsedNoticeResult, QualificationLevel, Province, VacancyCategory } from '../../../src/types';
 
 /* eslint-disable */

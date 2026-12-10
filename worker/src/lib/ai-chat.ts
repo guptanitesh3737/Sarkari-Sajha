@@ -1,4 +1,4 @@
-// AI career assistant chat engine (ported from server.ts). Pure function of its inputs; no I/O.
+// AI career assistant chat engine (ported from the former Express server). Pure function of its inputs; no I/O.
 import type { Env } from '../env';
 import type { AiAssistantDatabaseMatch, AiAssistantStructuredResponse, Vacancy } from '../../../src/types';
 import { callGeminiJson } from './gemini';

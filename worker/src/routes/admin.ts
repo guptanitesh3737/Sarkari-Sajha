@@ -16,7 +16,7 @@ const body = async (c: { req: { json: () => Promise<any> } }): Promise<Record<st
 const str = (v: unknown, max = 2000) => String(v ?? '').slice(0, max);
 const ROLES = ['super_admin', 'admin', 'editor', 'candidate'];
 
-// Routes ported from server.ts (see worker/src/routes/index.ts).
+// Routes ported from the former Express server (see worker/src/routes/index.ts).
 export function registerAdmin(api: App, _root: App) {
   api.use('/admin/*', requireAdmin);
 

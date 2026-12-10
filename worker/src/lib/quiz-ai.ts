@@ -1,4 +1,4 @@
-// AI quiz handlers ported verbatim (prompts, fallbacks, validation) from server.ts.
+// AI quiz handlers ported verbatim (prompts, fallbacks, validation) from the former Express server.
 // Each handler takes a tiny Express-like (req, res) shim so the original logic is unchanged.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type {
