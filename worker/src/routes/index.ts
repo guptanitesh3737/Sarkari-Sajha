@@ -8,6 +8,7 @@ import { registerAdmin } from './admin';
 import { registerAuthOtp } from './auth-otp';
 import { registerAvatar } from './avatar';
 import { registerPush } from './push';
+import { registerDownloads } from './downloads';
 
 /**
  * Route registry. Each module exports `register<Name>(api, root)`.
@@ -24,4 +25,5 @@ export function registerRoutes(api: App, root: App) {
   registerAuthOtp(api, root);
   registerAvatar(api);
   registerPush(api);
+  registerDownloads(root);
 }

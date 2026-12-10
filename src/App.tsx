@@ -9,49 +9,17 @@ import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from './lib/firebase';
 import { Header } from './components/Header';
 import { VacancyList } from './components/VacancyList';
-import { VacancyDetailModal } from './components/VacancyDetailModal';
-import { VacancyDetailPage } from './components/VacancyDetailPage';
-import { QuizEngine } from './components/QuizEngine';
-import { NotificationHub } from './components/NotificationHub';
-import { SyllabusBrowser } from './components/SyllabusBrowser';
-import { SubscriptionModal } from './components/SubscriptionModal';
-import { UserNotificationCenterModal } from './components/UserNotificationCenterModal';
-const AdminLayout = lazy(() => import('./components/AdminLayout').then((m) => ({ default: m.AdminLayout })));
-import { UnauthorizedAccess } from './components/UnauthorizedAccess';
-import { ProfileModal } from './components/ProfileModal';
-import { AuthModal } from './components/AuthModal';
 import { PAYMENTS_ENABLED } from './config/features';
 import { completeEmailLinkSignIn } from './lib/emailLink';
-import { UnverifiedEmailGuard } from './components/UnverifiedEmailGuard';
-import { Dashboard } from './components/Dashboard';
 import { OfflineStatusBar } from './components/OfflineStatusBar';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
 import { MobileNavigationBar } from './components/MobileNavigationBar';
-import { MobileMoreDrawer } from './components/MobileMoreDrawer';
 import { VacancyDetailSkeleton, PageSkeleton } from './components/Skeletons';
 import { setPageSEO } from './utils/seo';
-import { AboutPage } from './components/AboutPage';
-import { PrivacyPage } from './components/PrivacyPage';
-import { TermsPage } from './components/TermsPage';
-import { DisclaimerPage } from './components/DisclaimerPage';
-import { ContactPage } from './components/ContactPage';
-import { NotFoundPage } from './components/NotFoundPage';
 import { Footer } from './components/Footer';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { BetaFeedbackModal } from './components/BetaFeedbackModal';
-const REMOVED_PATHS = /^\/(ai-assistant|assistant|subjective|written|leaderboard|ranks|matcher|alerts|notifications)(\/|$)/;
-const AdminPortal = lazy(() => import('./components/AdminPortal').then((m) => ({ default: m.AdminPortal })));
 import { AnnouncementPopupModal } from './components/AnnouncementPopupModal';
-import {
-  syncUserProfileToFirestore,
-  updateUserProfileInFirestore,
-  fetchUserApplicationsFromFirestore,
-  saveApplicationToFirestore,
-  deleteApplicationFromFirestore,
-  getUserRoleFromFirestore,
-  fetchUserQuizAttemptsFromFirestore,
-  AdminRole
-} from './lib/firestoreService';
+import { loadQuizSets } from './lib/quizSets';
+import type { AdminRole } from './lib/firestoreService';
 import {
   Vacancy,
   UserProfile,
@@ -64,11 +32,54 @@ import {
   Theme,
   UserSubscription
 } from './types';
-import { INITIAL_USER_PROFILE } from './data/seedData';
+
+// ---- Code-split pages and modals: only the vacancy list (the landing page) ships in the entry chunk.
+const named = <K extends string, M extends Record<K, React.ComponentType<any>>>(load: () => Promise<M>, key: K) =>
+  lazy(() => load().then((m) => ({ default: m[key] })));
+const loadDashboard = () => import('./components/Dashboard');
+const loadQuizEngine = () => import('./components/QuizEngine');
+const loadSyllabus = () => import('./components/SyllabusBrowser');
+const loadDetailPage = () => import('./components/VacancyDetailPage');
+const Dashboard = named(loadDashboard, 'Dashboard');
+const QuizEngine = named(loadQuizEngine, 'QuizEngine');
+const SyllabusBrowser = named(loadSyllabus, 'SyllabusBrowser');
+const VacancyDetailPage = named(loadDetailPage, 'VacancyDetailPage');
+const VacancyDetailModal = named(() => import('./components/VacancyDetailModal'), 'VacancyDetailModal');
+const ProfileModal = named(() => import('./components/ProfileModal'), 'ProfileModal');
+const AuthModal = named(() => import('./components/AuthModal'), 'AuthModal');
+const SubscriptionModal = named(() => import('./components/SubscriptionModal'), 'SubscriptionModal');
+const UserNotificationCenterModal = named(() => import('./components/UserNotificationCenterModal'), 'UserNotificationCenterModal');
+const MobileMoreDrawer = named(() => import('./components/MobileMoreDrawer'), 'MobileMoreDrawer');
+const BetaFeedbackModal = named(() => import('./components/BetaFeedbackModal'), 'BetaFeedbackModal');
+const UnauthorizedAccess = named(() => import('./components/UnauthorizedAccess'), 'UnauthorizedAccess');
+const AboutPage = named(() => import('./components/AboutPage'), 'AboutPage');
+const PrivacyPage = named(() => import('./components/PrivacyPage'), 'PrivacyPage');
+const TermsPage = named(() => import('./components/TermsPage'), 'TermsPage');
+const DisclaimerPage = named(() => import('./components/DisclaimerPage'), 'DisclaimerPage');
+const ContactPage = named(() => import('./components/ContactPage'), 'ContactPage');
+const NotFoundPage = named(() => import('./components/NotFoundPage'), 'NotFoundPage');
+const AdminLayout = named(() => import('./components/AdminLayout'), 'AdminLayout');
+const AdminPortal = named(() => import('./components/AdminPortal'), 'AdminPortal');
+/** Firestore SDK + user-data helpers, downloaded only once someone is signed in (or an admin view needs it). */
+const firestoreService = () => import('./lib/firestoreService');
+
+/** Warm the chunks a visitor most likely opens next, once the first screen is up and the browser is idle. */
+function prefetchLikelyRoutes() {
+  const run = () => {
+    loadSyllabus().catch(() => {});
+    loadQuizEngine().catch(() => {});
+    loadDetailPage().catch(() => {});
+  };
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
+  else window.setTimeout(run, 2500);
+}
+
+const REMOVED_PATHS = /^\/(ai-assistant|assistant|subjective|written|leaderboard|ranks|matcher|alerts|notifications)(\/|$)/;
 
 // Signed-out visitors get an empty profile (same id as the old demo profile so guest checks keep working).
 const GUEST_PROFILE: UserProfile = {
-  ...INITIAL_USER_PROFILE,
+  id: 'usr_default_01',
   name: '',
   email: '',
   phone: '',
@@ -77,6 +88,7 @@ const GUEST_PROFILE: UserProfile = {
   province: '' as UserProfile['province'],
   age: 0,
   preferredCategories: [],
+  notificationPrefs: { email: true, sms: true, push: true, frequency: 'instant' },
   resumeText: '',
 };
 import { recordRecentlyViewed } from './utils/userDashboardUtils';
@@ -394,7 +406,7 @@ export default function App() {
     for (const appData of importedApps) {
       if (appData.vacancyId) {
         try {
-          const saved = await saveApplicationToFirestore(
+          const saved = await (await firestoreService()).saveApplicationToFirestore(
             firebaseUser.uid,
             appData.vacancyId,
             appData.status || 'Bookmarked',
@@ -418,6 +430,12 @@ export default function App() {
       setFirebaseUser(user);
       setAuthChecked(true);
       if (user) {
+        const {
+          getUserRoleFromFirestore,
+          syncUserProfileToFirestore,
+          fetchUserApplicationsFromFirestore,
+          fetchUserQuizAttemptsFromFirestore,
+        } = await firestoreService();
         // Fetch role from Firestore
         const role = await getUserRoleFromFirestore(user.uid);
         setUserRole(role);
@@ -457,7 +475,7 @@ export default function App() {
     if (firebaseUser) {
       // Re-read the user's own attempts (server is the only writer).
       try {
-        const fresh = await fetchUserQuizAttemptsFromFirestore(firebaseUser.uid);
+        const fresh = await (await firestoreService()).fetchUserQuizAttemptsFromFirestore(firebaseUser.uid);
         if (fresh.length > 0) {
           setQuizAttempts(fresh.some((a) => a.id === attempt.id) ? fresh : [attempt, ...fresh]);
         }
@@ -473,16 +491,16 @@ export default function App() {
       setLoading(true);
       await auth.authStateReady();
       const signedIn = !!auth.currentUser; // user-only endpoints are skipped for guests
-      const [vacRes, quizRes, notifRes, subRes] = await Promise.all([
+      // The quiz catalogue is large and not needed for the first screen: it loads on demand
+      // (quiz page, dashboard, syllabus) through the shared loadQuizSets() cache.
+      const [vacRes, notifRes, subRes] = await Promise.all([
         fetch('/api/vacancies?flat=true').catch(() => null),
-        fetch('/api/quizzes').catch(() => null),
         signedIn ? fetch('/api/notifications').catch(() => null) : null,
         signedIn ? fetch('/api/user/subscription').catch(() => null) : null
       ]);
 
-      const [vacData, quizData, notifData] = await Promise.all([
+      const [vacData, notifData] = await Promise.all([
         vacRes && vacRes.ok ? vacRes.json().catch(() => []) : [],
-        quizRes && quizRes.ok ? quizRes.json().catch(() => []) : [],
         notifRes && notifRes.ok ? notifRes.json().catch(() => []) : []
       ]);
 
@@ -519,7 +537,6 @@ export default function App() {
           }
         }
       }
-      if (Array.isArray(quizData)) setQuizSets(quizData);
       if (Array.isArray(notifData)) setNotifications(notifData);
     } catch (err) {
       console.error('Error fetching initial app data:', err);
@@ -531,6 +548,33 @@ export default function App() {
   useEffect(() => {
     loadInitialData();
   }, []);
+
+  // Quiz catalogue: fetched only for the pages that use it (shared, one download per page load).
+  const needsQuizSets = activeTab === 'quizzes' || activeTab === 'dashboard';
+  const [quizSetsLoaded, setQuizSetsLoaded] = useState(false);
+  useEffect(() => {
+    if (!needsQuizSets || quizSetsLoaded) return;
+    let alive = true;
+    loadQuizSets().then((list) => {
+      if (!alive) return;
+      setQuizSets(list);
+      setQuizSetsLoaded(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [needsQuizSets, quizSetsLoaded]);
+
+  // After the first screen has rendered, prefetch the next likely pages' code on idle.
+  useEffect(() => {
+    if (!loading) prefetchLikelyRoutes();
+  }, [loading]);
+
+  // Modals/drawers are code-split: mount each one the first time it opens.
+  const [moreDrawerMounted, setMoreDrawerMounted] = useState(false);
+  useEffect(() => {
+    if (showMobileMoreDrawer) setMoreDrawerMounted(true);
+  }, [showMobileMoreDrawer]);
 
   const bookmarkedIds = applications.map((a) => a.vacancyId);
 
@@ -545,7 +589,7 @@ export default function App() {
     if (existing) {
       // Delete from Firestore
       try {
-        await deleteApplicationFromFirestore(firebaseUser.uid, existing.id);
+        await (await firestoreService()).deleteApplicationFromFirestore(firebaseUser.uid, existing.id);
         setApplications((prev) => prev.filter((a) => a.id !== existing.id));
       } catch (e) {
         console.error(e);
@@ -553,7 +597,7 @@ export default function App() {
     } else {
       // Save to Firestore
       try {
-        const saved = await saveApplicationToFirestore(
+        const saved = await (await firestoreService()).saveApplicationToFirestore(
           firebaseUser.uid,
           vacancy.id,
           'Bookmarked',
@@ -584,7 +628,7 @@ export default function App() {
     if (!targetApp) return;
 
     try {
-      const saved = await saveApplicationToFirestore(
+      const saved = await (await firestoreService()).saveApplicationToFirestore(
         firebaseUser.uid,
         targetApp.vacancyId,
         status,
@@ -606,7 +650,7 @@ export default function App() {
     }
 
     try {
-      await deleteApplicationFromFirestore(firebaseUser.uid, appId);
+      await (await firestoreService()).deleteApplicationFromFirestore(firebaseUser.uid, appId);
       setApplications((prev) => prev.filter((a) => a.id !== appId));
     } catch (e) {
       console.error(e);
@@ -616,7 +660,7 @@ export default function App() {
   const handleUpdateProfile = async (updated: UserProfile) => {
     setUserProfile(updated);
     if (firebaseUser) {
-      await updateUserProfileInFirestore(firebaseUser.uid, updated);
+      await (await firestoreService()).updateUserProfileInFirestore(firebaseUser.uid, updated);
     }
   };
 
@@ -707,7 +751,11 @@ export default function App() {
         {loading ? (
           activeTab === 'vacancy_detail' ? <VacancyDetailSkeleton /> : <PageSkeleton label={lang === 'np' ? 'लोड हुँदैछ' : 'Loading'} />
         ) : (
-          <>
+          <Suspense
+            fallback={
+              activeTab === 'vacancy_detail' ? <VacancyDetailSkeleton /> : <PageSkeleton label={lang === 'np' ? 'लोड हुँदैछ' : 'Loading'} />
+            }
+          >
             {activeTab === 'vacancy_detail' && (
               activeDetailVacancy ? (
                 <VacancyDetailPage
@@ -798,7 +846,8 @@ export default function App() {
               />
             )}
 
-            {activeTab === 'quizzes' && (
+            {activeTab === 'quizzes' && !quizSetsLoaded && <PageSkeleton label={lang === 'np' ? 'लोड हुँदैछ' : 'Loading'} />}
+            {activeTab === 'quizzes' && quizSetsLoaded && (
               <QuizEngine
                 quizSets={quizSets}
                 lang={lang}
@@ -923,7 +972,7 @@ export default function App() {
               )}
               </Suspense>
             )}
-          </>
+          </Suspense>
         )}
       </main>
 
@@ -940,7 +989,8 @@ export default function App() {
         />
       )}
 
-      {/* Modals */}
+      {/* Modals (code-split; fallback null so nothing flashes while a chunk loads) */}
+      <Suspense fallback={null}>
       {selectedVacancy && (
         <VacancyDetailModal
           vacancy={selectedVacancy}
@@ -963,22 +1013,24 @@ export default function App() {
         />
       )}
 
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        lang={lang}
-        currentUser={firebaseUser}
-      />
+      {showAuthModal && (
+        <AuthModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          lang={lang}
+          currentUser={firebaseUser}
+        />
+      )}
 
-      <SubscriptionModal
+      {showSubscriptionModal && <SubscriptionModal
         isOpen={showSubscriptionModal}
         onClose={() => setShowSubscriptionModal(false)}
         lang={lang}
         currentSubscription={subscription}
         onSubscriptionUpdated={(sub) => setSubscription(sub)}
-      />
+      />}
 
-      <UserNotificationCenterModal
+      {showNotificationCenterModal && <UserNotificationCenterModal
         isOpen={showNotificationCenterModal}
         onClose={() => setShowNotificationCenterModal(false)}
         lang={lang}
@@ -990,7 +1042,8 @@ export default function App() {
           }
         }}
         onNavigateTab={(tab) => setActiveTab(tab)}
-      />
+      />}
+      </Suspense>
 
       {/* PWA Install Prompt Banner & Modal (banner suppressed on the AI chat page) */}
       {activeTab !== 'admin' && (
@@ -1013,8 +1066,9 @@ export default function App() {
         />
       )}
 
-      {/* Mobile More Features Drawer */}
-      <MobileMoreDrawer
+      {/* Mobile More Features Drawer (stays mounted after the first open so it can animate closed) */}
+      <Suspense fallback={null}>
+      {moreDrawerMounted && <MobileMoreDrawer
         isOpen={showMobileMoreDrawer}
         onClose={() => setShowMobileMoreDrawer(false)}
         activeTab={activeTab}
@@ -1034,16 +1088,17 @@ export default function App() {
         onOpenBetaFeedback={() => setShowBetaFeedbackModal(true)}
         unreadInAppCount={inAppUnreadCount}
         subscription={effectiveSubscription}
-      />
+      />}
 
       {/* Beta Feedback & Survey Modal */}
-      <BetaFeedbackModal
+      {showBetaFeedbackModal && <BetaFeedbackModal
         isOpen={showBetaFeedbackModal}
         onClose={() => setShowBetaFeedbackModal(false)}
         lang={lang}
         userEmail={userProfile.email}
         userId={userProfile.id}
-      />
+      />}
+      </Suspense>
 
     </div>
   );

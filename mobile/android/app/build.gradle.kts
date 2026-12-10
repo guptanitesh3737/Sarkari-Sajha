@@ -49,6 +49,15 @@ android {
         }
     }
 
+    // Compress the native libraries (libflutter.so, libapp.so: ~17 MB stored as-is by
+    // default) so the APK downloaded from the website is about half the size. Android
+    // unpacks them once at install; startup is unaffected.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // Use the real release key when key.properties exists; otherwise fall back to debug keys.
@@ -66,4 +75,15 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// lucide_icons_flutter declares six variable-weight icon fonts (LucideVariable-w100…w600,
+// ~3.3 MB in all) that Flutter cannot tree-shake. The app only uses `LucideIcons` (the
+// "Lucide" family, which is tree-shaken), so drop the unused weights from the packaged
+// assets. The engine only opens a font file when its family is used, so nothing looks for them.
+// (androidResources.ignoreAssetsPattern does not reach flutter_assets, hence this step.)
+tasks.matching { it.name.startsWith("copyFlutterAssets") }.configureEach {
+    doLast {
+        outputs.files.asFileTree.matching { include("**/LucideVariable-w*.ttf") }.forEach { it.delete() }
+    }
 }

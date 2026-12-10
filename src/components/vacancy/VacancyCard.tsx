@@ -50,7 +50,7 @@ export const VacancyCard: React.FC<VacancyCardProps> = ({ vacancy, lang, isBookm
           style={{ background: ROLE_TINT[role] }}
           aria-hidden
         >
-          <img src={`/illustrations/roles/${role}.svg`} alt="" loading="lazy" className="w-[68px] h-[68px] translate-y-[3px] ss-hover-bob" />
+          <img src={`/illustrations/roles/${role}.svg`} alt="" loading="lazy" decoding="async" width={68} height={68} className="w-[68px] h-[68px] translate-y-[3px] ss-hover-bob" />
         </div>
         <div className="min-w-0 flex-1 pt-0.5">
           <h3

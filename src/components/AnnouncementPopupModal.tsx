@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, ExternalLink, Megaphone } from 'lucide-react';
 import { Announcement, Language } from '../types';
-import { fetchAnnouncementsFromFirestore } from '../lib/firestoreService';
 
 const dismissKey = (id: string) => `dismissed_ann_${id}`;
 
@@ -20,7 +19,11 @@ export const AnnouncementPopupModal: React.FC<{ lang?: Language }> = ({ lang = '
     let cancelled = false;
     const load = async () => {
       try {
-        const announcements = await fetchAnnouncementsFromFirestore();
+        // Public, edge-cached API (published, started, not expired) instead of a direct Firestore
+        // read, so the Firestore SDK is not needed on page load.
+        const res = await fetch('/api/announcements');
+        const data = res.ok ? await res.json() : [];
+        const announcements: Announcement[] = Array.isArray(data) ? data : [];
         const found = announcements.find((a) => {
           if (a.status !== 'PUBLISHED' || !a.popup_enabled) return false;
           if (a.expires_at && new Date(a.expires_at).getTime() < Date.now()) return false;

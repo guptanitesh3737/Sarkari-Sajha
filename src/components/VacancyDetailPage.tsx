@@ -320,7 +320,7 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
             style={{ background: ROLE_TINT[role] }}
             aria-hidden
           >
-            <img src={`/illustrations/roles/${role}.svg`} alt="" className="w-full h-full translate-y-[6px] ss-float-slow" />
+            <img src={`/illustrations/roles/${role}.svg`} alt="" decoding="async" className="w-full h-full translate-y-[6px] ss-float-slow" />
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { auth } from '../../lib/firebase';
-import { fetchUserQuizAttemptsFromFirestore } from '../../lib/firestoreService';
+import { loadQuizSets } from '../../lib/quizSets';
 import { progressBySet, type SetProgress } from '../../utils/attempts';
 import type { QuizAttempt } from '../../types';
 
@@ -34,12 +34,17 @@ export function usePractice(examSlug: string, enabled: boolean) {
   useEffect(() => {
     if (!enabled || !examSlug) return;
     let alive = true;
-    fetch('/api/quizzes')
-      .then((r) => (r.ok ? r.json() : []))
-      .then((d) => alive && Array.isArray(d) && setSets(d.filter((s: BankSet) => s.examProfile === examSlug)))
+    // Shared with the quiz page / dashboard: one /api/quizzes download per page load.
+    loadQuizSets()
+      .then((d) => alive && setSets((d as BankSet[]).filter((s) => s.examProfile === examSlug)))
       .catch(() => {});
     const uid = auth.currentUser?.uid;
-    if (uid) fetchUserQuizAttemptsFromFirestore(uid).then((a) => alive && setAttempts(a || [])).catch(() => {});
+    if (uid) {
+      import('../../lib/firestoreService')
+        .then((m) => m.fetchUserQuizAttemptsFromFirestore(uid))
+        .then((a) => alive && setAttempts(a || []))
+        .catch(() => {});
+    }
     return () => { alive = false; };
   }, [examSlug, enabled]);
 

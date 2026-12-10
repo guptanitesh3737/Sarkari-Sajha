@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:collection';
 import 'dart:io';
-import 'dart:typed_data';
+import 'dart:isolate';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
@@ -13,6 +15,7 @@ import '../models/quiz.dart';
 import '../models/syllabus.dart';
 import '../models/user.dart';
 import '../models/vacancy.dart';
+import 'api_cache.dart';
 import 'auth.dart';
 
 class ApiException implements Exception {
@@ -113,8 +116,30 @@ class Api {
     String search = '',
     VacancyFilter filter = VacancyFilter.open,
     VacancyQuery query = VacancyQuery.none,
-  }) async {
-    final q = <String, String>{
+    bool force = false,
+  }) {
+    final q = _vacancyQuery(page, limit, search, filter, query);
+    return _fetch('/vacancies', VacancyPage.fromJson.json, query: q, persist: _keepVacancies(page, search, query), force: force);
+  }
+
+  /// [vacancies], drawing the saved copy first (plain first pages only; searches are not kept).
+  Stream<VacancyPage> watchVacancies({
+    int page = 1,
+    int limit = 12,
+    String search = '',
+    VacancyFilter filter = VacancyFilter.open,
+    VacancyQuery query = VacancyQuery.none,
+    bool force = false,
+  }) {
+    final q = _vacancyQuery(page, limit, search, filter, query);
+    return _watch('/vacancies', VacancyPage.fromJson.json, query: q, persist: _keepVacancies(page, search, query), force: force);
+  }
+
+  static bool _keepVacancies(int page, String search, VacancyQuery query) =>
+      page == 1 && search.trim().isEmpty && query.count == 0;
+
+  static Map<String, String> _vacancyQuery(int page, int limit, String search, VacancyFilter filter, VacancyQuery query) {
+    return <String, String>{
       'page': '$page',
       'limit': '$limit',
       if (search.trim().isNotEmpty) 'search': search.trim(),
@@ -127,14 +152,15 @@ class Api {
       // For closed notices the API returns the most recently closed first.
       'sortBy': query.sortBy ?? 'deadline_soonest',
     };
-    return VacancyPage.fromJson(await _getMap('/vacancies', query: q));
   }
 
   /// Every public vacancy (used to resolve tracked items on the dashboard).
-  Future<List<Vacancy>> allVacancies() async {
-    final list = await _get('/vacancies', query: {'flat': 'true'});
-    return mapList(list).map(Vacancy.fromJson).toList();
-  }
+  Future<List<Vacancy>> allVacancies({bool force = false}) =>
+      _fetch('/vacancies', _vacancyList, query: const {'flat': 'true'}, persist: true, force: force);
+
+  Stream<List<Vacancy>> watchAllVacancies() => _watch('/vacancies', _vacancyList, query: const {'flat': 'true'});
+
+  static List<Vacancy> _vacancyList(dynamic j) => mapList(j).map(Vacancy.fromJson).toList();
 
   /// Reports a mistake on a notice (website: VacancyReportModal).
   Future<void> reportVacancy(String vacancyId, {required String reportType, required String description}) async {
@@ -147,8 +173,11 @@ class Api {
     });
   }
 
-  Future<Vacancy> vacancy(String idOrSlug) async =>
-      Vacancy.fromJson(await _getMap('/vacancies/${Uri.encodeComponent(idOrSlug)}'));
+  Future<Vacancy> vacancy(String idOrSlug, {bool force = false}) =>
+      _fetch('/vacancies/${Uri.encodeComponent(idOrSlug)}', Vacancy.fromJson.json, persist: true, force: force);
+
+  Stream<Vacancy> watchVacancy(String idOrSlug, {bool force = false}) =>
+      _watch('/vacancies/${Uri.encodeComponent(idOrSlug)}', Vacancy.fromJson.json, force: force);
 
   Future<void> trackApplyClick(String vacancyId) =>
       _send('POST', '/analytics/track-apply-click', body: {'vacancyId': vacancyId}).then((_) {}, onError: (_) {});
@@ -160,8 +189,11 @@ class Api {
       ).then((_) {}, onError: (_) {});
 
   // ---------------------------------------------------------------- syllabus
-  Future<List<SyllabusPost>> syllabus() async =>
-      mapList(await _get('/syllabus')).map(SyllabusPost.fromJson).toList();
+  Future<List<SyllabusPost>> syllabus({bool force = false}) => _fetch('/syllabus', _syllabusList, persist: true, force: force);
+
+  Stream<List<SyllabusPost>> watchSyllabus() => _watch('/syllabus', _syllabusList);
+
+  static List<SyllabusPost> _syllabusList(dynamic j) => mapList(j).map(SyllabusPost.fromJson).toList();
 
   Future<SyllabusPost> syllabusPost(String id) async =>
       SyllabusPost.fromJson(await _getMap('/syllabus/${Uri.encodeComponent(id)}'));
@@ -170,9 +202,19 @@ class Api {
   Future<List<QuizCategory>> quizCategories() async =>
       mapList(await _get('/quiz-categories')).map(QuizCategory.fromJson).toList();
 
-  Future<List<QuizSet>> quizSets() async => mapList(await _get('/quizzes')).map(QuizSet.fromJson).toList();
+  /// The quiz catalogue (~650 KB raw). Shared by the Quiz tab, syllabus pages, profile
+  /// progress and push topics: fetched and parsed once, then served from memory.
+  Future<List<QuizSet>> quizSets({bool force = false}) =>
+      _fetch('/quizzes', _quizSetList, persist: true, ttl: const Duration(minutes: 10), force: force);
 
-  Future<QuizBundle> dailyQuiz() async => QuizBundle.fromJson(await _getMap('/quizzes/daily'));
+  Stream<List<QuizSet>> watchQuizSets() => _watch('/quizzes', _quizSetList, ttl: const Duration(minutes: 10));
+
+  static List<QuizSet> _quizSetList(dynamic j) => mapList(j).map(QuizSet.fromJson).toList();
+
+  Future<QuizBundle> dailyQuiz({bool force = false}) =>
+      _fetch('/quizzes/daily', QuizBundle.fromJson.json, persist: true, force: force);
+
+  Stream<QuizBundle> watchDailyQuiz() => _watch('/quizzes/daily', QuizBundle.fromJson.json);
 
   Future<QuizBundle> quiz(String id) async =>
       QuizBundle.fromJson(await _getMap('/quizzes/${Uri.encodeComponent(id)}'));
@@ -209,11 +251,33 @@ class Api {
     await _send('DELETE', '/applications/${Uri.encodeComponent(id)}', auth: true);
   }
 
-  Future<UserProfile> profile() async => UserProfile.fromJson(await _getMap('/profile', auth: true));
+  Future<UserProfile> profile() async {
+    final j = await _getMap('/profile', auth: true);
+    final uid = _auth.user?.uid;
+    if (uid != null) unawaited(ApiCache.instance.write(profileCacheKey(uid), jsonEncode(j)));
+    return UserProfile.fromJson(j);
+  }
+
+  /// The profile saved on this device by the last [profile] call for [uid], if any.
+  Future<UserProfile?> savedProfile(String uid) async {
+    final text = await ApiCache.instance.read(profileCacheKey(uid));
+    if (text == null) return null;
+    try {
+      final m = mapOf(jsonDecode(text));
+      return m == null ? null : UserProfile.fromJson(m);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String profileCacheKey(String uid) => '/profile#$uid';
 
   Future<UserProfile> updateProfile(Map<String, dynamic> patch) async {
     final r = await _send('PUT', '/profile', auth: true, body: patch);
-    return UserProfile.fromJson(mapOf(r) ?? const {});
+    final m = mapOf(r) ?? const <String, dynamic>{};
+    final uid = _auth.user?.uid;
+    if (uid != null && m.isNotEmpty) unawaited(ApiCache.instance.write(profileCacheKey(uid), jsonEncode(m)));
+    return UserProfile.fromJson(m);
   }
 
   /// Updates a saved vacancy's tracking status (Applied, Interview…).
@@ -263,8 +327,11 @@ class Api {
   }
 
   /// Live (published, in-date) announcements, most important first.
-  Future<List<Announcement>> announcements() async =>
-      mapList(await _get('/announcements')).map(Announcement.fromJson).toList();
+  Future<List<Announcement>> announcements() => _fetch('/announcements', _announcementList, persist: true);
+
+  Stream<List<Announcement>> watchAnnouncements() => _watch('/announcements', _announcementList, ttl: const Duration(minutes: 10));
+
+  static List<Announcement> _announcementList(dynamic j) => mapList(j).map(Announcement.fromJson).toList();
 
   // ---------------------------------------------------------------- feedback
   Future<void> sendFeedback({required String type, required String title, required String description, required int rating}) async {
@@ -315,6 +382,133 @@ class Api {
         'rating': rating,
       }).then((_) {});
 
+  // ---------------------------------------------------------------- cache
+  /// True after a read failed for lack of network (cleared by the next answer from the
+  /// server). Screens keep showing their saved copies meanwhile.
+  final ValueNotifier<bool> offline = ValueNotifier(false);
+
+  /// In-memory results by request: in-flight requests are shared, and answers are
+  /// reused for [_fetch]'s ttl, so several screens asking at once make one request.
+  final Map<String, _Entry> _mem = {};
+
+  static String _key(String path, Map<String, String>? query) =>
+      query == null || query.isEmpty ? path : Uri(path: path, queryParameters: SplayTreeMap.of(query)).toString();
+
+  /// A public GET, de-duplicated and kept in memory for [ttl]; the raw body is
+  /// also saved on the device when [persist] (for [_watch] next launch / offline).
+  Future<T> _fetch<T>(
+    String path,
+    T Function(dynamic) parse, {
+    Map<String, String>? query,
+    bool persist = false,
+    Duration ttl = const Duration(minutes: 3),
+    bool force = false,
+  }) {
+    final key = _key(path, query);
+    final hit = _mem[key];
+    if (!force && hit != null && (hit.pending || DateTime.now().difference(hit.at) < ttl)) {
+      return hit.future.then((v) => v as T);
+    }
+    final f = () async {
+      final text = await _getText(path, query: query);
+      final v = await _parse(text, parse);
+      if (persist) unawaited(ApiCache.instance.write(key, text));
+      return v;
+    }();
+    final e = _Entry(f, hit?.last);
+    _mem[key] = e;
+    f.then((v) {
+      e
+        ..pending = false
+        ..at = DateTime.now()
+        ..last = v;
+    }, onError: (_) {
+      if (_mem[key] == e) {
+        // Forget the failure so the next ask retries, but keep the last good value.
+        if (e.last == null) {
+          _mem.remove(key);
+        } else {
+          _mem[key] = _Entry(Future.value(e.last), e.last)
+            ..pending = false
+            ..at = DateTime.fromMillisecondsSinceEpoch(0);
+        }
+      }
+    });
+    return f;
+  }
+
+  /// Stale-while-revalidate: emits the copy from memory or the device first (if any),
+  /// then the server's. Offline with a saved copy, it ends quietly after the copy;
+  /// with no copy, it ends with the error. A copy fetched within [ttl] is used as is.
+  Stream<T> _watch<T>(
+    String path,
+    T Function(dynamic) parse, {
+    Map<String, String>? query,
+    bool persist = true,
+    Duration ttl = const Duration(minutes: 3),
+    bool force = false,
+  }) async* {
+    final key = _key(path, query);
+    final hit = _mem[key];
+    if (!force && hit != null && !hit.pending && hit.last is T && DateTime.now().difference(hit.at) < ttl) {
+      yield hit.last as T;
+      return;
+    }
+    var netDone = false;
+    final net = _fetch(path, parse, query: query, persist: persist, ttl: ttl, force: force).then<(T?, Object?)>(
+      (v) {
+        netDone = true;
+        return (v, null);
+      },
+      onError: (Object e) {
+        netDone = true;
+        return (null, e);
+      },
+    );
+    T? saved;
+    var shown = false;
+    final last = hit?.last;
+    if (last is T) {
+      saved = last;
+    } else if (persist) {
+      // Skipped only if the server already answered; offline errors come back at once,
+      // and then this copy is exactly what is needed.
+      final text = await ApiCache.instance.read(key);
+      if (text != null && !(netDone && _mem[key]?.last is T)) {
+        try {
+          saved = await _parse(text, parse);
+        } catch (_) {}
+      }
+    }
+    if (saved != null && !netDone) {
+      shown = true;
+      yield saved;
+    }
+    final (fresh, error) = await net;
+    if (error == null) {
+      yield fresh as T;
+    } else if (saved != null) {
+      if (!shown) yield saved;
+    } else {
+      throw error;
+    }
+  }
+
+  /// JSON → models. Big bodies (syllabus, quiz catalogue, the flat vacancy list) are
+  /// decoded and parsed on a background isolate so scrolling and animations stay smooth.
+  static Future<T> _parse<T>(String text, T Function(dynamic) parse) {
+    if (text.length < 96 * 1024) return Future.sync(() => parse(jsonDecode(text)));
+    return Isolate.run(() => parse(jsonDecode(text)));
+  }
+
+  /// A public GET's body text (throws [ApiException] like [_send]).
+  Future<String> _getText(String path, {Map<String, String>? query}) async {
+    final res = await _request('GET', path, query: query);
+    final text = utf8.decode(res.bodyBytes);
+    if (res.statusCode >= 200 && res.statusCode < 300) return text;
+    _throwFor(res.statusCode, text.isEmpty ? null : _tryDecode(text));
+  }
+
   // ---------------------------------------------------------------- plumbing
   Future<Json> _getMap(String path, {Map<String, String>? query, bool auth = false}) async {
     final r = await _get(path, query: query, auth: auth);
@@ -335,6 +529,38 @@ class Api {
     Uint8List? raw,
     String? contentType,
   }) async {
+    final res = await _request(method, path, query: query, body: body, auth: auth, raw: raw, contentType: contentType);
+    final decoded = res.bodyBytes.isEmpty ? null : _tryDecode(utf8.decode(res.bodyBytes, allowMalformed: true));
+    if (res.statusCode >= 200 && res.statusCode < 300) return decoded;
+    _throwFor(res.statusCode, decoded);
+  }
+
+  static dynamic _tryDecode(String text) {
+    try {
+      return jsonDecode(text);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Never _throwFor(int status, dynamic decoded) {
+    final msg = (decoded is Map && decoded['error'] is String) ? decoded['error'] as String : null;
+    if (status == 401) throw ApiException(msg ?? 'Please sign in to continue.', status: 401);
+    if (status == 404) throw ApiException(msg ?? 'Not found.', status: 404);
+    if (status == 429) throw ApiException('Too many requests. Please wait a moment.', status: 429);
+    throw ApiException(msg ?? 'Server error ($status). Please try again.', status: status);
+  }
+
+  /// Sends one request (retrying once with a fresh token on 401 when signed in).
+  Future<http.Response> _request(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Object? body,
+    bool auth = false,
+    Uint8List? raw,
+    String? contentType,
+  }) async {
     final uri = Uri.parse('${AppConfig.apiBase}$path').replace(queryParameters: query);
 
     Future<http.Response> attempt({bool force = false}) async {
@@ -343,11 +569,15 @@ class Api {
       if (raw != null) headers['Content-Type'] = contentType ?? 'application/octet-stream';
       // Attach a token whenever we have one, so optionalAuth routes know the user.
       String? token;
-      if (auth) {
-        token = await _auth.idToken(forceRefresh: force);
+      if (auth || force) {
+        token = auth
+            ? await _auth.idToken(forceRefresh: force)
+            : await _auth.idToken(forceRefresh: force).catchError((_) => null);
       } else {
-        // Best effort on public routes: never fail a public read over a token hiccup.
-        token = await _auth.idToken(forceRefresh: force).catchError((_) => null);
+        // Public routes never wait on a token refresh (a round trip to Google at every cold
+        // start): attach the token only if one is already valid, and warm one up meanwhile.
+        token = _auth.cachedIdToken;
+        if (token == null && _auth.isSignedIn) _auth.idToken().then((_) {}, onError: (_) {});
       }
       if (auth && token == null) throw ApiException('Please sign in to continue.', status: 401);
       if (token != null) headers['Authorization'] = 'Bearer $token';
@@ -367,27 +597,35 @@ class Api {
     } on AuthException catch (e) {
       throw ApiException(e.message);
     } on TimeoutException {
+      offline.value = true;
       throw ApiException('The server took too long to respond. Please try again.');
     } on SocketException {
+      offline.value = true;
       throw ApiException('No internet connection. Check your network and try again.');
     } on http.ClientException {
+      offline.value = true;
       throw ApiException('Could not reach SarkariSajha. Check your connection.');
     }
-
-    dynamic decoded;
-    if (res.body.isNotEmpty) {
-      try {
-        decoded = jsonDecode(utf8.decode(res.bodyBytes));
-      } catch (_) {
-        decoded = null;
-      }
-    }
-    if (res.statusCode >= 200 && res.statusCode < 300) return decoded;
-
-    final msg = (decoded is Map && decoded['error'] is String) ? decoded['error'] as String : null;
-    if (res.statusCode == 401) throw ApiException(msg ?? 'Please sign in to continue.', status: 401);
-    if (res.statusCode == 404) throw ApiException(msg ?? 'Not found.', status: 404);
-    if (res.statusCode == 429) throw ApiException('Too many requests. Please wait a moment.', status: 429);
-    throw ApiException(msg ?? 'Server error (${res.statusCode}). Please try again.', status: res.statusCode);
+    offline.value = false;
+    return res;
   }
+}
+
+class _Entry {
+  _Entry(this.future, this.last);
+  final Future<Object?> future;
+  bool pending = true;
+  DateTime at = DateTime.now();
+
+  /// The last good value for this request (kept across failed refreshes).
+  Object? last;
+}
+
+extension<T> on T Function(Json) {
+  /// Adapts a `fromJson(Map)` to the raw decoded body (a non-object body is an error).
+  T Function(dynamic) get json => (dynamic j) {
+        final m = mapOf(j);
+        if (m == null) throw ApiException('Unexpected response from the server.');
+        return this(m);
+      };
 }

@@ -55,7 +55,7 @@ import {
   getRecommendedVacanciesForUser,
   getRecommendedQuizzes
 } from '../utils/userDashboardUtils';
-import { calculateUserPreparationSummary } from '../lib/firestoreService';
+import { calculateUserPreparationSummary } from '../utils/prepSummary';
 import { progressBySet, accuracyOf, formatDuration, scoreTone } from '../utils/attempts';
 import { num, L, daysLeft } from '../utils/ui';
 import { INITIAL_USER_PROFILE, INITIAL_APPLICATIONS, INITIAL_QUIZ_ATTEMPTS } from '../data/seedData';
@@ -291,7 +291,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     <div className="flex flex-col gap-4 sm:gap-5 pt-5 sm:pt-7 pb-6 min-w-0">
       {/* HEADER */}
       <section className="ss-hero p-5 sm:p-7 pr-32 sm:pr-56 min-h-[168px] flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
-        <img src="/illustrations/reader.svg" alt="" className="ss-hero-art ss-float" />
+        <img src="/illustrations/reader.svg" alt="" decoding="async" className="ss-hero-art ss-float" />
         <div className="flex flex-col gap-1 min-w-0">
           <p className="text-[15px] font-medium text-slate-900 dark:text-white">{greeting}! 👋</p>
           <h1 className="font-display font-semibold tracking-tight leading-tight text-slate-900 dark:text-white text-2xl sm:text-[28px] [text-wrap:balance]">
@@ -975,7 +975,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <button key={e.id} onClick={() => { onNavigateTab?.('quizzes'); window.history.pushState({ tab: 'quizzes' }, '', `/quiz/${e.id}`); window.dispatchEvent(new Event('ss:navigate')); }}
                       className={`${panel} text-left p-4 flex items-center gap-4 hover:-translate-y-0.5 transition`}>
                       <SketchRing value={pct} size={86} color="#12a150" label={tr('Sets done', 'सम्पन्न सेट')}>
-                        <img src={`/illustrations/exams/${e.id}.svg`} alt="" className="w-11 h-11" onError={(ev) => ((ev.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
+                        <img src={`/illustrations/exams/${e.id}.svg`} alt="" loading="lazy" decoding="async" width={44} height={44} className="w-11 h-11" onError={(ev) => ((ev.currentTarget as HTMLImageElement).style.visibility = 'hidden')} />
                       </SketchRing>
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold text-[16px] text-slate-900 dark:text-white leading-snug">{np && e.nameNp ? e.nameNp : e.name}</div>

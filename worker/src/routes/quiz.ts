@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { App, AppEnv, Env } from '../env';
 import { requireAdmin, requireUser } from '../lib/auth';
-import { cached, invalidate } from '../lib/cache';
+import { cached, edgeCache, invalidate } from '../lib/cache';
 import { aiDailyCap } from '../lib/ratelimit';
 import { callGeminiJson } from '../lib/gemini';
 import { inBackground } from '../lib/fcm';
@@ -65,13 +65,13 @@ async function getSet(env: Env, id: string): Promise<Doc | null> {
   return b ? publicSet(b) : getDoc(env, `quiz_sets/${id}`);
 }
 const loadSets = async (env: Env): Promise<Doc[]> => {
-  const own = await cached(env, 'quiz:sets:v2', TTL, async () => (await listAll(env, 'quiz_sets', 300)).filter((s) => !isDemoSet(s)).sort(newestFirst));
+  const own = await cached(env, 'quiz:sets:v2', TTL, async () => (await listAll(env, 'quiz_sets', 300)).filter((s) => !isDemoSet(s)).sort(newestFirst), { swr: 86_400 });
   return [...own, ...BANK_SETS.map(publicSet)];
 };
 /** Light index of the question bank (used for per-set / per-category counts). */
 const questionIndex = (env: Env) =>
   cached(env, 'quiz:qindex', TTL, async () =>
-    (await listAll(env, 'quiz_questions', 2000)).map((q) => ({ quizSetId: q.quizSetId, category: q.category, topic: q.topic })));
+    (await listAll(env, 'quiz_questions', 2000)).map((q) => ({ quizSetId: q.quizSetId, category: q.category, topic: q.topic })), { swr: 86_400 });
 const bustQuestions = async (env: Env) => { await invalidate(env, 'quiz:qindex'); await invalidate(env, 'quiz:categories'); };
 const questionsOfSet = async (env: Env, setId: string): Promise<Doc[]> => {
   const b = BANK_BY_ID.get(setId);
@@ -93,10 +93,13 @@ async function questionsByIds(env: Env, ids: string[]): Promise<Doc[]> {
   return rows.flat();
 }
 
+/** Browser caching for the public quiz catalogue (the edge keeps it 10 min; admin writes purge it). */
+const CATALOGUE_CC = 'public, max-age=60, stale-while-revalidate=600';
+
 // ------------------------------------------------------------------ routes
 export function registerQuiz(api: App, _root: App) {
   // ===== categories / exam profiles / sources =====
-  api.get('/quiz-categories', async (c) => {
+  api.get('/quiz-categories', edgeCache('quiz-categories', 600, CATALOGUE_CC), async (c) => {
     const list = await cached(c.env, 'quiz:categories', TTL, async () => {
       const [cats, idx] = await Promise.all([listAll(c.env, 'quiz_categories', 500), questionIndex(c.env)]);
       return cats.map((cat) => {
@@ -120,8 +123,8 @@ export function registerQuiz(api: App, _root: App) {
     return c.json(newCat, 201);
   });
 
-  api.get('/exam-profiles', async (c) =>
-    c.json(await cached(c.env, 'quiz:exam-profiles', TTL, () => listAll(c.env, 'exam_profiles', 500))));
+  api.get('/exam-profiles', edgeCache('exam-profiles', 600, CATALOGUE_CC), async (c) =>
+    c.json(await cached(c.env, 'quiz:exam-profiles', TTL, () => listAll(c.env, 'exam_profiles', 500), { swr: 86_400 })));
 
   api.post('/exam-profiles', requireAdmin, async (c) => {
     const b = await body(c);
@@ -293,7 +296,7 @@ export function registerQuiz(api: App, _root: App) {
     return c.json({ quizSet, questions });
   });
 
-  api.get('/quizzes', async (c) => {
+  api.get('/quizzes', edgeCache('quizzes', 600, CATALOGUE_CC), async (c) => {
     const [sets, idx] = await Promise.all([loadSets(c.env), questionIndex(c.env)]);
     const counts = new Map<string, number>();
     for (const q of idx) counts.set(q.quizSetId, (counts.get(q.quizSetId) || 0) + 1);

@@ -34,7 +34,9 @@ import {
   User as FirebaseUser
 } from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
-import { syncUserProfileToFirestore } from '../lib/firestoreService';
+// Firestore SDK is loaded only when a sign-in actually needs to write the profile.
+const syncUserProfileToFirestore: typeof import('../lib/firestoreService').syncUserProfileToFirestore = (...args) =>
+  import('../lib/firestoreService').then((m) => m.syncUserProfileToFirestore(...args));
 import { Language } from '../types';
 import { EmailCodeStep, EmailCodeResult, OtpApiError, sendEmailOtp } from './EmailCodeStep';
 import { sendLoginLink } from '../lib/emailLink';

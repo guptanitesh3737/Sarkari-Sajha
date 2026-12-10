@@ -1,27 +1,96 @@
-// JSON response caching for public lists: isolate memory (short) + KV (shared) with TTL.
-import type { Context } from 'hono';
+// Caching for public, non-user-specific data. Three layers, fastest first:
+//  1. Edge (Cache API, `caches.default`): whole JSON responses of public GET routes, per data centre.
+//     See `edgeCache()`. Note: the Cache API only works when the Worker is reached through a custom
+//     domain or route; on *.workers.dev it is a no-op and the layers below still apply.
+//  2. Isolate memory: short-lived copy of computed values.
+//  3. KV (shared): computed values with a TTL; optionally kept past the TTL and served stale while a
+//     background refresh runs (`swr`), so a cold isolate never waits for Firestore.
+// Admin writes call `invalidate()`, which clears memory + KV and purges this data centre's edge copies.
+import type { Context, MiddlewareHandler } from 'hono';
+import { waitUntil } from 'cloudflare:workers';
 import type { AppEnv, Env } from '../env';
 
-const mem = new Map<string, { data: unknown; exp: number }>();
+type MemEntry = { data: unknown; exp: number; staleUntil: number };
+const mem = new Map<string, MemEntry>();
+const inflight = new Map<string, Promise<unknown>>();
+
+export interface CacheOpts {
+  /**
+   * Seconds past `ttlSec` during which a stale copy may still be returned immediately while a
+   * fresh one is computed in the background. Only for data where brief staleness is harmless
+   * (public lists); admin writes still `invalidate()` it at once.
+   */
+  swr?: number;
+}
+
+/** Run a promise after the response is sent (no-op wrapper outside the Workers runtime). */
+function background(p: Promise<unknown>): void {
+  const safe = p.catch((e) => console.warn('[cache] background refresh failed', String(e).slice(0, 200)));
+  try {
+    waitUntil(safe);
+  } catch {
+    /* not inside a request (tests): the promise still runs */
+  }
+}
+
+function remember(key: string, data: unknown, ttlSec: number, swrSec: number, now = Date.now()) {
+  mem.set(key, { data, exp: now + ttlSec * 1000, staleUntil: now + (ttlSec + swrSec) * 1000 });
+  if (mem.size > 200) for (const [k, v] of mem) if (v.staleUntil < now) mem.delete(k);
+}
+
+/** Compute, store in memory + KV. Concurrent callers in one isolate share a single computation. */
+function refresh<T>(env: Env, key: string, ttlSec: number, swrSec: number, produce: () => Promise<T>): Promise<T> {
+  const running = inflight.get(key) as Promise<T> | undefined;
+  if (running) return running;
+  const p = (async () => {
+    const data = await produce();
+    const now = Date.now();
+    remember(key, data, ttlSec, swrSec, now);
+    if (env.CACHE) {
+      const put = swrSec > 0
+        ? env.CACHE.put(`cs:${key}`, JSON.stringify({ d: data, f: now + ttlSec * 1000 }), { expirationTtl: Math.max(60, ttlSec + swrSec) })
+        : env.CACHE.put(`c:${key}`, JSON.stringify(data), { expirationTtl: Math.max(60, ttlSec) });
+      await put.catch(() => {});
+    }
+    return data;
+  })().finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  return p;
+}
 
 /** Get-or-compute a JSON value cached for `ttlSec` (KV minimum TTL is 60s; memory layer honours exact ttl). */
-export async function cached<T>(env: Env, key: string, ttlSec: number, produce: () => Promise<T>): Promise<T> {
+export async function cached<T>(env: Env, key: string, ttlSec: number, produce: () => Promise<T>, opts: CacheOpts = {}): Promise<T> {
+  const swr = Math.max(0, opts.swr || 0);
   const now = Date.now();
   const m = mem.get(key);
   if (m && m.exp > now) return m.data as T;
+  if (m && swr && m.staleUntil > now) {
+    background(refresh(env, key, ttlSec, swr, produce));
+    return m.data as T;
+  }
 
   if (env.CACHE) {
-    const kv = await env.CACHE.get<T>(`c:${key}`, 'json').catch(() => null);
-    if (kv !== null && kv !== undefined) {
-      mem.set(key, { data: kv, exp: now + Math.min(ttlSec, 30) * 1000 });
-      return kv;
+    if (swr) {
+      const kv = await env.CACHE.get<{ d: T; f: number }>(`cs:${key}`, 'json').catch(() => null);
+      if (kv && typeof kv.f === 'number' && kv.d !== undefined) {
+        if (kv.f > now) {
+          mem.set(key, { data: kv.d, exp: Math.min(kv.f, now + Math.min(ttlSec, 30) * 1000), staleUntil: kv.f + swr * 1000 });
+          return kv.d;
+        }
+        // Stale but within the KV lifetime: answer now, refresh behind the response.
+        mem.set(key, { data: kv.d, exp: 0, staleUntil: now + swr * 1000 });
+        background(refresh(env, key, ttlSec, swr, produce));
+        return kv.d;
+      }
+    } else {
+      const kv = await env.CACHE.get<T>(`c:${key}`, 'json').catch(() => null);
+      if (kv !== null && kv !== undefined) {
+        mem.set(key, { data: kv, exp: now + Math.min(ttlSec, 30) * 1000, staleUntil: 0 });
+        return kv;
+      }
     }
   }
-  const data = await produce();
-  mem.set(key, { data, exp: now + ttlSec * 1000 });
-  if (mem.size > 200) for (const [k, v] of mem) if (v.exp < now) mem.delete(k);
-  if (env.CACHE) await env.CACHE.put(`c:${key}`, JSON.stringify(data), { expirationTtl: Math.max(60, ttlSec) }).catch(() => {});
-  return data;
+  return refresh(env, key, ttlSec, swr, produce);
 }
 
 /** Convenience: cached JSON response with public Cache-Control header. */
@@ -31,8 +100,99 @@ export async function cachedJson<T>(c: Context<AppEnv>, key: string, ttlSec: num
   return c.json(data as any);
 }
 
-/** Drop a cached entry (call after admin writes). */
+// ------------------------------------------------------------------ edge (Cache API) layer
+
+/** Public route groups cached at the edge, and which value-cache keys feed each of them. */
+export type EdgeGroup = 'vacancies' | 'announcements' | 'syllabus' | 'quizzes' | 'exam-profiles' | 'quiz-categories';
+const GROUP_OF_KEY: [RegExp, EdgeGroup][] = [
+  [/^vacancies:/, 'vacancies'],
+  [/^announcements:/, 'announcements'],
+  [/^syllabus:/, 'syllabus'],
+  [/^quiz:(sets|qindex)/, 'quizzes'],
+  [/^quiz:exam-profiles/, 'exam-profiles'],
+  [/^quiz:categories/, 'quiz-categories'],
+];
+/** Edge cache keys this isolate stored, per group, so `invalidate()` can purge them (bounded). */
+const edgeKeys = new Map<EdgeGroup, Set<string>>();
+
+function edgeCacheStore(): Cache | null {
+  try {
+    return (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Same URL regardless of query-parameter order; no headers, so the key never carries a user's token. */
+function edgeKey(url: string): string {
+  const u = new URL(url);
+  u.searchParams.sort();
+  u.hash = '';
+  return u.toString();
+}
+
+/**
+ * Edge-cache a public GET route for `ttlSec` seconds (per Cloudflare data centre) and send
+ * `browser` as the response's Cache-Control. Only for routes whose response is the same for every
+ * caller. Skipped for: admin views (`includeUnpublished`), requests asking for fresh data
+ * (Cache-Control: no-cache / no-store, which `fetch(..., { cache: 'no-store' })` sends), and any
+ * response that is not a plain 200 or that sets a cookie / private caching.
+ */
+export function edgeCache(group: EdgeGroup, ttlSec: number, browser: string): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    const cache = edgeCacheStore();
+    const req = c.req.raw;
+    const reqCc = (req.headers.get('cache-control') || '') + ' ' + (req.headers.get('pragma') || '');
+    if (!cache || req.method !== 'GET' || /no-cache|no-store/i.test(reqCc) || c.req.query('includeUnpublished') === 'true') {
+      await next();
+      return;
+    }
+    const key = edgeKey(req.url);
+    const hit = await cache.match(key).catch(() => undefined);
+    if (hit) {
+      const res = new Response(hit.body, hit);
+      res.headers.set('Cache-Control', browser);
+      res.headers.set('X-Edge-Cache', 'HIT');
+      return res;
+    }
+
+    await next();
+    const res = c.res;
+    const resCc = res.headers.get('cache-control') || '';
+    if (res.status !== 200 || res.headers.has('set-cookie') || /private|no-store/i.test(resCc)) return;
+
+    const stored = new Response(res.clone().body, res);
+    stored.headers.set('Cache-Control', `public, max-age=${ttlSec}`);
+    stored.headers.delete('X-Edge-Cache');
+    c.executionCtx.waitUntil(cache.put(key, stored).catch(() => {}));
+    let set = edgeKeys.get(group);
+    if (!set) edgeKeys.set(group, (set = new Set()));
+    if (set.size >= 100) set.delete(set.values().next().value as string);
+    set.add(key);
+
+    c.res = new Response(res.body, res);
+    c.res.headers.set('Cache-Control', browser);
+    c.res.headers.set('X-Edge-Cache', 'MISS');
+  };
+}
+
+/** Purge this data centre's edge copies of a group (other data centres expire by their short TTL). */
+async function purgeEdge(group: EdgeGroup): Promise<void> {
+  const cache = edgeCacheStore();
+  const set = edgeKeys.get(group);
+  if (!cache || !set || !set.size) return;
+  const keys = [...set];
+  set.clear();
+  await Promise.all(keys.map((k) => cache.delete(k).catch(() => false)));
+}
+
+/** Drop a cached entry (call after admin writes): memory, KV (both formats) and matching edge copies. */
 export async function invalidate(env: Env, key: string): Promise<void> {
   mem.delete(key);
-  await env.CACHE?.delete(`c:${key}`).catch(() => {});
+  await Promise.all([
+    env.CACHE?.delete(`c:${key}`).catch(() => {}),
+    env.CACHE?.delete(`cs:${key}`).catch(() => {}),
+  ]);
+  const group = GROUP_OF_KEY.find(([re]) => re.test(key))?.[1];
+  if (group) await purgeEdge(group);
 }

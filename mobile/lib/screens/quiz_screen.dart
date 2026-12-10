@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,23 +36,46 @@ class _QuizData {
 }
 
 class _QuizScreenState extends State<QuizScreen> {
-  late Future<_QuizData> _future = _load();
+  late Stream<_QuizData> _stream = _load();
   String? _category;
 
-  Future<_QuizData> _load() async {
+  /// The catalogue and today's quiz, each drawn from its saved copy first and updated
+  /// when the server answers (both requests run at the same time).
+  Stream<_QuizData> _load() {
     AttemptStore.instance.ensureLoaded(); // ticks / "done" counts on the exam cards
-    final results = await Future.wait([
-      Api.instance.dailyQuiz().then<QuizBundle?>((b) => b).catchError((_) => null),
-      Api.instance.quizSets(),
-    ]);
-    return _QuizData(results[0] as QuizBundle?, results[1] as List<QuizSet>);
+    final out = StreamController<_QuizData>();
+    QuizBundle? daily;
+    List<QuizSet>? sets;
+    var open = 2;
+    void emit() {
+      if (sets != null && !out.isClosed) out.add(_QuizData(daily, sets!));
+    }
+
+    void done() {
+      if (--open == 0) out.close();
+    }
+
+    Api.instance.watchDailyQuiz().listen((d) {
+      daily = d;
+      emit();
+    }, onError: (_) {}, onDone: done);
+    Api.instance.watchQuizSets().listen((s) {
+      sets = s;
+      emit();
+    }, onError: (Object e) {
+      if (sets == null && !out.isClosed) out.addError(e);
+    }, onDone: done);
+    return out.stream;
   }
 
   Future<void> _refresh() async {
     AttemptStore.instance.refresh();
-    final f = _load();
-    setState(() => _future = f);
-    await f.then((_) {}, onError: (_) {});
+    try {
+      await Future.wait<Object?>([Api.instance.quizSets(force: true), Api.instance.dailyQuiz(force: true).then<Object?>((b) => b, onError: (_) => null)]);
+    } catch (_) {
+      // Offline: keep what is on screen.
+    }
+    if (mounted) setState(() => _stream = _load());
   }
 
   Future<void> _open(QuizSet s, {QuizBundle? bundle}) async {
@@ -70,10 +95,10 @@ class _QuizScreenState extends State<QuizScreen> {
           TopBar(trailing: AccountButton(onTap: () => HomeShell.goTo(context, HomeShell.profile))),
           const AnnouncementStrip(),
           Expanded(
-            child: FutureBuilder<_QuizData>(
-              future: _future,
+            child: StreamBuilder<_QuizData>(
+              stream: _stream,
               builder: (context, snap) {
-                final loading = snap.connectionState != ConnectionState.done;
+                final loading = !snap.hasData && !snap.hasError;
                 final data = snap.data;
                 final exams = QuizExam.group(data?.sets ?? const []);
                 // Admin-made sets (and every set on API builds without the bank) keep the flat list.

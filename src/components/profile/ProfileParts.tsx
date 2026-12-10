@@ -37,6 +37,8 @@ export const ExamArt: React.FC<{ art: string; className?: string }> = ({ art, cl
   <img
     src={`/illustrations/${art}.svg`}
     alt=""
+    loading="lazy"
+    decoding="async"
     className={className}
     onError={(ev) => ((ev.currentTarget as HTMLImageElement).style.visibility = 'hidden')}
   />

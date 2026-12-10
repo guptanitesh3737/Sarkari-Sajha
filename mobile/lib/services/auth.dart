@@ -195,6 +195,14 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The current ID token if it is still valid, without touching the network (else null).
+  String? get cachedIdToken {
+    final fresh = _idToken != null &&
+        _expiresAt != null &&
+        DateTime.now().isBefore(_expiresAt!.subtract(const Duration(minutes: 1)));
+    return fresh ? _idToken : null;
+  }
+
   /// A valid ID token, refreshing it if it expires within a minute.
   /// Returns null when signed out. Signs out if the refresh token was revoked.
   Future<String?> idToken({bool forceRefresh = false}) async {

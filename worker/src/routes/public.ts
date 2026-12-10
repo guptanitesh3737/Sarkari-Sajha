@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { App, AppEnv } from '../env';
 import { isAdminRole, optionalAuth, requireAdmin } from '../lib/auth';
-import { cached, invalidate } from '../lib/cache';
+import { cached, edgeCache, invalidate } from '../lib/cache';
 import { batchWrite, deleteDoc, getDoc, incrementDoc, setDoc, wIncrement } from '../lib/firestore';
 import { rateLimit, todayIso } from '../lib/ratelimit';
 import { verifyTurnstile } from '../lib/turnstile';
@@ -132,16 +132,17 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
   // ------------------------------------------------------------ Vacancies (read)
   const isAdminCaller = (c: Context<AppEnv>) => !!c.var.user && isAdminRole(c.var.user.role);
 
-  api.get('/vacancies', optionalAuth, async (c) => {
+  // Public list: edge-cached 60s (admin `includeUnpublished` views bypass it and are never stored).
+  api.get('/vacancies', edgeCache('vacancies', 60, 'public, max-age=30, stale-while-revalidate=120'), optionalAuth, async (c) => {
     const q = c.req.query();
     const adminUnpublished = q.includeUnpublished === 'true' && isAdminCaller(c);
     c.header('Cache-Control', adminUnpublished ? 'private, no-store' : 'public, max-age=30, stale-while-revalidate=120');
 
-    const { all, facets } = await getVacancies(c.env, adminUnpublished);
+    // Vacancies and their view/save counters are independent: load them in parallel.
+    const [{ all, facets }, stats] = await Promise.all([getVacancies(c.env, adminUnpublished), getStats(c.env)]);
     let list = adminUnpublished ? all : all.filter((v) => isVacancyPubliclyVisible(v as any));
     list = filterVacancies(list, q);
 
-    const stats = await getStats(c.env);
     const views = (v: Vac) => stats[v.id]?.views || 0;
     const saves = (v: Vac) => stats[v.id]?.saves || 0;
     const sort = q.sortBy || 'newest';
@@ -279,9 +280,11 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
       );
       const bundledIds = new Set(OFFICIAL_SYLLABI.map((s) => s.id));
       return [...OFFICIAL_SYLLABI, ...fromDb.filter((p: any) => !bundledIds.has(p.id))];
-    });
+    }, { swr: 86_400 });
 
-  api.get('/syllabus', async (c) => {
+  const SYLLABUS_CC = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600';
+
+  api.get('/syllabus', edgeCache('syllabus', 600, SYLLABUS_CC), async (c) => {
     const { search, level } = c.req.query();
     let list = [...(await loadSyllabus(c.env))].sort((a: any, b: any) => (Number(a.rank) || 99) - (Number(b.rank) || 99));
     if (search) {
@@ -293,7 +296,7 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
     return c.json(list);
   });
 
-  api.get('/syllabus/:id', async (c) => {
+  api.get('/syllabus/:id', edgeCache('syllabus', 600, SYLLABUS_CC), async (c) => {
     const ident = c.req.param('id');
     const list = await loadSyllabus(c.env);
     const post = list.find((p) => p.id === ident || p.slug === ident.toLowerCase() || String(p.code || '').toLowerCase() === ident.toLowerCase());

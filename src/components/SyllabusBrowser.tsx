@@ -351,6 +351,7 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
             src={`/illustrations/exams/${(activePost as any).slug || activePost.id}.svg`}
             alt=""
             aria-hidden="true"
+            decoding="async"
             className="ss-float self-center -mt-1 -mb-2 w-[124px] h-[124px] sm:absolute sm:m-0 sm:right-6 sm:top-1/2 sm:-translate-y-1/2 sm:w-[230px] sm:h-[230px] pointer-events-none"
             onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
           />
@@ -651,6 +652,7 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
+                  decoding="async"
                   onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')}
                 />
               </div>

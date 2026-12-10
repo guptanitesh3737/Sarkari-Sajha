@@ -72,8 +72,13 @@ class PushService extends ChangeNotifier {
 
   String? get token => _token;
 
-  /// Call once from main() before runApp. Never throws.
+  Future<void>? _firebase;
+
+  /// Call once from main() before runApp. Never throws. Reads the saved settings only;
+  /// Firebase starts in the background (it is not needed for the first screen) and
+  /// [start] waits for it.
   Future<void> init() async {
+    _firebase ??= _initFirebase();
     final p = await SharedPreferences.getInstance();
     newJobs = p.getBool(_kJobs) ?? true;
     examUpdates = p.getBool(_kExams) ?? true;
@@ -82,9 +87,13 @@ class PushService extends ChangeNotifier {
     _promptDismissed = p.getBool(_kPromptDismissed) ?? false;
     _topics = (p.getStringList(_kTopics) ?? const []).toSet();
     _registeredUid = p.getString(_kRegistered);
+  }
+
+  Future<void> _initFirebase() async {
     try {
       await Firebase.initializeApp().timeout(const Duration(seconds: 8));
       _available = true;
+      notifyListeners();
     } catch (e) {
       debugPrint('[push] Firebase unavailable: $e');
     }
@@ -92,6 +101,7 @@ class PushService extends ChangeNotifier {
 
   /// Starts listening once the first screen is up (after runApp).
   Future<void> start() async {
+    await (_firebase ??= _initFirebase());
     if (!_available || _started) return;
     _started = true;
     final m = FirebaseMessaging.instance;

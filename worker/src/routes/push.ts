@@ -1,6 +1,6 @@
 import type { App, Env } from '../env';
 import { requireAdmin, requireUser } from '../lib/auth';
-import { cached } from '../lib/cache';
+import { cached, edgeCache } from '../lib/cache';
 import { deleteDoc, getDoc, setDoc } from '../lib/firestore';
 import { deviceId } from '../lib/fcm';
 import { ANNOUNCEMENTS_CACHE_KEY, announcementSaved, loadLiveAnnouncements } from '../lib/push-triggers';
@@ -13,8 +13,8 @@ const validToken = (t: unknown): t is string => typeof t === 'string' && t.lengt
 /** Push devices, public announcements, and the admin hook the website calls after saving an announcement. */
 export function registerPush(api: App) {
   // ---------------- announcements (public) ----------------
-  api.get('/announcements', async (c) => {
-    const list = await cached(c.env, ANNOUNCEMENTS_CACHE_KEY, 60, () => loadLiveAnnouncements(c.env));
+  api.get('/announcements', edgeCache('announcements', 60, 'public, max-age=60, stale-while-revalidate=300'), async (c) => {
+    const list = await cached(c.env, ANNOUNCEMENTS_CACHE_KEY, 60, () => loadLiveAnnouncements(c.env), { swr: 3600 });
     c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     return c.json(list);
   });

@@ -1,0 +1,41 @@
+# Cloudflare Workers static-assets headers (applies to files served from dist/, not to /api responses,
+# which the Worker sets itself). Paths match the built output. Keep rules non-overlapping: when several
+# rules match, Cloudflare joins the values with a comma.
+
+# Vite build output: file names carry a content hash, so they can be cached for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Illustrations and characters: not hashed, change rarely.
+/illustrations/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Icons / social images (links carry ?v=N to bust caches when they change).
+/favicon.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/favicon-32.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/icon-*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/logo.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/logo-mark.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/og-banner.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Android app download. Normally answered by the Worker from R2 (worker/src/routes/downloads.ts, with
+# Range support); this rule covers the static fallback used before the APK is uploaded to R2.
+/downloads/*
+  Cache-Control: public, max-age=3600
+
+# The HTML shell (and SPA routes, which serve it) and the service worker must always revalidate
+# so a new deploy is picked up immediately.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache

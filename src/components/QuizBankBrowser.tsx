@@ -196,7 +196,7 @@ export function QuizBankBrowser({ sets, lang, onStart, attempts = [], children }
         <section className="rc-paper p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-5 rc-pop">
           <span className="rc-tape" style={{ ['--tape' as any]: TAPES[(exam.rank - 1 + TAPES.length) % TAPES.length] }} />
           <div className="shrink-0 self-center w-[150px] h-[150px] sm:w-[180px] sm:h-[180px] rounded-full grid place-items-center" style={{ background: tint }}>
-            <img src={art(exam.id)} alt="" aria-hidden="true" onError={hideBroken} className="ss-float w-[130px] h-[130px] sm:w-[160px] sm:h-[160px]" />
+            <img src={art(exam.id)} alt="" aria-hidden="true" decoding="async" onError={hideBroken} className="ss-float w-[130px] h-[130px] sm:w-[160px] sm:h-[160px]" />
           </div>
           <div className="flex-1 min-w-0 flex flex-col gap-2">
             <span className="self-start text-xs font-semibold text-ink bg-white dark:bg-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 px-2.5 py-1 rounded-full">{ORG_SHORT(exam.org)}</span>
@@ -394,7 +394,7 @@ export function QuizBankBrowser({ sets, lang, onStart, attempts = [], children }
                     <span className="absolute top-3 left-3 text-[11.5px] font-semibold text-ink bg-white/85 px-2.5 py-1 rounded-full">{ORG_SHORT(e.org)}</span>
                     {e.pyqQuestions > 0 && <span className="absolute top-3 right-3 text-[11.5px] font-semibold text-emerald-800 bg-white/85 px-2.5 py-1 rounded-full">{num(e.pyqQuestions, lang)} PYQ</span>}
                     <div className="absolute inset-0 overflow-hidden flex items-end justify-center">
-                      <img src={art(e.id)} alt="" aria-hidden="true" onError={hideBroken} className="ss-hover-bob h-[180px] w-[180px] translate-y-[16px]" />
+                      <img src={art(e.id)} alt="" aria-hidden="true" loading="lazy" decoding="async" width={180} height={180} onError={hideBroken} className="ss-hover-bob h-[180px] w-[180px] translate-y-[16px]" />
                     </div>
                     <span className="qz-ring-badge">
                       <SketchRing value={pct} size={64} color="#12a150" label={tr(`${d} of ${e.list.length} sets done`, `${num(e.list.length, lang)} मध्ये ${num(d, lang)} सेट सकियो`)}>

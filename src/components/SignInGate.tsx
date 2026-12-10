@@ -21,7 +21,7 @@ export function SignInGate({
   return (
     <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-sky-100 via-white to-white dark:from-slate-800 dark:via-slate-900 dark:to-slate-900 border border-sky-100 dark:border-slate-800 px-6 py-9 sm:px-10 flex flex-col items-center text-center gap-3">
       {art ? (
-        <img src={art} alt="" aria-hidden="true" className="ss-float w-[150px] h-[150px]" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
+        <img src={art} alt="" aria-hidden="true" decoding="async" width={150} height={150} className="ss-float w-[150px] h-[150px]" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')} />
       ) : (
         <div className="w-14 h-14 rounded-2xl bg-sky-100 flex items-center justify-center text-sky-700"><Lock className="w-6 h-6" /></div>
       )}

@@ -130,7 +130,7 @@ export const VacancyDetailModal: React.FC<VacancyDetailModalProps> = ({
         {/* Header: role picture, title, days-left calendar */}
         <div className="sticky top-0 z-10 bg-[#fffdf8]/95 dark:bg-[#111a2c]/95 backdrop-blur border-b-2 border-dashed border-slate-200 dark:border-slate-700 p-4 sm:p-5 flex items-start gap-3">
           <div className="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-[20px] overflow-hidden flex items-end justify-center" style={{ background: ROLE_TINT[role] }} aria-hidden>
-            <img src={`/illustrations/roles/${role}.svg`} alt="" className="w-full h-full translate-y-[3px]" />
+            <img src={`/illustrations/roles/${role}.svg`} alt="" decoding="async" className="w-full h-full translate-y-[3px]" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5 mb-1">

@@ -12,6 +12,24 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          // Long-lived vendor chunks: app deploys don't change their hashes, so browsers keep them cached.
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'vendor-react';
+            // Firestore is only reached through dynamic import() (signed-in data, admin): its own chunk.
+            if (/node_modules\/(@firebase\/firestore|@firebase\/webchannel-wrapper|re2js)\//.test(id) || /node_modules\/firebase\/firestore\//.test(id)) {
+              return 'vendor-firestore';
+            }
+            if (/node_modules\/(@firebase\/(app|auth|util|component|logger)|idb|firebase\/(app|auth))\//.test(id)) return 'vendor-firebase';
+            if (/node_modules\/lucide-react\//.test(id)) return 'vendor-icons';
+            return undefined;
+          },
+        },
+      },
+    },
     optimizeDeps: {
       include: [
         'react',

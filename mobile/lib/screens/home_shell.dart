@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../i18n.dart';
+import '../services/api.dart';
 import '../theme.dart';
 import '../widgets/push_ui.dart';
 import '../widgets/sky.dart';
@@ -90,7 +91,9 @@ class _HomeShellState extends State<HomeShell> {
       // The website's floating bottom bar: white pill, the active tab is an ink pill.
       bottomNavigationBar: SafeArea(
         top: false,
-        child: Padding(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const _OfflineNote(),
+          Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
           child: Container(
             padding: const EdgeInsets.all(6),
@@ -106,9 +109,35 @@ class _HomeShellState extends State<HomeShell> {
             ]),
           ),
         ),
+        ]),
       ),
     );
   }
+}
+
+/// "Offline · showing saved copy" pill above the tab bar while reads fail for lack of network.
+class _OfflineNote extends StatelessWidget {
+  const _OfflineNote();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: Api.instance.offline,
+        builder: (context, offline, _) => !offline
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  decoration: BoxDecoration(color: Brand.ink, borderRadius: BorderRadius.circular(99)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(LucideIcons.wifiOff, size: 14, color: Colors.white),
+                    const SizedBox(width: 7),
+                    Text(tr('Offline · showing saved copy', 'अफलाइन · सुरक्षित प्रति देखाउँदै'),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.white)),
+                  ]),
+                ),
+              ),
+      );
 }
 
 class _NavItem extends StatelessWidget {

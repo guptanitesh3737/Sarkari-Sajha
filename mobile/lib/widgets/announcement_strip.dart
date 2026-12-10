@@ -37,9 +37,12 @@ class AnnouncementStore extends ChangeNotifier {
     try {
       final p = await SharedPreferences.getInstance();
       _dismissed = (p.getStringList(_kDismissed) ?? const []).toSet();
-      _all = await Api.instance.announcements();
+      // Saved copy first (if any), then the server's.
+      await for (final list in Api.instance.watchAnnouncements()) {
+        _all = list;
+        notifyListeners();
+      }
       _loadedAt = DateTime.now();
-      notifyListeners();
     } catch (_) {
       // No strip when offline.
     }

@@ -10,6 +10,7 @@ import '../services/auth.dart';
 import '../services/profile_store.dart';
 import '../utils/dates.dart';
 import '../utils/match.dart';
+import '../utils/startup_log.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/report_card.dart';
@@ -78,7 +79,9 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
     super.dispose();
   }
 
-  Future<void> _reload() async {
+  /// Reloads the list. The first page (and the counts) draw from the saved copy at once and
+  /// update when the server answers; [force] (pull to refresh) skips the in-memory copy.
+  Future<void> _reload({bool force = false}) async {
     final gen = ++_generation;
     setState(() {
       _items.clear();
@@ -87,18 +90,56 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
       _error = null;
       _loading = false;
     });
-    _loadClosingSoon();
-    _loadFlat();
-    await _loadMore(gen: gen);
+    _loadClosingSoon(force: force);
+    if (force || _flat == null) _loadFlat(force: force);
+    await _loadFirst(gen, force: force);
   }
 
-  Future<void> _loadFlat() async {
+  Future<void> _loadFlat({bool force = false}) async {
     try {
-      final all = await Api.instance.allVacancies();
-      if (mounted) setState(() => _flat = all);
+      if (force) {
+        final all = await Api.instance.allVacancies(force: true);
+        if (mounted) setState(() => _flat = all);
+        return;
+      }
+      await for (final all in Api.instance.watchAllVacancies()) {
+        if (mounted) setState(() => _flat = all);
+      }
     } catch (_) {
       // Chip counts are optional.
     }
+  }
+
+  /// Page 1: saved copy first, then the fresh one. "Load more" waits until the fresh page
+  /// is in, so later pages always continue the server's current order.
+  Future<void> _loadFirst(int gen, {bool force = false}) async {
+    setState(() => _loading = true);
+    try {
+      final pages = Api.instance.watchVacancies(search: _search.text, filter: _filter, query: _query, force: force);
+      var n = 0;
+      await for (final page in pages) {
+        if (!mounted || gen != _generation) return;
+        setState(() => _applyPage(page, replace: true));
+        final label = n++ == 0 ? 'first_list_frame' : 'fresh_list_frame';
+        WidgetsBinding.instance.addPostFrameCallback((_) => markStartup(label));
+      }
+    } catch (e) {
+      if (!mounted || gen != _generation) return;
+      setState(() => _error = e);
+    } finally {
+      if (mounted && gen == _generation) setState(() => _loading = false);
+    }
+  }
+
+  void _applyPage(VacancyPage page, {bool replace = false}) {
+    if (page.districts.isNotEmpty) _districts = page.districts;
+    if (page.organizations.isNotEmpty) _orgs = page.organizations;
+    if (replace) _items.clear();
+    _items.addAll(page.items);
+    _page = page.page;
+    _total = page.total;
+    _hasMore = page.hasMore && page.items.isNotEmpty;
+    _error = null;
   }
 
   /// Notices of [category] in the current tab (from the flat list).
@@ -130,34 +171,28 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
     _reload();
   }
 
-  Future<void> _loadClosingSoon() async {
+  Future<void> _loadClosingSoon({bool force = false}) async {
     final q = _search.text;
+    final query = _query;
     await Future.wait([
       for (final f in VacancyFilter.values)
-        Api.instance.vacancies(limit: 1, filter: f, search: q, query: _query).then((p) {
-          if (mounted && q == _search.text) setState(() => _counts[f] = p.total);
+        Api.instance.watchVacancies(limit: 1, filter: f, search: q, query: query, force: force).forEach((p) {
+          if (mounted && q == _search.text && query == _query) setState(() => _counts[f] = p.total);
         }).catchError((_) {
           // Only used for the tab counts and one friendly sentence; skip quietly.
         }),
     ]);
   }
 
-  Future<void> _loadMore({int? gen}) async {
+  Future<void> _loadMore() async {
     if (_loading || !_hasMore) return;
-    final g = gen ?? _generation;
+    if (_page == 0) return _loadFirst(_generation);
+    final g = _generation;
     setState(() => _loading = true);
     try {
       final page = await Api.instance.vacancies(page: _page + 1, search: _search.text, filter: _filter, query: _query);
       if (!mounted || g != _generation) return;
-      setState(() {
-        if (page.districts.isNotEmpty) _districts = page.districts;
-        if (page.organizations.isNotEmpty) _orgs = page.organizations;
-        _items.addAll(page.items);
-        _page = page.page;
-        _total = page.total;
-        _hasMore = page.hasMore && page.items.isNotEmpty;
-        _error = null;
-      });
+      setState(() => _applyPage(page));
     } catch (e) {
       if (!mounted || g != _generation) return;
       setState(() => _error = e);
@@ -381,7 +416,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: _reload,
+      onRefresh: () => _reload(force: true),
       child: ListView.builder(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),

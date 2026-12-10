@@ -5,7 +5,6 @@ import {
   User
 } from 'firebase/auth';
 import { auth } from './firebase';
-import { syncUserProfileToFirestore } from './firestoreService';
 
 const STORAGE_KEY = 'emailForSignIn';
 
@@ -38,6 +37,8 @@ export async function completeEmailLinkSignIn(): Promise<User | null> {
     } catch {
       // ignore
     }
+    // Loaded on demand: only an actual email-link sign-in needs the Firestore SDK.
+    const { syncUserProfileToFirestore } = await import('./firestoreService');
     await syncUserProfileToFirestore(cred.user.uid, {
       email: cred.user.email,
       displayName: cred.user.displayName

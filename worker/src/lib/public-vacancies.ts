@@ -51,7 +51,9 @@ export async function getVacancies(env: Env, fresh = false): Promise<VacBundle> 
     const all = await loadAll(env);
     return { all, facets: buildFacets(all) };
   };
-  return fresh ? produce() : cached(env, VAC_CACHE_KEY, TTL, produce);
+  // A stale copy (up to 1 day) is served while a refresh runs, so cold isolates don't wait on Firestore.
+  // Admin writes invalidate() it immediately.
+  return fresh ? produce() : cached(env, VAC_CACHE_KEY, TTL, produce, { swr: 86_400 });
 }
 
 export type StatsMap = Record<string, { views: number; saves: number; applyClicks: number }>;
@@ -62,7 +64,7 @@ export async function getStats(env: Env): Promise<StatsMap> {
       m[d.id] = { views: Number(d.views) || 0, saves: Number(d.saves) || 0, applyClicks: Number(d.applyClicks) || 0 };
     }
     return m;
-  });
+  }, { swr: 86_400 });
 }
 
 export const invalidateVacancies = (env: Env) => invalidate(env, VAC_CACHE_KEY);
@@ -75,11 +77,14 @@ export const safeId = (s: unknown): string =>
 export async function findVacancy(env: Env, identifier: string): Promise<Vac | null> {
   const ident = String(identifier);
   const id = safeId(ident);
+  // Id lookup and slug query run in parallel (site links use slugs, so the id read usually misses).
+  const bySlugP = runQuery(env, { collection: 'vacancies', where: [['slug', '==', ident]], limit: 1 });
+  bySlugP.catch(() => {}); // avoid an unhandled rejection if we return early below
   if (id === ident && id) {
     const d = await getDoc(env, `vacancies/${id}`);
     if (d) return d;
   }
-  const bySlug = await runQuery(env, { collection: 'vacancies', where: [['slug', '==', ident]], limit: 1 });
+  const bySlug = await bySlugP;
   if (bySlug[0]) return bySlug[0];
   const { all } = await getVacancies(env);
   const hit = all.find((v) => v.id === ident || v.slug === ident || generateVacancySlug(v.title, v.id) === ident);

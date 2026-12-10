@@ -1,3 +1,5 @@
+// Admin-only styles (every rule is scoped to .admin-shell): shipped with the admin chunk, not the main CSS.
+import '../admin-theme.css';
 import { PAYMENTS_ENABLED } from '../config/features';
 import React, { useState, useEffect } from 'react';
 import {

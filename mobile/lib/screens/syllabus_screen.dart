@@ -27,7 +27,8 @@ class SyllabusScreen extends StatefulWidget {
 }
 
 class _SyllabusScreenState extends State<SyllabusScreen> {
-  late Future<List<SyllabusPost>> _future = Api.instance.syllabus();
+  /// Saved copy first, then the server's (see [Api.watchSyllabus]).
+  Stream<List<SyllabusPost>> _stream = Api.instance.watchSyllabus();
   String _query = '';
 
   @override
@@ -37,11 +38,12 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   }
 
   Future<void> _refresh() async {
-    final f = Api.instance.syllabus();
-    setState(() {
-      _future = f;
-    });
-    await f.catchError((_) => <SyllabusPost>[]);
+    try {
+      await Api.instance.syllabus(force: true);
+    } catch (_) {
+      // Offline: keep what is on screen (the stream below shows the error if there is nothing).
+    }
+    if (mounted) setState(() => _stream = Api.instance.watchSyllabus());
   }
 
   bool _matches(SyllabusPost p) {
@@ -70,10 +72,10 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
           children: [
             TopBar(trailing: AccountButton(onTap: () => HomeShell.goTo(context, HomeShell.profile))),
             Expanded(
-              child: FutureBuilder<List<SyllabusPost>>(
-                future: _future,
+              child: StreamBuilder<List<SyllabusPost>>(
+                stream: _stream,
                 builder: (context, snap) {
-                  final loading = snap.connectionState != ConnectionState.done;
+                  final loading = !snap.hasData && !snap.hasError;
                   final all = snap.data ?? const <SyllabusPost>[];
                   // Keep each exam's tint and rank stable while searching.
                   final entries = [

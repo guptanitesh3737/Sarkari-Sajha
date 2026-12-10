@@ -18,7 +18,8 @@
     "mfa:enable": "tsx scripts/enable-mfa.ts",
     "worker:dev": "wrangler dev",
     "worker:deploy": "wrangler deploy",
-    "worker:types": "wrangler types"
+    "worker:types": "wrangler types",
+    "upload:apk": "wrangler r2 object put sarkari-sanjha-avatars/downloads/SarkariSajha.apk --file public/downloads/SarkariSajha.apk --content-type application/vnd.android.package-archive --remote"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

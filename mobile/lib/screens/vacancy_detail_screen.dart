@@ -46,11 +46,13 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
     ProfileStore.instance.load();
   }
 
-  Future<void> _load() async {
+  /// Saved copy first (opened offline or from a push), then the server's.
+  Future<void> _load({bool force = false}) async {
     setState(() => _error = null);
     try {
-      final v = await Api.instance.vacancy(widget.idOrSlug);
-      if (mounted) setState(() => _v = v);
+      await for (final v in Api.instance.watchVacancy(widget.idOrSlug, force: force)) {
+        if (mounted) setState(() => _v = v);
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
@@ -104,7 +106,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
                 ])
               : ListenableBuilder(
                   listenable: Listenable.merge([ProfileStore.instance, AuthService.instance]),
-                  builder: (context, _) => RefreshIndicator(onRefresh: _load, child: _content(v)),
+                  builder: (context, _) => RefreshIndicator(onRefresh: () => _load(force: true), child: _content(v)),
                 ),
         ),
       ),

@@ -11,9 +11,11 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     // Only these paths hit the Worker first; everything else is served from assets.
-    "run_worker_first": ["/api/*", "/sitemap.xml", "/robots.txt"]
+    // /downloads/* is served from R2 with Range support (worker/src/routes/downloads.ts).
+    "run_worker_first": ["/api/*", "/sitemap.xml", "/robots.txt", "/downloads/*"]
   },
-  // Profile photos (avatars/{uid}.webp). Create once: npx wrangler r2 bucket create sarkari-sanjha-avatars
+  // Profile photos (avatars/{uid}.webp) and app downloads (downloads/*.apk, `npm run upload:apk`).
+  // Create once: npx wrangler r2 bucket create sarkari-sanjha-avatars
   "r2_buckets": [
     { "binding": "AVATARS", "bucket_name": "sarkari-sanjha-avatars" }
   ],
