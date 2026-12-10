@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Download, X, Share, PlusSquare } from 'lucide-react';
+import { Download, X, Share, PlusSquare, Smartphone } from 'lucide-react';
 import { BrandMark } from './Header';
 import { Language } from '../types';
-import { isPwaInstalled, isIosDevice } from '../lib/pwa';
+import { isPwaInstalled, isIosDevice, isAndroidDevice } from '../lib/pwa';
 
 interface PwaInstallPromptProps {
   lang: Language;
@@ -98,7 +98,7 @@ export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
 
   // Banner is useful only where installing is actually possible.
   const bannerVisible =
-    showBanner && isEngaged && !isInstalled && !isDismissed && !isOpenModal && !showIosGuide && (!!deferredPrompt || isIosDevice());
+    showBanner && isEngaged && !isInstalled && !isDismissed && !isOpenModal && !showIosGuide && (!!deferredPrompt || isIosDevice() || isAndroidDevice());
 
   // Reserve space at the page bottom (Footer reads --pwa-banner-space) so the banner never covers content.
   useEffect(() => {
@@ -152,6 +152,7 @@ export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
   // Full Modal view (when user taps "Install App" from settings or menu)
   if (isOpenModal || showIosGuide) {
     const isIos = isIosDevice();
+    const isAndroid = isAndroidDevice();
 
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200 bg-ink/30 backdrop-blur-sm">
@@ -198,6 +199,33 @@ export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
                 </li>
                 <li>{lang === 'np' ? 'माथि दायाँको "Add" थिच्नुहोस्।' : 'Tap "Add" in the top-right corner.'}</li>
               </ol>
+            </div>
+          ) : !isAndroid ? (
+            <div className="space-y-4">
+              <div className="flex gap-3 bg-sky-50/70 dark:bg-white/5 p-4 rounded-2xl text-xs text-slate-700 dark:text-slate-300">
+                <Smartphone className="w-5 h-5 text-sky-600 shrink-0" />
+                <div className="space-y-1.5">
+                  <p className="font-semibold text-slate-900 dark:text-white text-[13px]">
+                    {lang === 'np' ? 'एप एन्ड्रोइड फोनका लागि हो' : 'The app is for Android phones'}
+                  </p>
+                  <p>
+                    {lang === 'np'
+                      ? 'आफ्नो फोनमा यो वेबसाइट खोल्नुहोस्, अनि "एप इन्स्टल गर्नुहोस्" थिच्नुहोस्:'
+                      : 'Open this website on your phone and tap "Install the app":'}
+                  </p>
+                  <p className="font-mono text-[12px] text-sky-700 dark:text-sky-300 break-all">{window.location.host}</p>
+                </div>
+              </div>
+              {!isInstalled && deferredPrompt && (
+                <button
+                  onClick={handleInstallClick}
+                  disabled={isInstalling}
+                  className="w-full py-3 font-semibold text-sm rounded-full transition flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-ink dark:bg-white/10 dark:text-white disabled:opacity-50"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{lang === 'np' ? 'यो कम्प्युटरमा वेबसाइट एप राख्नुहोस्' : 'Add the website app to this computer'}</span>
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
@@ -267,13 +295,15 @@ export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
         <BrandMark className="w-5 h-5" />
       </span>
       <p className="min-w-0 flex-1 text-[13px] font-medium truncate">
-        {lang === 'np' ? 'सरकारी साझा एप इन्स्टल गर्नुहोस्' : 'Install the SarkariSajha app'}
+        {isAndroidDevice()
+          ? (lang === 'np' ? 'सरकारी साझा एप डाउनलोड गर्नुहोस्' : 'Get the SarkariSajha app')
+          : (lang === 'np' ? 'सरकारी साझा एप इन्स्टल गर्नुहोस्' : 'Install the SarkariSajha app')}
       </p>
       <button
-        onClick={handleInstallClick}
+        onClick={isAndroidDevice() ? () => setShowIosGuide(true) : handleInstallClick}
         className="h-8 px-3.5 rounded-full bg-ink dark:bg-white text-white dark:text-ink text-xs font-medium shrink-0"
       >
-        {lang === 'np' ? 'इन्स्टल' : 'Install'}
+        {isAndroidDevice() ? (lang === 'np' ? 'डाउनलोड' : 'Download') : (lang === 'np' ? 'इन्स्टल' : 'Install')}
       </button>
       <button
         onClick={handleDismissBanner}
