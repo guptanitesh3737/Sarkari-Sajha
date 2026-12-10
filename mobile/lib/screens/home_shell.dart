@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../theme.dart';
 import '../widgets/sky.dart';
 import 'profile_screen.dart';
@@ -13,8 +14,9 @@ class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
   /// Lets nested screens switch tabs.
+  /// Works from pushed routes too (they are not inside the shell's subtree).
   static void goTo(BuildContext context, int index) =>
-      context.findAncestorStateOfType<_HomeShellState>()?._select(index);
+      (context.findAncestorStateOfType<_HomeShellState>() ?? _HomeShellState._live)?._select(index);
 
   static const int vacancies = 0, syllabus = 1, quiz = 2, profile = 3;
 
@@ -23,11 +25,28 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
-  final _visited = <int>{0};
+  // Static so a language switch (which rebuilds the app) keeps the open tab.
+  static int _last = 0;
+  int _index = _last;
+  late final _visited = <int>{_last};
+
+  /// The shell on screen, for routes pushed above it.
+  static _HomeShellState? _live;
+
+  @override
+  void initState() {
+    super.initState();
+    _live = this;
+  }
+
+  @override
+  void dispose() {
+    if (_live == this) _live = null;
+    super.dispose();
+  }
 
   void _select(int i) => setState(() {
-        _index = i;
+        _index = _last = i;
         _visited.add(i);
       });
 
@@ -38,12 +57,12 @@ class _HomeShellState extends State<HomeShell> {
     ProfileScreen(),
   ];
 
-  static const _tabs = [
-    (LucideIcons.briefcase, 'Vacancies'),
-    (LucideIcons.graduationCap, 'Syllabus'),
-    (LucideIcons.award, 'Quiz'),
-    (LucideIcons.user, 'Profile'),
-  ];
+  static List<(IconData, String)> get _tabs => [
+        (LucideIcons.briefcase, tr('Vacancies', 'विज्ञापन')),
+        (LucideIcons.graduationCap, tr('Syllabus', 'पाठ्यक्रम')),
+        (LucideIcons.award, tr('Quiz', 'क्विज')),
+        (LucideIcons.user, tr('Profile', 'प्रोफाइल')),
+      ];
 
   @override
   Widget build(BuildContext context) {

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/syllabus.dart';
 import '../theme.dart';
 import 'common.dart';
@@ -145,7 +146,7 @@ class SyllabusExamCard extends StatelessWidget {
     final (done, total) = SyllabusProgress.instance.countFor(p);
     return Semantics(
       button: true,
-      label: 'Open ${p.title} syllabus',
+      label: tr('Open ${p.title} syllabus', '${p.title} पाठ्यक्रम खोल्नुहोस्'),
       child: GestureDetector(
         onTap: onTap,
         child: Container(
@@ -215,7 +216,7 @@ class SyllabusExamCard extends StatelessWidget {
                       child: Text(sylPlural(p.topicCount, 'topic'),
                           maxLines: 1, style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
                     ),
-                    InkPill(label: 'Open', trailing: LucideIcons.arrowRight, height: 44, fontSize: 14, onTap: onTap),
+                    InkPill(label: tr('Open', 'खोल्नुहोस्'), trailing: LucideIcons.arrowRight, height: 44, fontSize: 14, onTap: onTap),
                   ]),
                 ]),
               ),
@@ -290,7 +291,7 @@ class _SyllabusHeroState extends State<SyllabusHero> {
             _LinkButton(
               icon: LucideIcons.shieldCheck,
               iconColor: const Color(0xFF059669),
-              label: 'Official syllabus (PDF)',
+              label: tr('Official syllabus (PDF)', 'आधिकारिक पाठ्यक्रम (PDF)'),
               trailing: LucideIcons.externalLink,
               color: Brand.accentInk,
               onTap: () => openUrl(context, p.sourceUrl),
@@ -299,7 +300,7 @@ class _SyllabusHeroState extends State<SyllabusHero> {
             _LinkButton(
               icon: LucideIcons.target,
               iconColor: const Color(0xFFF97316),
-              label: 'All practice tests',
+              label: tr('All practice tests', 'सबै अभ्यास परीक्षा'),
               trailing: LucideIcons.arrowRight,
               onTap: widget.onPractise!,
             ),
@@ -308,7 +309,7 @@ class _SyllabusHeroState extends State<SyllabusHero> {
           _LinkButton(
             icon: _about ? LucideIcons.chevronUp : LucideIcons.chevronDown,
             iconColor: const Color(0xFF334155),
-            label: 'About this exam',
+            label: tr('About this exam', 'यो परीक्षाबारे'),
             color: const Color(0xFF334155),
             onTap: () => setState(() => _about = !_about),
           ),
@@ -378,7 +379,7 @@ class SyllabusStagePath extends StatelessWidget {
         border: Border.all(color: Brand.slate200, width: 1.5),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Your road to the job', style: Fonts.display(20, weight: FontWeight.w600)),
+        Text(tr('Your road to the job', 'जागिरसम्मको बाटो'), style: Fonts.display(20, weight: FontWeight.w600)),
         const SizedBox(height: 16),
         for (var i = 0; i < stages.length; i++) _stop(i),
       ]),
@@ -414,7 +415,7 @@ class SyllabusStagePath extends StatelessWidget {
             padding: EdgeInsets.only(top: 2, bottom: last ? 0 : 18),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Text('STEP ${i + 1}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: ink)),
+                Text(tr('STEP ${i + 1}', 'चरण ${trNum(i + 1)}'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.6, color: ink)),
                 if (last) ...[const SizedBox(width: 5), Icon(LucideIcons.flag, size: 13, color: ink)],
               ]),
               const SizedBox(height: 2),
@@ -653,8 +654,8 @@ class _PatternBoxState extends State<_PatternBox> {
               child: Row(children: [
                 const Icon(LucideIcons.circleHelp, size: 16, color: Brand.sky500),
                 const SizedBox(width: 8),
-                const Expanded(
-                  child: Text('How the questions come', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Brand.ink)),
+                Expanded(
+                  child: Text(tr('How the questions come', 'प्रश्न कसरी आउँछन्'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Brand.ink)),
                 ),
                 Icon(_open ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 16, color: const Color(0xFF64748B)),
               ]),
@@ -718,7 +719,7 @@ class _SyllabusUnitRowState extends State<SyllabusUnitRow> {
               Semantics(
                 button: true,
                 checked: done,
-                label: done ? 'Studied. Tap to undo' : 'Mark as studied',
+                label: done ? tr('Studied. Tap to undo', 'पढियो। हटाउन थिच्नुहोस्') : tr('Mark as studied', 'पढेको चिन्ह लगाउनुहोस्'),
                 excludeSemantics: true,
                 child: InkResponse(
                   radius: 24,
@@ -798,12 +799,12 @@ class _SyllabusUnitRowState extends State<SyllabusUnitRow> {
                   const SizedBox(height: 4),
                   Wrap(spacing: 10, runSpacing: 10, children: [
                     if (widget.onPractise != null)
-                      PopButton(label: 'Practise this subject', icon: LucideIcons.sparkles, height: 44, onTap: widget.onPractise),
+                      PopButton(label: tr('Practise this subject', 'यो विषयको अभ्यास'), icon: LucideIcons.sparkles, height: 44, onTap: widget.onPractise),
                     OutlinedButton.icon(
                       onPressed: () => store.toggle(widget.doneKey),
                       style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44), padding: const EdgeInsets.symmetric(horizontal: 16)),
                       icon: Icon(done ? LucideIcons.rotateCcw : LucideIcons.check, size: 16),
-                      label: Text(done ? 'Not studied yet' : 'I studied this'),
+                      label: Text(done ? tr('Not studied yet', 'अझै पढिएको छैन') : tr('I studied this', 'मैले यो पढें')),
                     ),
                   ]),
                 ]),

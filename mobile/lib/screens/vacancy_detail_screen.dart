@@ -3,17 +3,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../config.dart';
+import '../i18n.dart';
 import '../models/json.dart';
 import '../models/vacancy.dart';
 import '../services/api.dart';
+import '../services/auth.dart';
+import '../services/profile_store.dart';
+import '../utils/match.dart';
 import '../utils/vacancy_role.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import '../widgets/common.dart';
 import '../widgets/report_card.dart';
+import '../widgets/report_sheet.dart';
+import '../widgets/sign_in_gate.dart';
 import '../widgets/vacancies_detail_parts.dart';
 import '../widgets/vacancies_parts.dart';
 import '../widgets/sky.dart';
+import 'home_shell.dart';
 
 class VacancyDetailScreen extends StatefulWidget {
   const VacancyDetailScreen({super.key, required this.idOrSlug, this.initial});
@@ -36,6 +43,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
     _v = widget.initial;
     _load();
     SavedVacancies.instance.load();
+    ProfileStore.instance.load();
   }
 
   Future<void> _load() async {
@@ -54,6 +62,24 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
     final url = AppConfig.vacancyUrl(v.slug);
     final deadline = v.deadline == null ? '' : '\nDeadline: ${formatDay(v.deadline, withYear: true)}';
     SharePlus.instance.share(ShareParams(text: '${v.title}\n${v.organization}$deadline\n$url', subject: v.title));
+  }
+
+  /// "Remind me": a Google Calendar event on the last day, like the website.
+  void _remind() {
+    final v = _v;
+    if (v == null) return;
+    final title = Uri.encodeComponent('Deadline: ${v.title} (${v.displayOrg})');
+    final details = Uri.encodeComponent('Official link: ${v.applyUrl ?? AppConfig.vacancyUrl(v.slug)}');
+    final d = v.deadline;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final day = d == null ? null : '${d.year}${two(d.month)}${two(d.day)}';
+    final dates = day == null ? '' : '&dates=${day}T090000Z/${day}T170000Z';
+    openUrl(context, 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=$title&details=$details$dates');
+  }
+
+  Future<void> _checkForMe() async {
+    if (!await ensureSignedIn(context) || !mounted) return;
+    ProfileStore.instance.load(force: true);
   }
 
   void _apply() {
@@ -76,7 +102,10 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
                   _topRow(null),
                   Expanded(child: _error != null ? ErrorView(error: _error!, onRetry: _load) : const SkeletonList(count: 3)),
                 ])
-              : RefreshIndicator(onRefresh: _load, child: _content(v)),
+              : ListenableBuilder(
+                  listenable: Listenable.merge([ProfileStore.instance, AuthService.instance]),
+                  builder: (context, _) => RefreshIndicator(onRefresh: _load, child: _content(v)),
+                ),
         ),
       ),
     );
@@ -85,9 +114,9 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
   Widget _topRow(Vacancy? v) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
         child: Row(children: [
-          const BackPill(label: 'All jobs', outlined: false),
+          BackPill(label: tr('All jobs', 'सबै जागिर'), outlined: false),
           const Spacer(),
-          if (v != null) RoundIconButton(icon: LucideIcons.share2, tooltip: 'Share', onTap: _share),
+          if (v != null) RoundIconButton(icon: LucideIcons.share2, tooltip: tr('Share', 'सेयर'), onTap: _share),
         ]),
       );
 
@@ -104,50 +133,73 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
     final pay = salaryShort(v.salary);
     final exam = parseDay(v.examDate);
     final tiles = <KeyFact>[
-      KeyFact(LucideIcons.users, '${v.posts ?? 1}', (v.posts ?? 1) == 1 ? 'Seat' : 'Seats'),
-      if (v.level != null) KeyFact(LucideIcons.layers, shortLevel(v.level!), 'Job level', hint: v.level!.length > 12 ? v.level : null),
-      if (v.fee != null) KeyFact(LucideIcons.receipt, 'Rs ${v.fee}', 'Form fee'),
-      if (ageRange != null) KeyFact(LucideIcons.cake, '${ageRange.group(1)}–${ageRange.group(2)}', 'Age (years)'),
-      if (pay != null) KeyFact(LucideIcons.banknote, pay, 'Monthly pay'),
-      if (place != null) KeyFact(LucideIcons.mapPin, place, 'Where'),
-      if (exam != null) KeyFact(LucideIcons.calendarDays, formatDay(exam), 'Exam day'),
+      KeyFact(LucideIcons.users, trNum(v.posts ?? 1), (v.posts ?? 1) == 1 ? tr('Seat', 'पद') : tr('Seats', 'पद संख्या')),
+      if (v.level != null) KeyFact(LucideIcons.layers, shortLevel(v.level!), tr('Job level', 'तह'), hint: v.level!.length > 12 ? v.level : null),
+      if (v.fee != null) KeyFact(LucideIcons.receipt, tr('Rs ${v.fee}', 'रु ${trNum(v.fee!)}'), tr('Form fee', 'दस्तुर')),
+      if (ageRange != null) KeyFact(LucideIcons.cake, trNum('${ageRange.group(1)}–${ageRange.group(2)}'), tr('Age (years)', 'उमेर (वर्ष)')),
+      if (pay != null) KeyFact(LucideIcons.banknote, pay, tr('Monthly pay', 'मासिक तलब')),
+      if (place != null) KeyFact(LucideIcons.mapPin, place == 'All Nepal' ? tr('All Nepal', 'सबै नेपाल') : place, tr('Where', 'कहाँ')),
+      if (exam != null) KeyFact(LucideIcons.calendarDays, formatDay(exam), tr('Exam day', 'परीक्षा दिन')),
     ];
 
+    // Ticks/crosses against the signed-in user's profile, like the website.
+    final profile = ProfileStore.instance.profile;
+    final m = canMatch(profile) ? matchScore(v, profile!) : null;
+    final provinceRule = v.province != null && v.province != 'All Nepal';
     final rules = <CheckRule>[
-      if (has(v.qualification)) CheckRule(LucideIcons.graduationCap, 'Study', 'At least ${qualShort(v.qualification)}', detail: v.qualification),
-      if (has(v.requiredField)) CheckRule(LucideIcons.bookOpen, 'Subject', v.requiredField!),
+      if (has(v.qualification))
+        CheckRule(LucideIcons.graduationCap, tr('Study', 'पढाइ'), tr('At least ${qualShort(v.qualification)}', 'कम्तीमा ${qualShort(v.qualification)}'),
+            detail: v.qualification, ok: m?.qualOk),
+      if (has(v.requiredField)) CheckRule(LucideIcons.bookOpen, tr('Subject', 'विषय'), v.requiredField!, ok: m?.fieldOk),
       if (v.ageText != null)
-        CheckRule(LucideIcons.cake, 'Age',
-            ageRange == null ? v.ageText! : '${ageRange.group(1)} to ${ageRange.group(2)} years old', detail: v.ageText),
-      if (has(v.experience)) CheckRule(LucideIcons.briefcase, 'Experience', v.experience!),
-      const CheckRule(LucideIcons.flag, 'Citizenship', 'Nepali citizen'),
+        CheckRule(LucideIcons.cake, tr('Age', 'उमेर'),
+            ageRange == null
+                ? v.ageText!
+                : tr('${ageRange.group(1)} to ${ageRange.group(2)} years old', '${trNum(ageRange.group(1)!)} देखि ${trNum(ageRange.group(2)!)} वर्ष'),
+            detail: v.ageText,
+            ok: m?.ageOk),
+      if (provinceRule) CheckRule(LucideIcons.mapPin, tr('Province', 'प्रदेश'), tr('For ${v.province}', '${v.province} का लागि'), ok: m?.provOk),
+      if (has(v.experience)) CheckRule(LucideIcons.briefcase, tr('Experience', 'अनुभव'), v.experience!),
+      CheckRule(LucideIcons.flag, tr('Citizenship', 'नागरिकता'), tr('Nepali citizen', 'नेपाली नागरिक')),
     ];
+    final failed = rules.where((r) => r.ok == false).map((r) => r.label).toList();
+    final (verdictPose, verdict) = m == null
+        ? (closed ? 'read' : 'think', tr('Check these things. If all are true for you, you can apply!', 'यी कुरा जाँच्नुहोस्। सबै मिले भने तपाईं दरखास्त दिन सक्नुहुन्छ!'))
+        : failed.isEmpty
+            ? ('cheer', tr('Yes! Your profile fits this job.', 'हो! तपाईंको प्रोफाइल यो जागिरसँग मिल्छ।'))
+            : ('read', tr('Careful: your ${failed.map((f) => f.toLowerCase()).join(' and ')} may not fit.', 'ध्यान दिनुहोस्: तपाईंको ${failed.join(' र ')} नमिल्न सक्छ।'));
 
     final steps = <StepItem>[
-      StepItem(LucideIcons.globe, 'Open the official website',
+      StepItem(LucideIcons.globe, tr('Open the official website', 'आधिकारिक वेबसाइट खोल्नुहोस्'),
           text: (host == null || host.isEmpty) ? null : host, tint: const Color(0xFFE3EEF9), color: const Color(0xFF2563A8)),
-      const StepItem(LucideIcons.userPlus, 'Make an account or log in', tint: Color(0xFFFFE9F0), color: Color(0xFFBE185D)),
-      StepItem(LucideIcons.penLine, 'Fill in the form',
+      StepItem(LucideIcons.userPlus, tr('Make an account or log in', 'खाता बनाउनुहोस् वा लग इन गर्नुहोस्'),
+          tint: const Color(0xFFFFE9F0), color: const Color(0xFFBE185D)),
+      StepItem(LucideIcons.penLine, tr('Fill in the form', 'फारम भर्नुहोस्'),
           text: has(v.instructions) ? splitSteps(v.instructions!).join(' ') : null, tint: const Color(0xFFFBE5D8), color: const Color(0xFFC2410C)),
-      StepItem(LucideIcons.upload, 'Upload your documents',
-          text: v.documents.isNotEmpty ? 'See the list below' : null, tint: const Color(0xFFDFF1E1), color: const Color(0xFF12803F)),
-      if ((v.fee ?? 0) > 0) StepItem(LucideIcons.wallet, 'Pay the fee: Rs ${v.fee}', tint: const Color(0xFFE3EEF9), color: const Color(0xFF2563A8)),
-      const StepItem(LucideIcons.printer, 'Save the receipt, print the admit card later', tint: Color(0xFFFFE9F0), color: Color(0xFFBE185D)),
+      StepItem(LucideIcons.upload, tr('Upload your documents', 'कागजात अपलोड गर्नुहोस्'),
+          text: v.documents.isNotEmpty ? tr('See the list below', 'तलको सूची हेर्नुहोस्') : null,
+          tint: const Color(0xFFDFF1E1),
+          color: const Color(0xFF12803F)),
+      if ((v.fee ?? 0) > 0)
+        StepItem(LucideIcons.wallet, tr('Pay the fee: Rs ${v.fee}', 'दस्तुर तिर्नुहोस्: रु ${trNum(v.fee!)}'),
+            tint: const Color(0xFFE3EEF9), color: const Color(0xFF2563A8)),
+      StepItem(LucideIcons.printer, tr('Save the receipt, print the admit card later', 'रसिद राख्नुहोस्, पछि प्रवेशपत्र प्रिन्ट गर्नुहोस्'),
+          tint: const Color(0xFFFFE9F0), color: const Color(0xFFBE185D)),
     ];
 
     final dates = <(String, DateTime?, bool)>[
-      ('Notice published', parseDay(v.publishedAt), false),
-      if (parseDay(v.startDate) != null) ('Applications open', parseDay(v.startDate), false),
-      ('Last date to apply', v.deadline, true),
-      if (parseDay(v.doubleFeeDeadline) != null) ('Last date (double fee)', parseDay(v.doubleFeeDeadline), false),
-      ('Written exam', exam, false),
+      (tr('Notice published', 'सूचना प्रकाशित'), parseDay(v.publishedAt), false),
+      if (parseDay(v.startDate) != null) (tr('Applications open', 'दरखास्त खुल्ने'), parseDay(v.startDate), false),
+      (tr('Last date to apply', 'दरखास्त दिने अन्तिम मिति'), v.deadline, true),
+      if (parseDay(v.doubleFeeDeadline) != null) (tr('Last date (double fee)', 'अन्तिम मिति (दोब्बर दस्तुर)'), parseDay(v.doubleFeeDeadline), false),
+      (tr('Written exam', 'लिखित परीक्षा'), exam, false),
     ];
 
     final hand = closed
-        ? 'This one is over. Save it to know about the next round.'
+        ? tr('This one is over. Save it to know about the next round.', 'यो सकियो। अर्को पटकका लागि सेभ गर्नुहोस्।')
         : identical(tone, DeadlineTone.good)
-            ? "You have time, but don't wait for the last day!"
-            : 'Hurry — apply today!';
+            ? tr("You have time, but don't wait for the last day!", 'समय छ, तर अन्तिम दिन नपर्खनुहोस्!')
+            : tr('Hurry — apply today!', 'छिटो गर्नुहोस् — आजै दरखास्त दिनुहोस्!');
 
     final title = Fonts.display(25, weight: FontWeight.w700, height: 1.1, spacing: -0.6);
     return ListView(
@@ -167,8 +219,8 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Wrap(spacing: 6, runSpacing: 6, children: [
                         if (v.category != null) _tag(v.category!),
-                        _tag('Verified notice', icon: LucideIcons.shieldCheck, fg: const Color(0xFF047857), bg: const Color(0xFFECFDF5), border: null),
-                        if (has(v.noticeNumber)) _tag('Notice No. ${v.noticeNumber}', fg: const Color(0xFF64748B), dashed: true),
+                        _tag(tr('Verified notice', 'प्रमाणित सूचना'), icon: LucideIcons.shieldCheck, fg: const Color(0xFF047857), bg: const Color(0xFFECFDF5), border: null),
+                        if (has(v.noticeNumber)) _tag('${tr('Notice No.', 'विज्ञापन नं.')} ${v.noticeNumber}', fg: const Color(0xFF64748B), dashed: true),
                       ]),
                       const SizedBox(height: 10),
                       Text(v.title, style: title),
@@ -212,12 +264,12 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
                         height: 56,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: Brand.slate200, borderRadius: BorderRadius.circular(99)),
-                        child: const Text('Applications closed',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                        child: Text(tr('Applications closed', 'दरखास्त बन्द भयो'),
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
                       )
                     else if (applyHref != null)
                       PopButton(
-                        label: 'Apply on official site',
+                        label: tr('Apply on official site', 'आधिकारिक साइटमा दरखास्त'),
                         icon: LucideIcons.externalLink,
                         color: const Color(0xFF12A150),
                         height: 56,
@@ -230,7 +282,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
                         onPressed: () => openUrl(context, v.noticeUrl),
                         style: OutlinedButton.styleFrom(side: const BorderSide(color: Brand.slate200, width: 2)),
                         icon: const Icon(LucideIcons.fileText, size: 17),
-                        label: const Text('Read the official notice'),
+                        label: Text(tr('Read the official notice', 'आधिकारिक सूचना पढ्नुहोस्')),
                       ),
                     ],
                   ]),
@@ -246,7 +298,29 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
                       side: const BorderSide(color: Brand.slate200, width: 2),
                     ),
                     icon: const Icon(LucideIcons.share2, size: 17),
-                    label: const Text('Share'),
+                    label: Text(tr('Share', 'सेयर')),
+                  ),
+                  if (!closed && v.deadline != null)
+                    OutlinedButton.icon(
+                      onPressed: _remind,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        side: const BorderSide(color: Brand.slate200, width: 2),
+                      ),
+                      icon: const Icon(LucideIcons.calendarPlus, size: 17),
+                      label: Text(tr('Remind me', 'सम्झाउनुहोस्')),
+                    ),
+                  OutlinedButton.icon(
+                    onPressed: () => showReportSheet(context, v),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      foregroundColor: const Color(0xFFBE123C),
+                      side: const BorderSide(color: Brand.slate200, width: 2),
+                    ),
+                    icon: const Icon(LucideIcons.flag, size: 17),
+                    label: Text(tr('Report a mistake', 'गल्ती रिपोर्ट')),
                   ),
                 ]),
               ]),
@@ -255,16 +329,43 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
             KeyFactTiles(tiles),
             const SizedBox(height: 20),
             PaperSection(
-              title: 'Can I apply?',
+              title: tr('Can I apply?', 'के म दरखास्त दिन सक्छु?'),
               icon: LucideIcons.circleHelp,
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Coach(pose: closed ? 'read' : 'think', text: 'Check these things. If all are true for you, you can apply!', size: 76),
+                Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Expanded(
+                    child: Coach(
+                      pose: verdictPose,
+                      text: verdict,
+                      size: 76,
+                      action: m == null && !AuthService.instance.isSignedIn
+                          ? GestureDetector(
+                              onTap: _checkForMe,
+                              child: Text(tr('Sign in and I will check for you →', 'साइन इन गर्नुहोस्, म जाँचिदिन्छु →'),
+                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF0369A1))),
+                            )
+                          : null,
+                    ),
+                  ),
+                  if (m != null) ...[
+                    const SizedBox(width: 8),
+                    SketchRing(
+                      value: m.score,
+                      size: 84,
+                      stroke: 8,
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text('${trNum(m.score)}%', style: rcBig(20)),
+                        Text(tr('match', 'मिलान'), style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
+                      ]),
+                    ),
+                  ],
+                ]),
                 const SizedBox(height: 16),
-                CheckRules(rules),
+                CheckRules(rules, key: ValueKey(m?.score)),
                 if (v.eligibleFields.isNotEmpty) ...[
                   const SizedBox(height: 14),
-                  const Text('Subjects that are accepted',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                  Text(tr('Subjects that are accepted', 'मान्य विषयहरू'),
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
                   const SizedBox(height: 8),
                   Wrap(spacing: 6, runSpacing: 6, children: [
                     for (final f in v.eligibleFields) FactChip(LucideIcons.bookOpen, f, bg: const Color(0xFFDFF1E1), iconColor: const Color(0xFF12803F)),
@@ -274,28 +375,28 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
             ),
             const SizedBox(height: 20),
             PaperSection(
-              title: 'How to apply',
+              title: tr('How to apply', 'कसरी दरखास्त दिने'),
               icon: LucideIcons.penLine,
               iconColor: const Color(0xFF2563A8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 NumberedSteps(steps),
                 if (!closed && applyHref != null) ...[
                   const SizedBox(height: 16),
-                  InkPill(label: 'Start on the official site', trailing: LucideIcons.externalLink, onTap: _apply),
+                  InkPill(label: tr('Start on the official site', 'आधिकारिक साइटमा सुरु गर्नुहोस्'), trailing: LucideIcons.externalLink, onTap: _apply),
                 ],
               ]),
             ),
             if (v.documents.isNotEmpty) ...[
               const SizedBox(height: 20),
-              PaperSection(child: DocChecklist(v.documents)),
+              PaperSection(child: DocChecklist(v.documents, storageKey: 'docs_ready_${v.id}')),
             ],
             if (v.syllabusPoints.isNotEmpty) ...[
               const SizedBox(height: 20),
               PaperSection(
-                title: 'What the exam asks',
+                title: tr('What the exam asks', 'परीक्षामा के सोधिन्छ'),
                 icon: LucideIcons.bookOpen,
                 iconColor: const Color(0xFFBE185D),
-                child: Column(children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   for (final (i, pt) in v.syllabusPoints.indexed)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -312,19 +413,30 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
                         Expanded(child: Text(pt, style: const TextStyle(fontSize: 14.5, height: 1.45, color: Color(0xFF1E293B)))),
                       ]),
                     ),
+                  const SizedBox(height: 8),
+                  InkPill(
+                    label: tr('Open syllabus', 'पाठ्यक्रम हेर्नुहोस्'),
+                    trailing: LucideIcons.arrowRight,
+                    height: 44,
+                    fontSize: 14,
+                    onTap: () {
+                      Navigator.of(context).popUntil((r) => r.isFirst);
+                      HomeShell.goTo(context, HomeShell.syllabus);
+                    },
+                  ),
                 ]),
               ),
             ],
             const SizedBox(height: 20),
             PaperSection(
-              title: 'Important dates',
+              title: tr('Important dates', 'मुख्य मितिहरू'),
               icon: LucideIcons.calendarPlus,
               child: DateRows(dates, keyColor: tone.bright, closed: closed),
             ),
             if (v.quota.isNotEmpty) ...[
               const SizedBox(height: 20),
               PaperSection(
-                title: 'Who gets the seats',
+                title: tr('Who gets the seats', 'पद कसका लागि'),
                 icon: LucideIcons.users,
                 iconColor: const Color(0xFF12803F),
                 child: SeatSplit(v.quota),
@@ -333,7 +445,7 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
             if (v.description != null) ...[
               const SizedBox(height: 20),
               PaperSection(
-                title: 'About this job',
+                title: tr('About this job', 'यो जागिरबारे'),
                 icon: LucideIcons.info,
                 iconColor: const Color(0xFF2563A8),
                 child: ReadMoreText(v.description!),
@@ -371,7 +483,9 @@ class _SourceNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final src = v.sourceName ?? v.shortOrg ?? v.organization;
-    final verified = v.verifiedAt == null ? '' : ' Verified ${formatRaw(v.verifiedAt)}${v.verifiedBy != null ? ' by ${v.verifiedBy}' : ''}.';
+    final verified = v.verifiedAt == null
+        ? ''
+        : tr(' Verified ${formatRaw(v.verifiedAt)}${v.verifiedBy != null ? ' by ${v.verifiedBy}' : ''}.', ' ${formatRaw(v.verifiedAt)} मा प्रमाणित।');
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -379,7 +493,8 @@ class _SourceNote extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Source: $src.$verified SarkariSajha is not a government office. Always apply on the official website.',
+            tr('Source: $src.$verified SarkariSajha is not a government office. Always apply on the official website.',
+                'स्रोत: $src।$verified सरकारी साझा सरकारी कार्यालय होइन। सधैं आधिकारिक वेबसाइटमा दरखास्त दिनुहोस्।'),
             style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B), height: 1.5),
           ),
         ),

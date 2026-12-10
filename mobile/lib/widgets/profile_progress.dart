@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/quiz.dart';
 import '../models/quiz_exam.dart';
 import '../screens/home_shell.dart';
@@ -49,11 +50,11 @@ class _ProfileProgressState extends State<ProfileProgress> {
             tape: null,
             child: Coach(
               pose: 'think',
-              text: 'I could not load your tests.',
+              text: tr('I could not load your tests.', 'तपाईंका परीक्षा लोड गर्न सकिनँ।'),
               action: OutlinedButton.icon(
                 onPressed: store.refresh,
                 icon: const Icon(LucideIcons.refreshCw, size: 18),
-                label: const Text('Try again'),
+                label: Text(tr('Try again', 'फेरि प्रयास गर्नुहोस्')),
               ),
             ),
           );
@@ -67,7 +68,7 @@ class _ProfileProgressState extends State<ProfileProgress> {
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                 onPressed: () => HomeShell.goTo(context, HomeShell.quiz),
                 icon: const Icon(LucideIcons.play, size: 20),
-                label: const Text('Start a test'),
+                label: Text(tr('Start a test', 'परीक्षा सुरु गर्नुहोस्')),
               ),
             ),
           );
@@ -76,7 +77,7 @@ class _ProfileProgressState extends State<ProfileProgress> {
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [const RcHeading('My progress'), body],
+          children: [RcHeading(tr('My progress', 'मेरो प्रगति')), body],
         );
       },
     );
@@ -163,7 +164,7 @@ class _Report extends StatelessWidget {
               color: Brand.tileLav,
               top: Image.asset('assets/illustrations/book.png', height: 52, errorBuilder: (_, _, _) => const Icon(LucideIcons.bookOpen, size: 36)),
               value: '${list.length}',
-              label: list.length == 1 ? 'Test taken' : 'Tests taken',
+              label: tr(list.length == 1 ? 'Test taken' : 'Tests taken', 'दिएका परीक्षा'),
             ),
           ),
           const SizedBox(width: 12),
@@ -172,7 +173,7 @@ class _Report extends StatelessWidget {
               color: Brand.tileBlue,
               top: Image.asset('assets/illustrations/trophy.png', height: 52, errorBuilder: (_, _, _) => const Icon(LucideIcons.trophy, size: 36)),
               value: '$best%',
-              label: 'Best marks',
+              label: tr('Best marks', 'उच्च अंक'),
             ),
           ),
         ]),
@@ -209,7 +210,7 @@ class _Report extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: Brand.softShadow),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('All your answers', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Brand.ink)),
+            Text(tr('All your answers', 'तपाईंका सबै उत्तर'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Brand.ink)),
             const SizedBox(height: 12),
             AnswerStrip(correct: c, wrong: w, skipped: s),
           ]),
@@ -232,7 +233,7 @@ class _Report extends StatelessWidget {
     final keys = groups.keys.toList()..sort((a, b) => groups[b]!.length.compareTo(groups[a]!.length));
     return [
       const SizedBox(height: 22),
-      const RcHeading('Your exams'),
+      RcHeading(tr('Your exams', 'तपाईंका परीक्षा')),
       for (final (i, k) in keys.indexed) ...[
         _ExamCard(attempts: groups[k]!, exam: byslug[k], slug: groups[k]!.first.examProfile, tint: examTint(i)),
         const SizedBox(height: 10),
@@ -292,9 +293,9 @@ class _ExamCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text.rich(
                   TextSpan(children: [
-                    const TextSpan(text: 'Best '),
+                    TextSpan(text: tr('Best ', 'उच्च ')),
                     TextSpan(text: '$best%', style: TextStyle(fontWeight: FontWeight.w800, color: rcTone(best))),
-                    if (total > 0) TextSpan(text: ' · ${attempts.length} ${attempts.length == 1 ? 'test' : 'tests'}'),
+                    if (total > 0) TextSpan(text: tr(' · ${attempts.length} ${attempts.length == 1 ? 'test' : 'tests'}', ' · ${trNum(attempts.length)} परीक्षा')),
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/quiz.dart';
 import '../models/quiz_exam.dart';
 import '../services/attempts.dart';
@@ -13,7 +14,7 @@ import '../widgets/sign_in_gate.dart';
 import '../widgets/sky.dart';
 import 'quiz_take_screen.dart';
 
-String _plural(int n, String word) => '$n ${n == 1 ? word : '${word}s'}';
+String _plural(int n, String word, [String? np]) => tr('$n ${n == 1 ? word : '${word}s'}', '${trNum(n)} ${np ?? word}');
 
 Future<void> _start(BuildContext context, QuizSet s) async {
   if (!await ensureSignedIn(context, artAsset: examArtFor(s)) || !context.mounted) {
@@ -50,7 +51,7 @@ class QuizExamCard extends StatelessWidget {
         );
     return Semantics(
       button: true,
-      label: 'Open ${e.shortName} practice',
+      label: tr('Open ${e.shortName} practice', '${e.shortName} अभ्यास खोल्नुहोस्'),
       child: GestureDetector(
         onTap: open,
         child: Container(
@@ -95,7 +96,7 @@ class QuizExamCard extends StatelessWidget {
                       color: rcGood,
                       child: done > 0
                           ? Text('$pct%', style: Fonts.display(15, color: const Color(0xFF047857), spacing: 0))
-                          : const Text('New', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                          : Text(tr('New', 'नयाँ'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
                     ),
                   ),
                 ),
@@ -127,15 +128,15 @@ class QuizExamCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       [
-                        if (e.pastPaperCount > 0) _plural(e.pastPaperCount, 'paper'),
-                        if (e.subjectCount > 0) _plural(e.subjectCount, 'subject'),
+                        if (e.pastPaperCount > 0) _plural(e.pastPaperCount, 'paper', 'प्रश्नपत्र'),
+                        if (e.subjectCount > 0) _plural(e.subjectCount, 'subject', 'विषय'),
                       ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
                     ),
                   ),
-                  InkPill(label: 'Open', trailing: LucideIcons.arrowRight, height: 44, fontSize: 14, onTap: open),
+                  InkPill(label: tr('Open', 'खोल्नुहोस्'), trailing: LucideIcons.arrowRight, height: 44, fontSize: 14, onTap: open),
                 ]),
               ]),
             ),
@@ -167,16 +168,17 @@ class QuizExamScreen extends StatelessWidget {
             builder: (context, _) => ListView(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
               children: [
-                const Align(alignment: Alignment.centerLeft, child: BackPill(label: 'All exams')),
+                Align(alignment: Alignment.centerLeft, child: BackPill(label: tr('All exams', 'सबै परीक्षा'))),
                 const SizedBox(height: 22),
                 _Hero(exam: e, tint: tint),
                 for (final p in e.papers) ...[const SizedBox(height: 24), _PaperSection(paper: p, tint: tint)],
                 const SizedBox(height: 14),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    'Questions marked "Asked in" are real past-paper questions with the exam and year; any others are model questions written to the official syllabus.',
-                    style: TextStyle(color: Brand.inkFaint, fontSize: 12, height: 1.45),
+                    tr('Questions marked "Asked in" are real past-paper questions with the exam and year; any others are model questions written to the official syllabus.',
+                        '"सोधिएको" लेखिएका प्रश्न विगतका वास्तविक प्रश्न हुन्; अरू आधिकारिक पाठ्यक्रम अनुसार लेखिएका नमुना प्रश्न हुन्।'),
+                    style: const TextStyle(color: Brand.inkFaint, fontSize: 12, height: 1.45),
                   ),
                 ),
               ],
@@ -204,12 +206,12 @@ class _Hero extends StatelessWidget {
     const peach = (Color(0xFFFBE5D8), Color(0xFF9A3412));
     const grey = (Color(0xFFF1F5F9), Color(0xFF334155));
     final chips = [
-      if (e.pastPaperCount > 0) (_plural(e.pastPaperCount, 'past paper'), green),
+      if (e.pastPaperCount > 0) (_plural(e.pastPaperCount, 'past paper', 'विगतको प्रश्नपत्र'), green),
       if (e.pyqQuestionCount > 0) ('${e.pyqQuestionCount} PYQs', green),
-      if (e.mockCount > 0) (_plural(e.mockCount, 'mock test'), sky),
-      if (e.practiceSetCount > 0) (_plural(e.practiceSetCount, 'practice set'), peach),
-      if (e.subjectCount > 0) (_plural(e.subjectCount, 'subject'), grey),
-      if (e.questionCount > 0) (_plural(e.questionCount, 'question'), grey),
+      if (e.mockCount > 0) (_plural(e.mockCount, 'mock test', 'नमुना परीक्षा'), sky),
+      if (e.practiceSetCount > 0) (_plural(e.practiceSetCount, 'practice set', 'अभ्यास सेट'), peach),
+      if (e.subjectCount > 0) (_plural(e.subjectCount, 'subject', 'विषय'), grey),
+      if (e.questionCount > 0) (_plural(e.questionCount, 'question', 'प्रश्न'), grey),
     ];
     return RcPaper(
       tape: examInkFor(tint).withValues(alpha: 0.35),
@@ -263,11 +265,11 @@ class _Hero extends StatelessWidget {
                   TextSpan(text: '/${all.length}', style: rcBig(16, color: Brand.slate400)),
                 ])),
                 const SizedBox(height: 2),
-                const Text('sets done', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                Text(tr('sets done', 'सेट सकियो'), style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
               ]),
             ),
             const SizedBox(height: 4),
-            Text(done > 0 ? 'Keep going!' : 'Start with step 1', style: rcHand(size: 16, color: const Color(0xFFC2410C))),
+            Text(done > 0 ? tr('Keep going!', 'जारी राख्नुहोस्!') : tr('Start with step 1', 'चरण १ बाट सुरु गर्नुहोस्'), style: rcHand(size: 16, color: const Color(0xFFC2410C))),
           ]),
         ),
       ]),
@@ -294,19 +296,19 @@ class _PaperSection extends StatelessWidget {
     // Each non-empty group becomes one numbered step on the path.
     final steps = <(String, String, Color, IconData, Color, List<QuizSet>, Widget)>[
       if (p.pastPapers.isNotEmpty)
-        ('Past papers', 'The real papers from earlier years. Start here.', const Color(0xFFC9F3E1), LucideIcons.calendarDays,
+        (tr('Past papers', 'विगतका प्रश्नपत्र'), tr('The real papers from earlier years. Start here.', 'अघिल्ला वर्षका वास्तविक प्रश्नपत्र। यहाँबाट सुरु गर्नुहोस्।'), const Color(0xFFC9F3E1), LucideIcons.calendarDays,
             const Color(0xFF059669), p.pastPapers, cards(p.pastPapers)),
       if (p.pyqs.isNotEmpty)
-        ('Past questions by subject', 'Old exam questions, grouped by subject.', const Color(0xFFDFF1E1), LucideIcons.history,
+        (tr('Past questions by subject', 'विषयअनुसार विगतका प्रश्न'), tr('Old exam questions, grouped by subject.', 'पुराना परीक्षाका प्रश्न, विषयअनुसार।'), const Color(0xFFDFF1E1), LucideIcons.history,
             const Color(0xFF059669), p.pyqs, cards(p.pyqs)),
       if (p.mocks.isNotEmpty)
-        ('Mock tests', 'A full paper with a timer, just like exam day.', const Color(0xFFCFE4FF), LucideIcons.timer,
+        (tr('Mock tests', 'नमुना परीक्षा'), tr('A full paper with a timer, just like exam day.', 'परीक्षाको दिन जस्तै समयसहितको पूरा प्रश्नपत्र।'), const Color(0xFFCFE4FF), LucideIcons.timer,
             const Color(0xFF0284C7), p.mocks, cards(p.mocks)),
       if (p.subjects.isNotEmpty)
-        ('Practise by subject', 'One subject at a time.', const Color(0xFFFBE5D8), LucideIcons.layers, const Color(0xFFD97706),
+        (tr('Practise by subject', 'विषयगत अभ्यास'), tr('One subject at a time.', 'एक पटकमा एउटा विषय।'), const Color(0xFFFBE5D8), LucideIcons.layers, const Color(0xFFD97706),
             p.subjects, cards(p.subjects, topics: true)),
       if (p.topics.isNotEmpty)
-        ('Practise by topic', 'Small sets on one topic. Good for weak spots.', const Color(0xFFFFE9F0), LucideIcons.listChecks,
+        (tr('Practise by topic', 'शीर्षकगत अभ्यास'), tr('Small sets on one topic. Good for weak spots.', 'एउटै शीर्षकका साना सेट। कमजोर भागका लागि राम्रो।'), const Color(0xFFFFE9F0), LucideIcons.listChecks,
             const Color(0xFFF43F5E), p.topics,
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final entry in _bySubject(p.topics).entries) ...[
@@ -385,7 +387,7 @@ class _PaperSection extends StatelessWidget {
 Map<String, List<QuizSet>> _bySubject(List<QuizSet> sets) {
   final out = <String, List<QuizSet>>{};
   for (final s in sets) {
-    out.putIfAbsent(s.subjectName ?? 'Other', () => []).add(s);
+    out.putIfAbsent(s.subjectName ?? tr('Other', 'अन्य'), () => []).add(s);
   }
   return out;
 }
@@ -440,16 +442,16 @@ class _SetCard extends StatelessWidget {
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(LucideIcons.listChecks, size: 14, color: Color(0xFF475569)),
                     const SizedBox(width: 4),
-                    Text(_plural(s.totalQuestions, 'question'), style: meta),
+                    Text(_plural(s.totalQuestions, 'question', 'प्रश्न'), style: meta),
                   ]),
                 if (s.timeLimitMinutes != null && s.timeLimitMinutes! > 0)
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(LucideIcons.clock, size: 14, color: Color(0xFF475569)),
                     const SizedBox(width: 4),
-                    Text('${s.timeLimitMinutes} min', style: meta),
+                    Text(tr('${s.timeLimitMinutes} min', '${trNum(s.timeLimitMinutes!)} मिनेट'), style: meta),
                   ]),
                 if (s.negativeMarkRate > 0 && s.kind == 'mock')
-                  Text('−${(s.negativeMarkRate * 100).round()}% per wrong', style: const TextStyle(fontSize: 13, color: Color(0xFFE11D48))),
+                  Text(tr('−${(s.negativeMarkRate * 100).round()}% per wrong', 'गलतमा −${trNum((s.negativeMarkRate * 100).round())}%'), style: const TextStyle(fontSize: 13, color: Color(0xFFE11D48))),
               ]),
               if (showTopics && s.topics.isNotEmpty) ...[
                 const SizedBox(height: 6),

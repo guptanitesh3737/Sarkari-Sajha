@@ -97,6 +97,25 @@ class AuthService extends ChangeNotifier {
     await _post(_idUri('sendOobCode'), {'requestType': 'PASSWORD_RESET', 'email': email.trim()});
   }
 
+  /// Whether the signed-in account's email is verified (null if unknown).
+  Future<bool?> emailVerified() async {
+    final t = await idToken();
+    if (t == null) return null;
+    try {
+      final j = await _post(_idUri('lookup'), {'idToken': t});
+      final users = j['users'];
+      if (users is List && users.isNotEmpty && users.first is Map) return (users.first as Map)['emailVerified'] == true;
+    } catch (_) {}
+    return null;
+  }
+
+  /// Sends the "verify your email" link to the signed-in account.
+  Future<void> sendVerificationEmail() async {
+    final t = await idToken();
+    if (t == null) throw AuthException('Please sign in first.');
+    await _post(_idUri('sendOobCode'), {'requestType': 'VERIFY_EMAIL', 'idToken': t});
+  }
+
   Future<void> signOut() async {
     _user = null;
     _idToken = null;

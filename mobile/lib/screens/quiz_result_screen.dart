@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/json.dart';
 import '../models/quiz.dart';
 import '../services/api.dart';
@@ -23,9 +24,17 @@ class QuizResultScreen extends StatefulWidget {
     required this.answers,
     required this.timeTakenSeconds,
     this.timeUp = false,
+    this.serverAnswers,
+    this.retryBundle,
   });
   final QuizBundle bundle;
   final Map<String, int> answers;
+
+  /// [answers] in the server's option order (differs when options were shuffled).
+  final Map<String, int>? serverAnswers;
+
+  /// The unshuffled set, for "Try again".
+  final QuizBundle? retryBundle;
   final int timeTakenSeconds;
   final bool timeUp;
 
@@ -36,9 +45,9 @@ class QuizResultScreen extends StatefulWidget {
 enum _SaveState { idle, saving, saved, failed, signedOut }
 
 class _QuizResultScreenState extends State<QuizResultScreen> {
-  late final QuizScore _score =
-      QuizScore.compute(widget.bundle.questions, widget.answers, widget.bundle.set.negativeMarkRate);
+  late final QuizScore _score = QuizScore.compute(widget.bundle.questions, widget.answers, widget.bundle.set.negativeMarkRate);
   _SaveState _save = _SaveState.idle;
+  String _review = 'all';
   String? _saveError;
   bool? _serverPassed;
 
@@ -60,7 +69,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
     try {
       final Json r = await Api.instance.submitQuiz(
         quizSetId: widget.bundle.set.id,
-        answers: widget.answers,
+        answers: widget.serverAnswers ?? widget.answers,
         timeTakenSeconds: widget.timeTakenSeconds,
       );
       if (!mounted) return;
@@ -81,7 +90,9 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
 
   Future<void> _signInAndSave() async {
     final ok = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const AuthScreen(reason: 'Sign in to save this score to your history.')),
+      MaterialPageRoute(
+        builder: (_) => AuthScreen(reason: tr('Sign in to save this score to your history.', 'यो अंक सुरक्षित गर्न साइन इन गर्नुहोस्।')),
+      ),
     );
     if (ok == true && mounted) _submit();
   }
@@ -118,12 +129,26 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
     }
     final (pose, line) = coachLine(s.correct, s.total, weak: topics.length > 1 ? weak : null);
     final headline = s.percentage >= 80
-        ? 'Tremendous!'
+        ? tr('Tremendous!', 'उत्कृष्ट!')
         : s.percentage >= 60
-            ? 'Great work!'
-            : s.percentage >= 40
-                ? 'Good effort!'
-                : 'Keep going!';
+        ? tr('Great work!', 'धेरै राम्रो!')
+        : s.percentage >= 40
+        ? tr('Good effort!', 'राम्रो प्रयास!')
+        : tr('Keep going!', 'अभ्यास जारी राख्नुहोस्!');
+    final qs = widget.bundle.questions;
+    String statusOf(QuizQuestion q) {
+      final c = widget.answers[q.id];
+      return c == null ? 'left' : (c == q.correctIndex ? 'right' : 'wrong');
+    }
+
+    final counts = <String, int>{'all': qs.length, 'wrong': 0, 'right': 0, 'left': 0};
+    for (final q in qs) {
+      counts[statusOf(q)] = counts[statusOf(q)]! + 1;
+    }
+    final shown = [
+      for (var i = 0; i < qs.length; i++)
+        if (_review == 'all' || statusOf(qs[i]) == _review) i,
+    ];
 
     return Scaffold(
       backgroundColor: Brand.canvas,
@@ -133,125 +158,203 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
             children: [
-              const Align(alignment: Alignment.centerLeft, child: BackPill(label: 'Back to tests')),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: BackPill(label: tr('Back to tests', 'सबै परीक्षा')),
+              ),
               const SizedBox(height: 22),
               if (widget.timeUp)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 14),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Pill("Time's up: submitted automatically", fg: Brand.amber, bg: Brand.amberBg, icon: LucideIcons.timerOff),
+                    child: Pill(
+                      tr("Time's up: submitted automatically", 'समय सकियो: आफैं बुझाइयो'),
+                      fg: Brand.amber,
+                      bg: Brand.amberBg,
+                      icon: LucideIcons.timerOff,
+                    ),
                   ),
                 ),
               // Report card: score ring with a stamp, pass badge, coach and the answer strip.
               RcPaper(
                 tape: passed == true ? const Color(0xFFC9F3E1) : const Color(0xFFFFD6A8),
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(set.title,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      set.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5)),
-                  const SizedBox(height: 4),
-                  Text(headline, style: rcHand(size: 24, color: rcTone(s.percentage))),
-                  const SizedBox(height: 14),
-                  Center(
-                    child: SizedBox(
-                      width: 210,
-                      height: 184,
-                      child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-                        SketchRing(
-                          value: s.percentage,
-                          size: 176,
-                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            const Text('Your score', style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
-                            Text(_fmt(s.score), style: rcBig(38)),
-                            Text('out of ${s.total}', style: const TextStyle(fontSize: 14, color: Color(0xFF64748B))),
-                          ]),
-                        ),
-                        Positioned(top: -6, right: 0, child: ScoreStamp(pct: s.percentage)),
-                      ]),
+                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 12.5),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Center(
-                    child: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-                      if (passed != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: passed ? const Color(0xFF059669) : const Color(0xFFFEF3C7),
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          child: Text(
-                            passed ? 'Passed' : 'Not passed yet${passPct != null ? ' · pass $passPct%' : ''}',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: passed ? Colors.white : const Color(0xFF78350F)),
-                          ),
+                    const SizedBox(height: 4),
+                    Text(headline, style: rcHand(size: 24, color: rcTone(s.percentage))),
+                    const SizedBox(height: 14),
+                    Center(
+                      child: SizedBox(
+                        width: 210,
+                        height: 184,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            SketchRing(
+                              value: s.percentage,
+                              size: 176,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(tr('Your score', 'तपाईंको अंक'), style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
+                                  Text(trNum(_fmt(s.score)), style: rcBig(38)),
+                                  Text(
+                                    tr('out of ${s.total}', '${trNum(s.total)} मध्ये'),
+                                    style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Positioned(top: -6, right: 0, child: ScoreStamp(pct: s.percentage)),
+                          ],
                         ),
-                      FactChip(LucideIcons.timer, '${mins}m ${secs}s'),
-                    ]),
-                  ),
-                  const SizedBox(height: 20),
-                  AnswerStrip(correct: s.correct, wrong: s.incorrect, skipped: s.skipped),
-                  if (s.deducted > 0) ...[
+                      ),
+                    ),
                     const SizedBox(height: 10),
-                    Text('Negative marking: −${_fmt(s.deducted)}',
-                        textAlign: TextAlign.center, style: const TextStyle(color: Brand.inkSoft, fontSize: 12.5)),
+                    Center(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          if (passed != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: passed ? const Color(0xFF059669) : const Color(0xFFFEF3C7),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: Text(
+                                passed
+                                    ? tr('Passed', 'उत्तीर्ण')
+                                    : '${tr('Not passed yet', 'अनुत्तीर्ण')}${passPct != null ? ' · ${tr('pass', 'पास')} ${trNum(passPct)}%' : ''}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: passed ? Colors.white : const Color(0xFF78350F),
+                                ),
+                              ),
+                            ),
+                          FactChip(LucideIcons.timer, '${mins}m ${secs}s'),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    AnswerStrip(correct: s.correct, wrong: s.incorrect, skipped: s.skipped),
+                    if (s.deducted > 0) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        '${tr('Negative marking', 'ऋणात्मक अंक')}: −${trNum(_fmt(s.deducted))}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Brand.inkSoft, fontSize: 12.5),
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    Coach(
+                      pose: pose,
+                      text: line,
+                      size: 72,
+                      action: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          InkPill(
+                            label: tr('Try again', 'फेरि दिनुहोस्'),
+                            icon: LucideIcons.rotateCcw,
+                            height: 44,
+                            fontSize: 15,
+                            onTap: () => Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(builder: (_) => QuizTakeScreen(bundle: widget.retryBundle ?? widget.bundle)),
+                            ),
+                          ),
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(44, 44),
+                              side: const BorderSide(color: Color(0xFFCBD5E1), width: 2),
+                            ),
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: Text(tr('Back to tests', 'सबै परीक्षा')),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _saveBanner(),
                   ],
-                  const SizedBox(height: 20),
-                  Coach(
-                    pose: pose,
-                    text: line,
-                    size: 72,
-                    action: Wrap(spacing: 8, runSpacing: 8, children: [
-                      InkPill(
-                        label: 'Try again',
-                        icon: LucideIcons.rotateCcw,
-                        height: 44,
-                        fontSize: 15,
-                        onTap: () => Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(builder: (_) => QuizTakeScreen(bundle: widget.bundle)),
-                        ),
-                      ),
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44), side: const BorderSide(color: Color(0xFFCBD5E1), width: 2)),
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Back to tests'),
-                      ),
-                    ]),
-                  ),
-                  const SizedBox(height: 14),
-                  _saveBanner(),
-                ]),
+                ),
               ),
               if (topics.length > 1) ...[
                 const SizedBox(height: 24),
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: 12),
-                  child: Text('By topic', style: Fonts.display(20, weight: FontWeight.w600)),
+                  child: Text(tr('By topic', 'विषयगत शुद्धता'), style: Fonts.display(20, weight: FontWeight.w600)),
                 ),
                 Container(
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
                   decoration: softCard(radius: 24),
-                  child: Column(children: [
-                    for (final (t, r, n) in topics) QuizScoreBar(label: t, right: r, total: n),
-                  ]),
+                  child: Column(
+                    children: [for (final (t, r, n) in topics) QuizScoreBar(label: t, right: r, total: n)],
+                  ),
                 ),
               ],
               const SizedBox(height: 24),
               Padding(
                 padding: const EdgeInsets.only(left: 4, right: 4, bottom: 12),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(child: Text('Check your answers', style: Fonts.display(20, weight: FontWeight.w600))),
-                  Text('Tap to open', style: rcHand(size: 14, color: Brand.inkSoft)),
-                ]),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Text(tr('Check your answers', 'हरेक प्रश्न हेर्नुहोस्'), style: Fonts.display(20, weight: FontWeight.w600)),
+                    ),
+                    Text(tr('Tap to open', 'खोल्न थिच्नुहोस्'), style: rcHand(size: 14, color: Brand.inkSoft)),
+                  ],
+                ),
               ),
-              for (var i = 0; i < widget.bundle.questions.length; i++) ...[
-                _ReviewCard(index: i, q: widget.bundle.questions[i], chosen: widget.answers[widget.bundle.questions[i].id]),
+              // All / Wrong / Right / Left, like the website.
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (id, label, color) in [
+                    ('all', tr('All', 'सबै'), Brand.ink),
+                    ('wrong', tr('Wrong', 'गलत'), const Color(0xFFE11D48)),
+                    ('right', tr('Right', 'सही'), const Color(0xFF059669)),
+                    ('left', tr('Left', 'छोडेको'), const Color(0xFF64748B)),
+                  ])
+                    InkPill(
+                      label: '$label  ${trNum(counts[id]!)}',
+                      height: 40,
+                      fontSize: 13.5,
+                      color: _review == id ? color : Colors.white,
+                      fg: _review == id ? Colors.white : Brand.ink,
+                      onTap: () => setState(() => _review = id),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (shown.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  child: Center(
+                    child: Text(tr('Nothing here.', 'यहाँ केही छैन।'), style: rcHand(size: 17, color: Brand.inkSoft)),
+                  ),
+                ),
+              for (final i in shown) ...[
+                _ReviewCard(key: ValueKey(qs[i].id), index: i, q: qs[i], chosen: widget.answers[qs[i].id]),
                 const SizedBox(height: 10),
               ],
               const SizedBox(height: 10),
-              InkPill(label: 'Done', expand: true, height: 52, onTap: () => Navigator.of(context).pop()),
+              InkPill(label: tr('Done', 'सकियो'), expand: true, height: 52, onTap: () => Navigator.of(context).pop()),
             ],
           ),
         ),
@@ -274,44 +377,102 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
 
   Widget _saveRow() {
     return switch (_save) {
-      _SaveState.idle || _SaveState.saving => const Row(children: [
-          SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
-          SizedBox(width: 8),
-          Text('Saving your score…', style: TextStyle(color: Brand.inkSoft)),
-        ]),
-      _SaveState.saved => const Row(children: [
-          Icon(LucideIcons.cloudCheck, size: 18, color: Color(0xFF027A48)),
-          SizedBox(width: 8),
-          Text('Score saved to your account', style: TextStyle(color: Color(0xFF027A48), fontWeight: FontWeight.w700)),
-        ]),
-      _SaveState.failed => Row(children: [
+      _SaveState.idle || _SaveState.saving => Row(
+        children: [
+          const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(width: 8),
+          Text(tr('Saving your score…', 'अंक सुरक्षित गर्दै…'), style: const TextStyle(color: Brand.inkSoft)),
+        ],
+      ),
+      _SaveState.saved => Row(
+        children: [
+          const Icon(LucideIcons.cloudCheck, size: 18, color: Color(0xFF027A48)),
+          const SizedBox(width: 8),
+          Text(
+            tr('Score saved to your account', 'अंक तपाईंको खातामा सुरक्षित भयो'),
+            style: const TextStyle(color: Color(0xFF027A48), fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+      _SaveState.failed => Row(
+        children: [
           const Icon(LucideIcons.circleAlert, size: 18, color: Brand.red),
           const SizedBox(width: 8),
-          Expanded(child: Text(_saveError ?? 'Could not save score', style: const TextStyle(color: Brand.red))),
-          TextButton(onPressed: _submit, child: const Text('Retry')),
-        ]),
-      _SaveState.signedOut => Row(children: [
-          const Expanded(
-            child: Text('Sign in to save this score and track progress.', style: TextStyle(color: Brand.inkSoft)),
+          Expanded(
+            child: Text(_saveError ?? tr('Could not save score', 'अंक सुरक्षित भएन'), style: const TextStyle(color: Brand.red)),
           ),
-          TextButton(onPressed: _signInAndSave, child: const Text('Sign in')),
-        ]),
+          TextButton(onPressed: _submit, child: Text(tr('Retry', 'पुनः प्रयास'))),
+        ],
+      ),
+      _SaveState.signedOut => Row(
+        children: [
+          Expanded(
+            child: Text(
+              tr('Sign in to save this score and track progress.', 'अंक सुरक्षित गर्न र प्रगति हेर्न साइन इन गर्नुहोस्।'),
+              style: const TextStyle(color: Brand.inkSoft),
+            ),
+          ),
+          TextButton(onPressed: _signInAndSave, child: Text(tr('Sign in', 'साइन इन'))),
+        ],
+      ),
     };
   }
 
   static String _fmt(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
 }
 
-class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({required this.index, required this.q, required this.chosen});
+class _ReviewCard extends StatefulWidget {
+  const _ReviewCard({super.key, required this.index, required this.q, required this.chosen});
   final int index;
   final QuizQuestion q;
   final int? chosen;
 
   @override
+  State<_ReviewCard> createState() => _ReviewCardState();
+}
+
+class _ReviewCardState extends State<_ReviewCard> {
+  Json? _ai;
+  bool _aiBusy = false;
+
+  /// "Explain with AI" (website QuizEngine → /quizzes/ai-explain).
+  Future<void> _explain() async {
+    final q = widget.q;
+    setState(() => _aiBusy = true);
+    try {
+      final r = await Api.instance.aiExplain(
+        questionText: q.text,
+        selected: widget.chosen == null ? 'No Option Selected' : q.options[widget.chosen!],
+        correct: q.correctIndex == null ? 'N/A' : q.options[q.correctIndex!],
+        topic: q.topic,
+      );
+      if (mounted) setState(() => _ai = r);
+    } catch (e) {
+      if (mounted) showSnack(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _aiBusy = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final q = widget.q;
+    final chosen = widget.chosen;
+    final index = widget.index;
     final correct = q.correctIndex;
     final status = chosen == null ? 'Left' : (chosen == correct ? 'Right' : 'Wrong');
+    final statusLabel = switch (status) {
+      'Right' => tr('Right', 'सही'),
+      'Wrong' => tr('Wrong', 'गलत'),
+      _ => tr('Left', 'छोडेको'),
+    };
+    final np = AppLang.instance.np;
+    final ai = _ai;
+    final explanation = np && q.explanationNp != null ? q.explanationNp : q.explanation;
+    final aiText = ai == null
+        ? null
+        : (np ? str(ai['explanationNp']) ?? str(ai['explanationEn']) : str(ai['explanationEn']) ?? str(ai['explanationNp']));
+    final tip = ai == null ? null : str(ai['mnemonicTip']);
     final (fg, bg, icon) = switch (status) {
       'Right' => (rcGood, Brand.greenBg, LucideIcons.check),
       'Wrong' => (rcLow, Brand.redBg, LucideIcons.x),
@@ -339,10 +500,12 @@ class _ReviewCard extends StatelessWidget {
               child: Icon(icon, color: Colors.white, size: 20),
             ),
           ),
-          title: Text('${index + 1}. ${q.text}',
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600, color: Brand.ink, fontSize: 14.5, height: 1.35)),
+          title: Text(
+            '${index + 1}. ${q.text}',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w600, color: Brand.ink, fontSize: 14.5, height: 1.35),
+          ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Wrap(
@@ -350,7 +513,7 @@ class _ReviewCard extends StatelessWidget {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Pill(status, fg: fg == rcGood ? const Color(0xFF027A48) : fg, bg: bg),
+                Pill(statusLabel, fg: fg == rcGood ? const Color(0xFF027A48) : fg, bg: bg),
                 if (q.hasOrigin) QuestionOriginTag(question: q),
               ],
             ),
@@ -358,7 +521,10 @@ class _ReviewCard extends StatelessWidget {
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           children: [
-            Text(q.text, style: const TextStyle(fontWeight: FontWeight.w700, color: Brand.ink, fontSize: 15, height: 1.4)),
+            Text(
+              q.text,
+              style: const TextStyle(fontWeight: FontWeight.w700, color: Brand.ink, fontSize: 15, height: 1.4),
+            ),
             const SizedBox(height: 10),
             for (var i = 0; i < q.options.length; i++)
               Container(
@@ -368,34 +534,82 @@ class _ReviewCard extends StatelessWidget {
                   color: i == correct ? Brand.greenBg : (i == chosen ? Brand.redBg : Colors.transparent),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Row(children: [
-                  Icon(
-                    i == correct ? LucideIcons.circleCheck : (i == chosen ? LucideIcons.circleX : LucideIcons.circle),
-                    size: 20,
-                    color: i == correct ? rcGood : (i == chosen ? rcLow : Brand.border),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(q.options[i],
-                        style: TextStyle(color: Brand.ink, fontWeight: i == correct ? FontWeight.w700 : FontWeight.w400)),
-                  ),
-                  if (i == chosen)
-                    const Padding(
-                      padding: EdgeInsets.only(left: 6),
-                      child: Text('You', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Brand.inkSoft)),
+                child: Row(
+                  children: [
+                    Icon(
+                      i == correct ? LucideIcons.circleCheck : (i == chosen ? LucideIcons.circleX : LucideIcons.circle),
+                      size: 20,
+                      color: i == correct ? rcGood : (i == chosen ? rcLow : Brand.border),
                     ),
-                ]),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        q.options[i],
+                        style: TextStyle(color: Brand.ink, fontWeight: i == correct ? FontWeight.w700 : FontWeight.w400),
+                      ),
+                    ),
+                    if (i == chosen)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: Text(
+                          tr('You', 'तपाईं'),
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Brand.inkSoft),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            if (q.explanation != null) ...[
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(16)),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(LucideIcons.lightbulb, size: 18, color: Brand.accentInk),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(q.explanation!, style: const TextStyle(color: Brand.ink, height: 1.45))),
-                ]),
+            for (final (text, isAi) in [(explanation, false), (aiText, true)])
+              if (text != null) ...[
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: isAi ? const Color(0xFFF5F3FF) : Brand.sky50, borderRadius: BorderRadius.circular(16)),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(isAi ? LucideIcons.sparkles : LucideIcons.lightbulb, size: 18, color: Brand.accentInk),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (isAi)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text(
+                                  tr('AI explanation', 'एआई व्याख्या'),
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.inkSoft),
+                                ),
+                              ),
+                            Text(text, style: const TextStyle(color: Brand.ink, height: 1.45)),
+                            if (isAi && tip != null) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                '${tr('Memory tip', 'सम्झने तरिका')}: $tip',
+                                style: const TextStyle(color: Brand.ink, fontWeight: FontWeight.w600, height: 1.4),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            if (ai == null && status != 'Right') ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: InkPill(
+                  label: _aiBusy ? tr('Explaining…', 'व्याख्या गर्दै…') : tr('Explain with AI', 'एआईबाट व्याख्या'),
+                  icon: LucideIcons.sparkles,
+                  height: 38,
+                  fontSize: 13,
+                  color: Brand.sky100,
+                  fg: const Color(0xFF0C4A6E),
+                  onTap: _aiBusy ? null : _explain,
+                ),
               ),
             ],
           ],

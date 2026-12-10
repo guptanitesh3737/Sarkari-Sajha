@@ -240,6 +240,26 @@ class QuizQuestion {
       sourceUrl: str(j['sourceUrl']),
     );
   }
+
+  /// The same question with its options in [order] (new index → original index).
+  QuizQuestion reordered(List<int> order) => QuizQuestion(
+        id: id,
+        text: text,
+        textNp: textNp,
+        options: [for (final i in order) options[i]],
+        optionsNp: optionsNp.length == options.length ? [for (final i in order) optionsNp[i]] : optionsNp,
+        correctIndex: correctIndex == null ? null : order.indexOf(correctIndex!),
+        explanation: explanation,
+        explanationNp: explanationNp,
+        topic: topic,
+        type: type,
+        origin: origin,
+        source: source,
+        asOf: asOf,
+        pyq: pyq,
+        year: year,
+        sourceUrl: sourceUrl,
+      );
 }
 
 /// A set plus its questions, as returned by `/quizzes/:id` and `/quizzes/daily`.

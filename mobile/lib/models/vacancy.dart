@@ -22,6 +22,8 @@ class Vacancy {
     this.eligibleFields = const [],
     this.experience,
     this.ageText,
+    this.minAge,
+    this.maxAge,
     this.quota = const {},
     this.fee,
     this.startDate,
@@ -64,6 +66,10 @@ class Vacancy {
   final List<String> eligibleFields;
   final String? experience;
   final String? ageText;
+
+  /// Age limits used for the match score (`qualifications.minAge/maxAge`).
+  final int? minAge;
+  final int? maxAge;
   final Map<String, int> quota;
   final int? fee;
   final String? startDate;
@@ -141,6 +147,8 @@ class Vacancy {
           : strList(quals?['fields']),
       experience: str(j['experience']),
       ageText: ageText,
+      minAge: intOf(quals?['minAge'] ?? age?['min'] ?? limits?['min']),
+      maxAge: intOf(quals?['maxAge'] ?? age?['maxMale'] ?? limits?['maxMale']),
       quota: quota,
       fee: intOf(j['application_fee'] ?? j['fee']),
       startDate: str(j['application_start_date']),
@@ -168,11 +176,22 @@ class Vacancy {
 
 /// One page of `GET /vacancies`.
 class VacancyPage {
-  VacancyPage({required this.items, required this.total, required this.page, required this.totalPages});
+  VacancyPage({
+    required this.items,
+    required this.total,
+    required this.page,
+    required this.totalPages,
+    this.districts = const [],
+    this.organizations = const [],
+  });
   final List<Vacancy> items;
   final int total;
   final int page;
   final int totalPages;
+
+  /// Filter options from the API's `facets`.
+  final List<String> districts;
+  final List<String> organizations;
 
   bool get hasMore => page < totalPages;
 
@@ -181,5 +200,7 @@ class VacancyPage {
         total: intOf(j['total']) ?? 0,
         page: intOf(j['page']) ?? 1,
         totalPages: intOf(j['totalPages']) ?? 1,
+        districts: strList(mapOf(j['facets'])?['districts']),
+        organizations: strList(mapOf(j['facets'])?['organizations']),
       );
 }

@@ -1,10 +1,12 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/quiz.dart';
 import '../models/quiz_exam.dart';
 import '../services/api.dart';
 import '../services/attempts.dart';
+import '../services/quiz_prefs.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exam_art.dart';
@@ -80,12 +82,27 @@ class _QuizScreenState extends State<QuizScreen> {
 
                 final items = <Widget>[
                   const SizedBox(height: 12),
-                  const PageTitle(
-                    lead: 'Practice for',
-                    mark: 'Lok Sewa',
-                    sub: 'Timed, PSC-format mock papers with negative marking and explanations for every answer.',
+                  PageTitle(
+                    lead: tr('Practice for', 'अभ्यास गर्नुहोस्'),
+                    mark: tr('Lok Sewa', 'लोक सेवा'),
+                    sub: tr('Timed, PSC-format mock papers with negative marking and explanations for every answer.', 'नेगेटिभ मार्किङसहित लोक सेवा ढाँचाका समयबद्ध नमुना परीक्षा र हरेक उत्तरको व्याख्या।'),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 14),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () => showQuizSettings(context),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: Brand.slate200, width: 2),
+                      ),
+                      icon: const Icon(LucideIcons.settings2, size: 17),
+                      label: Text(tr('Test settings', 'परीक्षा सेटिङ')),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   if (loading) ...[
                     const SkeletonBox(height: 300, radius: 26),
                     const SizedBox(height: 20),
@@ -107,7 +124,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     if (exams.isNotEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.only(left: 4, bottom: 16),
-                        child: Text('Choose your exam', style: Fonts.display(20, weight: FontWeight.w600)),
+                        child: Text(tr('Choose your exam', 'आफ्नो परीक्षा छान्नुहोस्'), style: Fonts.display(20, weight: FontWeight.w600)),
                       ),
                       for (final (i, e) in exams.indexed)
                         Padding(
@@ -118,7 +135,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     if (others.isNotEmpty || exams.isEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.only(left: 4, top: 6, bottom: 12),
-                        child: Text(exams.isEmpty ? 'Practice sets' : 'Other quizzes', style: Fonts.display(20, weight: FontWeight.w600)),
+                        child: Text(exams.isEmpty ? tr('Practice sets', 'अभ्यास सेट') : tr('Other quizzes', 'अन्य क्विज'), style: Fonts.display(20, weight: FontWeight.w600)),
                       ),
                       if (categories.length > 1)
                         SizedBox(
@@ -128,7 +145,7 @@ class _QuizScreenState extends State<QuizScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: InkPill(
-                                  label: c ?? 'All',
+                                  label: c ?? tr('All', 'सबै'),
                                   height: 40,
                                   fontSize: 13.5,
                                   color: _category == c ? Brand.ink : Colors.white,
@@ -140,12 +157,12 @@ class _QuizScreenState extends State<QuizScreen> {
                         ),
                       const SizedBox(height: 12),
                       if (sets.isEmpty)
-                        const MessageView(
+                        MessageView(
                             icon: LucideIcons.fileQuestion,
                             illustration: 'book',
                             character: 'think',
-                            title: 'No practice sets yet',
-                            message: 'New sets are added regularly.'),
+                            title: tr('No practice sets yet', 'अहिले अभ्यास सेट छैन'),
+                            message: tr('New sets are added regularly.', 'नयाँ सेट नियमित थपिन्छन्।')),
                       for (final s in sets) ...[
                         _SetCard(set: s, onTap: () => _open(s)),
                         const SizedBox(height: 12),
@@ -209,7 +226,7 @@ class _DailyCard extends StatelessWidget {
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.centerLeft,
-          child: PopButton(label: 'Start daily quiz', icon: LucideIcons.play, onTap: onStart),
+          child: PopButton(label: tr('Start daily quiz', 'आजको क्विज सुरु गर्नुहोस्'), icon: LucideIcons.play, onTap: onStart),
         ),
       ]),
     );
@@ -292,8 +309,10 @@ class _BankBanner extends StatelessWidget {
         ? 'वर्षसहित विगतका परीक्षामा सोधिएका ${floor(totalPyq)}+ वास्तविक प्रश्न'
         : '१० वर्षका लोक सेवा प्रश्नपत्रमा आधारित ${floor(totalQ)}+ प्रश्न';
     final sub = pyqLed
-        ? 'Plus ${floor(totalQ - totalPyq)}+ practice questions in the same pattern, mock tests, and subject-wise and topic-wise sets.'
-        : 'Real past-paper questions (PYQ) are marked with the exam and year they were asked.';
+        ? tr('Plus ${floor(totalQ - totalPyq)}+ practice questions in the same pattern, mock tests, and subject-wise and topic-wise sets.',
+            'साथै उही ढाँचाका ${floor(totalQ - totalPyq)}+ अभ्यास प्रश्न, नमुना परीक्षा र विषयगत तथा शीर्षकगत सेट।')
+        : tr('Real past-paper questions (PYQ) are marked with the exam and year they were asked.',
+            'विगतका वास्तविक प्रश्नमा परीक्षा र वर्ष लेखिएको छ।');
     final allDone = exams.fold<int>(0, (n, e) => n + AttemptStore.instance.doneIn(_setsOf(e)));
     Widget tile(String big, String label, Color bg) => Expanded(
           child: Container(
@@ -318,7 +337,7 @@ class _BankBanner extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(LucideIcons.history, size: 14, color: Color(0xFF065F46)),
               const SizedBox(width: 6),
-              Text('Past papers $range', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF065F46))),
+              Text(tr('Past papers $range', 'विगतका प्रश्नपत्र ${trNum(range)}'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF065F46))),
             ]),
           ),
           const SizedBox(height: 10),
@@ -330,14 +349,15 @@ class _BankBanner extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             allDone > 0
-                ? 'You have finished $allDone ${allDone == 1 ? 'set' : 'sets'}. Pick an exam to keep going.'
-                : 'Pick your exam below. I will tick every set you finish.',
+                ? tr('You have finished $allDone ${allDone == 1 ? 'set' : 'sets'}. Pick an exam to keep going.',
+                    'तपाईंले ${trNum(allDone)} सेट सक्नुभयो। जारी राख्न परीक्षा छान्नुहोस्।')
+                : tr('Pick your exam below. I will tick every set you finish.', 'तल परीक्षा छान्नुहोस्। सकेको हरेक सेटमा म चिन्ह लगाउँछु।'),
             style: rcHand(size: 17, color: const Color(0xFFC2410C)),
           ),
           const SizedBox(height: 16),
           Row(children: [
-            tile('${exams.length}', 'exams', Brand.tileBlue),
-            if (totalPyq > 0) ...[const SizedBox(width: 10), tile('$totalPyq', 'PYQs so far', Brand.tileMint)],
+            tile(trNum(exams.length), tr('exams', 'परीक्षा'), Brand.tileBlue),
+            if (totalPyq > 0) ...[const SizedBox(width: 10), tile(trNum(totalPyq), tr('PYQs so far', 'विगतका प्रश्न'), Brand.tileMint)],
           ]),
         ],
       ),
@@ -348,3 +368,53 @@ class _BankBanner extends StatelessWidget {
 List<QuizSet> _setsOf(QuizExam e) => [
       for (final p in e.papers) ...[...p.pastPapers, ...p.pyqs, ...p.mocks, ...p.subjects, ...p.topics],
     ];
+
+/// Website quiz "Settings": shuffle questions / options and the question language.
+Future<void> showQuizSettings(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => ListenableBuilder(
+        listenable: QuizPrefs.instance,
+        builder: (context, _) {
+          final p = QuizPrefs.instance;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(tr('Test settings', 'परीक्षा सेटिङ'), style: Fonts.display(20, weight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: p.shuffleQuestions,
+                onChanged: (v) => p.update(questions: v),
+                title: Text(tr('Shuffle questions', 'प्रश्न मिलाउनुहोस्')),
+                subtitle: Text(tr('Questions come in a new order each time.', 'हरेक पटक प्रश्न नयाँ क्रममा आउँछन्।')),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: p.shuffleOptions,
+                onChanged: (v) => p.update(options: v),
+                title: Text(tr('Shuffle options', 'विकल्प मिलाउनुहोस्')),
+                subtitle: Text(tr('A, B, C, D change places. Your score is still checked correctly.', 'क, ख, ग, घ को ठाउँ बदलिन्छ। अंक सही नै गनिन्छ।')),
+              ),
+              const SizedBox(height: 8),
+              Text(tr('Question language', 'प्रश्नको भाषा'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.inkSoft)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, children: [
+                for (final (m, label) in const [('en', 'EN'), ('both', 'EN + नेपाली'), ('np', 'नेपाली')])
+                  InkPill(
+                    label: label,
+                    height: 40,
+                    fontSize: 13.5,
+                    color: p.langMode == m ? Brand.ink : Brand.sky50,
+                    fg: p.langMode == m ? Colors.white : Brand.ink,
+                    onTap: () => p.update(lang: m),
+                  ),
+              ]),
+              const SizedBox(height: 14),
+              Text(tr('Mock tests use 20% negative marking, as in Lok Sewa.', 'नमुना परीक्षामा लोक सेवा जस्तै २०% ऋणात्मक अंक हुन्छ।'),
+                  style: const TextStyle(fontSize: 12.5, color: Brand.inkFaint)),
+            ]),
+          );
+        },
+      ),
+    );

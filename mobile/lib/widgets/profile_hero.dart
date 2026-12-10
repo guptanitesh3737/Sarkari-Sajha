@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../theme.dart';
 import 'report_card.dart';
 
@@ -18,6 +19,8 @@ class ProfileHero extends StatelessWidget {
     this.nudge,
     this.onEditName,
     this.onNudge,
+    this.photoUrl,
+    this.onPhoto,
   });
   final String initials;
   final String name;
@@ -30,6 +33,12 @@ class ProfileHero extends StatelessWidget {
   final VoidCallback? onEditName;
   final VoidCallback? onNudge;
 
+  /// Absolute URL of the profile photo, if any.
+  final String? photoUrl;
+
+  /// Opens the photo sheet (tapping the avatar).
+  final VoidCallback? onPhoto;
+
   @override
   Widget build(BuildContext context) {
     final pct = percent;
@@ -37,8 +46,8 @@ class ProfileHero extends StatelessWidget {
     final say = pct == null
         ? null
         : done
-            ? 'Your profile is complete. Well done!'
-            : nudge ?? 'Fill in the rest of your details below.';
+            ? tr('Your profile is complete. Well done!', 'प्रोफाइल पूरा भयो। स्याबास!')
+            : nudge ?? tr('Fill in the rest of your details below.', 'बाँकी विवरण तल भर्नुहोस्।');
     return RcPaper(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 18),
       child: Column(
@@ -47,28 +56,45 @@ class ProfileHero extends StatelessWidget {
           Row(
             children: [
               GestureDetector(
-                onTap: onEditName,
+                onTap: onPhoto ?? onEditName,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  SketchRing(
-                    value: pct ?? 0,
-                    size: 100,
-                    stroke: 7,
-                    color: done ? rcGood : Brand.sky500,
-                    child: CircleAvatar(
-                      radius: 34,
-                      backgroundColor: Brand.sky200,
-                      child: Text(
-                        initials,
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.5),
+                  Stack(clipBehavior: Clip.none, children: [
+                    SketchRing(
+                      value: pct ?? 0,
+                      size: 100,
+                      stroke: 7,
+                      color: done ? rcGood : Brand.sky500,
+                      child: CircleAvatar(
+                        radius: 34,
+                        backgroundColor: Brand.sky200,
+                        foregroundImage: photoUrl == null ? null : NetworkImage(photoUrl!),
+                        child: Text(
+                          initials,
+                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Brand.ink, letterSpacing: -0.5),
+                        ),
                       ),
                     ),
-                  ),
+                    if (onPhoto != null)
+                      Positioned(
+                        right: 4,
+                        bottom: 6,
+                        child: Semantics(
+                          label: tr('Change photo', 'फोटो बदल्नुहोस्'),
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(color: Brand.ink, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                            child: const Icon(LucideIcons.camera, size: 15, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                  ]),
                   if (pct != null)
                     Container(
                       margin: const EdgeInsets.only(top: 4),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: const ShapeDecoration(color: Brand.ink, shape: StadiumBorder()),
-                      child: Text('$pct% filled',
+                      child: Text(tr('$pct% filled', '${trNum(pct)}% पूरा'),
                           style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
                     ),
                 ]),
@@ -125,7 +151,7 @@ class ProfileHero extends StatelessWidget {
                       style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                       onPressed: onNudge,
                       icon: const Icon(LucideIcons.pencil, size: 18),
-                      label: const Text('Add now'),
+                      label: Text(tr('Add now', 'अहिले थप्नुहोस्')),
                     )
                   : null,
             ),

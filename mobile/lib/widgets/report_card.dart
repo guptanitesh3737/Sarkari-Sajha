@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../theme.dart';
 
 /// Hand-made "report card" pieces shared by the redesigned screens (same look as the
@@ -313,13 +314,13 @@ class Coach extends StatelessWidget {
 
 /// Pose + sentence for an accuracy, in plain words.
 (String, String) coachLine(int correct, int answered, {String? weak}) {
-  if (answered == 0) return ('wave', 'Take your first test! I will keep your score here.');
+  if (answered == 0) return ('wave', tr('Take your first test! I will keep your score here.', 'पहिलो परीक्षा दिनुहोस्! तपाईंको अंक म यहाँ राख्छु।'));
   final acc = (correct * 100 / answered).round();
-  final of = '$correct out of $answered right';
+  final of = tr('$correct out of $answered right', '${trNum(answered)} मध्ये ${trNum(correct)} सही');
   if (weak != null && weak.length > 28) weak = '${weak.substring(0, 28).trim()}…';
-  if (acc >= 70) return ('cheer', 'Very good! $of.');
-  if (acc >= 40) return ('think', weak == null ? 'Good. $of. Keep going!' : 'Good. $of. Practise $weak a bit more.');
-  return ('read', weak == null ? "$of. Don't worry, practise again." : "$of. Don't worry, practise $weak again.");
+  if (acc >= 70) return ('cheer', tr('Very good! $of.', 'धेरै राम्रो! $of।'));
+  if (acc >= 40) return ('think', weak == null ? tr('Good. $of. Keep going!', 'राम्रो। $of। जारी राख्नुहोस्!') : tr('Good. $of. Practise $weak a bit more.', 'राम्रो। $of। $weak अलि बढी अभ्यास गर्नुहोस्।'));
+  return ('read', weak == null ? tr("$of. Don't worry, practise again.", '$of। चिन्ता नगर्नुहोस्, फेरि अभ्यास गर्नुहोस्।') : tr("$of. Don't worry, practise $weak again.", '$of। चिन्ता नगर्नुहोस्, $weak फेरि अभ्यास गर्नुहोस्।'));
 }
 
 /// Green right / red wrong / grey left, as one bar with three big counts under it.
@@ -331,9 +332,9 @@ class AnswerStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parts = [
-      (correct, rcGood, const Color(0xFFECFDF3), LucideIcons.check, 'Right'),
-      (wrong, rcLow, const Color(0xFFFEF3F2), LucideIcons.x, 'Wrong'),
-      (skipped, rcLeft, Brand.greyBg, LucideIcons.minus, 'Left'),
+      (correct, rcGood, const Color(0xFFECFDF3), LucideIcons.check, tr('Right', 'सही')),
+      (wrong, rcLow, const Color(0xFFFEF3F2), LucideIcons.x, tr('Wrong', 'गलत')),
+      (skipped, rcLeft, Brand.greyBg, LucideIcons.minus, tr('Left', 'छोडेको')),
     ];
     return Column(children: [
       ClipRRect(

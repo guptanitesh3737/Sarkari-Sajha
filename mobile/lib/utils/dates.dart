@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import '../i18n.dart';
+
 /// Where a vacancy stands relative to its application deadline.
 enum DeadlineStatus { open, closingSoon, closed, unknown }
 
@@ -42,21 +44,21 @@ DeadlineStatus deadlineStatus(DateTime? deadline, {DateTime? today}) {
 }
 
 String statusLabel(DeadlineStatus s) => switch (s) {
-      DeadlineStatus.open => 'Open',
-      DeadlineStatus.closingSoon => 'Closing soon',
-      DeadlineStatus.closed => 'Closed',
-      DeadlineStatus.unknown => 'Date TBA',
+      DeadlineStatus.open => tr('Open', 'खुला'),
+      DeadlineStatus.closingSoon => tr('Closing soon', 'छिट्टै बन्द हुँदै'),
+      DeadlineStatus.closed => tr('Closed', 'बन्द'),
+      DeadlineStatus.unknown => tr('Date TBA', 'मिति खुलेको छैन'),
     };
 
 /// Short human text such as "Closes today", "5 days left", "Closed 3 Sep".
 String deadlineHint(DateTime? deadline, {DateTime? today}) {
-  if (deadline == null) return 'Deadline not announced';
+  if (deadline == null) return tr('Deadline not announced', 'अन्तिम मिति घोषणा भएको छैन');
   final left = daysUntil(deadline, today: today);
-  if (left < 0) return 'Closed ${formatDay(deadline)}';
-  if (left == 0) return 'Closes today';
-  if (left == 1) return '1 day left';
-  if (left <= 30) return '$left days left';
-  return 'Until ${formatDay(deadline)}';
+  if (left < 0) return tr('Closed ${formatDay(deadline)}', '${formatDay(deadline)} मा बन्द');
+  if (left == 0) return tr('Closes today', 'आज बन्द हुन्छ');
+  if (left == 1) return tr('1 day left', '१ दिन बाँकी');
+  if (left <= 30) return tr('$left days left', '${trNum(left)} दिन बाँकी');
+  return tr('Until ${formatDay(deadline)}', '${formatDay(deadline)} सम्म');
 }
 
 String formatDay(DateTime? d, {bool withYear = false}) {

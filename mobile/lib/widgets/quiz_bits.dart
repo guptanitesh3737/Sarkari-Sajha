@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
+import '../i18n.dart';
 import '../theme.dart';
 import 'report_card.dart';
 
@@ -24,7 +25,8 @@ class QuizDoneLine extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              'Attempted · best ${p.best}%${p.count > 1 ? ' · ${p.count}×' : ''}',
+              tr('Attempted · best ${p.best}%${p.count > 1 ? ' · ${p.count}×' : ''}',
+                  'दिइसकेको · उच्च ${trNum(p.best)}%${p.count > 1 ? ' · ${trNum(p.count)}×' : ''}'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF047857)),
@@ -47,12 +49,12 @@ class QuizReattemptPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(99),
           border: Border.all(color: Brand.ink, width: 2),
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(LucideIcons.rotateCcw, size: 14, color: Brand.ink),
-            SizedBox(width: 5),
-            Text('Reattempt', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.ink)),
+            const Icon(LucideIcons.rotateCcw, size: 14, color: Brand.ink),
+            const SizedBox(width: 5),
+            Text(tr('Reattempt', 'फेरि दिनुहोस्'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.ink)),
           ],
         ),
       );
@@ -67,12 +69,12 @@ class QuizStartPill extends StatelessWidget {
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(color: Brand.ink, borderRadius: BorderRadius.circular(99)),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Start', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
-            SizedBox(width: 5),
-            Icon(LucideIcons.arrowRight, size: 14, color: Colors.white),
+            Text(tr('Start', 'सुरु'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+            const SizedBox(width: 5),
+            const Icon(LucideIcons.arrowRight, size: 14, color: Colors.white),
           ],
         ),
       );
@@ -202,7 +204,7 @@ class QuizTimer extends StatelessWidget {
     final fg = quizTimerColor(left, totalSeconds);
     final clock = '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}';
     return Semantics(
-      label: 'Time remaining $clock',
+      label: tr('Time remaining $clock', 'बाँकी समय $clock'),
       child: SizedBox(
         width: size,
         height: size,
@@ -254,16 +256,19 @@ class QuizTimerBar extends StatelessWidget {
 
 /// One `.qz-dot`: dashed ring when open, solid ink when answered, blue ring on the current one.
 class QuizDot extends StatelessWidget {
-  const QuizDot({super.key, required this.number, required this.answered, required this.current, required this.onTap});
+  const QuizDot({super.key, required this.number, required this.answered, required this.current, required this.onTap, this.flagged = false});
   final int number;
   final bool answered;
+
+  /// Marked for review: amber fill with an amber ring.
+  final bool flagged;
   final bool current;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Question $number${answered ? ', answered' : ''}',
+        label: '${tr('Question', 'प्रश्न')} $number${answered ? tr(', answered', ', उत्तर दिइएको') : ''}${flagged ? tr(', flagged', ', चिन्हित') : ''}',
         child: InkResponse(
           onTap: onTap,
           radius: 24,
@@ -275,19 +280,48 @@ class QuizDot extends StatelessWidget {
                 ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFF3B8FD6), width: 3))
                 : null,
             child: CustomPaint(
-              painter: answered ? null : _DashedCircle(),
+              painter: answered || flagged ? null : _DashedCircle(),
               child: Container(
                 width: 38,
                 height: 38,
                 alignment: Alignment.center,
-                decoration: answered ? const BoxDecoration(shape: BoxShape.circle, color: Brand.ink) : null,
-                child: Text('$number',
+                decoration: flagged
+                    ? BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: answered ? Brand.ink : const Color(0xFFFEF3C7),
+                        border: Border.all(color: const Color(0xFFF59E0B), width: 3))
+                    : answered
+                        ? const BoxDecoration(shape: BoxShape.circle, color: Brand.ink)
+                        : null,
+                child: Text(trNum(number),
                     style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: answered ? Colors.white : Brand.ink)),
               ),
             ),
           ),
         ),
       );
+}
+
+/// Key for the dot palette: answered, flagged, not answered.
+class QuizLegend extends StatelessWidget {
+  const QuizLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(BoxDecoration d, String label, {bool dashed = false}) => Row(mainAxisSize: MainAxisSize.min, children: [
+          dashed
+              ? CustomPaint(painter: _DashedCircle(), child: const SizedBox(width: 14, height: 14))
+              : Container(width: 14, height: 14, decoration: d),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569))),
+        ]);
+    return Wrap(spacing: 14, runSpacing: 6, children: [
+      item(const BoxDecoration(shape: BoxShape.circle, color: Brand.ink), tr('Answered', 'उत्तर दिइएको')),
+      item(BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFEF3C7), border: Border.all(color: const Color(0xFFF59E0B), width: 2)),
+          tr('Flagged', 'चिन्हित')),
+      item(const BoxDecoration(), tr('Not answered', 'उत्तर नदिइएको'), dashed: true),
+    ]);
+  }
 }
 
 /// Row of numbered dots: filled = answered, ringed = this question. Tap a dot to jump.

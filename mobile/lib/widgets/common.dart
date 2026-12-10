@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../i18n.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import 'floating_art.dart';
@@ -187,9 +188,9 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MessageView(
         icon: LucideIcons.cloudOff,
-        title: 'Could not load',
+        title: tr('Could not load', 'लोड भएन'),
         message: error.toString(),
-        actionLabel: 'Try again',
+        actionLabel: tr('Try again', 'फेरि प्रयास गर्नुहोस्'),
         onAction: onRetry,
       );
 }
@@ -257,11 +258,11 @@ Future<void> openUrl(BuildContext context, String? url) async {
   final messenger = ScaffoldMessenger.of(context);
   final uri = url == null ? null : Uri.tryParse(url);
   if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
-    messenger.showSnackBar(const SnackBar(content: Text('No link available for this item.')));
+    messenger.showSnackBar(SnackBar(content: Text(tr('No link available for this item.', 'यसको लिङ्क उपलब्ध छैन।'))));
     return;
   }
   final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-  if (!ok) messenger.showSnackBar(const SnackBar(content: Text('Could not open the link.')));
+  if (!ok) messenger.showSnackBar(SnackBar(content: Text(tr('Could not open the link.', 'लिङ्क खुलेन।'))));
 }
 
 void showSnack(BuildContext context, String text) {

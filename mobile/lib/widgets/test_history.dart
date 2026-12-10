@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/quiz.dart';
 import '../screens/quiz_take_screen.dart';
 import '../services/attempts.dart';
@@ -23,8 +24,8 @@ String _when(DateTime? d) {
   if (d == null) return '';
   final now = DateTime.now();
   final days = DateTime(now.year, now.month, now.day).difference(DateTime(d.year, d.month, d.day)).inDays;
-  if (days <= 0) return 'Today';
-  if (days == 1) return 'Yesterday';
+  if (days <= 0) return tr('Today', 'आज');
+  if (days == 1) return tr('Yesterday', 'हिजो');
   if (days < 7) return '$days days ago';
   return _date(d, time: false);
 }
@@ -62,12 +63,12 @@ class TestHistorySection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             RcHeading(
-              'Your tests',
+              tr('Your tests', 'तपाईंका परीक्षा'),
               trailing: list.length > 3
                   ? TextButton(
                       onPressed: () =>
                           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TestHistoryScreen())),
-                      child: Text('See all ${list.length}'),
+                      child: Text(tr('See all ${list.length}', 'सबै ${trNum(list.length)} हेर्नुहोस्')),
                     )
                   : null,
             ),
@@ -132,7 +133,7 @@ class AttemptCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          [_when(a.attemptedAt), if (attemptNo != null && attemptNo! > 1) 'Try $attemptNo']
+                          [_when(a.attemptedAt), if (attemptNo != null && attemptNo! > 1) tr('Try $attemptNo', '${trNum(attemptNo!)}औं प्रयास')]
                               .where((s) => s.isNotEmpty)
                               .join(' · '),
                           maxLines: 1,
@@ -153,15 +154,15 @@ class AttemptCard extends StatelessWidget {
                   _Chip(LucideIcons.x, '${a.wrong}', rcLow, Brand.redBg),
                   _Chip(LucideIcons.minus, '${a.skipped}', Brand.grey, Brand.greyBg),
                   _Chip(LucideIcons.clock, _duration(a.timeTakenSeconds), Brand.ink, Brand.sky50),
-                  if (a.passed) const _Chip(LucideIcons.trophy, 'Passed', rcGood, Brand.greenBg),
+                  if (a.passed) _Chip(LucideIcons.trophy, tr('Passed', 'उत्तीर्ण'), rcGood, Brand.greenBg),
                 ],
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Tap for details',
+                      tr('Tap for details', 'विवरणका लागि थिच्नुहोस्'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12.5, color: Brand.inkFaint),
@@ -171,7 +172,7 @@ class AttemptCard extends StatelessWidget {
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 16)),
                     onPressed: () => _reattempt(context, a.quizSetId),
                     icon: const Icon(LucideIcons.rotateCcw, size: 18),
-                    label: const Text('Try again'),
+                    label: Text(tr('Try again', 'फेरि दिनुहोस्')),
                   ),
                 ],
               ),
@@ -206,12 +207,12 @@ class _Chip extends StatelessWidget {
 Future<void> showAttemptDetails(BuildContext context, QuizAttemptSummary a, {int? attemptNo}) {
   final (pose, line) = coachLine(a.correct, a.correct + a.wrong);
   final facts = [
-    ('Marks', '${_num(a.score)} / ${a.totalQuestions}', Brand.ink),
-    ('Score', '${a.percentage}%', rcTone(a.percentage)),
-    ('Right of answered', '${a.accuracy}%', rcTone(a.accuracy)),
-    ('Minus marks', a.negativeMarks == 0 ? '0' : '−${_num(a.negativeMarks)}', a.negativeMarks == 0 ? Brand.ink : rcLow),
-    ('Time taken', _duration(a.timeTakenSeconds), Brand.ink),
-    ('Result', a.passed ? 'Passed' : 'Not passed', a.passed ? rcGood : Brand.inkSoft),
+    (tr('Marks', 'अंक'), '${_num(a.score)} / ${a.totalQuestions}', Brand.ink),
+    (tr('Score', 'प्रतिशत'), '${a.percentage}%', rcTone(a.percentage)),
+    (tr('Right of answered', 'उत्तर दिएकामा सही'), '${a.accuracy}%', rcTone(a.accuracy)),
+    (tr('Minus marks', 'ऋणात्मक अंक'), a.negativeMarks == 0 ? '0' : '−${_num(a.negativeMarks)}', a.negativeMarks == 0 ? Brand.ink : rcLow),
+    (tr('Time taken', 'लागेको समय'), _duration(a.timeTakenSeconds), Brand.ink),
+    (tr('Result', 'नतिजा'), a.passed ? tr('Passed', 'उत्तीर्ण') : tr('Not passed', 'अनुत्तीर्ण'), a.passed ? rcGood : Brand.inkSoft),
   ];
   return showModalBottomSheet<void>(
     context: context,
@@ -231,7 +232,7 @@ Future<void> showAttemptDetails(BuildContext context, QuizAttemptSummary a, {int
                       [
                         if (a.examName != null && a.examName!.isNotEmpty) a.examName!,
                         a.kindLabel,
-                        if (attemptNo != null) 'Attempt $attemptNo',
+                        if (attemptNo != null) tr('Attempt $attemptNo', '${trNum(attemptNo)}औं प्रयास'),
                       ].join(' · '),
                       style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Brand.sky500),
                     ),
@@ -280,7 +281,7 @@ Future<void> showAttemptDetails(BuildContext context, QuizAttemptSummary a, {int
                   _reattempt(context, a.quizSetId);
                 },
                 icon: const Icon(LucideIcons.rotateCcw, size: 18),
-                label: const Text('Try again'),
+                label: Text(tr('Try again', 'फेरि दिनुहोस्')),
               ),
             ],
           ),
@@ -298,7 +299,7 @@ class TestHistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = AttemptStore.instance;
     return Scaffold(
-      appBar: AppBar(title: const Text('Your tests')),
+      appBar: AppBar(title: Text(tr('Your tests', 'तपाईंका परीक्षा'))),
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {
@@ -314,10 +315,10 @@ class TestHistoryScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               children: [
                 if (list.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(32),
+                  Padding(
+                    padding: const EdgeInsets.all(32),
                     child: Text(
-                      'No tests yet. Every test you submit is saved here with its full result.',
+                      tr('No tests yet. Every test you submit is saved here with its full result.', 'अहिलेसम्म कुनै परीक्षा छैन। बुझाएका हरेक परीक्षा यहाँ पूरा नतिजासहित रहन्छन्।'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Brand.inkSoft, height: 1.4),
                     ),

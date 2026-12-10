@@ -1,6 +1,9 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../i18n.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import 'report_card.dart';
@@ -71,11 +74,14 @@ class KeyFactTiles extends StatelessWidget {
 
 /// A "Can I apply?" rule.
 class CheckRule {
-  const CheckRule(this.icon, this.label, this.value, {this.detail});
+  const CheckRule(this.icon, this.label, this.value, {this.detail, this.ok});
   final IconData icon;
   final String label;
   final String value;
   final String? detail;
+
+  /// Checked against the signed-in user's profile: true fits, false does not, null unknown.
+  final bool? ok;
 }
 
 /// "Can I apply?" rows: icon square, label + rule, and a dashed "?" circle the
@@ -93,16 +99,21 @@ class _CheckRulesState extends State<CheckRules> {
 
   @override
   Widget build(BuildContext context) {
-    final all = widget.rules.isNotEmpty && _ok.length == widget.rules.length;
+    bool on(int i) => widget.rules[i].ok ?? _ok.contains(i);
+    final all = widget.rules.isNotEmpty && [for (var i = 0; i < widget.rules.length; i++) on(i)].every((b) => b);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       for (final (i, c) in widget.rules.indexed) ...[
         if (i > 0) const SizedBox(height: 8),
         Material(
-          color: _ok.contains(i) ? const Color(0xFFECFDF5) : Colors.white.withValues(alpha: 0.85),
+          color: c.ok == false
+              ? const Color(0xFFFFF1F2)
+              : on(i)
+                  ? const Color(0xFFECFDF5)
+                  : Colors.white.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(16),
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
-            onTap: () => setState(() => _ok.contains(i) ? _ok.remove(i) : _ok.add(i)),
+            onTap: c.ok != null ? null : () => setState(() => _ok.contains(i) ? _ok.remove(i) : _ok.add(i)),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -124,7 +135,7 @@ class _CheckRulesState extends State<CheckRules> {
                   ]),
                 ),
                 const SizedBox(width: 10),
-                _QMark(on: _ok.contains(i)),
+                c.ok == false ? const _NoMark() : _QMark(on: on(i)),
               ]),
             ),
           ),
@@ -138,13 +149,29 @@ class _CheckRulesState extends State<CheckRules> {
                 child: Row(children: [
                   const Icon(LucideIcons.partyPopper, color: rcGood),
                   const SizedBox(width: 10),
-                  Expanded(child: Text('Yes! You can apply for this job.', style: rcHand(size: 18, color: const Color(0xFF12803F)))),
+                  Expanded(child: Text(tr('Yes! You can apply for this job.', 'हो! तपाईं यो जागिरमा दरखास्त दिन सक्नुहुन्छ।'), style: rcHand(size: 18, color: const Color(0xFF12803F)))),
                 ]),
               )
             : const SizedBox(width: double.infinity),
       ),
     ]);
   }
+}
+
+/// Red cross: this rule does not fit the profile.
+class _NoMark extends StatelessWidget {
+  const _NoMark();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: tr('Does not fit', 'मिल्दैन'),
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFF43F5E)),
+          child: const Icon(LucideIcons.x, size: 17, color: Colors.white),
+        ),
+      );
 }
 
 class _QMark extends StatelessWidget {
@@ -281,8 +308,11 @@ class _VDash extends CustomPainter {
 
 /// "Papers you need": a green progress bar and tickable rows (`.vc-check`).
 class DocChecklist extends StatefulWidget {
-  const DocChecklist(this.docs, {super.key});
+  const DocChecklist(this.docs, {super.key, this.storageKey});
   final List<String> docs;
+
+  /// When set, ticks are remembered on this device (the website keeps them in localStorage).
+  final String? storageKey;
 
   @override
   State<DocChecklist> createState() => _DocChecklistState();
@@ -292,14 +322,32 @@ class _DocChecklistState extends State<DocChecklist> {
   final Set<int> _ready = {};
 
   @override
+  void initState() {
+    super.initState();
+    final k = widget.storageKey;
+    if (k != null) {
+      SharedPreferences.getInstance().then((p) {
+        final saved = p.getStringList(k) ?? const [];
+        if (mounted) setState(() => _ready.addAll(saved.map(int.tryParse).whereType<int>().where((i) => i < widget.docs.length)));
+      });
+    }
+  }
+
+  void _toggle(int i) {
+    setState(() => _ready.contains(i) ? _ready.remove(i) : _ready.add(i));
+    final k = widget.storageKey;
+    if (k != null) SharedPreferences.getInstance().then((p) => p.setStringList(k, [for (final i in _ready) '$i']));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final n = widget.docs.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         const Icon(LucideIcons.fileText, size: 24, color: Color(0xFF12803F)),
         const SizedBox(width: 8),
-        Expanded(child: Text('Papers you need', style: Fonts.display(20))),
-        Text('${_ready.length} of $n ready', style: rcHand(size: 16, color: const Color(0xFF12803F))),
+        Expanded(child: Text(tr('Papers you need', 'चाहिने कागजात'), style: Fonts.display(20))),
+        Text(tr('${_ready.length} of $n ready', '${trNum(n)} मध्ये ${trNum(_ready.length)} तयार'), style: rcHand(size: 16, color: const Color(0xFF12803F))),
       ]),
       const SizedBox(height: 14),
       ClipRRect(
@@ -317,7 +365,7 @@ class _DocChecklistState extends State<DocChecklist> {
         ),
       ),
       const SizedBox(height: 8),
-      const Text('Tap each one when you have it ready.', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+      Text(tr('Tap each one when you have it ready.', 'तयार भएपछि हरेकमा थिच्नुहोस्।'), style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
       const SizedBox(height: 10),
       for (final (i, d) in widget.docs.indexed) ...[
         if (i > 0) const SizedBox(height: 8),
@@ -326,7 +374,7 @@ class _DocChecklistState extends State<DocChecklist> {
           borderRadius: BorderRadius.circular(16),
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
-            onTap: () => setState(() => _ready.contains(i) ? _ready.remove(i) : _ready.add(i)),
+            onTap: () => _toggle(i),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
               child: Padding(
@@ -434,7 +482,7 @@ class DateRows extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(label, style: const TextStyle(fontSize: 14.5, height: 1.3, fontWeight: FontWeight.w600, color: Brand.ink)),
-                  Text(d == null ? 'Will be told later' : (done ? 'Done' : formatDay(d, withYear: true)),
+                  Text(d == null ? tr('Will be told later', 'पछि जानकारी हुने') : (done ? tr('Done', 'भइसक्यो') : formatDay(d, withYear: true)),
                       style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
                 ]),
               ),
@@ -531,7 +579,7 @@ class _ReadMoreTextState extends State<ReadMoreText> {
           TextButton(
             style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(44, 44)),
             onPressed: () => setState(() => _open = !_open),
-            child: Text(_open ? 'Show less' : 'Read more'),
+            child: Text(_open ? tr('Show less', 'कम देखाउनुहोस्') : tr('Read more', 'थप पढ्नुहोस्')),
           ),
       ]);
     });

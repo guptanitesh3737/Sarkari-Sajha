@@ -3,15 +3,22 @@ import 'dart:async';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/vacancy.dart';
 import '../services/api.dart';
+import '../services/auth.dart';
+import '../services/profile_store.dart';
+import '../utils/dates.dart';
+import '../utils/match.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/report_card.dart';
 import '../widgets/vacancies_parts.dart';
 import '../widgets/sky.dart';
 import '../widgets/vacancy_card.dart';
+import '../widgets/vacancy_filters.dart';
 import 'home_shell.dart';
+import 'my_jobs_screen.dart';
 import 'vacancy_detail_screen.dart';
 
 class VacanciesScreen extends StatefulWidget {
@@ -27,6 +34,11 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
   Timer? _debounce;
 
   VacancyFilter _filter = VacancyFilter.open;
+  VacancyQuery _query = VacancyQuery.none;
+  List<String> _districts = const [], _orgs = const [];
+
+  /// Every public notice, only for the counts on the job-type chips.
+  List<Vacancy>? _flat;
   final List<Vacancy> _items = [];
   int _page = 0;
   int _total = 0;
@@ -47,10 +59,17 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
     });
     _reload();
     SavedVacancies.instance.load();
+    ProfileStore.instance.addListener(_onProfile);
+    ProfileStore.instance.load();
+  }
+
+  void _onProfile() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    ProfileStore.instance.removeListener(_onProfile);
     _debounce?.cancel();
     _search.dispose();
     _scroll.dispose();
@@ -67,14 +86,53 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
       _loading = false;
     });
     _loadClosingSoon();
+    _loadFlat();
     await _loadMore(gen: gen);
+  }
+
+  Future<void> _loadFlat() async {
+    try {
+      final all = await Api.instance.allVacancies();
+      if (mounted) setState(() => _flat = all);
+    } catch (_) {
+      // Chip counts are optional.
+    }
+  }
+
+  /// Notices of [category] in the current tab (from the flat list).
+  int _typeCount(String? category) {
+    final f = _flat;
+    if (f == null) return 0;
+    return f.where((v) {
+      if (category != null && v.category != category) return false;
+      final st = v.statusOn();
+      return switch (_filter) {
+        VacancyFilter.closed => st == DeadlineStatus.closed,
+        VacancyFilter.closingSoon => st != DeadlineStatus.closed && v.deadline != null && v.deadline!.difference(DateTime.now()).inDays <= 7,
+        VacancyFilter.open => st != DeadlineStatus.closed,
+      };
+    }).length;
+  }
+
+  Future<void> _openFilters() async {
+    final q = await showVacancyFilters(context,
+        query: _query, openTab: _filter == VacancyFilter.open, districts: _districts, organizations: _orgs);
+    if (q == null || !mounted) return;
+    setState(() => _query = q);
+    _reload();
+  }
+
+  void _setCategory(String? c) {
+    if (c == _query.category) return;
+    setState(() => _query = _query.copyWith(category: c));
+    _reload();
   }
 
   Future<void> _loadClosingSoon() async {
     final q = _search.text;
     await Future.wait([
       for (final f in VacancyFilter.values)
-        Api.instance.vacancies(limit: 1, filter: f, search: q).then((p) {
+        Api.instance.vacancies(limit: 1, filter: f, search: q, query: _query).then((p) {
           if (mounted && q == _search.text) setState(() => _counts[f] = p.total);
         }).catchError((_) {
           // Only used for the tab counts and one friendly sentence; skip quietly.
@@ -87,9 +145,11 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
     final g = gen ?? _generation;
     setState(() => _loading = true);
     try {
-      final page = await Api.instance.vacancies(page: _page + 1, search: _search.text, filter: _filter);
+      final page = await Api.instance.vacancies(page: _page + 1, search: _search.text, filter: _filter, query: _query);
       if (!mounted || g != _generation) return;
       setState(() {
+        if (page.districts.isNotEmpty) _districts = page.districts;
+        if (page.organizations.isNotEmpty) _orgs = page.organizations;
         _items.addAll(page.items);
         _page = page.page;
         _total = page.total;
@@ -145,10 +205,10 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
       );
 
   Widget _tabs() => Row(children: [
-        for (final (i, (f, label, icon, bg, fg)) in const [
-          (VacancyFilter.open, 'Open', LucideIcons.doorOpen, Color(0xFFDFF1E1), Color(0xFF12803F)),
-          (VacancyFilter.closingSoon, 'Closing', LucideIcons.hourglass, Color(0xFFFDF0D5), Color(0xFFB45309)),
-          (VacancyFilter.closed, 'Closed', LucideIcons.lock, Color(0xFFEEF2F6), Color(0xFF667085)),
+        for (final (i, (f, label, icon, bg, fg)) in [
+          (VacancyFilter.open, tr('Open', 'खुला'), LucideIcons.doorOpen, const Color(0xFFDFF1E1), const Color(0xFF12803F)),
+          (VacancyFilter.closingSoon, tr('Closing', 'सकिँदै'), LucideIcons.hourglass, const Color(0xFFFDF0D5), const Color(0xFFB45309)),
+          (VacancyFilter.closed, tr('Closed', 'बन्द'), LucideIcons.lock, const Color(0xFFEEF2F6), const Color(0xFF667085)),
         ].indexed) ...[
           if (i > 0) const SizedBox(width: 8),
           Expanded(
@@ -165,13 +225,79 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
         ],
       ]);
 
+  /// Job-type chips (only types with notices in this tab), like the website.
+  Widget _typeChips() {
+    final types = vacancyTypes.where((t) => _flat == null || _typeCount(t.$1) > 0 || _query.category == t.$1).toList();
+    return SizedBox(
+      height: 46,
+      child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [
+        for (final (id, label, icon) in [(null, tr('All jobs', 'सबै'), LucideIcons.briefcase), ...types])
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: _TypeChip(
+              label: label,
+              icon: icon,
+              count: _flat == null ? null : _typeCount(id),
+              selected: _query.category == id,
+              onTap: () => _setCategory(id),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _filterRow() {
+    final sort = switch (_query.sortBy) {
+      'newest' => tr('Newest first', 'नयाँ पहिले'),
+      'most_viewed' => tr('Popular first', 'लोकप्रिय पहिले'),
+      'most_saved' => tr('Most saved first', 'धेरै सुरक्षित पहिले'),
+      _ => _filter == VacancyFilter.closed ? tr('Recently closed first', 'हालै बन्द भएका पहिले') : tr('Closing soonest first', 'छिटो बन्द हुने पहिले'),
+    };
+    final n = _query.count;
+    return Row(children: [
+      Expanded(child: Text(sort, style: rcHand(size: 15, color: Brand.inkSoft))),
+      if (AuthService.instance.user != null) ...[
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyJobsScreen())),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            backgroundColor: Colors.white,
+            side: const BorderSide(color: Brand.slate200, width: 2),
+          ),
+          icon: const Icon(LucideIcons.bookmark, size: 17),
+          label: Text(tr('My jobs', 'मेरा जागिर')),
+        ),
+        const SizedBox(width: 8),
+      ],
+      OutlinedButton.icon(
+        onPressed: _openFilters,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          backgroundColor: n > 0 ? Brand.ink : Colors.white,
+          foregroundColor: n > 0 ? Colors.white : Brand.ink,
+          side: BorderSide(color: n > 0 ? Brand.ink : Brand.slate200, width: 2),
+        ),
+        icon: const Icon(LucideIcons.slidersHorizontal, size: 17),
+        label: Text(n > 0 ? '${tr('Filters', 'फिल्टर')} · ${trNum(n)}' : tr('Filters', 'फिल्टर')),
+      ),
+    ]);
+  }
+
   Widget _body() {
     final header = <Widget>[
       _hero(),
       const SizedBox(height: 20),
       _tabs(),
-      const SizedBox(height: 16),
+      const SizedBox(height: 14),
+      _typeChips(),
+      const SizedBox(height: 10),
+      _filterRow(),
+      const SizedBox(height: 12),
     ];
+    final profile = ProfileStore.instance.profile;
+    final showMatch = canMatch(profile);
     Widget? state;
     if (_items.isEmpty && _loading) {
       state = Column(children: [
@@ -198,7 +324,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
     } else if (_items.isEmpty && _error != null) {
       state = RcPaper(tape: null, child: ErrorView(error: _error!, onRetry: _reload));
     } else if (_items.isEmpty) {
-      final searching = _search.text.isNotEmpty;
+      final searching = _search.text.isNotEmpty || _query.count > 0 || _query.category != null;
       state = RcPaper(
         tape: null,
         padding: const EdgeInsets.fromLTRB(20, 28, 20, 26),
@@ -212,18 +338,20 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
             child: Column(children: [
               Text(
                 searching
-                    ? 'I could not find a job for that.'
+                    ? tr('I could not find a job for that.', 'त्यसका लागि कुनै जागिर भेटिनँ।')
                     : _filter == VacancyFilter.closed
-                        ? 'No closed jobs yet.'
+                        ? tr('No closed jobs yet.', 'अहिलेसम्म बन्द जागिर छैन।')
                         : _filter == VacancyFilter.closingSoon
-                            ? 'Nothing closes this week.'
-                            : 'No job is open right now. I will show new ones here!',
+                            ? tr('Nothing closes this week.', 'यो हप्ता केही सकिँदैन।')
+                            : tr('No job is open right now. I will show new ones here!', 'अहिले कुनै जागिर खुला छैन। नयाँ आए यहीँ देखाउँछु!'),
                 textAlign: TextAlign.center,
                 style: rcHand(size: 19),
               ),
               const SizedBox(height: 4),
               Text(
-                searching ? 'Try other words, or check the other tabs.' : 'Pull down to refresh.',
+                searching
+                    ? tr('Try other words or clear your filters.', 'फरक शब्द प्रयोग गर्नुहोस् वा फिल्टर हटाउनुहोस्।')
+                    : tr('Pull down to refresh.', 'ताजा गर्न तल तान्नुहोस्।'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569)),
               ),
@@ -232,13 +360,14 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
           const SizedBox(height: 22),
           InkPill(
             label: searching
-                ? 'Clear search'
+                ? tr('Clear search and filters', 'खोज र फिल्टर हटाउनुहोस्')
                 : _filter == VacancyFilter.closed
-                    ? 'Show open vacancies'
-                    : 'See closed vacancies',
+                    ? tr('Show open vacancies', 'खुला विज्ञापन देखाउनुहोस्')
+                    : tr('See closed vacancies', 'बन्द भएका विज्ञापन हेर्नुहोस्'),
             onTap: searching
                 ? () {
                     _search.clear();
+                    _query = VacancyQuery.none;
                     _reload();
                   }
                 : () => _setFilter(_filter == VacancyFilter.closed ? VacancyFilter.open : VacancyFilter.closed),
@@ -263,6 +392,7 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
           final v = _items[k ~/ 2];
           return VacancyCard(
             vacancy: v,
+            match: showMatch ? matchScore(v, profile!).score : null,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
               builder: (_) => VacancyDetailScreen(idOrSlug: v.slug, initial: v),
             )),
@@ -287,14 +417,14 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
             _loadMore();
           },
           icon: const Icon(LucideIcons.refreshCw),
-          label: const Text('Could not load more. Retry'),
+          label: Text(tr('Could not load more. Retry', 'थप लोड हुन सकेन। फेरि प्रयास')),
         ),
       );
     }
     if (!_hasMore && _items.length > 3) {
-      return const Padding(
-        padding: EdgeInsets.all(12),
-        child: Center(child: Text("You're all caught up", style: TextStyle(color: Brand.inkSoft))),
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Center(child: Text(tr("You're all caught up", 'सबै हेरिसक्नुभयो'), style: const TextStyle(color: Brand.inkSoft))),
       );
     }
     return const SizedBox.shrink();
@@ -394,22 +524,23 @@ class _Hero extends StatelessWidget {
     if (q.isNotEmpty) {
       final short = q.length > 18 ? '${q.substring(0, 17)}…' : q;
       pose = 'search';
-      line = 'I found $total ${total == 1 ? 'job' : 'jobs'} for "$short".';
+      line = tr('I found $total ${total == 1 ? 'job' : 'jobs'} for "$short".', '"$short" का लागि ${trNum(total)} जागिर भेटें।');
     } else if (filter == VacancyFilter.closed) {
       pose = 'read';
-      line = 'These jobs are closed. Look at them to get ready for the next round.';
+      line = tr('These jobs are closed. Look at them to get ready for the next round.', 'यी विज्ञापन बन्द भए। अर्को पटकको तयारीका लागि हेर्नुहोस्।');
     } else if (open == 0) {
       pose = 'sleep';
-      line = 'No job is open today. I check every day — come back soon!';
+      line = tr('No job is open today. I check every day — come back soon!', 'आज कुनै जागिर खुला छैन। म हरेक दिन हेर्छु — छिट्टै फेरि आउनुहोस्!');
     } else if (open == null) {
       pose = 'search';
-      line = 'Let me look for open jobs…';
+      line = tr('Let me look for open jobs…', 'खुला जागिर खोज्दैछु…');
     } else if ((closingSoon ?? 0) > 0) {
       pose = 'search';
-      line = '$open ${open == 1 ? 'job is' : 'jobs are'} open. $closingSoon close this week — hurry!';
+      line = tr('$open ${open == 1 ? 'job is' : 'jobs are'} open. $closingSoon close this week — hurry!',
+          '${trNum(open)} जागिर खुला छन्। ${trNum(closingSoon!)} यो हप्ता सकिन्छन् — छिटो गर्नुहोस्!');
     } else {
       pose = 'search';
-      line = '$open ${open == 1 ? 'job is' : 'jobs are'} open for you right now.';
+      line = tr('$open ${open == 1 ? 'job is' : 'jobs are'} open for you right now.', 'अहिले ${trNum(open)} जागिर खुला छन्।');
     }
 
     final title = Fonts.display(33, weight: FontWeight.w600, height: 1.08);
@@ -417,12 +548,12 @@ class _Hero extends StatelessWidget {
       tape: const Color(0xFFBFE0F7),
       padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Namaste! Find your sarkari job here', style: rcHand(size: 17, color: const Color(0xFFC2410C))),
+        Text(tr('Namaste! Find your sarkari job here', 'नमस्ते! आफ्नो सरकारी जागिर यहाँ खोज्नुहोस्'), style: rcHand(size: 17, color: const Color(0xFFC2410C))),
         const SizedBox(height: 6),
         Text.rich(
           TextSpan(children: [
-            const TextSpan(text: 'Government jobs '),
-            TextSpan(text: 'open now', style: title.copyWith(background: Paint()..color = const Color(0xFFFFD6A8))),
+            TextSpan(text: tr('Government jobs ', 'सरकारी जागिर ')),
+            TextSpan(text: tr('open now', 'अहिले खुला'), style: title.copyWith(background: Paint()..color = const Color(0xFFFFD6A8))),
           ]),
           style: title,
         ),
@@ -445,9 +576,9 @@ class _Hero extends StatelessWidget {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => onSubmit(),
                 style: const TextStyle(fontSize: 15.5, color: Brand.ink),
-                decoration: const InputDecoration(
-                  hintText: 'Type a job, office or notice no.',
-                  hintStyle: TextStyle(color: Color(0xFF94A3B8)),
+                decoration: InputDecoration(
+                  hintText: tr('Type a job, office or notice no.', 'पद, कार्यालय वा विज्ञापन नम्बर लेख्नुहोस्'),
+                  hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
                   filled: false,
                   isCollapsed: true,
                   border: InputBorder.none,
@@ -458,7 +589,7 @@ class _Hero extends StatelessWidget {
             ),
             if (q.isNotEmpty)
               IconButton(
-                tooltip: 'Clear search',
+                tooltip: tr('Clear search', 'खोज हटाउनुहोस्'),
                 onPressed: onClear,
                 icon: const Icon(LucideIcons.x, size: 18, color: Color(0xFF94A3B8)),
               ),
@@ -468,10 +599,10 @@ class _Hero extends StatelessWidget {
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: onSubmit,
-                child: const SizedBox(
+                child: SizedBox(
                   width: 44,
                   height: 44,
-                  child: Icon(LucideIcons.search, size: 20, color: Colors.white, semanticLabel: 'Search'),
+                  child: Icon(LucideIcons.search, size: 20, color: Colors.white, semanticLabel: tr('Search', 'खोज्नुहोस्')),
                 ),
               ),
             ),
@@ -480,4 +611,46 @@ class _Hero extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Job-type chip: icon circle, label and count (website `.vc` type chips).
+class _TypeChip extends StatelessWidget {
+  const _TypeChip({required this.label, required this.icon, required this.count, required this.selected, required this.onTap});
+  final String label;
+  final IconData icon;
+  final int? count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? Brand.ink : Colors.white,
+          shape: StadiumBorder(side: BorderSide(color: selected ? Brand.ink : Brand.slate200, width: 2)),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(color: selected ? Colors.white24 : Brand.sky50, shape: BoxShape.circle),
+                  child: Icon(icon, size: 15, color: selected ? Colors.white : Brand.ink),
+                ),
+                const SizedBox(width: 7),
+                Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: selected ? Colors.white : Brand.ink)),
+                if (count != null) ...[
+                  const SizedBox(width: 6),
+                  Text(trNum(count!),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: selected ? Colors.white70 : Brand.slate400)),
+                ],
+              ]),
+            ),
+          ),
+        ),
+      );
 }

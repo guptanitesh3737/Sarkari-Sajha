@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/json.dart';
+import '../models/notification.dart';
 import '../models/quiz.dart';
 import '../models/syllabus.dart';
 import '../models/user.dart';
@@ -25,6 +27,74 @@ class ApiException implements Exception {
 /// Open is the default list; past-deadline notices only show under [closed].
 enum VacancyFilter { open, closingSoon, closed }
 
+/// Extra list filters from the website's Filters panel (VacancyList.tsx).
+class VacancyQuery {
+  const VacancyQuery({
+    this.category,
+    this.province,
+    this.district,
+    this.organization,
+    this.qualification,
+    this.subject,
+    this.jobLevel,
+    this.within,
+    this.sortBy,
+  });
+  final String? category;
+  final String? province;
+  final String? district;
+  final String? organization;
+  final String? qualification;
+  final String? subject;
+  final String? jobLevel;
+
+  /// 'week' or 'month' (open notices closing within 7 / 30 days).
+  final String? within;
+
+  /// newest | deadline_soonest | most_viewed | most_saved
+  final String? sortBy;
+
+  static const none = VacancyQuery();
+
+  /// How many filters are set (sort and type chip not counted).
+  int get count => [province, district, organization, qualification, subject, jobLevel, within].where((v) => v != null).length;
+
+  VacancyQuery copyWith({
+    Object? category = _keep,
+    Object? province = _keep,
+    Object? district = _keep,
+    Object? organization = _keep,
+    Object? qualification = _keep,
+    Object? subject = _keep,
+    Object? jobLevel = _keep,
+    Object? within = _keep,
+    Object? sortBy = _keep,
+  }) =>
+      VacancyQuery(
+        category: category == _keep ? this.category : category as String?,
+        province: province == _keep ? this.province : province as String?,
+        district: district == _keep ? this.district : district as String?,
+        organization: organization == _keep ? this.organization : organization as String?,
+        qualification: qualification == _keep ? this.qualification : qualification as String?,
+        subject: subject == _keep ? this.subject : subject as String?,
+        jobLevel: jobLevel == _keep ? this.jobLevel : jobLevel as String?,
+        within: within == _keep ? this.within : within as String?,
+        sortBy: sortBy == _keep ? this.sortBy : sortBy as String?,
+      );
+
+  Map<String, String> toQuery() => {
+        'category': ?category,
+        'province': ?province,
+        'district': ?district,
+        'organization': ?organization,
+        'qualification': ?qualification,
+        'subject': ?subject,
+        'job_level': ?jobLevel,
+      };
+}
+
+const _keep = Object();
+
 /// Thin client for the Cloudflare Worker API.
 class Api {
   Api._({http.Client? client, AuthService? auth})
@@ -41,18 +111,20 @@ class Api {
     int limit = 12,
     String search = '',
     VacancyFilter filter = VacancyFilter.open,
+    VacancyQuery query = VacancyQuery.none,
   }) async {
     final q = <String, String>{
       'page': '$page',
       'limit': '$limit',
       if (search.trim().isNotEmpty) 'search': search.trim(),
+      ...query.toQuery(),
       'deadline': switch (filter) {
-        VacancyFilter.open => 'active',
+        VacancyFilter.open => query.within ?? 'active',
         VacancyFilter.closingSoon => 'week',
         VacancyFilter.closed => 'expired',
       },
       // For closed notices the API returns the most recently closed first.
-      'sortBy': 'deadline_soonest',
+      'sortBy': query.sortBy ?? 'deadline_soonest',
     };
     return VacancyPage.fromJson(await _getMap('/vacancies', query: q));
   }
@@ -61,6 +133,17 @@ class Api {
   Future<List<Vacancy>> allVacancies() async {
     final list = await _get('/vacancies', query: {'flat': 'true'});
     return mapList(list).map(Vacancy.fromJson).toList();
+  }
+
+  /// Reports a mistake on a notice (website: VacancyReportModal).
+  Future<void> reportVacancy(String vacancyId, {required String reportType, required String description}) async {
+    final u = _auth.user;
+    await _send('POST', '/vacancies/${Uri.encodeComponent(vacancyId)}/report', body: {
+      'reportType': reportType,
+      'description': description,
+      if (u != null) 'userEmail': u.email,
+      if (u != null) 'userId': u.uid,
+    });
   }
 
   Future<Vacancy> vacancy(String idOrSlug) async =>
@@ -132,6 +215,74 @@ class Api {
     return UserProfile.fromJson(mapOf(r) ?? const {});
   }
 
+  /// Updates a saved vacancy's tracking status (Applied, Interview…).
+  Future<void> updateApplication(String id, Map<String, dynamic> patch) async {
+    await _send('PUT', '/applications/${Uri.encodeComponent(id)}', auth: true, body: patch);
+  }
+
+  /// Uploads a WebP profile photo; returns the new `photoUrl`.
+  Future<String> uploadPhoto(Uint8List webp) async {
+    final r = mapOf(await _send('POST', '/profile/photo', auth: true, raw: webp, contentType: 'image/webp'));
+    final url = str(r?['photoUrl']);
+    if (url == null) throw ApiException('Could not upload the photo. Please try again.');
+    return url;
+  }
+
+  Future<void> removePhoto() async {
+    await _send('DELETE', '/profile/photo', auth: true);
+  }
+
+  // ---------------------------------------------------------------- notifications
+  Future<List<InAppNotification>> notifications() async {
+    final j = await _getMap('/notifications/in-app', auth: true);
+    return mapList(j['notifications']).map(InAppNotification.fromJson).toList();
+  }
+
+  Future<void> markNotificationRead(String id) async {
+    await _send('POST', '/notifications/mark-read', auth: true, body: {'notificationId': id});
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    await _send('POST', '/notifications/mark-all-read', auth: true);
+  }
+
+  Future<void> deleteNotification(String id) async {
+    await _send('DELETE', '/notifications/${Uri.encodeComponent(id)}', auth: true);
+  }
+
+  // ---------------------------------------------------------------- feedback
+  Future<void> sendFeedback({required String type, required String title, required String description, required int rating}) async {
+    final u = _auth.user;
+    await _send('POST', '/beta/feedback', body: {
+      'type': type,
+      'title': title,
+      'description': description,
+      'rating': rating,
+      'contextUrl': 'app',
+      if (u != null) 'userEmail': u.email,
+      if (u?.displayName != null) 'userName': u!.displayName,
+    });
+  }
+
+  Future<void> sendSurvey(Map<String, String> answers) async {
+    await _send('POST', '/beta/survey', body: {'answers': answers});
+  }
+
+  /// AI explanation of a missed question: `explanationEn`, `explanationNp`, `mnemonicTip`.
+  Future<Json> aiExplain({required String questionText, required String selected, required String correct, String? topic}) async {
+    final r = await _send('POST', '/quizzes/ai-explain', auth: true, body: {
+      'questionText': questionText,
+      'selectedOption': selected,
+      'correctOptionText': correct,
+      'topic': ?topic,
+    });
+    final m = mapOf(r);
+    if (m == null || (str(m['explanationEn']) == null && str(m['explanationNp']) == null)) {
+      throw ApiException('The AI could not explain this one right now.');
+    }
+    return m;
+  }
+
   /// Unread in-app notification count (0 when unavailable).
   Future<int> unreadNotifications() async {
     final j = await _getMap('/notifications/in-app', auth: true);
@@ -165,12 +316,15 @@ class Api {
     Map<String, String>? query,
     Object? body,
     bool auth = false,
+    Uint8List? raw,
+    String? contentType,
   }) async {
     final uri = Uri.parse('${AppConfig.apiBase}$path').replace(queryParameters: query);
 
     Future<http.Response> attempt({bool force = false}) async {
       final headers = <String, String>{'Accept': 'application/json'};
       if (body != null) headers['Content-Type'] = 'application/json';
+      if (raw != null) headers['Content-Type'] = contentType ?? 'application/octet-stream';
       // Attach a token whenever we have one, so optionalAuth routes know the user.
       String? token;
       if (auth) {
@@ -183,6 +337,7 @@ class Api {
       if (token != null) headers['Authorization'] = 'Bearer $token';
       final req = http.Request(method, uri)..headers.addAll(headers);
       if (body != null) req.body = jsonEncode(body);
+      if (raw != null) req.bodyBytes = raw;
       final streamed = await _http.send(req).timeout(const Duration(seconds: 25));
       return http.Response.fromStream(streamed);
     }

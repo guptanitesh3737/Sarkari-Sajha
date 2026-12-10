@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/vacancy.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
@@ -19,9 +20,13 @@ class VacancyCard extends StatelessWidget {
     required this.vacancy,
     required this.onTap,
     this.trailing,
+    this.match,
   });
   final Vacancy vacancy;
   final VoidCallback onTap;
+
+  /// "NN% match" for a signed-in user with a profile.
+  final int? match;
 
   /// Replaces the Save button in the bottom row when given.
   final Widget? trailing;
@@ -81,13 +86,13 @@ class VacancyCard extends StatelessWidget {
               const SizedBox(height: 12),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 FactChip(LucideIcons.graduationCap, qualShort(v.qualification), bg: const Color(0xFFE3EEF9), iconColor: const Color(0xFF2563A8)),
-                FactChip(LucideIcons.users, '${v.posts ?? 1} ${(v.posts ?? 1) == 1 ? 'seat' : 'seats'}',
+                FactChip(LucideIcons.users, tr('${v.posts ?? 1} ${(v.posts ?? 1) == 1 ? 'seat' : 'seats'}', '${trNum(v.posts ?? 1)} पद'),
                     bg: const Color(0xFFDFF1E1), iconColor: const Color(0xFF12803F)),
                 if (pay != null)
                   FactChip(LucideIcons.banknote, pay, bg: const Color(0xFFFBE5D8), iconColor: const Color(0xFFC2410C))
                 else if (level != null)
                   FactChip(LucideIcons.layers, level, bg: const Color(0xFFFFE9F0), iconColor: const Color(0xFFBE185D)),
-                if (place != null) FactChip(LucideIcons.mapPin, place),
+                if (place != null) FactChip(LucideIcons.mapPin, place == 'All Nepal' ? tr('All Nepal', 'सबै नेपाल') : place),
               ]),
               const SizedBox(height: 12),
               const DashedLine(),
@@ -101,15 +106,23 @@ class VacancyCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: rcHand(size: 15.5, color: closed ? const Color(0xFF64748B) : tone.strong),
                     ),
-                    if (v.category != null)
-                      Text(v.category!,
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                    Row(children: [
+                      if (v.category != null)
+                        Flexible(
+                          child: Text(v.category!,
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                        ),
+                      if (match != null) ...[
+                        const SizedBox(width: 6),
+                        _MatchPill(match!),
+                      ],
+                    ]),
                   ]),
                 ),
                 const SizedBox(width: 8),
                 trailing ?? SaveVacancyButton(v),
                 const SizedBox(width: 6),
-                InkPill(label: 'Details', trailing: LucideIcons.arrowRight, height: 44, fontSize: 14, onTap: onTap),
+                InkPill(label: tr('Details', 'विवरण'), trailing: LucideIcons.arrowRight, height: 44, fontSize: 14, onTap: onTap),
               ]),
             ]),
           ),
@@ -119,3 +132,22 @@ class VacancyCard extends StatelessWidget {
   }
 }
 
+
+class _MatchPill extends StatelessWidget {
+  const _MatchPill(this.pct);
+  final int pct;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = pct >= 80
+        ? (const Color(0xFFECFDF5), const Color(0xFF047857))
+        : pct >= 50
+            ? (const Color(0xFFFFFBEB), const Color(0xFFB45309))
+            : (Brand.slate100, const Color(0xFF475569));
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+      child: Text(tr('$pct% match', '${trNum(pct)}% मिलान'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg)),
+    );
+  }
+}

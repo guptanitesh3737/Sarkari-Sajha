@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/quiz.dart';
 import '../screens/auth_screen.dart';
 import '../services/auth.dart';
@@ -55,7 +56,7 @@ class MembersOnly extends StatelessWidget {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const BackPill(label: 'Back'),
+                  BackPill(label: tr('Back', 'पछाडि')),
                   const SizedBox(height: 22),
                   DecoratedBox(
                     decoration: softCard(),
@@ -104,39 +105,40 @@ class SignInGateCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(Radii.pill)),
-          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(LucideIcons.lock, size: 14, color: Brand.ink),
             SizedBox(width: 6),
             Flexible(
-              child: Text('Members only · free', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.ink)),
+              child: Text(tr('Members only · free', 'सदस्यका लागि · निःशुल्क'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.ink)),
             ),
           ]),
         ),
         const SizedBox(height: 14),
         Text(
-          title == null ? 'Sign in to continue' : 'Sign in to see $title',
+          title == null ? tr('Sign in to continue', 'जारी राख्न साइन इन गर्नुहोस्') : tr('Sign in to see $title', '$title हेर्न साइन इन गर्नुहोस्'),
           textAlign: TextAlign.center,
           style: Fonts.display(24, weight: FontWeight.w600, height: 1.2),
         ),
-        const SizedBox(height: 4),
-        const Text(
+        if (!AppLang.instance.np) const SizedBox(height: 4),
+        if (!AppLang.instance.np) const Text(
           'जारी राख्न लगइन गर्नुहोस्',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: Brand.inkSoft),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'Create a free account or sign in to open the full syllabus, attempt mock tests and past questions, and track your progress.',
+        Text(
+          tr('Create a free account or sign in to open the full syllabus, attempt mock tests and past questions, and track your progress.',
+              'पूरा पाठ्यक्रम, नमुना परीक्षा, विगतका प्रश्न र आफ्नो प्रगति हेर्न निःशुल्क खाता बनाउनुहोस् वा साइन इन गर्नुहोस्।'),
           textAlign: TextAlign.center,
           style: TextStyle(color: Brand.inkSoft, height: 1.55, fontSize: 15),
         ),
         const SizedBox(height: 22),
         Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10, children: [
-          InkPill(label: 'Sign up free', onTap: () => _open(context, signUp: true)),
+          InkPill(label: tr('Sign up free', 'निःशुल्क खाता खोल्नुहोस्'), onTap: () => _open(context, signUp: true)),
           OutlinedButton(
             style: OutlinedButton.styleFrom(minimumSize: const Size(96, 48), padding: const EdgeInsets.symmetric(horizontal: 24)),
             onPressed: () => _open(context, signUp: false),
-            child: const Text('Sign in'),
+            child: Text(tr('Sign in', 'साइन इन')),
           ),
         ]),
       ],

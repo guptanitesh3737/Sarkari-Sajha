@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../services/api.dart';
 import '../services/auth.dart';
 import '../theme.dart';
@@ -27,9 +28,9 @@ class AuthScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: BackPill(label: 'Back'),
+                child: BackPill(label: tr('Back', 'पछाडि')),
               ),
               Expanded(
                 child: AuthForm(reason: reason, startWithSignUp: startWithSignUp, onSuccess: () => Navigator.of(context).pop(true)),
@@ -106,13 +107,13 @@ class _AuthFormState extends State<AuthForm> {
         case _Mode.reset:
           await auth.sendPasswordReset(_email.text);
           setState(() {
-            _info = 'If an account exists for ${_email.text.trim()}, a reset link is on its way. Check your inbox.';
+            _info = tr('If an account exists for ${_email.text.trim()}, a reset link is on its way. Check your inbox.', '${_email.text.trim()} को खाता भए रिसेट लिङ्क पठाइएको छ। इनबक्स हेर्नुहोस्।');
             _mode = _Mode.signIn;
           });
           return;
       }
       if (!mounted) return;
-      showSnack(context, _mode == _Mode.signUp ? 'Welcome to SarkariSajha!' : 'Signed in');
+      showSnack(context, _mode == _Mode.signUp ? tr('Welcome to SarkariSajha!', 'सरकारी साझामा स्वागत छ!') : tr('Signed in', 'साइन इन भयो'));
       widget.onSuccess?.call();
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -124,9 +125,9 @@ class _AuthFormState extends State<AuthForm> {
   @override
   Widget build(BuildContext context) {
     final (title, subtitle, cta) = switch (_mode) {
-      _Mode.signIn => ('Welcome back', 'Sign in to save vacancies and track your quiz scores.', 'Sign in'),
-      _Mode.signUp => ('Create your account', 'Free. Save vacancies, track applications and quiz progress.', 'Create account'),
-      _Mode.reset => ('Reset password', "Enter your email and we'll send you a reset link.", 'Send reset link'),
+      _Mode.signIn => (tr('Welcome back', 'फेरि स्वागत छ'), tr('Sign in to save vacancies and track your quiz scores.', 'विज्ञापन सुरक्षित गर्न र क्विज अंक हेर्न साइन इन गर्नुहोस्।'), tr('Sign in', 'साइन इन')),
+      _Mode.signUp => (tr('Create your account', 'आफ्नो खाता बनाउनुहोस्'), tr('Free. Save vacancies, track applications and quiz progress.', 'निःशुल्क। विज्ञापन सुरक्षित गर्नुहोस्, आवेदन र क्विज प्रगति हेर्नुहोस्।'), tr('Create account', 'खाता बनाउनुहोस्')),
+      _Mode.reset => (tr('Reset password', 'पासवर्ड रिसेट'), tr("Enter your email and we'll send you a reset link.", 'इमेल लेख्नुहोस्, हामी रिसेट लिङ्क पठाउँछौं।'), tr('Send reset link', 'रिसेट लिङ्क पठाउनुहोस्')),
     };
 
     return SingleChildScrollView(
@@ -150,8 +151,8 @@ class _AuthFormState extends State<AuthForm> {
                       child: RcSay(
                         child: Text(
                           _mode == _Mode.signUp
-                              ? 'Namaste! It is free.'
-                              : (_mode == _Mode.reset ? 'No worries!' : 'Namaste! Welcome back.'),
+                              ? tr('Namaste! It is free.', 'नमस्ते! यो निःशुल्क छ।')
+                              : (_mode == _Mode.reset ? tr('No worries!', 'चिन्ता नगर्नुहोस्!') : tr('Namaste! Welcome back.', 'नमस्ते! फेरि स्वागत छ।')),
                           style: rcHand(size: 16.5),
                         ),
                       ),
@@ -172,7 +173,7 @@ class _AuthFormState extends State<AuthForm> {
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.name],
-                  decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(LucideIcons.user)),
+                  decoration: InputDecoration(labelText: tr('Full name', 'पूरा नाम'), prefixIcon: const Icon(LucideIcons.user)),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -181,10 +182,10 @@ class _AuthFormState extends State<AuthForm> {
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: _mode == _Mode.reset ? TextInputAction.done : TextInputAction.next,
                 autofillHints: const [AutofillHints.email],
-                decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(LucideIcons.mail)),
+                decoration: InputDecoration(labelText: tr('Email', 'इमेल'), prefixIcon: const Icon(LucideIcons.mail)),
                 validator: (v) {
                   final s = (v ?? '').trim();
-                  if (s.isEmpty) return 'Enter your email';
+                  if (s.isEmpty) return tr('Enter your email', 'इमेल लेख्नुहोस्');
                   if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) return 'Enter a valid email';
                   return null;
                 },
@@ -198,18 +199,18 @@ class _AuthFormState extends State<AuthForm> {
                   textInputAction: TextInputAction.done,
                   autofillHints: [_mode == _Mode.signUp ? AutofillHints.newPassword : AutofillHints.password],
                   decoration: InputDecoration(
-                    labelText: 'Password',
+                    labelText: tr('Password', 'पासवर्ड'),
                     prefixIcon: const Icon(LucideIcons.lock),
                     suffixIcon: IconButton(
-                      tooltip: _obscure ? 'Show password' : 'Hide password',
+                      tooltip: _obscure ? tr('Show password', 'पासवर्ड देखाउनुहोस्') : tr('Hide password', 'पासवर्ड लुकाउनुहोस्'),
                       icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                   ),
                   validator: (v) {
                     final s = v ?? '';
-                    if (s.isEmpty) return 'Enter your password';
-                    if (_mode == _Mode.signUp && s.length < 6) return 'Use at least 6 characters';
+                    if (s.isEmpty) return tr('Enter your password', 'पासवर्ड लेख्नुहोस्');
+                    if (_mode == _Mode.signUp && s.length < 6) return tr('Use at least 6 characters', 'कम्तीमा ६ अक्षर राख्नुहोस्');
                     return null;
                   },
                   onFieldSubmitted: (_) => _submit(),
@@ -218,7 +219,7 @@ class _AuthFormState extends State<AuthForm> {
               if (_mode == _Mode.signIn)
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton(onPressed: () => _switch(_Mode.reset), child: const Text('Forgot password?')),
+                  child: TextButton(onPressed: () => _switch(_Mode.reset), child: Text(tr('Forgot password?', 'पासवर्ड बिर्सनुभयो?'))),
                 )
               else
                 const SizedBox(height: 16),
@@ -233,12 +234,12 @@ class _AuthFormState extends State<AuthForm> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    _mode == _Mode.signUp ? 'Already have an account?' : (_mode == _Mode.reset ? 'Remembered it?' : 'New here?'),
+                    _mode == _Mode.signUp ? tr('Already have an account?', 'पहिल्यै खाता छ?') : (_mode == _Mode.reset ? tr('Remembered it?', 'सम्झनुभयो?') : tr('New here?', 'नयाँ हुनुहुन्छ?')),
                     style: const TextStyle(color: Brand.inkSoft),
                   ),
                   TextButton(
                     onPressed: () => _switch(_mode == _Mode.signIn ? _Mode.signUp : _Mode.signIn),
-                    child: Text(_mode == _Mode.signIn ? 'Create account' : 'Sign in'),
+                    child: Text(_mode == _Mode.signIn ? tr('Create account', 'खाता बनाउनुहोस्') : tr('Sign in', 'साइन इन')),
                   ),
                 ],
               ),

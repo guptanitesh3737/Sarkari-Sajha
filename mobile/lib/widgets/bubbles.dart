@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../theme.dart';
 
 /// A chat bubble. The person's bubbles sit right in ink; the assistant's sit
@@ -242,10 +243,10 @@ class ValueRow extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(color: const Color(0xFFF97316), borderRadius: BorderRadius.circular(99)),
-                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(LucideIcons.plus, size: 13, color: Colors.white),
-                    SizedBox(width: 4),
-                    Text('Add', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(LucideIcons.plus, size: 13, color: Colors.white),
+                    const SizedBox(width: 4),
+                    Text(tr('Add', 'थप्नुहोस्'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
                   ]),
                 ),
               if (!danger) ...[

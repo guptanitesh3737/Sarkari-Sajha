@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
 import '../models/vacancy.dart';
 import '../services/api.dart';
 import '../services/auth.dart';
@@ -48,22 +49,22 @@ class DeadlineTone {
 String closesInWords(Vacancy v) {
   final left = daysLeftOf(v);
   if (v.statusOn() == DeadlineStatus.closed) {
-    return v.deadline == null ? 'Closed' : 'Closed on ${formatDay(v.deadline, withYear: true)}';
+    return v.deadline == null ? tr('Closed', 'बन्द') : tr('Closed on ${formatDay(v.deadline, withYear: true)}', '${formatDay(v.deadline, withYear: true)} मा बन्द भयो');
   }
-  if (left == null) return 'Last date not announced yet';
-  if (left == 0) return 'Last day is today';
-  if (left == 1) return 'Closes tomorrow';
-  return 'Closes in $left days';
+  if (left == null) return tr('Last date not announced yet', 'अन्तिम मिति अझै घोषणा भएको छैन');
+  if (left == 0) return tr('Last day is today', 'आज अन्तिम दिन हो');
+  if (left == 1) return tr('Closes tomorrow', 'भोलि बन्द हुन्छ');
+  return tr('Closes in $left days', '${trNum(left)} दिनमा बन्द हुन्छ');
 }
 
 /// The website card's one handwritten line: "Last date 4 Sep", "Closed on 15 Sep".
 String deadlineLine(Vacancy v) {
   final left = daysLeftOf(v);
-  if (v.statusOn() == DeadlineStatus.closed) return v.deadline == null ? 'Closed' : 'Closed on ${formatDay(v.deadline)}';
-  if (left == null) return 'Open until seats are filled';
-  if (left == 0) return 'Today is the last day!';
-  if (left == 1) return 'Closes tomorrow';
-  return 'Last date ${formatDay(v.deadline)}';
+  if (v.statusOn() == DeadlineStatus.closed) return v.deadline == null ? tr('Closed', 'बन्द') : tr('Closed on ${formatDay(v.deadline)}', '${formatDay(v.deadline)} मा बन्द भयो');
+  if (left == null) return tr('Open until seats are filled', 'पद नभरिएसम्म खुला');
+  if (left == 0) return tr('Today is the last day!', 'आज अन्तिम दिन हो!');
+  if (left == 1) return tr('Closes tomorrow', 'भोलि बन्द हुन्छ');
+  return tr('Last date ${formatDay(v.deadline)}', 'अन्तिम मिति ${formatDay(v.deadline)}');
 }
 
 /// "Non-Gazetted First Class (Level 5)" -> "Level 5"; officer / assistant otherwise.
@@ -112,16 +113,16 @@ class DaysLeftBadge extends StatelessWidget {
     final String small;
     if (closed) {
       big = '✕';
-      small = 'Closed';
+      small = tr('Closed', 'बन्द');
     } else if (left == null) {
       big = '∞';
-      small = 'No deadline';
+      small = tr('No deadline', 'मिति छैन');
     } else if (left == 0) {
       big = '!';
-      small = 'Last day';
+      small = tr('Last day', 'अन्तिम दिन');
     } else {
       big = left > 999 ? '999+' : '$left';
-      small = left == 1 ? 'day left' : 'days left';
+      small = tr(left == 1 ? 'day left' : 'days left', 'दिन बाँकी');
     }
     final w = large ? 112.0 : 74.0;
     final band = large ? 28.0 : 20.0;
@@ -280,9 +281,9 @@ class SavedVacancies extends ChangeNotifier {
         _appIdByVacancy[v.id] = app.id.isEmpty ? v.id : app.id;
       }
       Api.instance.trackSave(v.id, saved: !was);
-      if (context.mounted) showSnack(context, was ? 'Removed from saved' : 'Saved. Find it on your dashboard.');
+      if (context.mounted) showSnack(context, was ? tr('Removed from saved', 'सुरक्षितबाट हटाइयो') : tr('Saved. Find it in My jobs.', 'सुरक्षित भयो। मेरा जागिरमा हेर्नुहोस्।'));
     } catch (e) {
-      if (context.mounted) showSnack(context, 'Could not ${was ? 'remove' : 'save'}: $e');
+      if (context.mounted) showSnack(context, '${tr('Could not ${was ? 'remove' : 'save'}', 'सकिएन')}: $e');
     } finally {
       _busy.remove(v.id);
       notifyListeners();
@@ -315,7 +316,7 @@ class SaveVacancyButton extends StatelessWidget {
           return Semantics(
             selected: saved,
             child: Tooltip(
-              message: saved ? 'Remove from saved' : 'Save vacancy',
+              message: saved ? tr('Remove from saved', 'सुरक्षितबाट हटाउनुहोस्') : tr('Save vacancy', 'विज्ञापन सुरक्षित गर्नुहोस्'),
               child: Material(
                 color: saved ? const Color(0xFFFFF1E6) : Colors.white,
                 shape: CircleBorder(side: BorderSide(color: saved ? rcOrange : Brand.slate200, width: 2)),
@@ -343,7 +344,7 @@ class SaveVacancyButton extends StatelessWidget {
             side: BorderSide(color: saved ? rcOrange : Brand.slate200, width: 2),
           ),
           icon: Icon(saved ? LucideIcons.bookmarkCheck : LucideIcons.bookmark, size: 18),
-          label: Text(saved ? 'Saved' : 'Save', style: const TextStyle(fontWeight: FontWeight.w600)),
+          label: Text(saved ? tr('Saved', 'सुरक्षित') : tr('Save', 'सुरक्षित गर्नुहोस्'), style: const TextStyle(fontWeight: FontWeight.w600)),
         );
       },
     );

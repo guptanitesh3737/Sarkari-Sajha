@@ -1,7 +1,10 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../i18n.dart';
+import '../screens/notifications_screen.dart';
 import '../services/auth.dart';
+import '../services/notification_store.dart';
 import '../theme.dart';
 
 /// Page chrome copied from the website: the soft sky canvas (`.sky-canvas`),
@@ -75,9 +78,78 @@ class TopBar extends StatelessWidget {
               child: Text('SarkariSajha',
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: Fonts.display(21, weight: FontWeight.w700, spacing: -0.6)),
             ),
+            const NotificationBell(),
             ?trailing,
           ]),
         ),
+      );
+}
+
+/// Header bell with the unread count (website Header → notification center).
+/// Hidden when signed out.
+class NotificationBell extends StatefulWidget {
+  const NotificationBell({super.key});
+
+  @override
+  State<NotificationBell> createState() => _NotificationBellState();
+}
+
+class _NotificationBellState extends State<NotificationBell> {
+  @override
+  void initState() {
+    super.initState();
+    NotificationStore.instance.ensureLoaded();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([AuthService.instance, NotificationStore.instance]),
+        builder: (context, _) {
+          if (!AuthService.instance.isSignedIn) return const SizedBox.shrink();
+          final n = NotificationStore.instance.unread;
+          return Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Semantics(
+              button: true,
+              label: n > 0 ? tr('Notifications, $n unread', 'सूचना, $n नपढिएका') : tr('Notifications', 'सूचना'),
+              excludeSemantics: true,
+              child: InkResponse(
+                radius: 26,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(color: Brand.sky50, shape: BoxShape.circle),
+                      child: const Icon(LucideIcons.bell, size: 20, color: Brand.ink),
+                    ),
+                    if (n > 0)
+                      Positioned(
+                        top: -2,
+                        right: -2,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 20),
+                          height: 20,
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE11D48),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: Text(n > 9 ? '9+' : trNum(n),
+                              style: const TextStyle(fontSize: 10.5, height: 1, fontWeight: FontWeight.w800, color: Colors.white)),
+                        ),
+                      ),
+                  ]),
+                ),
+              ),
+            ),
+          );
+        },
       );
 }
 
@@ -91,11 +163,11 @@ class AccountButton extends StatelessWidget {
         listenable: AuthService.instance,
         builder: (context, _) {
           final u = AuthService.instance.user;
-          if (u == null) return InkPill(label: 'Sign in', onTap: onTap, height: 44);
+          if (u == null) return InkPill(label: tr('Sign in', 'साइन इन'), onTap: onTap, height: 44);
           final name = (u.displayName?.trim().isNotEmpty ?? false) ? u.displayName!.trim() : u.email;
           return Semantics(
             button: true,
-            label: 'Your profile',
+            label: tr('Your profile', 'तपाईंको प्रोफाइल'),
             child: InkResponse(
               onTap: onTap,
               radius: 26,

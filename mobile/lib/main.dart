@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'config.dart';
+import 'i18n.dart';
 import 'screens/home_shell.dart';
 import 'services/auth.dart';
+import 'services/quiz_prefs.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -14,7 +16,7 @@ Future<void> main() async {
     systemNavigationBarColor: Colors.white,
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
-  await AuthService.instance.restore();
+  await Future.wait([AuthService.instance.restore(), AppLang.instance.load(), QuizPrefs.instance.load()]);
   runApp(const SarkariSajhaApp());
 }
 
@@ -23,11 +25,17 @@ class SarkariSajhaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppConfig.appName,
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
-      home: const HomeShell(),
+    // A language switch rebuilds everything (const widgets included); the shell
+    // remembers which tab was open.
+    return ListenableBuilder(
+      listenable: AppLang.instance,
+      builder: (context, _) => MaterialApp(
+        key: ValueKey(AppLang.instance.code),
+        title: AppConfig.appName,
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        home: const HomeShell(),
+      ),
     );
   }
 }
