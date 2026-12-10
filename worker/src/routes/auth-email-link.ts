@@ -15,13 +15,13 @@ const ALLOWED_HOSTS = new Set(['sarkari-sajha.com', 'www.sarkari-sajha.com', 'lo
 const REQUEST: Record<LinkKind, OobRequest> = { reset: 'PASSWORD_RESET', verify: 'VERIFY_EMAIL', signin: 'EMAIL_SIGNIN' };
 
 /** Keep Firebase's query (mode, oobCode, apiKey, continueUrl) but serve it from our domain. */
-function onOurDomain(link: string): string {
+export function onOurDomain(link: string): string {
   const u = new URL(link);
   return `${SITE}/__/auth/action${u.search}`;
 }
 
 /** Only continue to our own site after an email link (never an arbitrary URL). */
-function safeContinueUrl(raw: unknown): string | undefined {
+export function safeContinueUrl(raw: unknown): string | undefined {
   if (typeof raw !== 'string' || !raw) return undefined;
   try {
     const u = new URL(raw);

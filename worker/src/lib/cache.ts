@@ -1,18 +1,36 @@
-// Caching for public, non-user-specific data. Three layers, fastest first:
+// Caching for public, non-user-specific data. Layers, fastest first:
 //  1. Edge (Cache API, `caches.default`): whole JSON responses of public GET routes, per data centre.
 //     See `edgeCache()`. Note: the Cache API only works when the Worker is reached through a custom
 //     domain or route; on *.workers.dev it is a no-op and the layers below still apply.
 //  2. Isolate memory: short-lived copy of computed values.
-//  3. KV (shared): computed values with a TTL; optionally kept past the TTL and served stale while a
-//     background refresh runs (`swr`), so a cold isolate never waits for Firestore.
-// Admin writes call `invalidate()`, which clears memory + KV and purges this data centre's edge copies.
+//  3. Data-centre value store (Cache API via edge-store.ts): computed values while fresh (`ttlSec`),
+//     shared by the isolates of one data centre. Free and unmetered, so written on every refresh.
+//  4. KV (global), only for `swr` values: a long-lived copy served stale to cold isolates while a
+//     background refresh runs, so they never wait for Firestore. KV Free allows just 1,000
+//     writes/day, so each key is written at most once per KV_WRITE_EVERY_MS per isolate, never per
+//     request. Values without `swr` are never written to KV.
+// Admin writes call `invalidate()`, which clears memory, this data centre's copies and KV.
 import type { Context, MiddlewareHandler } from 'hono';
 import { waitUntil } from 'cloudflare:workers';
 import type { AppEnv, Env } from '../env';
+import { edgeDelete, edgeGet, edgePut, edgeStore } from './edge-store';
 
 type MemEntry = { data: unknown; exp: number; staleUntil: number };
 const mem = new Map<string, MemEntry>();
 const inflight = new Map<string, Promise<unknown>>();
+/** Shape stored in the data-centre value store and KV: data, fresh-until (ms), KV write time (ms). */
+type Stored<T> = { d: T; f: number; w?: number };
+
+/** Minimum gap between KV writes of one key from one isolate (KV Free: 1,000 writes/day in total). */
+const KV_WRITE_EVERY_MS = 15 * 60_000;
+/** Last known KV write time per key (ours, or read back from KV's `w`). */
+const kvWrittenAt = new Map<string, number>();
+/** Keys this isolate has cached with / without `swr` (decides whether invalidate() must touch KV). */
+const kvKeys = new Set<string>();
+const memOnlyKeys = new Set<string>();
+/** Per-user-action invalidations (quiz leaderboards) that are never swr: skip KV deletes for them. */
+const NEVER_KV = /^quiz:lbe?:/;
+const VALUE_NS = 'vc';
 
 export interface CacheOpts {
   /**
@@ -33,64 +51,81 @@ function background(p: Promise<unknown>): void {
   }
 }
 
-function remember(key: string, data: unknown, ttlSec: number, swrSec: number, now = Date.now()) {
-  mem.set(key, { data, exp: now + ttlSec * 1000, staleUntil: now + (ttlSec + swrSec) * 1000 });
-  if (mem.size > 200) for (const [k, v] of mem) if (v.staleUntil < now) mem.delete(k);
+function remember(key: string, data: unknown, exp: number, staleUntil: number, now = Date.now()) {
+  mem.set(key, { data, exp, staleUntil });
+  if (mem.size > 200) for (const [k, v] of mem) if (Math.max(v.exp, v.staleUntil) < now) mem.delete(k);
 }
 
-/** Compute, store in memory + KV. Concurrent callers in one isolate share a single computation. */
-function refresh<T>(env: Env, key: string, ttlSec: number, swrSec: number, produce: () => Promise<T>): Promise<T> {
+/**
+ * Compute (or adopt a fresh copy another isolate of this data centre just stored), then store in
+ * memory + data-centre store (+ KV for swr keys, throttled). Concurrent callers share one computation.
+ */
+function refresh<T>(env: Env, key: string, ttlSec: number, swrSec: number, produce: () => Promise<T>, checkEdge: boolean): Promise<T> {
   const running = inflight.get(key) as Promise<T> | undefined;
   if (running) return running;
   const p = (async () => {
+    if (checkEdge) {
+      const e = await edgeGet<Stored<T>>(VALUE_NS, key);
+      const t = Date.now();
+      if (e && typeof e.f === 'number' && e.f > t && e.d !== undefined) {
+        remember(key, e.d, e.f, e.f + swrSec * 1000, t);
+        return e.d;
+      }
+    }
     const data = await produce();
     const now = Date.now();
-    remember(key, data, ttlSec, swrSec, now);
-    if (env.CACHE) {
-      const put = swrSec > 0
-        ? env.CACHE.put(`cs:${key}`, JSON.stringify({ d: data, f: now + ttlSec * 1000 }), { expirationTtl: Math.max(60, ttlSec + swrSec) })
-        : env.CACHE.put(`c:${key}`, JSON.stringify(data), { expirationTtl: Math.max(60, ttlSec) });
-      await put.catch(() => {});
+    const fresh = now + ttlSec * 1000;
+    remember(key, data, fresh, fresh + swrSec * 1000, now);
+    const json: Stored<T> = { d: data, f: fresh };
+    const jobs: Promise<unknown>[] = [edgePut(VALUE_NS, key, json, ttlSec)];
+    if (env.CACHE && swrSec > 0 && now - (kvWrittenAt.get(key) || 0) >= KV_WRITE_EVERY_MS) {
+      kvWrittenAt.set(key, now);
+      jobs.push(env.CACHE.put(`cs:${key}`, JSON.stringify({ ...json, w: now }), { expirationTtl: Math.max(60, ttlSec + swrSec) }).catch(() => {}));
     }
+    await Promise.all(jobs);
     return data;
   })().finally(() => inflight.delete(key));
   inflight.set(key, p);
   return p;
 }
 
-/** Get-or-compute a JSON value cached for `ttlSec` (KV minimum TTL is 60s; memory layer honours exact ttl). */
+/** Get-or-compute a JSON value cached for `ttlSec`. Never writes KV per request (see header). */
 export async function cached<T>(env: Env, key: string, ttlSec: number, produce: () => Promise<T>, opts: CacheOpts = {}): Promise<T> {
   const swr = Math.max(0, opts.swr || 0);
+  if (swr) kvKeys.add(key);
+  else if (memOnlyKeys.size < 1000) memOnlyKeys.add(key);
   const now = Date.now();
   const m = mem.get(key);
   if (m && m.exp > now) return m.data as T;
   if (m && swr && m.staleUntil > now) {
-    background(refresh(env, key, ttlSec, swr, produce));
+    background(refresh(env, key, ttlSec, swr, produce, true));
     return m.data as T;
   }
 
-  if (env.CACHE) {
-    if (swr) {
-      const kv = await env.CACHE.get<{ d: T; f: number }>(`cs:${key}`, 'json').catch(() => null);
-      if (kv && typeof kv.f === 'number' && kv.d !== undefined) {
-        if (kv.f > now) {
-          mem.set(key, { data: kv.d, exp: Math.min(kv.f, now + Math.min(ttlSec, 30) * 1000), staleUntil: kv.f + swr * 1000 });
-          return kv.d;
-        }
-        // Stale but within the KV lifetime: answer now, refresh behind the response.
-        mem.set(key, { data: kv.d, exp: 0, staleUntil: now + swr * 1000 });
-        background(refresh(env, key, ttlSec, swr, produce));
-        return kv.d;
-      }
-    } else {
-      const kv = await env.CACHE.get<T>(`c:${key}`, 'json').catch(() => null);
-      if (kv !== null && kv !== undefined) {
-        mem.set(key, { data: kv, exp: now + Math.min(ttlSec, 30) * 1000, staleUntil: 0 });
-        return kv;
-      }
+  // A fresh copy computed by another isolate in this data centre (free, no KV / Firestore).
+  if (!inflight.has(key)) {
+    const e = await edgeGet<Stored<T>>(VALUE_NS, key);
+    if (e && typeof e.f === 'number' && e.f > now && e.d !== undefined) {
+      remember(key, e.d, e.f, e.f + swr * 1000, now);
+      return e.d;
     }
   }
-  return refresh(env, key, ttlSec, swr, produce);
+
+  if (env.CACHE && swr) {
+    const kv = await env.CACHE.get<Stored<T>>(`cs:${key}`, 'json').catch(() => null);
+    if (kv && typeof kv.f === 'number' && kv.d !== undefined) {
+      if (typeof kv.w === 'number') kvWrittenAt.set(key, Math.max(kvWrittenAt.get(key) || 0, kv.w));
+      if (kv.f > now) {
+        remember(key, kv.d, Math.min(kv.f, now + Math.min(ttlSec, 30) * 1000), kv.f + swr * 1000, now);
+        return kv.d;
+      }
+      // Stale but within the KV lifetime: answer now, refresh behind the response.
+      remember(key, kv.d, 0, now + swr * 1000, now);
+      background(refresh(env, key, ttlSec, swr, produce, false));
+      return kv.d;
+    }
+  }
+  return refresh(env, key, ttlSec, swr, produce, false);
 }
 
 /** Convenience: cached JSON response with public Cache-Control header. */
@@ -115,13 +150,7 @@ const GROUP_OF_KEY: [RegExp, EdgeGroup][] = [
 /** Edge cache keys this isolate stored, per group, so `invalidate()` can purge them (bounded). */
 const edgeKeys = new Map<EdgeGroup, Set<string>>();
 
-function edgeCacheStore(): Cache | null {
-  try {
-    return (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default ?? null;
-  } catch {
-    return null;
-  }
-}
+const edgeCacheStore = edgeStore;
 
 /** Same URL regardless of query-parameter order; no headers, so the key never carries a user's token. */
 function edgeKey(url: string): string {
@@ -186,12 +215,19 @@ async function purgeEdge(group: EdgeGroup): Promise<void> {
   await Promise.all(keys.map((k) => cache.delete(k).catch(() => false)));
 }
 
-/** Drop a cached entry (call after admin writes): memory, KV (both formats) and matching edge copies. */
+/**
+ * Drop a cached entry (call after admin writes): memory, this data centre's value copy, matching edge
+ * responses, and the KV copy (KV delete only for keys that may be in KV, so frequent per-user
+ * invalidations such as quiz leaderboards cost no KV operations). Other data centres' value copies
+ * expire within their `ttlSec`.
+ */
 export async function invalidate(env: Env, key: string): Promise<void> {
   mem.delete(key);
+  kvWrittenAt.delete(key);
+  const mayBeInKv = kvKeys.has(key) || (!memOnlyKeys.has(key) && !NEVER_KV.test(key));
   await Promise.all([
-    env.CACHE?.delete(`c:${key}`).catch(() => {}),
-    env.CACHE?.delete(`cs:${key}`).catch(() => {}),
+    edgeDelete(VALUE_NS, key),
+    mayBeInKv ? env.CACHE?.delete(`cs:${key}`).catch(() => {}) : undefined,
   ]);
   const group = GROUP_OF_KEY.find(([re]) => re.test(key))?.[1];
   if (group) await purgeEdge(group);

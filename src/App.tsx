@@ -10,7 +10,7 @@ import { auth } from './lib/firebase';
 import { Header } from './components/Header';
 import { VacancyList } from './components/VacancyList';
 import { PAYMENTS_ENABLED } from './config/features';
-import { completeEmailLinkSignIn } from './lib/emailLink';
+import { isEmailLinkSignIn } from './lib/emailLink';
 import { OfflineStatusBar } from './components/OfflineStatusBar';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
 import { MobileNavigationBar } from './components/MobileNavigationBar';
@@ -62,6 +62,7 @@ const AdminLayout = named(() => import('./components/AdminLayout'), 'AdminLayout
 const AdminPortal = named(() => import('./components/AdminPortal'), 'AdminPortal');
 /** Firestore SDK + user-data helpers, downloaded only once someone is signed in (or an admin view needs it). */
 const firestoreService = () => import('./lib/firestoreService');
+const EmailLinkSignInPrompt = named(() => import('./components/EmailLinkSignInPrompt'), 'EmailLinkSignInPrompt');
 
 /** Warm the chunks a visitor most likely opens next, once the first screen is up and the browser is idle. */
 function prefetchLikelyRoutes() {
@@ -76,6 +77,34 @@ function prefetchLikelyRoutes() {
 }
 
 const REMOVED_PATHS = /^\/(ai-assistant|assistant|subjective|written|leaderboard|ranks|matcher|alerts|notifications)(\/|$)/;
+
+/** Slug of a vacancy detail URL (/vacancies/<slug> or /vacancy/<slug>), or '' for the list itself. */
+function vacancySlugFromPath(path: string): string {
+  const m = path.match(/^\/(?:vacancies|vacancy)\/([^/?#]+)/i);
+  return m ? m[1] : '';
+}
+
+/**
+ * Maps a URL path to the top-level tab. Covers every path the sitemap lists
+ * ('/', /vacancies, /vacancies/<slug>, /quiz, /syllabus, /syllabus/<slug>, /about, /disclaimer, /privacy, /terms, /contact).
+ * `/admin` and removed paths are handled by the callers.
+ */
+function tabFromPath(rawPath: string): string {
+  // Ignore trailing slashes and case: '/Vacancies/' === '/vacancies'.
+  const path = rawPath.toLowerCase().replace(/\/+$/, '') || '/';
+  const is = (prefix: string) => path === prefix || path.startsWith(prefix + '/');
+  if (path === '/' || path === '/index.html' || is('/home')) return 'vacancies';
+  if (is('/vacancies') || is('/vacancy') || is('/jobs')) return vacancySlugFromPath(path) ? 'vacancy_detail' : 'vacancies';
+  if (is('/dashboard') || is('/user') || is('/tracker') || is('/saved-jobs')) return 'dashboard';
+  if (is('/syllabus')) return 'syllabus';
+  if (is('/quizzes') || is('/quiz')) return 'quizzes';
+  if (is('/about')) return 'about';
+  if (is('/privacy') || is('/privacy-policy')) return 'privacy';
+  if (is('/terms') || is('/terms-of-service')) return 'terms';
+  if (is('/disclaimer')) return 'disclaimer';
+  if (is('/contact')) return 'contact';
+  return 'not_found';
+}
 
 // Signed-out visitors get an empty profile (same id as the old demo profile so guest checks keep working).
 const GUEST_PROFILE: UserProfile = {
@@ -98,9 +127,8 @@ export default function App() {
   const theme: Theme = 'light';
   const setTheme = (_newTheme: Theme) => {};
 
-  useEffect(() => {
-    completeEmailLinkSignIn();
-  }, []);
+  // Opened from a passwordless sign-in email: a small dialog finishes it (and asks for the email if needed).
+  const [emailLinkPending] = useState(() => isEmailLinkSignIn());
 
   useEffect(() => {
     document.documentElement.classList.remove('dark');
@@ -119,18 +147,12 @@ export default function App() {
       window.history.replaceState(null, '', '/');
       return 'vacancies';
     }
-    if (path.startsWith('/dashboard') || path.startsWith('/user')) return 'dashboard';
-    if (path.startsWith('/vacancies/') || path.startsWith('/vacancy/')) return 'vacancy_detail';
-    if (path.startsWith('/syllabus')) return 'syllabus';
-    if (path.startsWith('/quizzes') || path.startsWith('/quiz')) return 'quizzes';
-    if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) return 'dashboard';
-    if (path.startsWith('/about')) return 'about';
-    if (path.startsWith('/privacy')) return 'privacy';
-    if (path.startsWith('/terms')) return 'terms';
-    if (path.startsWith('/disclaimer')) return 'disclaimer';
-    if (path.startsWith('/contact')) return 'contact';
-    if (path === '/' || path === '') return 'vacancies';
-    return 'not_found';
+    const tab = tabFromPath(path);
+    // '/vacancies' (and other list aliases) is the home page: normalise the address so the canonical URL is '/'.
+    if (tab === 'vacancies' && path !== '/') {
+      window.history.replaceState(window.history.state, '', '/' + window.location.search + window.location.hash);
+    }
+    return tab;
   });
   const [adminSubTab, setAdminSubTab] = useState<string>(() => {
     const path = window.location.pathname.toLowerCase();
@@ -225,28 +247,19 @@ export default function App() {
         else if (path.includes('activity')) setAdminSubTab('activity_logs');
         else if (path.includes('settings')) setAdminSubTab('settings');
       }
-      else if (path.startsWith('/dashboard') || path.startsWith('/user')) setActiveTabState('dashboard');
-      else if (path.startsWith('/vacancies/') || path.startsWith('/vacancy/')) {
-        // Back/forward onto a vacancy URL: reload that vacancy instead of falling through to 404.
-        const slug = path.split('/')[2];
-        setActiveTabState('vacancy_detail');
-        if (slug) {
+      else if (REMOVED_PATHS.test(path)) setActiveTabState('vacancies');
+      else {
+        const tab = tabFromPath(path);
+        setActiveTabState(tab);
+        if (tab === 'vacancy_detail') {
+          // Back/forward onto a vacancy URL: reload that vacancy instead of falling through to 404.
+          const slug = vacancySlugFromPath(path);
           fetch(`/api/vacancies/${encodeURIComponent(slug)}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((v) => setActiveDetailVacancy(v || null))
             .catch(() => setActiveDetailVacancy(null));
         }
       }
-      else if (path.startsWith('/syllabus')) setActiveTabState('syllabus');
-      else if (path.startsWith('/quizzes') || path.startsWith('/quiz')) setActiveTabState('quizzes');
-      else if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) setActiveTabState('dashboard');
-      else if (path.startsWith('/about')) setActiveTabState('about');
-      else if (path.startsWith('/privacy')) setActiveTabState('privacy');
-      else if (path.startsWith('/terms')) setActiveTabState('terms');
-      else if (path.startsWith('/disclaimer')) setActiveTabState('disclaimer');
-      else if (path.startsWith('/contact')) setActiveTabState('contact');
-      else if (path === '/' || path === '') setActiveTabState('vacancies');
-      else setActiveTabState('not_found');
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -516,8 +529,8 @@ export default function App() {
 
       // Check if initial path was a vacancy detail page
       const path = window.location.pathname.toLowerCase();
-      if (path.startsWith('/vacancies/') || path.startsWith('/vacancy/')) {
-        const rawSlug = path.split('/')[2];
+      if (tabFromPath(path) === 'vacancy_detail') {
+        const rawSlug = vacancySlugFromPath(path);
         if (rawSlug) {
           const found = list.find(v => v.slug === rawSlug || v.id === rawSlug);
           if (found) {
@@ -1011,6 +1024,12 @@ export default function App() {
           quizAttempts={firebaseUser ? quizAttempts : undefined}
           onOpenProgress={() => { setShowProfileModal(false); setActiveTab('dashboard'); }}
         />
+      )}
+
+      {emailLinkPending && (
+        <Suspense fallback={null}>
+          <EmailLinkSignInPrompt lang={lang} />
+        </Suspense>
       )}
 
       {showAuthModal && (

@@ -74,36 +74,72 @@ export async function sendVerifyEmail(user: User): Promise<void> {
   }
 }
 
-/** If the current URL is a sign-in link, completes the sign-in. Returns the user, or null. */
-export async function completeEmailLinkSignIn(): Promise<User | null> {
+/** True when the page was opened from a passwordless sign-in link. */
+export function isEmailLinkSignIn(): boolean {
   try {
-    if (!isSignInWithEmailLink(auth, window.location.href)) return null;
-    let email: string | null = null;
-    try {
-      email = window.localStorage.getItem(STORAGE_KEY);
-    } catch {
-      // storage unavailable; fall back to prompt
-    }
-    if (!email) {
-      email = window.prompt('Please confirm your email address to finish signing in');
-    }
-    if (!email) return null;
-    const cred = await signInWithEmailLink(auth, email.trim(), window.location.href);
+    return isSignInWithEmailLink(auth, window.location.href);
+  } catch {
+    return false;
+  }
+}
+
+/** The email saved by sendLoginLink on this browser, if any. */
+export function getStoredSignInEmail(): string | null {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null; // storage unavailable (private mode / webview)
+  }
+}
+
+/** Removes the one-time sign-in parameters from the address bar. */
+export function clearEmailLinkFromUrl(): void {
+  window.history.replaceState(window.history.state, document.title, window.location.pathname);
+}
+
+export type EmailLinkResult =
+  | { status: 'not-a-link' }
+  | { status: 'needs-email' }
+  | { status: 'signed-in'; user: User }
+  | { status: 'error'; reason: 'expired' | 'wrong-email' | 'other'; code?: string };
+
+/**
+ * Completes a sign-in from an email link.
+ * Uses `email` when given, otherwise the email stored on this browser. When neither exists it returns
+ * `needs-email` so the UI can ask the user (window.prompt is blocked in some browsers/webviews).
+ */
+export async function completeEmailLinkSignIn(email?: string): Promise<EmailLinkResult> {
+  if (!isEmailLinkSignIn()) return { status: 'not-a-link' };
+  const address = (email ?? getStoredSignInEmail() ?? '').trim();
+  if (!address) return { status: 'needs-email' };
+  try {
+    const cred = await signInWithEmailLink(auth, address, window.location.href);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
       // ignore
     }
-    // Loaded on demand: only an actual email-link sign-in needs the Firestore SDK.
-    const { syncUserProfileToFirestore } = await import('./firestoreService');
-    await syncUserProfileToFirestore(cred.user.uid, {
-      email: cred.user.email,
-      displayName: cred.user.displayName
-    });
-    window.history.replaceState({}, document.title, window.location.pathname);
-    return cred.user;
-  } catch (err) {
+    clearEmailLinkFromUrl();
+    try {
+      // Loaded on demand: only an actual email-link sign-in needs the Firestore SDK.
+      const { syncUserProfileToFirestore } = await import('./firestoreService');
+      await syncUserProfileToFirestore(cred.user.uid, {
+        email: cred.user.email,
+        displayName: cred.user.displayName
+      });
+    } catch (err) {
+      console.error('Profile sync after email-link sign-in failed:', err);
+    }
+    return { status: 'signed-in', user: cred.user };
+  } catch (err: any) {
     console.error('Email link sign-in failed:', err);
-    return null;
+    const code: string | undefined = err?.code;
+    if (code === 'auth/invalid-action-code' || code === 'auth/expired-action-code' || code === 'auth/argument-error') {
+      return { status: 'error', reason: 'expired', code };
+    }
+    if (code === 'auth/invalid-email' || code === 'auth/missing-email') {
+      return { status: 'error', reason: 'wrong-email', code };
+    }
+    return { status: 'error', reason: 'other', code };
   }
 }

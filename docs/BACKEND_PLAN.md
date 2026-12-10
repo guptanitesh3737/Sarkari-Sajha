@@ -56,7 +56,7 @@ Purana setup AI Studio ke project `gen-lang-client-0066392058` par tha, aur usme
 - Firestore **(default)** database banana, region aapke OK se (suggestion: `asia-south1` Mumbai, Nepal ke paas). Region baad mein badal nahi sakta.
 - Auth providers on karna: Email/Password aur Google.
 - `firebase.json` banana (Firestore rules + indexes, Storage rules). Abhi repo mein `firebase.json` hai hi nahi.
-- `firebase-applet-config.json` mein naye project ka web config daalna, aur database id hata kar `(default)` use karna. Android ka `SarkariSajhaApp.kt` alag se, aapse poochh kar.
+- `firebase-applet-config.json` mein naye project ka web config daalna, aur database id hata kar `(default)` use karna. (Purana native Kotlin `android/` app hata diya gaya; ab Android app Flutter mein `mobile/` mein hai.)
 - Local server ke liye service account set karna (`.env`, jo git mein nahi jaayega). `.env.example` mein saare zaroori variables likhna.
 - Seed script (`scripts/seed.ts`, jo abhi missing hai): vacancies, quiz categories/sets/questions aur syllabus ka starter data naye DB mein daalna.
 

@@ -2,7 +2,8 @@ import type { Context } from 'hono';
 import type { App, AppEnv } from '../env';
 import { isAdminRole, optionalAuth, requireAdmin } from '../lib/auth';
 import { cached, edgeCache, invalidate } from '../lib/cache';
-import { batchWrite, deleteDoc, getDoc, incrementDoc, setDoc, wIncrement } from '../lib/firestore';
+import { deleteDoc, getDoc, incrementDoc, setDoc } from '../lib/firestore';
+import { bumpCounter, discardCounter, pendingCounter } from '../lib/counters';
 import { rateLimit, todayIso } from '../lib/ratelimit';
 import { verifyTurnstile } from '../lib/turnstile';
 import {
@@ -51,7 +52,10 @@ async function submission(c: Context<AppEnv>): Promise<Record<string, any> | Res
   return body;
 }
 
-/** Atomically bump per-vacancy and daily counters. Returns the vacancy's new values. */
+/**
+ * Atomically bump per-vacancy and daily counters now (1-2 Firestore writes). Returns the vacancy's new
+ * values. Only for rare events (saves); frequent ones (views, apply clicks) use `trackBatched`.
+ */
 async function track(c: Context<AppEnv>, vacancyId: string | null, inc: { views?: number; saves?: number; applyClicks?: number; searches?: number }) {
   const env = c.env;
   const now = new Date().toISOString();
@@ -67,6 +71,31 @@ async function track(c: Context<AppEnv>, vacancyId: string | null, inc: { views?
   if (Object.keys(daily).length) jobs.push(incrementDoc(env, `analytics_daily/${todayIso()}`, daily, { date: todayIso() }));
   await Promise.all(jobs);
   return vac ? await vac : {};
+}
+
+const statsPath = (id: string) => `vacancy_stats/${id}`;
+
+/**
+ * Queue view / apply-click counters in isolate memory (lib/counters.ts): flushed about once a minute,
+ * so N hits on a vacancy cost one Firestore write instead of N. Never waits on Firestore.
+ */
+function trackBatched(c: Context<AppEnv>, vacancyId: string | null, inc: { views?: number; applyClicks?: number }, withDaily = true) {
+  const daily: Record<string, number> = {};
+  for (const [k, n] of Object.entries(inc)) if (n && n > 0) daily[k] = n;
+  if (vacancyId) bumpCounter(c.env, statsPath(vacancyId), { ...daily }, { lastAt: new Date().toISOString() });
+  if (withDaily && Object.keys(daily).length) bumpCounter(c.env, `analytics_daily/${todayIso()}`, daily, { date: todayIso() });
+}
+
+/** Approximate current counters for a vacancy: cached stats plus this isolate's unflushed hits. */
+async function approxStats(c: Context<AppEnv>, vacancyId: string): Promise<{ views: number; saves: number; applyClicks: number }> {
+  const stats = await getStats(c.env).catch(() => ({} as Awaited<ReturnType<typeof getStats>>));
+  const s = stats[vacancyId];
+  const p = pendingCounter(statsPath(vacancyId));
+  return {
+    views: (s?.views || 0) + (p.views || 0),
+    saves: Math.max(0, (s?.saves || 0) + (p.saves || 0)),
+    applyClicks: (s?.applyClicks || 0) + (p.applyClicks || 0),
+  };
 }
 
 async function vacancyExists(c: Context<AppEnv>, id: string): Promise<boolean> {
@@ -93,7 +122,6 @@ Allow: /vacancy/*
 Allow: /quiz
 Allow: /quizzes
 Allow: /syllabus
-Allow: /leaderboard
 Disallow: /admin
 Disallow: /admin/*
 Disallow: /api/
@@ -108,8 +136,8 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
     const day = today();
     const { all } = await getVacancies(c.env);
     const staticRoutes = [
-      ['', '1.0', 'hourly'], ['/vacancies', '0.9', 'hourly'], ['/quiz', '0.8', 'daily'], ['/syllabus', '0.8', 'weekly'],
-      ['/leaderboard', '0.7', 'daily'], ['/about', '0.6', 'monthly'], ['/disclaimer', '0.6', 'monthly'],
+      ['', '1.0', 'hourly'], ['/quiz', '0.8', 'daily'], ['/syllabus', '0.8', 'weekly'],
+      ['/about', '0.6', 'monthly'], ['/disclaimer', '0.6', 'monthly'],
       ['/privacy', '0.5', 'monthly'], ['/terms', '0.5', 'monthly'], ['/contact', '0.5', 'monthly'],
     ];
     let out = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
@@ -174,8 +202,9 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
   api.post('/vacancies/:id/view', optionalAuth, counterLimit, async (c) => {
     const id = safeId(c.req.param('id'));
     if (!(await vacancyExists(c, id))) return c.json({ error: 'Vacancy notice not found' }, 404);
-    const r = await track(c, id, { views: 1 });
-    return c.json({ success: true, viewsCount: r.views ?? 0 });
+    trackBatched(c, id, { views: 1 });
+    const r = await approxStats(c, id);
+    return c.json({ success: true, viewsCount: r.views });
   });
 
   api.post('/vacancies/:id/save', optionalAuth, counterLimit, async (c) => {
@@ -194,8 +223,11 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
     if (!adminUnpublished && !isVacancyPubliclyVisible(v as any)) {
       return c.json({ error: 'This vacancy is under review or in draft status and not yet publicly available.' }, 403);
     }
-    const r = await incrementDoc(c.env, `vacancy_stats/${safeId(v.id)}`, { views: 1, saves: 0 }, { lastAt: new Date().toISOString() }).catch(() => null);
-    return c.json({ ...v, viewsCount: r?.views ?? 0, savesCount: r?.saves ?? 0 });
+    // Batched view counter (no per-view Firestore write); counts are approximate.
+    const sid = safeId(v.id);
+    trackBatched(c, sid, { views: 1 }, false); // as before: per-vacancy only, not the daily total
+    const r = await approxStats(c, sid);
+    return c.json({ ...v, viewsCount: r.views, savesCount: r.saves });
   });
 
   // ------------------------------------------------------------ Vacancies (admin CRUD)
@@ -264,6 +296,7 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
     if (!existing) return c.json({ error: 'Vacancy not found' }, 404);
     const id = safeId(existing.id);
     await deleteDoc(c.env, `vacancies/${id}`);
+    discardCounter(statsPath(id));
     await deleteDoc(c.env, `vacancy_stats/${id}`).catch(() => {});
     await invalidateVacancies(c.env);
     return c.json({ success: true, message: 'Vacancy deleted successfully' });
@@ -358,8 +391,8 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
   api.post('/analytics/track-view', optionalAuth, trackLimit, async (c) => {
     const b = await readBody(c);
     const id = vid(b.vacancyId);
-    const r = await track(c, id, { views: 1 });
-    return c.json({ success: true, views: r.views ?? 1 });
+    trackBatched(c, id, { views: 1 });
+    return c.json({ success: true, views: id ? (await approxStats(c, id)).views : 1 });
   });
 
   api.post('/analytics/track-save', optionalAuth, trackLimit, async (c) => {
@@ -380,8 +413,8 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
   api.post('/analytics/track-apply-click', optionalAuth, trackLimit, async (c) => {
     const b = await readBody(c);
     const id = vid(b.vacancyId);
-    const r = await track(c, id, { applyClicks: 1 });
-    return c.json({ success: true, totalClicks: r.applyClicks ?? 1 });
+    trackBatched(c, id, { applyClicks: 1 });
+    return c.json({ success: true, totalClicks: id ? (await approxStats(c, id)).applyClicks : 1 });
   });
 
   api.post('/analytics/track-search', optionalAuth, trackLimit, async (c) => {
@@ -391,14 +424,13 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
       let key = term.toLowerCase().slice(0, 80).replace(/\//g, ' ').trim();
       if (!key || /^\.+$/.test(key) || /^__/.test(key)) key = `t:${key}`;
       const now = new Date().toISOString();
-      await batchWrite(c.env, [
-        wIncrement(c.env, `search_terms/${key}`, { count: 1 }, {
-          term: term.slice(0, 80), lastAt: now,
-          ...(typeof b.resultFound === 'boolean' ? { resultFound: b.resultFound } : {}),
-          ...(b.category ? { category: str(b.category, 80) } : {}),
-        }),
-        wIncrement(c.env, `analytics_daily/${todayIso()}`, { searches: 1 }, { date: todayIso() }),
-      ]);
+      // Batched (lib/counters.ts): repeated searches cost one write per term per flush, not per search.
+      bumpCounter(c.env, `search_terms/${key}`, { count: 1 }, {
+        term: term.slice(0, 80), lastAt: now,
+        ...(typeof b.resultFound === 'boolean' ? { resultFound: b.resultFound } : {}),
+        ...(b.category ? { category: str(b.category, 80) } : {}),
+      });
+      bumpCounter(c.env, `analytics_daily/${todayIso()}`, { searches: 1 }, { date: todayIso() });
     }
     return c.json({ success: true });
   });
