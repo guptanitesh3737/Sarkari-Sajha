@@ -286,7 +286,7 @@ class PushService extends ChangeNotifier {
       'lang': AppLang.instance.code,
       'topics': _topics.toList()..sort(),
       'deadlineReminders': reminders,
-      'appVersion': '1.2.0',
+      'appVersion': '1.2.2',
     };
     final key = '$uid|${body.toString()}';
     if (key == _registeredKey) return;
