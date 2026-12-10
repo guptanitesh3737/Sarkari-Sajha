@@ -22,6 +22,10 @@ export interface Env {
   /** Local dev only, e.g. "127.0.0.1:8080". */
   FIRESTORE_EMULATOR_HOST?: string;
   FIREBASE_AUTH_EMULATOR_HOST?: string;
+  /** "1" sends real pushes even in local dev / emulator mode (otherwise they are only logged). */
+  PUSH_LIVE?: string;
+  /** Project that owns FCM (defaults to FIREBASE_PROJECT_ID). */
+  FCM_PROJECT_ID?: string;
 }
 
 export type UserRole = 'candidate' | 'editor' | 'admin' | 'super_admin' | string;

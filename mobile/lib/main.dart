@@ -5,6 +5,7 @@ import 'config.dart';
 import 'i18n.dart';
 import 'screens/home_shell.dart';
 import 'services/auth.dart';
+import 'services/push.dart';
 import 'services/quiz_prefs.dart';
 import 'theme.dart';
 
@@ -16,7 +17,12 @@ Future<void> main() async {
     systemNavigationBarColor: Colors.white,
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
-  await Future.wait([AuthService.instance.restore(), AppLang.instance.load(), QuizPrefs.instance.load()]);
+  await Future.wait([
+    AuthService.instance.restore(),
+    AppLang.instance.load(),
+    QuizPrefs.instance.load(),
+    PushService.instance.init(),
+  ]);
   runApp(const SarkariSajhaApp());
 }
 

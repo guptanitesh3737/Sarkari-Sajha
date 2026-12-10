@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/json.dart';
+import '../models/announcement.dart';
 import '../models/notification.dart';
 import '../models/quiz.dart';
 import '../models/syllabus.dart';
@@ -249,6 +250,21 @@ class Api {
   Future<void> deleteNotification(String id) async {
     await _send('DELETE', '/notifications/${Uri.encodeComponent(id)}', auth: true);
   }
+
+  // ---------------------------------------------------------------- push + announcements
+  /// Registers this device's FCM token for the signed-in user (deadline reminders).
+  Future<void> registerDevice(Map<String, dynamic> body) async {
+    await _send('POST', '/devices', auth: true, body: body);
+  }
+
+  /// Forgets this device's token (sign-out). Needs no session.
+  Future<void> unregisterDevice(String token) async {
+    await _send('DELETE', '/devices/${Uri.encodeComponent(token)}');
+  }
+
+  /// Live (published, in-date) announcements, most important first.
+  Future<List<Announcement>> announcements() async =>
+      mapList(await _get('/announcements')).map(Announcement.fromJson).toList();
 
   // ---------------------------------------------------------------- feedback
   Future<void> sendFeedback({required String type, required String title, required String description, required int rating}) async {

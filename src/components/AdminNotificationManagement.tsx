@@ -38,7 +38,7 @@ export const AdminNotificationManagement: React.FC<AdminNotificationManagementPr
   const [selectedVacancyId, setSelectedVacancyId] = useState('');
   const [selectedQuizSetId, setSelectedQuizSetId] = useState('quiz_set_001');
   const [priority, setPriority] = useState<InAppNotificationPriority>('normal');
-  const selectedChannels = ['in_app'];
+  const selectedChannels = ['in_app', 'push'];
   const [targetAudience, setTargetAudience] = useState<{
     all: boolean;
     qualification?: string;
@@ -379,11 +379,11 @@ export const AdminNotificationManagement: React.FC<AdminNotificationManagementPr
                 </div>
               </div>
 
-              {/* Delivery: in-app only (email / push / SMS sending is not set up) */}
+              {/* Delivery: in-app + app push (email / SMS sending is not set up) */}
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1.5">Delivery:</label>
                 <p className="text-[11px] text-slate-400">
-                  Shows in every user's notification bell on the website and app. Email, push and SMS sending are not set up yet.
+                  Shows in every user's notification bell on the website and app, and is sent as a push notification to the Android app. Email and SMS sending are not set up yet.
                 </p>
               </div>
             </div>

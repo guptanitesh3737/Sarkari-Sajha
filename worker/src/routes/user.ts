@@ -4,6 +4,8 @@ import { optionalAuth, requireAdmin, requireUser, isAdminRole } from '../lib/aut
 import { batchWrite, deleteDoc, getDoc, incrementDoc, runQuery, setDoc, wSet, type Json } from '../lib/firestore';
 import { INITIAL_NOTIFICATION_LOGS, INITIAL_USER_PROFILE } from '../../../src/data/seedData';
 import { runDaily } from '../cron';
+import { inBackground } from '../lib/fcm';
+import { pushBroadcast } from '../lib/push-triggers';
 import {
   DEFAULT_JOB_ALERT_PREFS, byCreatedDesc, daysUntil, deadlineOf, deleteNotification, loadOpenVacancies,
   loadUserNotifications, markAllNotificationsRead, markNotificationRead, nowLogStamp, runMatching,
@@ -342,9 +344,9 @@ export function registerUser(api: App, _root: App) {
     return c.json({
       success: true,
       queued: false,
-      reason: 'email/SMS/push delivery not configured',
-      message: `Daily job ran: ${r.created} in-app deadline reminder(s) created (${r.duplicatesSkipped} already existed); no external email, SMS or push provider is configured, so nothing was sent externally.`,
-      sentCount: 0,
+      reason: 'email/SMS delivery not configured',
+      message: `Daily job ran: ${r.created} in-app deadline reminder(s) created (${r.duplicatesSkipped} already existed); ${r.pushed || 0} app push notification(s) sent. Email and SMS are not configured.`,
+      sentCount: r.pushed || 0,
       loggedCount: r.created,
       result: r,
     });
@@ -444,9 +446,9 @@ export function registerUser(api: App, _root: App) {
 
     const notifType = String(type || 'platform_announcement');
     const notifPriority = String(priority || 'normal');
-    // Only in-app delivery is implemented; email / push / SMS broadcast sending is not set up.
-    void channels;
-    const selected: string[] = ['in_app'];
+    // In-app always; push (FCM topic `all`, app users) unless the caller asked for in-app only. Email / SMS are not set up.
+    const wantPush = !Array.isArray(channels) || channels.includes('push');
+    const selected: string[] = wantPush ? ['in_app', 'push'] : ['in_app'];
 
     const today = new Date().toISOString().split('T')[0];
     const dedupKey = `admin_broadcast_${notifType}_${vacancyId || quizSetId || 'general'}_${today}`;
@@ -497,6 +499,7 @@ export function registerUser(api: App, _root: App) {
       wSet(c.env, `admin_activity/${audit.id}`, audit),
       ...logs.map((l) => wSet(c.env, `notification_logs/${l.id}`, l)),
     ]);
+    if (wantPush) inBackground(c, pushBroadcast(c.env, notification));
     const counter = await getDoc(c.env, 'admin_counters/notifications');
     return c.json({
       success: true,

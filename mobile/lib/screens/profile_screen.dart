@@ -22,6 +22,7 @@ import '../widgets/test_history.dart';
 import '../widgets/vacancy_filters.dart';
 import 'auth_screen.dart';
 import 'feedback_screen.dart';
+import '../widgets/push_ui.dart';
 import 'my_jobs_screen.dart';
 import 'notifications_screen.dart';
 
@@ -48,6 +49,7 @@ class ProfileScreen extends StatelessWidget {
                           children: const [
                             AuthForm(),
                             Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: LanguageCard()),
+                            Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: NotificationSettingsCard()),
                             _Links(),
                           ],
                         )
@@ -376,6 +378,8 @@ class _SignedInProfileState extends State<_SignedInProfile> {
             ],
           const SizedBox(height: 10),
           const LanguageCard(),
+          const SizedBox(height: 14),
+          const NotificationSettingsCard(),
           const SizedBox(height: 14),
           const _Links(padded: false),
           const SizedBox(height: 24),

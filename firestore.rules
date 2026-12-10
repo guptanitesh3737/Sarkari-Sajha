@@ -242,6 +242,14 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // PUSH DEVICES + PUSH DEDUP MARKERS: server-only (the Worker uses the service account)
+    match /devices/{deviceId} {
+      allow read, write: if false;
+    }
+    match /push_sent/{key} {
+      allow read, write: if false;
+    }
+
     // SUBSCRIPTION PLANS: Public read; write restricted to admins
     match /subscription_plans/{planId} {
       allow read: if true;

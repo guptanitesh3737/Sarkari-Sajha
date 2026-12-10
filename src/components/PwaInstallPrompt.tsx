@@ -15,7 +15,7 @@ interface PwaInstallPromptProps {
 /** The Android app (Flutter build) served from /public/downloads. */
 const ANDROID_APK_FILE = 'SarkariSajha.apk';
 const ANDROID_APK_URL = `/downloads/${ANDROID_APK_FILE}`;
-const ANDROID_APK_SIZE = '22 MB';
+const ANDROID_APK_SIZE = '23 MB';
 
 const DISMISS_KEY = 'sarkarisajha_pwa_banner_dismissed_at';
 const VISITS_KEY = 'sarkarisajha_visit_count';

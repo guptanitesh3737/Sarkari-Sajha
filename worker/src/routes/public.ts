@@ -10,6 +10,8 @@ import {
 } from '../lib/public-vacancies';
 import { generateVacancySlug, isVacancyPubliclyVisible, normalizeVacancy } from '../../../src/utils/vacancyUtils';
 import { OFFICIAL_SYLLABI } from '../data/syllabus';
+import { inBackground } from '../lib/fcm';
+import { pushNewVacancy } from '../lib/push-triggers';
 
 const MAX_BODY = 64 * 1024;
 const VALID_STATUSES = ['draft', 'pending_review', 'published', 'closing_soon', 'expired', 'archived'];
@@ -215,6 +217,7 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
     });
     await setDoc(c.env, `vacancies/${id}`, vacancy as any);
     await invalidateVacancies(c.env);
+    inBackground(c, pushNewVacancy(c.env, null, vacancy as any));
     return c.json(vacancy, 201);
   });
 
@@ -233,6 +236,7 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
     });
     await setDoc(c.env, `vacancies/${safeId(existing.id)}`, updated as any);
     await invalidateVacancies(c.env);
+    inBackground(c, pushNewVacancy(c.env, normalizeVacancy(existing) as any, updated as any));
     return c.json(updated);
   });
 
@@ -250,6 +254,7 @@ Sitemap: ${baseUrl(c)}/sitemap.xml
     const updated = normalizeVacancy({ ...existing, ...patch });
     await setDoc(c.env, `vacancies/${existing.id}`, updated as any);
     await invalidateVacancies(c.env);
+    inBackground(c, pushNewVacancy(c.env, normalizeVacancy(existing) as any, updated as any));
     return c.json(updated);
   });
 

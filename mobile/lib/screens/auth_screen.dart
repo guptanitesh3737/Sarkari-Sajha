@@ -122,6 +122,36 @@ class _AuthFormState extends State<AuthForm> {
     }
   }
 
+  /// "Continue with Google", then the same profile merge the website does after Google sign-in.
+  Future<void> _google() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+      _info = null;
+    });
+    try {
+      final ok = await AuthService.instance.signInWithGoogle();
+      if (!ok) return;
+      final name = AuthService.instance.user?.displayName?.trim();
+      try {
+        final p = await Api.instance.profile();
+        if ((p.name ?? '').trim().isEmpty && name != null && name.isNotEmpty) {
+          await Api.instance.updateProfile({'name': name});
+        }
+      } catch (_) {
+        // The profile fills in later from the Profile tab.
+      }
+      if (!mounted) return;
+      showSnack(context, tr('Signed in with Google', 'गुगलबाट साइन इन भयो'));
+      widget.onSuccess?.call();
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final (title, subtitle, cta) = switch (_mode) {
@@ -229,6 +259,34 @@ class _AuthFormState extends State<AuthForm> {
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
                     : Text(cta),
               ),
+              if (_mode != _Mode.reset) ...[
+                const SizedBox(height: 14),
+                Row(children: [
+                  const Expanded(child: Divider(color: Brand.line)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(tr('or', 'वा'), style: const TextStyle(fontSize: 12.5, color: Brand.slate400)),
+                  ),
+                  const Expanded(child: Divider(color: Brand.line)),
+                ]),
+                const SizedBox(height: 14),
+                OutlinedButton(
+                  onPressed: _busy ? null : _google,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Brand.ink,
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(50),
+                    side: const BorderSide(color: Brand.slate200, width: 1.5),
+                    shape: const StadiumBorder(),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const GoogleLogo(size: 18),
+                    const SizedBox(width: 10),
+                    Text(tr('Continue with Google', 'गुगलबाट अगाडि बढ्नुहोस्')),
+                  ]),
+                ),
+              ],
               const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -274,4 +332,37 @@ class _Banner extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Google's four-colour "G" (brand mark for the sign-in button), drawn with arcs.
+class GoogleLogo extends StatelessWidget {
+  const GoogleLogo({super.key, this.size = 18});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(width: size, height: size, child: CustomPaint(painter: _GooglePainter()));
+}
+
+class _GooglePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final stroke = s * 0.2;
+    final rect = Rect.fromCircle(center: Offset(s / 2, s / 2), radius: (s - stroke) / 2);
+    Paint p(Color c) => Paint()
+      ..color = c
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke;
+    const deg = 3.1415926535 / 180;
+    canvas.drawArc(rect, -40 * deg, -100 * deg, false, p(const Color(0xFFEA4335))); // red, top
+    canvas.drawArc(rect, -140 * deg, -90 * deg, false, p(const Color(0xFFFBBC05))); // yellow, left
+    canvas.drawArc(rect, 130 * deg, -95 * deg, false, p(const Color(0xFF34A853))); // green, bottom
+    canvas.drawArc(rect, 35 * deg, -35 * deg, false, p(const Color(0xFF4285F4))); // blue, right
+    canvas.drawRect(Rect.fromLTWH(s / 2, s / 2 - stroke / 2, s / 2 - stroke / 4, stroke), Paint()..color = const Color(0xFF4285F4));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

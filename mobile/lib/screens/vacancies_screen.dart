@@ -14,6 +14,8 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/report_card.dart';
 import '../widgets/vacancies_parts.dart';
+import '../widgets/announcement_strip.dart';
+import '../widgets/push_ui.dart';
 import '../widgets/sky.dart';
 import '../widgets/vacancy_card.dart';
 import '../widgets/vacancy_filters.dart';
@@ -184,6 +186,8 @@ class _VacanciesScreenState extends State<VacanciesScreen> {
         bottom: false,
         child: Column(children: [
           TopBar(trailing: AccountButton(onTap: () => HomeShell.goTo(context, HomeShell.profile))),
+          const AnnouncementStrip(),
+          const PushPromptCard(),
           Expanded(child: _body()),
         ]),
       ),

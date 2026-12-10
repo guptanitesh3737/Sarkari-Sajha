@@ -1,6 +1,7 @@
 import type { Env } from './env';
 import { batchWrite, runQuery, wSet, type Json } from './lib/firestore';
 import { daysUntil, deadlineOf, loadOpenVacancies } from './lib/user-notify';
+import { pushDeadlineReminders, pushDueAnnouncements } from './lib/push-triggers';
 
 const MAX_WRITES = 500; // free-plan friendly cap on notifications created per run
 const MAX_VACANCIES = 30; // keeps subrequests (<= 50 on the free plan) bounded
@@ -18,6 +19,8 @@ export interface DailyResult {
   created: number;
   duplicatesSkipped: number;
   capped: boolean;
+  pushed?: number;
+  announcementsPushed?: number;
 }
 
 /**
@@ -27,6 +30,7 @@ export interface DailyResult {
  */
 export async function runDaily(env: Env, _scheduledTime?: number): Promise<DailyResult> {
   const result: DailyResult = { vacancies: 0, candidates: 0, created: 0, duplicatesSkipped: 0, capped: false };
+  result.announcementsPushed = await pushDueAnnouncements(env).catch(() => 0);
 
   const vacancies = (await loadOpenVacancies(env, { max: MAX_VACANCIES, withinDays: WINDOW_DAYS })).filter((v) => deadlineOf(v));
   result.vacancies = vacancies.length;
@@ -85,6 +89,12 @@ export async function runDaily(env: Env, _scheduledTime?: number): Promise<Daily
   }
   if (notifs.length) await batchWrite(env, notifs.slice(0, MAX_WRITES).map((n) => wSet(env, `in_app_notifications/${n.id}`, n)));
   result.created = Math.min(notifs.length, MAX_WRITES);
+  // Push the new reminders to the users' registered app devices (never fails the run).
+  const push = await pushDeadlineReminders(env, notifs.slice(0, MAX_WRITES)).catch((e) => {
+    console.warn('[cron] reminder push failed', String(e).slice(0, 200));
+    return { users: 0, pushed: 0 };
+  });
+  result.pushed = push.pushed;
   console.log('[cron] deadline reminders', JSON.stringify(result));
   return result;
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../i18n.dart';
 import '../theme.dart';
+import '../widgets/push_ui.dart';
 import '../widgets/sky.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
@@ -19,6 +20,12 @@ class HomeShell extends StatefulWidget {
       (context.findAncestorStateOfType<_HomeShellState>() ?? _HomeShellState._live)?._select(index);
 
   static const int vacancies = 0, syllabus = 1, quiz = 2, profile = 3;
+
+  /// The shell's context (under the app's Navigator), for opening screens from push taps.
+  static BuildContext? get liveContext {
+    final s = _HomeShellState._live;
+    return s != null && s.mounted ? s.context : null;
+  }
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -37,6 +44,8 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     _live = this;
+    // Push: listen for taps / foreground messages once the first screen is drawn.
+    WidgetsBinding.instance.addPostFrameCallback((_) => PushRouter.start());
   }
 
   @override

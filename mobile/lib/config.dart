@@ -13,6 +13,10 @@ class AppConfig {
 
   static const String firebaseApiKey = 'AIzaSyA6cdR_IFfS-aX8mSpADTYrIvAzceIU1pk';
 
+  /// Web OAuth client of the Firebase project: Google Sign-In returns an ID token for this
+  /// audience, which Firebase Auth (signInWithIdp) accepts.
+  static const String googleServerClientId = '650762660421-6vohua5l7uitb28feh568ghjlqa64usj.apps.googleusercontent.com';
+
   static const String privacyUrl = '$siteUrl/privacy';
   static const String termsUrl = '$siteUrl/terms';
   static const String aboutUrl = '$siteUrl/about';

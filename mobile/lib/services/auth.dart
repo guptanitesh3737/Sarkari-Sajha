@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,6 +26,10 @@ class AuthUser {
 class AuthService extends ChangeNotifier {
   AuthService._({http.Client? client}) : _http = client ?? http.Client();
   static final AuthService instance = AuthService._();
+
+  /// A separate instance over a fake HTTP client (tests only).
+  @visibleForTesting
+  factory AuthService.forTesting(http.Client client) => AuthService._(client: client);
 
   final http.Client _http;
 
@@ -93,6 +98,53 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  bool _googleReady = false;
+
+  /// "Continue with Google": the Android account picker, then Firebase Auth's
+  /// signInWithIdp with the Google ID token. Returns false if the user backed out.
+  Future<bool> signInWithGoogle() async {
+    final g = GoogleSignIn.instance;
+    final GoogleSignInAccount account;
+    try {
+      if (!_googleReady) {
+        await g.initialize(serverClientId: AppConfig.googleServerClientId);
+        _googleReady = true;
+      }
+      account = await g.authenticate(scopeHint: const ['email']);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted) return false;
+      throw AuthException(e.code == GoogleSignInExceptionCode.clientConfigurationError || e.code == GoogleSignInExceptionCode.providerConfigurationError
+          ? 'Google sign-in is not set up for this app build yet. Please use email for now.'
+          : 'Google sign-in did not finish (${e.code.name}). Please try again.');
+    } catch (_) {
+      throw AuthException('Google sign-in is not available on this device. Please use email.');
+    }
+    final idToken = account.authentication.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw AuthException('Google did not return a sign-in token. Please try again.');
+    }
+    await signInWithGoogleIdToken(idToken);
+    return true;
+  }
+
+  /// Exchanges a Google ID token for a Firebase session (Identity Toolkit `accounts:signInWithIdp`).
+  @visibleForTesting
+  Future<void> signInWithGoogleIdToken(String idToken) async {
+    final j = await _post(_idUri('signInWithIdp'), {
+      'postBody': 'id_token=${Uri.encodeQueryComponent(idToken)}&providerId=google.com',
+      'requestUri': 'http://localhost',
+      'returnSecureToken': true,
+      'returnIdpCredential': true,
+    });
+    if (j['idToken'] == null || j['localId'] == null) {
+      // needConfirmation: the email belongs to an account that has not linked Google.
+      throw AuthException(j['needConfirmation'] == true
+          ? 'This email already has a SarkariSajha account. Sign in with your email and password.'
+          : 'Google sign-in failed. Please try again.');
+    }
+    await _adopt(j);
+  }
+
   Future<void> sendPasswordReset(String email) async {
     await _post(_idUri('sendOobCode'), {'requestType': 'PASSWORD_RESET', 'email': email.trim()});
   }
@@ -117,6 +169,16 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    // Also forget the Google account choice, so the next "Continue with Google" asks again.
+    try {
+      if (!_googleReady) {
+        await GoogleSignIn.instance.initialize(serverClientId: AppConfig.googleServerClientId);
+        _googleReady = true;
+      }
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {
+      // Google Sign-In unavailable (tests, devices without Play services).
+    }
     _user = null;
     _idToken = null;
     _refreshToken = null;
@@ -252,7 +314,13 @@ String friendlyAuthError(String code) {
       return 'Too many attempts. Please wait a few minutes and try again.';
     case 'OPERATION_NOT_ALLOWED':
     case 'PASSWORD_LOGIN_DISABLED':
-      return 'Email and password sign-in is not enabled for this app yet.';
+      return 'This sign-in method is not enabled for this app yet.';
+    case 'INVALID_IDP_RESPONSE':
+    case 'INVALID_ID_TOKEN':
+      return 'Google sign-in could not be verified. Please try again.';
+    case 'FEDERATED_USER_ID_ALREADY_LINKED':
+    case 'EMAIL_EXISTS_WITH_DIFFERENT_CREDENTIAL':
+      return 'This email already has a SarkariSajha account. Sign in with your email and password.';
     default:
       return 'Something went wrong ($c). Please try again.';
   }

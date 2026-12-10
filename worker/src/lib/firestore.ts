@@ -109,6 +109,23 @@ export async function deleteDoc(env: Env, path: string): Promise<void> {
   await call(env, 'DELETE', docUrl(env, path));
 }
 
+/** Create a document only if it does not exist yet. Returns false if it already existed (atomic claim). */
+export async function createDoc(env: Env, path: string, data: Json): Promise<boolean> {
+  const i = path.lastIndexOf('/');
+  const url = `${docUrl(env, path.slice(0, i))}?documentId=${encodeURIComponent(path.slice(i + 1))}`;
+  const r = await call(env, 'POST', url, { fields: toFields(data) }, [409]);
+  return r !== null;
+}
+
+/** Read many documents in one request (missing ones are omitted). */
+export async function getDocs(env: Env, paths: string[]): Promise<Doc[]> {
+  if (!paths.length) return [];
+  const rows: any[] = await call(env, 'POST', `${base(env)}/${dbPath(env).replace('/documents', '')}/documents:batchGet`, {
+    documents: paths.map((p) => `${dbPath(env)}/${p}`),
+  });
+  return rows.filter((r) => r.found).map((r) => fromDocument(r.found));
+}
+
 /** List documents in a collection (one page). Returns docs and next page token. */
 export async function listDocs(env: Env, collection: string, pageSize = 100, pageToken?: string): Promise<{ docs: Doc[]; nextPageToken?: string }> {
   const qs = `?pageSize=${pageSize}` + (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '');

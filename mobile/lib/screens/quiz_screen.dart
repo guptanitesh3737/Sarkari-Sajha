@@ -12,6 +12,7 @@ import '../widgets/common.dart';
 import '../widgets/exam_art.dart';
 import '../widgets/report_card.dart';
 import '../widgets/sign_in_gate.dart';
+import '../widgets/announcement_strip.dart';
 import '../widgets/sky.dart';
 import '../widgets/vacancies_parts.dart';
 import 'home_shell.dart';
@@ -67,6 +68,7 @@ class _QuizScreenState extends State<QuizScreen> {
         bottom: false,
         child: Column(children: [
           TopBar(trailing: AccountButton(onTap: () => HomeShell.goTo(context, HomeShell.profile))),
+          const AnnouncementStrip(),
           Expanded(
             child: FutureBuilder<_QuizData>(
               future: _future,

@@ -4,6 +4,8 @@ import { requireAdmin, requireUser } from '../lib/auth';
 import { cached, invalidate } from '../lib/cache';
 import { aiDailyCap } from '../lib/ratelimit';
 import { callGeminiJson } from '../lib/gemini';
+import { inBackground } from '../lib/fcm';
+import { pushNewExamProfile, pushNewQuizSet } from '../lib/push-triggers';
 import {
   type Doc, batchWrite, countDocs, deleteDoc, getDoc, listDocs, runQuery, setDoc, updateDoc, wDelete, wSet,
 } from '../lib/firestore';
@@ -137,6 +139,7 @@ export function registerQuiz(api: App, _root: App) {
     };
     await setDoc(c.env, `exam_profiles/${newProfile.id}`, newProfile);
     await invalidate(c.env, 'quiz:exam-profiles');
+    inBackground(c, pushNewExamProfile(c.env, newProfile));
     return c.json(newProfile, 201);
   });
 
@@ -564,6 +567,7 @@ export function registerQuiz(api: App, _root: App) {
     await batchWrite(c.env, writes);
     await invalidate(c.env, 'quiz:sets:v2');
     await bustQuestions(c.env);
+    inBackground(c, pushNewQuizSet(c.env, newSet));
     return c.json({ success: true, quizSet: newSet }, 201);
   });
 
