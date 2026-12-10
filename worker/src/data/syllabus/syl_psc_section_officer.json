@@ -1,0 +1,2410 @@
+{
+  "id": "syl_psc_section_officer",
+  "code": "PSC-SECTION-OFFICER",
+  "name": "Section Officer (Nepal Administration Service, General Administration)",
+  "nameNp": "शाखा अधिकृत (नेपाल प्रशासन सेवा, सामान्य प्रशासन)",
+  "service": "Nepal Administration Service, General Administration Group (combined & unified exam for Non-technical Foreign, Administration, Audit and Federal Parliament Services)",
+  "level": "Gazetted 3rd class (Level 7)",
+  "organization": "Public Service Commission (PSC)",
+  "description": "Open competition syllabus for Section Officer (Gazetted 3rd class), run as a combined and unified exam for the non-technical Foreign, Administration, Audit and Federal Parliament services. Stage I is a 100-mark objective Administrative Aptitude Test used only for screening (pass mark 45). Stage II is the main written exam of three 100-mark subjective papers (Governance Systems, Contemporary Issues, Service-related subject) = 300 marks. The final stage has an IT skill test (10), group test (10) and interview (40) = 60, and the merit list uses the 360 marks of Stage II plus the final stage.",
+  "descriptionNp": "अप्राविधिक (परराष्ट्र, प्रशासन, लेखापरीक्षण र संघीय संसद सेवा) को संयुक्त र एकीकृत परीक्षा प्रणालीमा सञ्चालन हुने शाखा अधिकृत (राजपत्रांकित तृतीय श्रेणी) पदको खुला प्रतियोगितात्मक परीक्षाको पाठ्यक्रम । प्रथम चरण १०० पूर्णाङ्कको वस्तुगत प्रशासनिक अभिरुचि परीक्षण हो, जुन छनोटका लागि मात्र हो (उतीर्णाङ्क ४५) । द्वितीय चरणमा शासन प्रणाली, समसामयिक विषय र सेवा समूह सम्बन्धी विषयका १००/१०० पूर्णाङ्कका तीन विषयगत पत्र (जम्मा ३००) हुन्छन् । अन्तिम चरणमा सूचना प्रविधि सीप परीक्षण (१०), सामूहिक परीक्षण (१०) र अन्तर्वार्ता (४०) गरी ६० अङ्क हुन्छ र द्वितीय चरण तथा अन्तिम चरणको कुल ३६० अङ्कको आधारमा अन्तिम नतिजा प्रकाशित हुन्छ ।",
+  "examStages": [
+    {
+      "name": "Stage I: Preliminary exam - Administrative Aptitude Test (objective, screening only)",
+      "nameNp": "प्रथम चरण: प्रारम्भिक परीक्षा - प्रशासनिक अभिरुचि परीक्षण (वस्तुगत, छनोट मात्र)",
+      "fullMarks": 100,
+      "note": "Pass mark 45; marks not counted in the final merit."
+    },
+    {
+      "name": "Stage II: Main exam - Papers II, III, IV (subjective)",
+      "nameNp": "द्वितीय चरण: मूल परीक्षा - द्वितीय, तृतीय र चतुर्थ पत्र (विषयगत)",
+      "fullMarks": 300,
+      "note": "Foreign Service candidates sit extra papers instead of Paper IV (stage total 400); not covered here."
+    },
+    {
+      "name": "Final stage: IT skill test, group test and interview",
+      "nameNp": "अन्तिम चरण: सूचना प्रविधि सीप परीक्षण, सामूहिक परीक्षण र अन्तर्वार्ता",
+      "fullMarks": 60,
+      "note": "IT skill test 10 + group test 10 + interview 40 (70 for Foreign Service, whose interview is 50)."
+    }
+  ],
+  "officialSourceName": "PSC syllabus: Non-technical (Foreign, Administration, Audit and Federal Parliament Service), Gazetted 3rd class, Section Officer or equivalent, open competition; approved 2081/03/20 BS, exam scheme amended 2082/08/22 BS (two files: Stage I + scheme, and Stage II + final stage)",
+  "officialSourceUrl": "https://psc.gov.np/site_uploads/course/202512091112156938040f1c8f0.pdf",
+  "officialSourceUrls": [
+    "https://psc.gov.np/site_uploads/course/202512091112156938040f1c8f0.pdf",
+    "https://psc.gov.np/site_uploads/course/202512091043336937fd55e8f3c1.pdf"
+  ],
+  "syllabusDate": "2081-03-20 BS (exam scheme amended 2082-08-22 BS)",
+  "verifiedAt": "2026-12-09",
+  "status": "published",
+  "source": "official-syllabus-import",
+  "notes": "Source: PSC course id 670 (psc.gov.np/category/course), files re-uploaded 2025-12-09. Paper IV here is the common service paper for the Administration and Federal Parliament services; the Audit Service has a different Paper IV and the Foreign Service sits Extra Paper I (English) and Extra Paper II (Foreign Policy & IR) instead. Those variants are not included. For Papers II-IV the syllabus gives 10 questions x 10 marks per paper. Section-wise question counts are printed only for Papers II and III. For Paper IV only section marks are given (A 30, B 20, C 30 split into 20 accounting + 10 auditing, D 20). Pass marks are not given for the IT skill test, group test or interview, and no duration is given for the interview. Per-unit question counts for Paper I Part A come from the official Table of Specification. The Part B (Aptitude) and Part C (English) text is English-only in the PDF, so the Nepali here is a translation. Numbering 1.9/1.10 in Paper IV Section A follows the English text (the Nepali text merges them). Laws and policies in force 3 months before the exam date apply.",
+  "papers": [
+    {
+      "id": "p1",
+      "paperNumber": 1,
+      "name": "Paper I: Administrative Aptitude Test (Preliminary / Screening)",
+      "nameNp": "प्रथम पत्र: प्रशासनिक अभिरुचि परीक्षण (प्रारम्भिक / छनोट परीक्षा)",
+      "paperType": "objective_mcq",
+      "fullMarks": 100,
+      "passMarks": 45,
+      "timeDurationMinutes": 90,
+      "questionPattern": "Stage I preliminary (screening) exam: 100 MCQs x 1 mark, 1 hour 30 minutes; 20% of the question's marks deducted for each wrong answer, no deduction for unanswered; calculators not allowed. Pass mark 45 (45%). Marks are NOT added to the final merit (screening only).",
+      "questionPatternNp": "प्रथम चरण प्रारम्भिक (छनोट) परीक्षा: १०० प्रश्न × १ अङ्क, समय १ घण्टा ३० मिनेट; प्रत्येक गलत उत्तरमा २० प्रतिशत अङ्क कट्टा, उत्तर नदिएमा अङ्क कट्टा नहुने; क्याल्कुलेटर प्रयोग गर्न नपाइने । उतीर्णाङ्क ४५ (४५ प्रतिशत) । यसको प्राप्ताङ्क मूल परीक्षाको अङ्कमा समावेश गरिँदैन ।",
+      "chapters": [
+        {
+          "id": "p1c1",
+          "chapterNumber": 1,
+          "title": "Part A: General Awareness",
+          "titleNp": "भाग (A): सामान्य सचेतना",
+          "weightageMarks": 50,
+          "numberOfQuestions": 50,
+          "summaryNotesEn": "50 MCQs x 1 mark. Per the official Table of Specification: 6 questions each from units 1.1-1.7 and 8 from unit 1.8; as far as possible 60% Level I (simple four-option MCQs) and 40% Level II (true/false, matching, fill-in-the-blank, assertion-reason, odd-one-out type) questions.",
+          "summaryNotesNp": "५० प्रश्न × १ अङ्क । आधिकारिक Table of Specification अनुसार इकाई १.१ देखि १.७ सम्म प्रत्येकबाट ६ र इकाई १.८ बाट ८ प्रश्न; यथासम्भव Level I (चार विकल्प मात्र भएका सामान्य बहुवैकल्पिक) का ६० प्रतिशत र Level II (ठिक-बेठिक, जोडा मिलाउने, खाली ठाउँ भर्ने, कारण र प्रभाव, नमिल्दो छुट्याउने) का ४० प्रतिशत प्रश्न ।",
+          "topics": [
+            {
+              "id": "p1c1t1",
+              "title": "1.1 Geography (6 questions)",
+              "titleNp": "१.१ भूगोल (६ प्रश्न)",
+              "keyPoints": [
+                "Physical geography of Nepal and the world",
+                "Social geography of Nepal and the world",
+                "Economic geography of Nepal and the world"
+              ],
+              "keyPointsNp": [
+                "नेपाल तथा विश्वको भौतिक भूगोल",
+                "नेपाल तथा विश्वको सामाजिक भूगोल",
+                "नेपाल तथा विश्वको आर्थिक भूगोल"
+              ]
+            },
+            {
+              "id": "p1c1t2",
+              "title": "1.2 History, Culture and Social System (6 questions)",
+              "titleNp": "१.२ इतिहास, संस्कृति र सामाजिक व्यवस्था (६ प्रश्न)",
+              "keyPoints": [
+                "1.2.1 Major historical events of the world",
+                "1.2.2 Political, economic and socio-cultural aspects of ancient, medieval and modern Nepalese history",
+                "1.2.3 People's movements for democracy in Nepal",
+                "1.2.4 Prevalent religions, culture, ethnicity, languages, literature and art of Nepal"
+              ],
+              "keyPointsNp": [
+                "१.२.१ विश्वका प्रमुख ऐतिहासिक घटनाहरू",
+                "१.२.२ नेपालको प्राचीनकाल तथा मध्यकालको राजनीतिक, आर्थिक एवं सामाजिक सांस्कृतिक अवस्था र आधुनिक नेपालको इतिहास",
+                "१.२.३ नेपालमा लोकतन्त्रको लागि भएका जनआन्दोलनहरू",
+                "१.२.४ नेपालका प्रचलित धर्म, संस्कृति, जातजाति, भाषा, साहित्य र कला"
+              ]
+            },
+            {
+              "id": "p1c1t3",
+              "title": "1.3 Polity and Governance (6 questions)",
+              "titleNp": "१.३ शासनपद्धति र शासन (६ प्रश्न)",
+              "keyPoints": [
+                "Constitution",
+                "Political system",
+                "Rights-based issues",
+                "Evolution of the Nepalese administrative system"
+              ],
+              "keyPointsNp": [
+                "संविधान",
+                "राजनैतिक व्यवस्था",
+                "अधिकारमा आधारित सवाल/विषयहरू",
+                "नेपालको प्रशासनिक व्यवस्थाको विकासक्रम"
+              ]
+            },
+            {
+              "id": "p1c1t4",
+              "title": "1.4 Economic Development (6 questions)",
+              "titleNp": "१.४ आर्थिक विकास (६ प्रश्न)",
+              "keyPoints": [
+                "1.4.1 Infrastructure development in Nepal (agriculture, industry, trade, tourism, transportation, communication, education, health and electricity)",
+                "1.4.2 Nepalese economic issues relating to planning, mobilization of resources, growth, development and employment",
+                "1.4.3 Nepal's economic interaction with the world"
+              ],
+              "keyPointsNp": [
+                "१.४.१ नेपालमा विकासका पूर्वाधारहरू (कृषि, उद्योग, व्यापार, पर्यटन, यातायात, संचार, शिक्षा, स्वास्थ्य र विद्युत)",
+                "१.४.२ नेपालको अर्थतन्त्रसँग सम्बद्ध योजना, स्रोत/साधनहरुको परिचालन, वृद्धि, विकास तथा रोजगार सम्बन्धी सवाल/विषयहरू",
+                "१.४.३ नेपालको विश्वसँगको आर्थिक गतिविधिहरू"
+              ]
+            },
+            {
+              "id": "p1c1t5",
+              "title": "1.5 Sustainable Development, Environment and Related General Issues (6 questions)",
+              "titleNp": "१.५ दिगो विकास, वातावरण र सम्बन्धित सामान्य सवालहरू (६ प्रश्न)",
+              "keyPoints": [
+                "Sustainable development",
+                "Environmental ecology and ecological preservation",
+                "Bio-diversity",
+                "Climate change",
+                "Demography, urbanization and settlement",
+                "Pollution",
+                "Conservation of natural resources and national heritage"
+              ],
+              "keyPointsNp": [
+                "दिगो विकास",
+                "वातावरणीय पारिस्थिति र पर्यावरणीय संरक्षण",
+                "जैविक विविधता",
+                "जलवायु परिवर्तन",
+                "जनसांख्यिकी, शहरीकरण र बसोवास",
+                "प्रदूषण",
+                "प्राकृतिक स्रोत तथा राष्ट्रिय सम्पदाहरुको संरक्षण"
+              ]
+            },
+            {
+              "id": "p1c1t6",
+              "title": "1.6 Science and Technology (6 questions)",
+              "titleNp": "१.६ विज्ञान र प्रविधि (६ प्रश्न)",
+              "keyPoints": [
+                "1.6.1 Major scientific discoveries and inventions, famous scientists and their contributions",
+                "1.6.2 Impact of science and technology on human life and society",
+                "1.6.3 General information on evolution, heredity, health and diseases"
+              ],
+              "keyPointsNp": [
+                "१.६.१ प्रमुख वैज्ञानिक अन्वेषण र आविष्कारहरू, प्रसिद्ध वैज्ञानिक र तिनको योगदान",
+                "१.६.२ विज्ञान र प्रविधिको मानव जीवन र समाजमा परेको प्रभाव",
+                "१.६.३ क्रमविकास, वंशाणु, स्वास्थ्य र रोग बारे सामान्य जानकारी"
+              ]
+            },
+            {
+              "id": "p1c1t7",
+              "title": "1.7 International Affairs and International Institutions (6 questions)",
+              "titleNp": "१.७ अन्तर्राष्ट्रिय मामिला तथा अन्तर्राष्ट्रिय संघ/संस्था (६ प्रश्न)",
+              "keyPoints": [
+                "1.7.1 Nepal's relations with the SAARC member countries and with China, USA, UK, Russia, France, Germany, Switzerland and Japan",
+                "1.7.2 UN system, multilateral arrangements and Nepal"
+              ],
+              "keyPointsNp": [
+                "१.७.१ सार्क सदस्य राष्ट्रहरू तथा चीन, संयुक्त राज्य अमेरिका, संयुक्त अधिराज्य, रुस, फ्रान्स, जर्मनी, स्विजरल्याण्ड र जापान जस्ता मुलुकहरूसँग नेपालको सम्बन्ध",
+                "१.७.२ संयुक्त राष्ट्रसंघ प्रणाली, बहुपक्षीय व्यवस्था र नेपाल"
+              ]
+            },
+            {
+              "id": "p1c1t8",
+              "title": "1.8 Major Events and Current Affairs of National and International Importance (8 questions)",
+              "titleNp": "१.८ राष्ट्रिय र अन्तर्राष्ट्रिय महत्वका समसामयिक घटना तथा नवीनतम गतिविधिहरू (८ प्रश्न)",
+              "keyPoints": [
+                "Political, social, cultural, economic and scientific events",
+                "Sports, books, prizes/awards",
+                "Arts, literature and music",
+                "Noted personalities and thinkers"
+              ],
+              "keyPointsNp": [
+                "राजनीतिक, सामाजिक, सांस्कृतिक, आर्थिक र वैज्ञानिक घटना",
+                "खेलकूद, पुस्तक, पुरस्कार",
+                "कला, साहित्य र संगीत",
+                "महत्वपूर्ण व्यक्तित्व तथा विचारकहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c2",
+          "chapterNumber": 2,
+          "title": "Part B: Aptitude Test",
+          "titleNp": "भाग (B): अभिरुचि परीक्षण (Aptitude Test)",
+          "weightageMarks": 30,
+          "numberOfQuestions": 30,
+          "summaryNotesEn": "30 MCQs x 1 mark: 6 questions from each of the five areas (verbal, non-verbal, quantitative, general mental ability, data interpretation). The official syllabus text for this part is in English only.",
+          "summaryNotesNp": "३० प्रश्न × १ अङ्क: पाँच क्षेत्र (शाब्दिक, अशाब्दिक, संख्यात्मक, सामान्य मानसिक क्षमता, तथ्याङ्क विश्लेषण) प्रत्येकबाट ६ प्रश्न । यस भागको आधिकारिक पाठ्यक्रम अंग्रेजीमा मात्र छ ।",
+          "topics": [
+            {
+              "id": "p1c2t1",
+              "title": "2.1 Verbal reasoning (6 questions)",
+              "titleNp": "२.१ शाब्दिक तर्क (Verbal reasoning) (६ प्रश्न)",
+              "keyPoints": [
+                "Series, analogy, classification",
+                "Coding-decoding, insert the missing character",
+                "Common property, matrices",
+                "Direction and distance sense test, ranking order",
+                "Assertion and reason, induction, deduction",
+                "Courses of action"
+              ],
+              "keyPointsNp": [
+                "श्रृंखला, समानता (analogy), वर्गीकरण",
+                "कोडिङ-डिकोडिङ, छुटेको अक्षर/अङ्क भर्ने",
+                "साझा गुण, म्याट्रिक्स",
+                "दिशा र दूरी परीक्षण, क्रम निर्धारण (ranking)",
+                "भनाई र कारण, आगमन (induction), निगमन (deduction)",
+                "कार्यदिशा (courses of action)"
+              ]
+            },
+            {
+              "id": "p1c2t2",
+              "title": "2.2 Non-verbal reasoning (6 questions)",
+              "titleNp": "२.२ अशाब्दिक तर्क (Non-verbal reasoning) (६ प्रश्न)",
+              "keyPoints": [
+                "Series, analogy, classification",
+                "Venn diagrams, matrices",
+                "Construction of squares and triangles",
+                "Figure formation and analysis",
+                "Dot situation",
+                "Water images, mirror images, embedded figures"
+              ],
+              "keyPointsNp": [
+                "श्रृंखला, समानता, वर्गीकरण",
+                "भेन चित्र, म्याट्रिक्स",
+                "वर्ग र त्रिभुजको निर्माण/गणना",
+                "आकृति निर्माण र विश्लेषण",
+                "बिन्दु स्थिति (dot situation)",
+                "पानीमा देखिने छाया, ऐनाको छाया, अन्तर्निहित आकृति"
+              ]
+            },
+            {
+              "id": "p1c2t3",
+              "title": "2.3 Quantitative aptitude (6 questions)",
+              "titleNp": "२.३ संख्यात्मक अभिरुचि (Quantitative aptitude) (६ प्रश्न)",
+              "keyPoints": [
+                "Arithmetical reasoning / operation",
+                "Percentage, fraction, decimal",
+                "Ratio, average",
+                "Profit and loss",
+                "Date / calendar",
+                "Time and work"
+              ],
+              "keyPointsNp": [
+                "अंकगणितीय तर्क / क्रिया",
+                "प्रतिशत, भिन्न, दशमलव",
+                "अनुपात, औसत",
+                "नाफा र नोक्सान",
+                "मिति / पात्रो",
+                "समय र काम"
+              ]
+            },
+            {
+              "id": "p1c2t4",
+              "title": "2.4 General mental ability, logical reasoning and analytical ability (6 questions)",
+              "titleNp": "२.४ सामान्य मानसिक क्षमता, तार्किक र विश्लेषणात्मक क्षमता (६ प्रश्न)",
+              "keyPoints": [
+                "General mental ability",
+                "Logical reasoning",
+                "Analytical ability"
+              ],
+              "keyPointsNp": [
+                "सामान्य मानसिक क्षमता",
+                "तार्किक क्षमता",
+                "विश्लेषणात्मक क्षमता"
+              ]
+            },
+            {
+              "id": "p1c2t5",
+              "title": "2.5 Data interpretation (6 questions)",
+              "titleNp": "२.५ तथ्याङ्क विश्लेषण (Data interpretation) (६ प्रश्न)",
+              "keyPoints": [
+                "Charts",
+                "Graphs",
+                "Tables",
+                "Data sufficiency"
+              ],
+              "keyPointsNp": [
+                "चार्ट",
+                "ग्राफ",
+                "तालिका",
+                "तथ्याङ्क पर्याप्तता (data sufficiency)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c3",
+          "chapterNumber": 3,
+          "title": "Part C: English Language Competence Test",
+          "titleNp": "भाग (C): अंग्रेजी भाषा दक्षता परीक्षण",
+          "weightageMarks": 20,
+          "numberOfQuestions": 20,
+          "summaryNotesEn": "20 MCQs x 1 mark testing reading comprehension, range of vocabulary and syntactic ability; the standard is such that an educated Class XII level person can answer without specialised study.",
+          "summaryNotesNp": "२० प्रश्न × १ अङ्क; पठनबोध, शब्दभण्डार र वाक्यगत क्षमताको परीक्षण । प्रश्नको स्तर कक्षा १२ उत्तीर्ण व्यक्तिले विशेष अध्ययन बिना उत्तर दिन सक्ने हुनेछ ।",
+          "topics": [
+            {
+              "id": "p1c3t1",
+              "title": "3.1 Comprehension (5 questions)",
+              "titleNp": "३.१ पठनबोध (Comprehension) (५ प्रश्न)",
+              "keyPoints": [
+                "Questions based on a given passage",
+                "Fact finding",
+                "Inferential questions",
+                "Core theme",
+                "True/false identification",
+                "Issues raised",
+                "Language-based questions"
+              ],
+              "keyPointsNp": [
+                "दिइएको अनुच्छेदमा आधारित प्रश्न",
+                "तथ्य पत्ता लगाउने",
+                "अनुमानमूलक प्रश्न",
+                "मूल विषयवस्तु",
+                "ठिक/बेठिक पहिचान",
+                "उठाइएका सवालहरू",
+                "भाषामा आधारित प्रश्न"
+              ]
+            },
+            {
+              "id": "p1c3t2",
+              "title": "3.2 Vocabulary (7 questions)",
+              "titleNp": "३.२ शब्दभण्डार (Vocabulary) (७ प्रश्न)",
+              "keyPoints": [
+                "Meaning of words (literal / figurative / contextual)",
+                "Single word for expressions",
+                "Synonyms / antonyms",
+                "Derivatives",
+                "Homonyms / homophones"
+              ],
+              "keyPointsNp": [
+                "शब्दको अर्थ (शाब्दिक / लाक्षणिक / सन्दर्भगत)",
+                "अभिव्यक्तिका लागि एक शब्द",
+                "पर्यायवाची / विपरीतार्थी शब्द",
+                "व्युत्पन्न शब्द (derivatives)",
+                "समनामी / समध्वनि शब्द (homonyms / homophones)"
+              ]
+            },
+            {
+              "id": "p1c3t3",
+              "title": "3.3 Syntactic ability (8 questions)",
+              "titleNp": "३.३ वाक्यगत क्षमता (Syntactic ability) (८ प्रश्न)",
+              "keyPoints": [
+                "Agreement",
+                "Tense aspect",
+                "Parallel structures",
+                "Clauses",
+                "Modifiers",
+                "Conditionals",
+                "Phrasal expressions",
+                "Shifts (tense, number, person)",
+                "Transformations",
+                "Varieties",
+                "Prepositions / conjunctions",
+                "Parts of speech"
+              ],
+              "keyPointsNp": [
+                "सङ्गति (agreement)",
+                "काल र पक्ष (tense aspect)",
+                "समानान्तर संरचना",
+                "उपवाक्य (clauses)",
+                "विशेषक (modifiers)",
+                "शर्तवाक्य (conditionals)",
+                "पदावली अभिव्यक्ति (phrasal expressions)",
+                "परिवर्तन (काल, वचन, पुरुष)",
+                "वाक्य रूपान्तरण",
+                "भाषिक विविधता (varieties)",
+                "नामयोगी / संयोजक (prepositions / conjunctions)",
+                "पद वर्ग (parts of speech)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "paperNumber": 2,
+      "name": "Paper II: Governance Systems",
+      "nameNp": "द्वितीय पत्र: शासन प्रणाली",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 180,
+      "questionPattern": "Subjective: 10 questions x 10 marks, 3 hours. Section-wise separate answer books. Medium: Nepali or English or both. Section A 3x10, Section B 2x10, Section C 3x10, Section D 2x10.",
+      "questionPatternNp": "विषयगत: १० प्रश्न × १० अङ्क, समय ३ घण्टा । प्रत्येक खण्डका लागि छुट्टाछुट्टै उत्तरपुस्तिका । माध्यम भाषा नेपाली वा अंग्रेजी वा दुवै । खण्ड A ३×१०, खण्ड B २×१०, खण्ड C ३×१०, खण्ड D २×१० ।",
+      "chapters": [
+        {
+          "id": "p2c1",
+          "chapterNumber": 1,
+          "title": "Section A: State and Governance",
+          "titleNp": "खण्ड (A): राज्य र शासन",
+          "weightageMarks": 30,
+          "numberOfQuestions": 3,
+          "summaryNotesEn": "3 questions x 10 marks on governance fundamentals, structures, RTI, nation/state building, Nepal's governance system, national security and multi-level governance.",
+          "summaryNotesNp": "३ प्रश्न × १० अङ्क: शासनका आधारभूत पक्ष, संरचना, सूचनाको हक, राष्ट्र/राज्य निर्माण, नेपालको शासन प्रणाली, राष्ट्रिय सुरक्षा र बहुस्तरीय शासन ।",
+          "topics": [
+            {
+              "id": "p2c1t1",
+              "title": "1.1 Fundamentals of governance",
+              "titleNp": "१.१ शासनका आधारभूत पक्षहरू",
+              "keyPoints": [
+                "Concept",
+                "Context",
+                "Characteristics"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "सन्दर्भ",
+                "विशेषताहरू"
+              ]
+            },
+            {
+              "id": "p2c1t2",
+              "title": "1.2 Political and administrative structures of governance",
+              "titleNp": "१.२ शासनको राजनैतिक तथा प्रशासनिक संरचना",
+              "keyPoints": [
+                "Political structures of governance",
+                "Administrative structures of governance"
+              ],
+              "keyPointsNp": [
+                "शासनको राजनैतिक संरचना",
+                "शासनको प्रशासनिक संरचना"
+              ]
+            },
+            {
+              "id": "p2c1t3",
+              "title": "1.3 Right to information and transparency",
+              "titleNp": "१.३ सूचनाको हक र पारदर्शिता",
+              "keyPoints": [
+                "Right to information",
+                "Transparency"
+              ],
+              "keyPointsNp": [
+                "सूचनाको हक",
+                "पारदर्शिता"
+              ]
+            },
+            {
+              "id": "p2c1t4",
+              "title": "1.4 Nation building and state building",
+              "titleNp": "१.४ राष्ट्र निर्माण र राज्य निर्माण",
+              "keyPoints": [
+                "Nation building",
+                "State building"
+              ],
+              "keyPointsNp": [
+                "राष्ट्र निर्माण",
+                "राज्य निर्माण"
+              ]
+            },
+            {
+              "id": "p2c1t5",
+              "title": "1.5 Governance system of Nepal",
+              "titleNp": "१.५ नेपालको शासन प्रणाली",
+              "keyPoints": [
+                "Governance system(s) in Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालको शासन प्रणाली"
+              ]
+            },
+            {
+              "id": "p2c1t6",
+              "title": "1.6 National security management",
+              "titleNp": "१.६ राष्ट्रिय सुरक्षा व्यवस्थापन",
+              "keyPoints": [
+                "Concept",
+                "Scope",
+                "Existing provisions of national security in Nepal"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "क्षेत्र",
+                "नेपालमा राष्ट्रिय सुरक्षाका विद्यमान प्रावधानहरू"
+              ]
+            },
+            {
+              "id": "p2c1t7",
+              "title": "1.7 Multi-level governance and Nepal",
+              "titleNp": "१.७ बहुस्तरीय शासन र नेपाल",
+              "keyPoints": [
+                "Informal governance",
+                "Civil society governance",
+                "Local governance",
+                "Cooperative governance",
+                "Corporate governance",
+                "United Nations Organization"
+              ],
+              "keyPointsNp": [
+                "अनौपचारिक शासन",
+                "नागरिक समाजको शासन",
+                "स्थानीय शासन",
+                "सहकारितामूलक शासन",
+                "व्यावसायिक शासन",
+                "संयुक्त राष्ट्रसंघ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c2",
+          "chapterNumber": 2,
+          "title": "Section B: Constitution and Law",
+          "titleNp": "खण्ड (B): संविधान र कानून",
+          "weightageMarks": 20,
+          "numberOfQuestions": 2,
+          "summaryNotesEn": "2 questions x 10 marks on constitutionalism, constitutional development, the present Constitution of Nepal, human rights, civic sense and law making.",
+          "summaryNotesNp": "२ प्रश्न × १० अङ्क: संविधानवाद, संवैधानिक विकास, नेपालको वर्तमान संविधान, मानव अधिकार, नागरिक चेतना र कानून निर्माण ।",
+          "topics": [
+            {
+              "id": "p2c2t1",
+              "title": "2.1 Constitutionalism",
+              "titleNp": "२.१ संविधानवाद",
+              "keyPoints": [
+                "Constitutionalism"
+              ],
+              "keyPointsNp": [
+                "संविधानवाद"
+              ]
+            },
+            {
+              "id": "p2c2t2",
+              "title": "2.2 Constitutional development in Nepal",
+              "titleNp": "२.२ नेपालमा संवैधानिक विकास",
+              "keyPoints": [
+                "Constitutional development in Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालमा संवैधानिक विकास"
+              ]
+            },
+            {
+              "id": "p2c2t3",
+              "title": "2.3 Present Constitution of Nepal",
+              "titleNp": "२.३ नेपालको वर्तमान संविधान",
+              "keyPoints": [
+                "2.3.1 Salient features; executive, legislature and judiciary",
+                "2.3.2 Fundamental rights, directive principles and policies of the State",
+                "2.3.3 Functions and jurisdiction of constitutional and statutory bodies"
+              ],
+              "keyPointsNp": [
+                "२.३.१ मूलभूत विशेषताहरू, कार्यपालिका, व्यवस्थापिका र न्यायपालिका",
+                "२.३.२ मौलिक हक, निर्देशक सिद्धान्त र राज्यका नीतिहरू",
+                "२.३.३ संवैधानिक तथा कानून निर्मित निकायहरूको कार्य एवं तिनको कार्यक्षेत्र"
+              ]
+            },
+            {
+              "id": "p2c2t4",
+              "title": "2.4 Human rights",
+              "titleNp": "२.४ मानव अधिकार",
+              "keyPoints": [
+                "Human rights"
+              ],
+              "keyPointsNp": [
+                "मानव अधिकार"
+              ]
+            },
+            {
+              "id": "p2c2t5",
+              "title": "2.5 Civic sense, duties and responsibilities of people",
+              "titleNp": "२.५ नागरिक चेतना, जनताका कर्तव्य र जिम्मेवारीहरू",
+              "keyPoints": [
+                "Civic sense",
+                "Duties of people",
+                "Responsibilities of people"
+              ],
+              "keyPointsNp": [
+                "नागरिक चेतना",
+                "जनताका कर्तव्य",
+                "जनताका जिम्मेवारीहरू"
+              ]
+            },
+            {
+              "id": "p2c2t6",
+              "title": "2.6 Sources of law and law-making process in Nepal",
+              "titleNp": "२.६ कानूनका स्रोतहरू तथा नेपालमा कानून निर्माणको प्रक्रिया",
+              "keyPoints": [
+                "Sources of law",
+                "Law-making process in Nepal"
+              ],
+              "keyPointsNp": [
+                "कानूनका स्रोतहरू",
+                "नेपालमा कानून निर्माणको प्रक्रिया"
+              ]
+            },
+            {
+              "id": "p2c2t7",
+              "title": "2.7 Rule of law, democratic values and inclusion",
+              "titleNp": "२.७ कानूनको शासन, लोकतान्त्रिक मूल्य र समावेशीकरण",
+              "keyPoints": [
+                "Rule of law",
+                "Democratic values and norms",
+                "Inclusion",
+                "Proportional representation",
+                "Affirmative action (positive discrimination)"
+              ],
+              "keyPointsNp": [
+                "कानूनको शासन",
+                "लोकतान्त्रिक मूल्य र मान्यता",
+                "समावेशीकरण",
+                "समानुपातिक प्रतिनिधित्व",
+                "सकारात्मक विभेद"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c3",
+          "chapterNumber": 3,
+          "title": "Section C: Public Service and Public Management",
+          "titleNp": "खण्ड (C): सार्वजनिक सेवा तथा सार्वजनिक व्यवस्थापन",
+          "weightageMarks": 30,
+          "numberOfQuestions": 3,
+          "summaryNotesEn": "3 questions x 10 marks on public service, service delivery, neutrality/accountability, ethics, civil service, public policy, citizen charter and e-governance.",
+          "summaryNotesNp": "३ प्रश्न × १० अङ्क: सार्वजनिक सेवा, सेवा प्रवाह, तटस्थता/उत्तरदायित्व, सदाचार, निजामती सेवा, सार्वजनिक नीति, वडापत्र र विद्युतीय शासन ।",
+          "topics": [
+            {
+              "id": "p2c3t1",
+              "title": "3.1 Public service: concept, functions, characteristics and role",
+              "titleNp": "३.१ सार्वजनिक सेवाको अवधारणा, कार्य, विशेषता र भूमिका",
+              "keyPoints": [
+                "Concept",
+                "Functions",
+                "Characteristics",
+                "Role"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "कार्य",
+                "विशेषता",
+                "भूमिका"
+              ]
+            },
+            {
+              "id": "p2c3t2",
+              "title": "3.2 Public service delivery",
+              "titleNp": "३.२ सार्वजनिक सेवा प्रवाह",
+              "keyPoints": [
+                "Public service delivery"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक सेवा प्रवाह"
+              ]
+            },
+            {
+              "id": "p2c3t3",
+              "title": "3.3 Political neutrality, commitment, transparency and accountability",
+              "titleNp": "३.३ राजनैतिक तटस्थता, प्रतिवद्धता, पारदर्शिता र उत्तरदायित्व",
+              "keyPoints": [
+                "Political neutrality",
+                "Commitment",
+                "Transparency",
+                "Accountability"
+              ],
+              "keyPointsNp": [
+                "राजनैतिक तटस्थता",
+                "प्रतिवद्धता",
+                "पारदर्शिता",
+                "उत्तरदायित्व"
+              ]
+            },
+            {
+              "id": "p2c3t4",
+              "title": "3.4 Utilization of public funds, ethics and morality",
+              "titleNp": "३.४ सार्वजनिक कोषको सदुपयोग, सदाचार र नैतिकता",
+              "keyPoints": [
+                "Proper utilization of public funds",
+                "Ethics (integrity)",
+                "Morality"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक कोषको सदुपयोग",
+                "सदाचार",
+                "नैतिकता"
+              ]
+            },
+            {
+              "id": "p2c3t5",
+              "title": "3.5 Public management, civil service and bureaucracy",
+              "titleNp": "३.५ सार्वजनिक व्यवस्थापन, निजामती सेवा र कर्मचारीतन्त्र",
+              "keyPoints": [
+                "Public management",
+                "Civil service",
+                "Bureaucracy"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक व्यवस्थापन",
+                "निजामती सेवा",
+                "कर्मचारीतन्त्र"
+              ]
+            },
+            {
+              "id": "p2c3t6",
+              "title": "3.6 Public policy",
+              "titleNp": "३.६ सार्वजनिक नीति",
+              "keyPoints": [
+                "Policy formulation process",
+                "Policy analysis"
+              ],
+              "keyPointsNp": [
+                "निर्माण प्रक्रिया",
+                "विश्लेषण"
+              ]
+            },
+            {
+              "id": "p2c3t7",
+              "title": "3.7 Public service charter",
+              "titleNp": "३.७ सार्वजनिक सेवा वडापत्र",
+              "keyPoints": [
+                "Public service (citizen) charter"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक सेवा वडापत्र"
+              ]
+            },
+            {
+              "id": "p2c3t8",
+              "title": "3.8 E-governance",
+              "titleNp": "३.८ विद्युतीय शासन",
+              "keyPoints": [
+                "E-governance"
+              ],
+              "keyPointsNp": [
+                "विद्युतीय शासन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c4",
+          "chapterNumber": 4,
+          "title": "Section D: Resource Management and Planning",
+          "titleNp": "खण्ड (D): स्रोत व्यवस्थापन र योजना",
+          "weightageMarks": 20,
+          "numberOfQuestions": 2,
+          "summaryNotesEn": "2 questions x 10 marks on HRM, public financial management, government accounting/auditing, social accountability and development planning.",
+          "summaryNotesNp": "२ प्रश्न × १० अङ्क: मानव स्रोत व्यवस्थापन, सार्वजनिक वित्त व्यवस्थापन, सरकारी लेखा/लेखापरीक्षण, सामाजिक उत्तरदायित्व र विकास योजना ।",
+          "topics": [
+            {
+              "id": "p2c4t1",
+              "title": "4.1 Human resource management",
+              "titleNp": "४.१ मानव स्रोत व्यवस्थापन",
+              "keyPoints": [
+                "Procurement (acquisition)",
+                "Development",
+                "Utilization",
+                "Maintenance"
+              ],
+              "keyPointsNp": [
+                "प्राप्ति",
+                "विकास",
+                "उपयोग",
+                "सम्भार"
+              ]
+            },
+            {
+              "id": "p2c4t2",
+              "title": "4.2 Public financial management",
+              "titleNp": "४.२ सार्वजनिक वित्त व्यवस्थापन",
+              "keyPoints": [
+                "Planning system of Nepal",
+                "Budgeting system of Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालको योजना प्रणाली",
+                "नेपालको बजेट प्रणाली"
+              ]
+            },
+            {
+              "id": "p2c4t3",
+              "title": "4.3 Government accounting and auditing system in Nepal",
+              "titleNp": "४.३ नेपालमा सरकारी लेखा प्रणाली र लेखापरीक्षण प्रणाली",
+              "keyPoints": [
+                "Government accounting system",
+                "Auditing system"
+              ],
+              "keyPointsNp": [
+                "सरकारी लेखा प्रणाली",
+                "लेखापरीक्षण प्रणाली"
+              ]
+            },
+            {
+              "id": "p2c4t4",
+              "title": "4.4 Financial management and social accountability",
+              "titleNp": "४.४ वित्तीय व्यवस्थापन र सामाजिक उत्तरदायित्व",
+              "keyPoints": [
+                "Financial management",
+                "Social accountability"
+              ],
+              "keyPointsNp": [
+                "वित्तीय व्यवस्थापन",
+                "सामाजिक उत्तरदायित्व"
+              ]
+            },
+            {
+              "id": "p2c4t5",
+              "title": "4.5 Development planning and the current periodic plan",
+              "titleNp": "४.५ विकास योजना र चालू आवधिक योजना",
+              "keyPoints": [
+                "Development planning",
+                "Current periodic plan"
+              ],
+              "keyPointsNp": [
+                "विकास योजना",
+                "चालू आवधिक योजना"
+              ]
+            },
+            {
+              "id": "p2c4t6",
+              "title": "4.6 Participatory planning and development",
+              "titleNp": "४.६ सहभागितामूलक योजना र विकास",
+              "keyPoints": [
+                "Participatory planning",
+                "Participatory development"
+              ],
+              "keyPointsNp": [
+                "सहभागितामूलक योजना",
+                "सहभागितामूलक विकास"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "paperNumber": 3,
+      "name": "Paper III: Contemporary Issues",
+      "nameNp": "तृतीय पत्र: समसामयिक विषय",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 180,
+      "questionPattern": "Subjective: 10 questions x 10 marks, 3 hours. Section-wise separate answer books. Medium: Nepali or English or both. Section A 3x10, Section B 2x10, Section C 3x10, Section D 2x10.",
+      "questionPatternNp": "विषयगत: १० प्रश्न × १० अङ्क, समय ३ घण्टा । प्रत्येक खण्डका लागि छुट्टाछुट्टै उत्तरपुस्तिका । माध्यम भाषा नेपाली वा अंग्रेजी वा दुवै । खण्ड A ३×१०, खण्ड B २×१०, खण्ड C ३×१०, खण्ड D २×१० ।",
+      "chapters": [
+        {
+          "id": "p3c1",
+          "chapterNumber": 1,
+          "title": "Section A: Social Issues",
+          "titleNp": "खण्ड (A): सामाजिक मामिलाहरू",
+          "weightageMarks": 30,
+          "numberOfQuestions": 3,
+          "summaryNotesEn": "3 questions x 10 marks on social conflict, justice, transformation, marginalization, social protection, diversity, population, organized crime and food security.",
+          "summaryNotesNp": "३ प्रश्न × १० अङ्क: सामाजिक द्वन्द्व, न्याय, रुपान्तरण, सीमान्तीकरण, सामाजिक संरक्षण, विविधता, जनसंख्या, संगठित अपराध र खाद्य सुरक्षा ।",
+          "topics": [
+            {
+              "id": "p3c1t1",
+              "title": "1.1 Social disputes and conflict",
+              "titleNp": "१.१ सामाजिक विवाद तथा द्वन्द्व",
+              "keyPoints": [
+                "Social disputes",
+                "Social conflict"
+              ],
+              "keyPointsNp": [
+                "सामाजिक विवाद",
+                "सामाजिक द्वन्द्व"
+              ]
+            },
+            {
+              "id": "p3c1t2",
+              "title": "1.2 Social justice and equality",
+              "titleNp": "१.२ सामाजिक न्याय तथा समानता",
+              "keyPoints": [
+                "Social justice",
+                "Equality"
+              ],
+              "keyPointsNp": [
+                "सामाजिक न्याय",
+                "समानता"
+              ]
+            },
+            {
+              "id": "p3c1t3",
+              "title": "1.3 Social and cultural transformation",
+              "titleNp": "१.३ सामाजिक एवं सांस्कृतिक रुपान्तरण",
+              "keyPoints": [
+                "Social transformation",
+                "Cultural transformation"
+              ],
+              "keyPointsNp": [
+                "सामाजिक रुपान्तरण",
+                "सांस्कृतिक रुपान्तरण"
+              ]
+            },
+            {
+              "id": "p3c1t4",
+              "title": "1.4 Distributive justice of resources",
+              "titleNp": "१.४ स्रोत/साधनहरूको वितरणमा न्याय",
+              "keyPoints": [
+                "Disparities and marginalization",
+                "Regional",
+                "Caste/ethnic",
+                "Gender",
+                "Rural and urban"
+              ],
+              "keyPointsNp": [
+                "असमानता एवं सीमान्तीकरण",
+                "प्रादेशिक",
+                "जातजातिगत",
+                "लैङ्गिक",
+                "ग्रामीण तथा शहरी"
+              ]
+            },
+            {
+              "id": "p3c1t5",
+              "title": "1.5 Social protection, social security and social responsibility",
+              "titleNp": "१.५ सामाजिक संरक्षण/बचाउ, सामाजिक सुरक्षा तथा सामाजिक जिम्मेवारी",
+              "keyPoints": [
+                "Social protection",
+                "Social security",
+                "Social responsibility"
+              ],
+              "keyPointsNp": [
+                "सामाजिक संरक्षण/बचाउ",
+                "सामाजिक सुरक्षा",
+                "सामाजिक जिम्मेवारी"
+              ]
+            },
+            {
+              "id": "p3c1t6",
+              "title": "1.6 Cultural diversity and social mobilization",
+              "titleNp": "१.६ सांस्कृतिक विविधता र सामाजिक परिचालन",
+              "keyPoints": [
+                "Cultural diversity",
+                "Social mobilization"
+              ],
+              "keyPointsNp": [
+                "सांस्कृतिक विविधता",
+                "सामाजिक परिचालन"
+              ]
+            },
+            {
+              "id": "p3c1t7",
+              "title": "1.7 Population",
+              "titleNp": "१.७ जनसंख्या",
+              "keyPoints": [
+                "Settlement",
+                "Migration",
+                "Urbanization",
+                "Aging",
+                "Refugees",
+                "Displaced population"
+              ],
+              "keyPointsNp": [
+                "बसोबास",
+                "बसाइँसराइ",
+                "शहरीकरण",
+                "प्रौढावस्था",
+                "शरणार्थी",
+                "विस्थापित जनसंख्या"
+              ]
+            },
+            {
+              "id": "p3c1t8",
+              "title": "1.8 Organized crime",
+              "titleNp": "१.८ संगठित अपराध",
+              "keyPoints": [
+                "Cyber crime",
+                "Trafficking",
+                "Cartelling / monopoly",
+                "Terrorism",
+                "Corruption",
+                "Money laundering"
+              ],
+              "keyPointsNp": [
+                "विद्युतीय अपराध (cyber crime)",
+                "बेचबिखन",
+                "मिलोमतो (cartelling) / एकाधिकार (monopoly)",
+                "आतङ्कवाद",
+                "भ्रष्टाचार",
+                "अवैध मुद्रा निर्मलीकरण"
+              ]
+            },
+            {
+              "id": "p3c1t9",
+              "title": "1.9 Food sovereignty and security",
+              "titleNp": "१.९ खाद्य सम्प्रभुता र सुरक्षा",
+              "keyPoints": [
+                "Food sovereignty",
+                "Food security"
+              ],
+              "keyPointsNp": [
+                "खाद्य सम्प्रभुता",
+                "खाद्य सुरक्षा"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c2",
+          "chapterNumber": 2,
+          "title": "Section B: Economic Issues",
+          "titleNp": "खण्ड (B): आर्थिक मामिलाहरू",
+          "weightageMarks": 20,
+          "numberOfQuestions": 2,
+          "summaryNotesEn": "2 questions x 10 marks on growth and development, sectors of the economy, foreign aid and investment, technology transfer, liberalization, economic diplomacy, poverty and unemployment.",
+          "summaryNotesNp": "२ प्रश्न × १० अङ्क: आर्थिक वृद्धि र विकास, अर्थतन्त्रका क्षेत्र, वैदेशिक सहायता र लगानी, प्रविधि हस्तान्तरण, उदारीकरण, आर्थिक कूटनीति, गरिबी र बेरोजगारी ।",
+          "topics": [
+            {
+              "id": "p3c2t1",
+              "title": "2.1 Economic growth and economic development",
+              "titleNp": "२.१ आर्थिक वृद्धि तथा आर्थिक विकास",
+              "keyPoints": [
+                "Economic growth",
+                "Economic development"
+              ],
+              "keyPointsNp": [
+                "आर्थिक वृद्धि",
+                "आर्थिक विकास"
+              ]
+            },
+            {
+              "id": "p3c2t2",
+              "title": "2.2 Major aspects of economic development",
+              "titleNp": "२.२ आर्थिक विकासका प्रमुख पक्षहरू",
+              "keyPoints": [
+                "Agriculture",
+                "Industry",
+                "Trade",
+                "Tourism",
+                "Foreign employment",
+                "Human resource"
+              ],
+              "keyPointsNp": [
+                "कृषि",
+                "उद्योग",
+                "व्यापार",
+                "पर्यटन",
+                "वैदेशिक रोजगार",
+                "मानव संसाधन"
+              ]
+            },
+            {
+              "id": "p3c2t3",
+              "title": "2.3 Role of public, private and cooperative sectors in economic development",
+              "titleNp": "२.३ आर्थिक विकासमा सार्वजनिक, निजी र सहकारी क्षेत्रको भूमिका",
+              "keyPoints": [
+                "Public sector",
+                "Private sector",
+                "Cooperative sector"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक क्षेत्र",
+                "निजी क्षेत्र",
+                "सहकारी क्षेत्र"
+              ]
+            },
+            {
+              "id": "p3c2t4",
+              "title": "2.4 Foreign assistance and international cooperation",
+              "titleNp": "२.४ वैदेशिक सहायता र अन्तर्राष्ट्रिय सहयोग",
+              "keyPoints": [
+                "Foreign assistance",
+                "International cooperation"
+              ],
+              "keyPointsNp": [
+                "वैदेशिक सहायता",
+                "अन्तर्राष्ट्रिय सहयोग"
+              ]
+            },
+            {
+              "id": "p3c2t5",
+              "title": "2.5 Foreign investment",
+              "titleNp": "२.५ वैदेशिक लगानी",
+              "keyPoints": [
+                "Portfolio investment",
+                "Direct investment"
+              ],
+              "keyPointsNp": [
+                "पोर्टफोलियो लगानी",
+                "प्रत्यक्ष लगानी"
+              ]
+            },
+            {
+              "id": "p3c2t6",
+              "title": "2.6 Technology transfer",
+              "titleNp": "२.६ प्रविधि हस्तान्तरण",
+              "keyPoints": [
+                "Technology transfer",
+                "Intellectual property rights"
+              ],
+              "keyPointsNp": [
+                "प्रविधि हस्तान्तरण",
+                "बौद्धिक सम्पत्ति अधिकार"
+              ]
+            },
+            {
+              "id": "p3c2t7",
+              "title": "2.7 Trade, market and labour liberalization",
+              "titleNp": "२.७ व्यापार, बजार र श्रम उदारीकरण",
+              "keyPoints": [
+                "Trade liberalization",
+                "Market liberalization",
+                "Labour liberalization"
+              ],
+              "keyPointsNp": [
+                "व्यापार उदारीकरण",
+                "बजार उदारीकरण",
+                "श्रम उदारीकरण"
+              ]
+            },
+            {
+              "id": "p3c2t8",
+              "title": "2.8 Economic diplomacy",
+              "titleNp": "२.८ आर्थिक कूटनीति",
+              "keyPoints": [
+                "Economic diplomacy"
+              ],
+              "keyPointsNp": [
+                "आर्थिक कूटनीति"
+              ]
+            },
+            {
+              "id": "p3c2t9",
+              "title": "2.9 Poverty and unemployment",
+              "titleNp": "२.९ गरिबी र बेरोजगारी",
+              "keyPoints": [
+                "Poverty",
+                "Unemployment"
+              ],
+              "keyPointsNp": [
+                "गरिबी",
+                "बेरोजगारी"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c3",
+          "chapterNumber": 3,
+          "title": "Section C: Developmental Issues",
+          "titleNp": "खण्ड (C): विकाससँग सम्बद्ध मामिलाहरू",
+          "weightageMarks": 30,
+          "numberOfQuestions": 3,
+          "summaryNotesEn": "3 questions x 10 marks on human and infrastructure development, sustainability, actors in development, conflict-sensitive development, decentralization, citizen engagement, partnership, ICT and globalization.",
+          "summaryNotesNp": "३ प्रश्न × १० अङ्क: मानव तथा पूर्वाधार विकास, दिगो विकास, विकासका सरोकारवाला, द्वन्द्व संवेदनशील विकास, विकेन्द्रीकरण, नागरिक संलग्नता, साझेदारी, सूचना प्रविधि र विश्वव्यापीकरण ।",
+          "topics": [
+            {
+              "id": "p3c3t1",
+              "title": "3.1 Human development",
+              "titleNp": "३.१ मानव विकास",
+              "keyPoints": [
+                "Human development"
+              ],
+              "keyPointsNp": [
+                "मानव विकास"
+              ]
+            },
+            {
+              "id": "p3c3t2",
+              "title": "3.2 Infrastructure development",
+              "titleNp": "३.२ पूर्वाधार विकास",
+              "keyPoints": [
+                "Infrastructure development"
+              ],
+              "keyPointsNp": [
+                "पूर्वाधार विकास"
+              ]
+            },
+            {
+              "id": "p3c3t3",
+              "title": "3.3 Sustainable development",
+              "titleNp": "३.३ दिगो विकास",
+              "keyPoints": [
+                "Land, water and natural resources",
+                "Carrying capacity",
+                "Development policy"
+              ],
+              "keyPointsNp": [
+                "भूमि, जल तथा प्राकृतिक स्रोतहरू",
+                "धान्न सक्ने क्षमता",
+                "विकास नीति"
+              ]
+            },
+            {
+              "id": "p3c3t4",
+              "title": "3.4 Role of state and non-state actors in the development process",
+              "titleNp": "३.४ विकास प्रक्रियामा राज्य र राज्य बाहेकका क्षेत्रहरूको भूमिका",
+              "keyPoints": [
+                "State actors",
+                "Non-state actors"
+              ],
+              "keyPointsNp": [
+                "राज्य",
+                "राज्य बाहेकका क्षेत्रहरू"
+              ]
+            },
+            {
+              "id": "p3c3t5",
+              "title": "3.5 Peace and conflict-sensitive development",
+              "titleNp": "३.५ शान्ति र द्वन्द्व संवेदनशील विकास",
+              "keyPoints": [
+                "Peace and conflict-sensitive development"
+              ],
+              "keyPointsNp": [
+                "शान्ति र द्वन्द्व संवेदनशील विकास"
+              ]
+            },
+            {
+              "id": "p3c3t6",
+              "title": "3.6 Decentralization and local self-governance",
+              "titleNp": "३.६ विकेन्द्रीकरण तथा स्थानीय स्वायत्त शासन",
+              "keyPoints": [
+                "Decentralization",
+                "Local self-governance"
+              ],
+              "keyPointsNp": [
+                "विकेन्द्रीकरण",
+                "स्थानीय स्वायत्त शासन"
+              ]
+            },
+            {
+              "id": "p3c3t7",
+              "title": "3.7 Citizen engagement in development",
+              "titleNp": "३.७ विकासमा नागरिकको संलग्नता",
+              "keyPoints": [
+                "Citizen engagement in development"
+              ],
+              "keyPointsNp": [
+                "विकासमा नागरिकको संलग्नता"
+              ]
+            },
+            {
+              "id": "p3c3t8",
+              "title": "3.8 Partnership development and community-based development",
+              "titleNp": "३.८ साझेदारी विकास तथा समुदायमा आधारित विकास",
+              "keyPoints": [
+                "Partnership development",
+                "Community-based development"
+              ],
+              "keyPointsNp": [
+                "साझेदारी विकास",
+                "समुदायमा आधारित विकास"
+              ]
+            },
+            {
+              "id": "p3c3t9",
+              "title": "3.9 Role of ICT in development",
+              "titleNp": "३.९ विकासमा सूचना-सञ्चार प्रविधिको भूमिका",
+              "keyPoints": [
+                "Role of information and communication technology in development"
+              ],
+              "keyPointsNp": [
+                "विकासमा सूचना-सञ्चार प्रविधिको भूमिका"
+              ]
+            },
+            {
+              "id": "p3c3t10",
+              "title": "3.10 Globalization and development",
+              "titleNp": "३.१० विश्वव्यापीकरण र विकास",
+              "keyPoints": [
+                "Globalization",
+                "Development"
+              ],
+              "keyPointsNp": [
+                "विश्वव्यापीकरण",
+                "विकास"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c4",
+          "chapterNumber": 4,
+          "title": "Section D: Environmental Issues",
+          "titleNp": "खण्ड (D): वातावरणसँग सम्बद्ध मामिलाहरू",
+          "weightageMarks": 20,
+          "numberOfQuestions": 2,
+          "summaryNotesEn": "2 questions x 10 marks on ecosystems, biodiversity, climate change, degradation, deforestation, disaster management, energy and pollution/waste.",
+          "summaryNotesNp": "२ प्रश्न × १० अङ्क: पारिस्थितिक प्रणाली, जैविक विविधता, जलवायु परिवर्तन, वातावरणीय ह्रास, वन विनाश, विपद् व्यवस्थापन, ऊर्जा र प्रदूषण/फोहरमैला ।",
+          "topics": [
+            {
+              "id": "p3c4t1",
+              "title": "4.1 Ecosystem",
+              "titleNp": "४.१ पारिस्थितिक प्रणाली",
+              "keyPoints": [
+                "Ecosystem"
+              ],
+              "keyPointsNp": [
+                "पारिस्थितिक प्रणाली"
+              ]
+            },
+            {
+              "id": "p3c4t2",
+              "title": "4.2 Bio-diversity and conservation",
+              "titleNp": "४.२ जैविक विविधता तथा संरक्षण",
+              "keyPoints": [
+                "Bio-diversity",
+                "Conservation"
+              ],
+              "keyPointsNp": [
+                "जैविक विविधता",
+                "संरक्षण"
+              ]
+            },
+            {
+              "id": "p3c4t3",
+              "title": "4.3 Climate change and carbon trade",
+              "titleNp": "४.३ जलवायु परिवर्तन र कार्बन व्यापार",
+              "keyPoints": [
+                "Climate change",
+                "Carbon trade"
+              ],
+              "keyPointsNp": [
+                "जलवायु परिवर्तन",
+                "कार्बन व्यापार"
+              ]
+            },
+            {
+              "id": "p3c4t4",
+              "title": "4.4 Environmental degradation",
+              "titleNp": "४.४ वातावरणीय ह्रास",
+              "keyPoints": [
+                "Environmental degradation"
+              ],
+              "keyPointsNp": [
+                "वातावरणीय ह्रास"
+              ]
+            },
+            {
+              "id": "p3c4t5",
+              "title": "4.5 Deforestation",
+              "titleNp": "४.५ वन विनाश",
+              "keyPoints": [
+                "Deforestation"
+              ],
+              "keyPointsNp": [
+                "वन विनाश"
+              ]
+            },
+            {
+              "id": "p3c4t6",
+              "title": "4.6 Crisis / disaster management",
+              "titleNp": "४.६ संकट/विपद् व्यवस्थापन",
+              "keyPoints": [
+                "Crisis management",
+                "Disaster management"
+              ],
+              "keyPointsNp": [
+                "संकट व्यवस्थापन",
+                "विपद् व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p3c4t7",
+              "title": "4.7 Environment and development",
+              "titleNp": "४.७ वातावरण र विकास",
+              "keyPoints": [
+                "Environment and development"
+              ],
+              "keyPointsNp": [
+                "वातावरण र विकास"
+              ]
+            },
+            {
+              "id": "p3c4t8",
+              "title": "4.8 Energy crisis and energy conservation",
+              "titleNp": "४.८ ऊर्जा संकट तथा ऊर्जा संरक्षण",
+              "keyPoints": [
+                "Energy crisis",
+                "Energy conservation"
+              ],
+              "keyPointsNp": [
+                "ऊर्जा संकट",
+                "ऊर्जा संरक्षण"
+              ]
+            },
+            {
+              "id": "p3c4t9",
+              "title": "4.9 Pollution and waste management",
+              "titleNp": "४.९ प्रदूषण तथा फोहरमैला व्यवस्थापन",
+              "keyPoints": [
+                "Pollution",
+                "Waste management"
+              ],
+              "keyPointsNp": [
+                "प्रदूषण",
+                "फोहरमैला व्यवस्थापन"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "paperNumber": 4,
+      "name": "Paper IV: Service Related Subject (Administration and Federal Parliament Service)",
+      "nameNp": "चतुर्थ पत्र: सेवा समूह सम्बन्धी विषय (प्रशासन र संघीय संसद सेवाको लागि)",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 180,
+      "questionPattern": "Subjective: 10 questions x 10 marks, 3 hours. Section-wise separate answer books. Medium: Nepali or English or both. Section marks: A 30, B 20, C 30 (accounting 20 + auditing 10), D 20.",
+      "questionPatternNp": "विषयगत: १० प्रश्न × १० अङ्क, समय ३ घण्टा । प्रत्येक खण्डका लागि छुट्टाछुट्टै उत्तरपुस्तिका । माध्यम भाषा नेपाली वा अंग्रेजी वा दुवै । खण्डगत अङ्क: A ३०, B २०, C ३० (लेखाङ्कन २० + लेखापरीक्षण १०), D २० ।",
+      "chapters": [
+        {
+          "id": "p4c1",
+          "chapterNumber": 1,
+          "title": "Section A: Public Management",
+          "titleNp": "खण्ड (A): सार्वजनिक व्यवस्थापन",
+          "weightageMarks": 30,
+          "summaryNotesEn": "Public management scope, personnel management, organization, management functions, evolution and reform of Nepal's public administration, management audit, professionalism, citizen evaluation and innovations including ICT in service delivery.",
+          "summaryNotesNp": "सार्वजनिक व्यवस्थापनको कार्यक्षेत्र, कर्मचारी व्यवस्थापन, संगठन, व्यवस्थापकीय कार्य, नेपालको सार्वजनिक प्रशासनको विकास र सुधार, व्यवस्थापन परीक्षण, व्यावसायिकता, नागरिक मूल्याङ्कन र सूचना प्रविधिसहितका नवीन प्रवृत्ति ।",
+          "topics": [
+            {
+              "id": "p4c1t1",
+              "title": "1.1 Introduction and scope of public management",
+              "titleNp": "१.१ सार्वजनिक व्यवस्थापनको परिचय र कार्यक्षेत्र",
+              "keyPoints": [
+                "Introduction",
+                "Scope"
+              ],
+              "keyPointsNp": [
+                "परिचय",
+                "कार्यक्षेत्र"
+              ]
+            },
+            {
+              "id": "p4c1t2",
+              "title": "1.2 Aspects of personnel management",
+              "titleNp": "१.२ कर्मचारी व्यवस्थापनका विविध पक्षहरू",
+              "keyPoints": [
+                "Classification of civil service",
+                "Recruitment and selection",
+                "Appointment and placement",
+                "Promotion",
+                "Compensation (pay and benefits)",
+                "Motivation",
+                "Career development",
+                "Performance appraisal",
+                "Separation from service (retirement)"
+              ],
+              "keyPointsNp": [
+                "निजामती सेवाको वर्गीकरण",
+                "भर्ना र छनोट",
+                "नियुक्ति र पदस्थापन",
+                "बढुवा",
+                "तलब सुविधा",
+                "उत्प्रेरणा",
+                "वृत्ति विकास",
+                "कार्यसम्पादन मूल्याङ्कन",
+                "अवकाश"
+              ]
+            },
+            {
+              "id": "p4c1t3",
+              "title": "1.3 Organization",
+              "titleNp": "१.३ संगठन",
+              "keyPoints": [
+                "Concept",
+                "Nature",
+                "Types",
+                "Organizational development"
+              ],
+              "keyPointsNp": [
+                "अवधारणा",
+                "प्रकृति",
+                "प्रकार",
+                "संगठनात्मक विकास"
+              ]
+            },
+            {
+              "id": "p4c1t4",
+              "title": "1.4 Management functions in public management",
+              "titleNp": "१.४ सार्वजनिक व्यवस्थापनमा व्यवस्थापकीय कार्यहरू",
+              "keyPoints": [
+                "Directing and controlling",
+                "Hierarchy",
+                "Decision-making process",
+                "Leadership",
+                "Coordination",
+                "Delegation and devolution of authority",
+                "Supervision",
+                "Monitoring and evaluation"
+              ],
+              "keyPointsNp": [
+                "निर्देशन र नियन्त्रण",
+                "पदसोपान",
+                "निर्णय प्रक्रिया",
+                "नेतृत्व",
+                "समन्वय",
+                "अधिकार प्रत्यायोजन र निक्षेपण",
+                "सुपरिवेक्षण",
+                "अनुगमन तथा मूल्याङ्कन"
+              ]
+            },
+            {
+              "id": "p4c1t5",
+              "title": "1.5 Public administration of Nepal",
+              "titleNp": "१.५ नेपालको सार्वजनिक प्रशासन",
+              "keyPoints": [
+                "Evolution",
+                "Basic structure",
+                "Features",
+                "Reform efforts",
+                "Challenges"
+              ],
+              "keyPointsNp": [
+                "विकासक्रम",
+                "आधारभूत संरचना",
+                "विशेषता",
+                "सुधारका प्रयास",
+                "चुनौती"
+              ]
+            },
+            {
+              "id": "p4c1t6",
+              "title": "1.6 Management audit",
+              "titleNp": "१.६ व्यवस्थापन परीक्षण",
+              "keyPoints": [
+                "Management audit"
+              ],
+              "keyPointsNp": [
+                "व्यवस्थापन परीक्षण"
+              ]
+            },
+            {
+              "id": "p4c1t7",
+              "title": "1.7 Professionalism, discipline and code of conduct",
+              "titleNp": "१.७ व्यावसायिकता, अनुशासन र आचार-संहिता",
+              "keyPoints": [
+                "Professionalism",
+                "Discipline",
+                "Code of conduct"
+              ],
+              "keyPointsNp": [
+                "व्यावसायिकता",
+                "अनुशासन",
+                "आचार-संहिता"
+              ]
+            },
+            {
+              "id": "p4c1t8",
+              "title": "1.8 Citizens' evaluation of public sector performance",
+              "titleNp": "१.८ नागरिकबाट सार्वजनिक कार्यहरूको मूल्याङ्कन",
+              "keyPoints": [
+                "Public hearing",
+                "Social audit",
+                "Public testing",
+                "Third-party evaluation"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक सुनुवाइ",
+                "सामाजिक परीक्षण",
+                "सार्वजनिक परीक्षण",
+                "तेस्रो पक्ष मूल्याङ्कन"
+              ]
+            },
+            {
+              "id": "p4c1t9",
+              "title": "1.9 Innovative trends of public management",
+              "titleNp": "१.९ सार्वजनिक व्यवस्थापनका नवीन प्रवृत्तिहरू",
+              "keyPoints": [
+                "Innovative trends of public management"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक व्यवस्थापनका नवीन प्रवृत्तिहरू"
+              ]
+            },
+            {
+              "id": "p4c1t10",
+              "title": "1.10 ICT in public service delivery",
+              "titleNp": "१.१० सार्वजनिक सेवा प्रवाहमा सूचना-सञ्चार प्रविधि",
+              "keyPoints": [
+                "Use of computer, internet, social networking and ICT in public service delivery",
+                "Opportunities",
+                "Challenges"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक सेवा प्रवाहमा कम्प्युटर, इन्टरनेट, सामाजिक सञ्जाल, सूचना-सञ्चार प्रविधिको प्रयोग",
+                "अवसर",
+                "चुनौतीहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p4c2",
+          "chapterNumber": 2,
+          "title": "Section B: Revenue Administration",
+          "titleNp": "खण्ड (B): राजस्व प्रशासन",
+          "weightageMarks": 20,
+          "summaryNotesEn": "Financial procedures, revenue concepts, public income/expenditure/debt, Nepal's tax system, fiscal transfers, economic/fiscal/monetary policy and the budget cycle.",
+          "summaryNotesNp": "आर्थिक कार्यप्रणाली, राजस्वको अवधारणा, सार्वजनिक आय/खर्च/ऋण, नेपालको कर प्रणाली, अन्तरसरकारी वित्तीय हस्तान्तरण, आर्थिक/वित्तीय/मौद्रिक नीति र बजेट चक्र ।",
+          "topics": [
+            {
+              "id": "p4c2t1",
+              "title": "2.1 Financial procedures",
+              "titleNp": "२.१ आर्थिक कार्यप्रणाली",
+              "keyPoints": [
+                "Financial procedures"
+              ],
+              "keyPointsNp": [
+                "आर्थिक कार्यप्रणाली"
+              ]
+            },
+            {
+              "id": "p4c2t2",
+              "title": "2.2 Concept and principles of revenue",
+              "titleNp": "२.२ राजस्वको अवधारणा र सिद्धान्त",
+              "keyPoints": [
+                "Concept of revenue",
+                "Principles of revenue"
+              ],
+              "keyPointsNp": [
+                "राजस्वको अवधारणा",
+                "राजस्वका सिद्धान्त"
+              ]
+            },
+            {
+              "id": "p4c2t3",
+              "title": "2.3 Public income, public expenditure and public debt",
+              "titleNp": "२.३ सार्वजनिक आय, सार्वजनिक खर्च र सार्वजनिक ऋणको अवधारणा",
+              "keyPoints": [
+                "Public income",
+                "Public expenditure",
+                "Public debt"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक आय",
+                "सार्वजनिक खर्च",
+                "सार्वजनिक ऋण"
+              ]
+            },
+            {
+              "id": "p4c2t4",
+              "title": "2.4 Tax system in Nepal",
+              "titleNp": "२.४ नेपालमा कर प्रणाली",
+              "keyPoints": [
+                "Current structure and implementation status",
+                "Value added tax",
+                "Income tax",
+                "Excise duty",
+                "Customs duty",
+                "Local taxes and other taxes"
+              ],
+              "keyPointsNp": [
+                "वर्तमान स्वरुप र कार्यान्वयनको अवस्था",
+                "मूल्य अभिवृद्धि कर",
+                "आयकर",
+                "अन्तःशुल्क",
+                "भन्सार महसुल",
+                "स्थानीय कर तथा अन्य करहरू"
+              ]
+            },
+            {
+              "id": "p4c2t5",
+              "title": "2.5 Intergovernmental fiscal transfer and revenue sharing",
+              "titleNp": "२.५ अन्तरसरकारी वित्तीय हस्तान्तरण र राजस्व बाँडफाँड",
+              "keyPoints": [
+                "Intergovernmental fiscal transfer",
+                "Revenue allocation/sharing"
+              ],
+              "keyPointsNp": [
+                "अन्तरसरकारी वित्तीय हस्तान्तरण",
+                "राजस्व बाँडफाँड"
+              ]
+            },
+            {
+              "id": "p4c2t6",
+              "title": "2.6 Economic, fiscal and monetary policy",
+              "titleNp": "२.६ आर्थिक नीति, वित्तीय नीति र मौद्रिक नीति",
+              "keyPoints": [
+                "Economic policy",
+                "Fiscal (financial) policy",
+                "Monetary policy"
+              ],
+              "keyPointsNp": [
+                "आर्थिक नीति",
+                "वित्तीय नीति",
+                "मौद्रिक नीति"
+              ]
+            },
+            {
+              "id": "p4c2t7",
+              "title": "2.7 Budget cycle",
+              "titleNp": "२.७ बजेट चक्र",
+              "keyPoints": [
+                "Budget formulation",
+                "Budget implementation",
+                "Budget evaluation"
+              ],
+              "keyPointsNp": [
+                "बजेट निर्माण",
+                "कार्यान्वयन",
+                "मूल्याङ्कन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p4c3",
+          "chapterNumber": 3,
+          "title": "Section C (Unit 3): Accounting and Reporting of Government Financial Transactions",
+          "titleNp": "खण्ड (C) (इकाई ३): सरकारी आर्थिक कारोबारको लेखाङ्कन र प्रतिवेदन",
+          "weightageMarks": 20,
+          "summaryNotesEn": "20 of Section C's 30 marks: government transactions, double-entry and cash/accrual accounting, Chart of Accounts, TSA, RMIS, asset/inventory/deposit accounts, NPSAS and public procurement law.",
+          "summaryNotesNp": "खण्ड C का ३० मध्ये २० अङ्क: सरकारी आर्थिक कारोबार, दोहोरो लेखा तथा नगद/प्रोद्भावी लेखा, खाता सूची, एकल खाता कोष, RMIS, सम्पत्ति/जिन्सी/धरौटी लेखा, लेखामान र सार्वजनिक खरिद कानून ।",
+          "topics": [
+            {
+              "id": "p4c3t1",
+              "title": "3.1 Government financial transactions",
+              "titleNp": "३.१ सरकारी आर्थिक कारोबार",
+              "keyPoints": [
+                "Introduction and features",
+                "Transaction analysis",
+                "Primary (initial) recording",
+                "Ledger posting",
+                "Reporting provisions"
+              ],
+              "keyPointsNp": [
+                "परिचय र विशेषता",
+                "कारोबार विश्लेषण",
+                "प्रारम्भिक लेखाङ्कन",
+                "खातामा प्रविष्टि",
+                "प्रतिवेदन सम्बन्धी व्यवस्था"
+              ]
+            },
+            {
+              "id": "p4c3t2",
+              "title": "3.2 Accounting systems",
+              "titleNp": "३.२ लेखा प्रणाली",
+              "keyPoints": [
+                "Double-entry accounting system",
+                "Cash-based accounting system",
+                "Accrual-based accounting system"
+              ],
+              "keyPointsNp": [
+                "दोहोरो लेखा प्रणाली",
+                "नगदमा आधारित लेखा प्रणाली",
+                "प्रोद्भावीमा आधारित लेखा प्रणाली"
+              ]
+            },
+            {
+              "id": "p4c3t3",
+              "title": "3.3 Chart of Accounts, TSA and RMIS",
+              "titleNp": "३.३ खाता सूची, एकल खाता कोष र RMIS",
+              "keyPoints": [
+                "Chart of Accounts",
+                "Treasury Single Account (TSA)",
+                "Revenue Management Information System (RMIS)"
+              ],
+              "keyPointsNp": [
+                "खाता सूची (Chart of Accounts)",
+                "एकल खाता कोष (TSA)",
+                "राजस्व व्यवस्थापन सूचना प्रणाली (RMIS)"
+              ]
+            },
+            {
+              "id": "p4c3t4",
+              "title": "3.4 Public assets, store/inventory and deposit accounting",
+              "titleNp": "३.४ सार्वजनिक सम्पत्ति, जिन्सी तथा धरौटी लेखा",
+              "keyPoints": [
+                "Public assets accounting",
+                "Store / inventory (jinsi) accounting",
+                "Deposit (dharauti) accounting"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक सम्पत्ति लेखा",
+                "जिन्सी लेखा",
+                "धरौटी लेखा"
+              ]
+            },
+            {
+              "id": "p4c3t5",
+              "title": "3.5 Public sector accounting standards and legal provisions on financial procedures",
+              "titleNp": "३.५ सार्वजनिक क्षेत्रको लेखामान र आर्थिक कार्यविधि सम्बन्धी कानुनी व्यवस्था",
+              "keyPoints": [
+                "Nepal Public Sector Accounting Standards",
+                "Legal provisions on financial procedures"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक क्षेत्रको लेखामान",
+                "आर्थिक कार्यविधि सञ्चालन सम्बन्धी कानुनी व्यवस्था"
+              ]
+            },
+            {
+              "id": "p4c3t6",
+              "title": "3.6 Public procurement management",
+              "titleNp": "३.६ सार्वजनिक खरिद व्यवस्थापन",
+              "keyPoints": [
+                "Public procurement management",
+                "Legal provisions on public procurement"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक खरिद व्यवस्थापन",
+                "सार्वजनिक खरिद सम्बन्धी कानुनी व्यवस्था"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p4c4",
+          "chapterNumber": 4,
+          "title": "Section C (Unit 4): Auditing System",
+          "titleNp": "खण्ड (C) (इकाई ४): लेखापरीक्षण प्रणाली",
+          "weightageMarks": 10,
+          "summaryNotesEn": "10 of Section C's 30 marks: audit basics, standards, irregularities (beruju), audits at all government levels and SOEs, the Auditor General and audit bodies.",
+          "summaryNotesNp": "खण्ड C का ३० मध्ये १० अङ्क: लेखापरीक्षणका आधारभूत कुरा, लेखापरीक्षण मान, बेरुजु, सबै तह र सार्वजनिक संस्थानको लेखापरीक्षण, महालेखा परीक्षक र सम्बन्धित संस्था ।",
+          "topics": [
+            {
+              "id": "p4c4t1",
+              "title": "4.1 Introduction to auditing",
+              "titleNp": "४.१ लेखापरीक्षणको परिचय",
+              "keyPoints": [
+                "Introduction",
+                "Objectives",
+                "Types",
+                "Basic principles",
+                "Importance"
+              ],
+              "keyPointsNp": [
+                "परिचय",
+                "उद्देश्य",
+                "प्रकार",
+                "आधारभूत सिद्धान्त",
+                "महत्व"
+              ]
+            },
+            {
+              "id": "p4c4t2",
+              "title": "4.2 Government and corporate sector auditing standards",
+              "titleNp": "४.२ सरकारी तथा संगठित क्षेत्र लेखापरीक्षण मान",
+              "keyPoints": [
+                "Government auditing standards",
+                "Corporate sector auditing standards"
+              ],
+              "keyPointsNp": [
+                "सरकारी लेखापरीक्षण मान",
+                "संगठित क्षेत्र लेखापरीक्षण मान"
+              ]
+            },
+            {
+              "id": "p4c4t3",
+              "title": "4.3 Irregularities (beruju) and their settlement",
+              "titleNp": "४.३ बेरुजु र बेरुजु फछर्यौट सम्बन्धी व्यवस्था",
+              "keyPoints": [
+                "Provisions on irregularities",
+                "Settlement of irregularities"
+              ],
+              "keyPointsNp": [
+                "बेरुजु सम्बन्धी व्यवस्था",
+                "बेरुजु फछर्यौट"
+              ]
+            },
+            {
+              "id": "p4c4t4",
+              "title": "4.4 Audit of federal, provincial and local levels and public enterprises",
+              "titleNp": "४.४ संघ, प्रदेश र स्थानीय तह तथा सार्वजनिक संस्थानको लेखापरीक्षण",
+              "keyPoints": [
+                "Federal level audit",
+                "Provincial level audit",
+                "Local level audit",
+                "Audit of state-owned enterprises"
+              ],
+              "keyPointsNp": [
+                "संघको लेखापरीक्षण",
+                "प्रदेशको लेखापरीक्षण",
+                "स्थानीय तहको लेखापरीक्षण",
+                "सार्वजनिक संस्थानको लेखापरीक्षण"
+              ]
+            },
+            {
+              "id": "p4c4t5",
+              "title": "4.5 Auditor General and legal provisions on auditing",
+              "titleNp": "४.५ महालेखा परीक्षक र लेखापरीक्षण सम्बन्धी कानुनी व्यवस्था",
+              "keyPoints": [
+                "Auditor General",
+                "Legal provisions related to auditing"
+              ],
+              "keyPointsNp": [
+                "महालेखा परीक्षक",
+                "लेखापरीक्षण सम्बन्धी कानुनी व्यवस्था"
+              ]
+            },
+            {
+              "id": "p4c4t6",
+              "title": "4.6 National and international auditing institutions",
+              "titleNp": "४.६ लेखापरीक्षण सम्बन्धी राष्ट्रिय तथा अन्तर्राष्ट्रिय संस्थाहरू",
+              "keyPoints": [
+                "ICAN",
+                "INTOSAI",
+                "ASOSAI"
+              ],
+              "keyPointsNp": [
+                "ICAN",
+                "INTOSAI",
+                "ASOSAI"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p4c5",
+          "chapterNumber": 5,
+          "title": "Section D: Parliamentary Process and Federal System",
+          "titleNp": "खण्ड (D): संसदीय प्रक्रिया र संघीय प्रणाली",
+          "weightageMarks": 20,
+          "summaryNotesEn": "Federalism in Nepal, legislative relations among the three levels, law-making, the two Houses, committees and constitutional bodies, parliamentary roles, secretariat, service jurisdiction and codes of conduct for elected representatives.",
+          "summaryNotesNp": "नेपालमा संघीयता, तीन तहबीचको विधायिकी अन्तरसम्बन्ध, कानून निर्माण, दुई सदन, संसदीय समिति र संवैधानिक निकाय, संसदीय भूमिका, सचिवालय, सरकारी सेवाको क्षेत्राधिकार र जनप्रतिनिधिको आचारसंहिता ।",
+          "topics": [
+            {
+              "id": "p4c5t1",
+              "title": "5.1 Federal system and federalism in Nepal",
+              "titleNp": "५.१ संघीय प्रणाली र नेपालमा संघीयता",
+              "keyPoints": [
+                "Federal system",
+                "Federalism in Nepal"
+              ],
+              "keyPointsNp": [
+                "संघीय प्रणाली",
+                "नेपालमा संघीयता"
+              ]
+            },
+            {
+              "id": "p4c5t2",
+              "title": "5.2 Legislative interrelation among federal, provincial and local levels",
+              "titleNp": "५.२ संघ, प्रदेश र स्थानीय तहबीचको विधायिकी अन्तरसम्बन्ध",
+              "keyPoints": [
+                "Legislative interrelations among the three levels of government"
+              ],
+              "keyPointsNp": [
+                "संघ, प्रदेश र स्थानीय तहबीचको विधायिकी अन्तरसम्बन्ध"
+              ]
+            },
+            {
+              "id": "p4c5t3",
+              "title": "5.3 Legislative procedure and law-making process",
+              "titleNp": "५.३ व्यवस्थापन कार्यविधि र कानून निर्माण प्रक्रिया",
+              "keyPoints": [
+                "Legislative (management) procedure",
+                "Law-making process"
+              ],
+              "keyPointsNp": [
+                "व्यवस्थापन कार्यविधि",
+                "कानून निर्माण प्रक्रिया"
+              ]
+            },
+            {
+              "id": "p4c5t4",
+              "title": "5.4 House of Representatives and National Assembly",
+              "titleNp": "५.४ प्रतिनिधि सभा र राष्ट्रिय सभाबीचको अन्तरसम्बन्ध",
+              "keyPoints": [
+                "Interrelation between the House of Representatives and the National Assembly"
+              ],
+              "keyPointsNp": [
+                "प्रतिनिधि सभा र राष्ट्रिय सभाबीचको अन्तरसम्बन्ध"
+              ]
+            },
+            {
+              "id": "p4c5t5",
+              "title": "5.5 Parliament, parliamentary committees and constitutional bodies",
+              "titleNp": "५.५ संसद, संसदीय समिति र संवैधानिक निकायहरूबीचको अन्तरसम्बन्ध",
+              "keyPoints": [
+                "Interrelation among Parliament, parliamentary committees and constitutional bodies"
+              ],
+              "keyPointsNp": [
+                "संसद, संसदीय समिति र संवैधानिक निकायहरूबीचको अन्तरसम्बन्ध"
+              ]
+            },
+            {
+              "id": "p4c5t6",
+              "title": "5.6 Parliamentary office-bearers, parties and opposition",
+              "titleNp": "५.६ संसदीय पदाधिकारी, संसदीय दल र प्रतिपक्षको भूमिका",
+              "keyPoints": [
+                "Role of parliamentary office-bearers",
+                "Role of parliamentary parties",
+                "Role of the opposition in Parliament"
+              ],
+              "keyPointsNp": [
+                "संसदीय पदाधिकारीको भूमिका",
+                "संसदीय दलको भूमिका",
+                "संसदमा प्रतिपक्षको भूमिका"
+              ]
+            },
+            {
+              "id": "p4c5t7",
+              "title": "5.7 Parliament Secretariat and the Management Committee",
+              "titleNp": "५.७ सचिवालय सञ्चालन तथा व्यवस्थापन समितिको भूमिका",
+              "keyPoints": [
+                "Operation of the Secretariat",
+                "Role of the Management Committee"
+              ],
+              "keyPointsNp": [
+                "सचिवालय सञ्चालन",
+                "व्यवस्थापन समितिको भूमिका"
+              ]
+            },
+            {
+              "id": "p4c5t8",
+              "title": "5.8 Government service operation at federal, provincial and local levels",
+              "titleNp": "५.८ संघ, प्रदेश र स्थानीय तहमा सरकारी सेवा सञ्चालन",
+              "keyPoints": [
+                "Policy provisions for operating government services",
+                "Jurisdictions of the three levels"
+              ],
+              "keyPointsNp": [
+                "सरकारी सेवा सञ्चालन सम्बन्धी नीतिगत व्यवस्था",
+                "क्षेत्राधिकार"
+              ]
+            },
+            {
+              "id": "p4c5t9",
+              "title": "5.9 Conduct of parliamentarians and elected representatives",
+              "titleNp": "५.९ सांसद र निर्वाचित जनप्रतिनिधिहरूको आचरण",
+              "keyPoints": [
+                "Code of conduct",
+                "Discipline",
+                "Integrity",
+                "Ethics"
+              ],
+              "keyPointsNp": [
+                "आचार-संहिता",
+                "अनुशासन",
+                "सदाचार",
+                "नैतिकता"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "paperNumber": 5,
+      "name": "Final Stage: Information Technology (IT) Skill Test",
+      "nameNp": "अन्तिम चरण: सूचना प्रविधि सीप परीक्षण",
+      "paperType": "practical",
+      "fullMarks": 10,
+      "timeDurationMinutes": 20,
+      "questionPattern": "Practical, 10 marks, 20 minutes: Devanagari typing 2.5 marks (5 min), English typing 2.5 marks (5 min), then word processing 2 + presentation 1 + spreadsheet 1 + Windows/email/internet 1 marks in 10 minutes combined.",
+      "questionPatternNp": "प्रयोगात्मक, १० अङ्क, २० मिनेट: देवनागरी टाइपिङ २.५ अङ्क (५ मिनेट), अंग्रेजी टाइपिङ २.५ अङ्क (५ मिनेट), त्यसपछि वर्ड प्रोसेसिङ २ + प्रेजेन्टेसन १ + स्प्रेडसिट १ + विन्डोज/इमेल/इन्टरनेट १ अङ्क जम्मा १० मिनेटमा ।",
+      "chapters": [
+        {
+          "id": "p5c1",
+          "chapterNumber": 1,
+          "title": "Devanagari Typing",
+          "titleNp": "देवनागरी टाइपिङ",
+          "weightageMarks": 2.5,
+          "summaryNotesEn": "A Devanagari text of about 150 words; 5 minutes. Correct words per minute = (total words typed - wrong words) / 5. Missing punctuation where shown in the text makes that word not count.",
+          "summaryNotesNp": "करिब १५० शब्दको देवनागरी Text, ५ मिनेट । शुद्ध शब्द प्रति मिनेट = (टाइप गरिएका जम्मा शब्द - गलत शब्द) / ५ । Text मा उल्लेखित स्थानमा Punctuation नभए त्यो शब्द गणना हुँदैन ।",
+          "topics": [
+            {
+              "id": "p5c1t1",
+              "title": "Scoring bands (correct words per minute)",
+              "titleNp": "अङ्क प्रदान (शुद्ध शब्द प्रति मिनेट)",
+              "keyPoints": [
+                "Below 5 cwpm: 0",
+                "5 to below 7.5: 0.50",
+                "7.5 to below 10: 0.75",
+                "10 to below 12.5: 1.00",
+                "12.5 to below 15: 1.25",
+                "15 to below 17.5: 1.50",
+                "17.5 to below 20: 1.75",
+                "20 to below 22.5: 2.00",
+                "22.5 to below 25: 2.25",
+                "25 or more: 2.50"
+              ],
+              "keyPointsNp": [
+                "५ भन्दा कम: ० अङ्क",
+                "५ देखि ७.५ भन्दा कम: ०.५० अङ्क",
+                "७.५ देखि १० भन्दा कम: ०.७५ अङ्क",
+                "१० देखि १२.५ भन्दा कम: १.०० अङ्क",
+                "१२.५ देखि १५ भन्दा कम: १.२५ अङ्क",
+                "१५ देखि १७.५ भन्दा कम: १.५० अङ्क",
+                "१७.५ देखि २० भन्दा कम: १.७५ अङ्क",
+                "२० देखि २२.५ भन्दा कम: २.०० अङ्क",
+                "२२.५ देखि २५ भन्दा कम: २.२५ अङ्क",
+                "२५ वा सोभन्दा बढी: २.५० अङ्क"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p5c2",
+          "chapterNumber": 2,
+          "title": "English Typing",
+          "titleNp": "अंग्रेजी टाइपिङ",
+          "weightageMarks": 2.5,
+          "summaryNotesEn": "An English text of about 200 words; 5 minutes; same correct-words-per-minute formula.",
+          "summaryNotesNp": "करिब २०० शब्दको अंग्रेजी Text, ५ मिनेट; शुद्ध शब्द प्रति मिनेट निकाल्ने सूत्र उही ।",
+          "topics": [
+            {
+              "id": "p5c2t1",
+              "title": "Scoring bands (correct words per minute)",
+              "titleNp": "अङ्क प्रदान (शुद्ध शब्द प्रति मिनेट)",
+              "keyPoints": [
+                "Below 6 cwpm: 0",
+                "6 to below 9: 0.50",
+                "9 to below 12: 0.75",
+                "12 to below 15: 1.00",
+                "15 to below 18: 1.25",
+                "18 to below 21: 1.50",
+                "21 to below 24: 1.75",
+                "24 to below 27: 2.00",
+                "27 to below 30: 2.25",
+                "30 or more: 2.50"
+              ],
+              "keyPointsNp": [
+                "६ भन्दा कम: ० अङ्क",
+                "६ देखि ९ भन्दा कम: ०.५० अङ्क",
+                "९ देखि १२ भन्दा कम: ०.७५ अङ्क",
+                "१२ देखि १५ भन्दा कम: १.०० अङ्क",
+                "१५ देखि १८ भन्दा कम: १.२५ अङ्क",
+                "१८ देखि २१ भन्दा कम: १.५० अङ्क",
+                "२१ देखि २४ भन्दा कम: १.७५ अङ्क",
+                "२४ देखि २७ भन्दा कम: २.०० अङ्क",
+                "२७ देखि ३० भन्दा कम: २.२५ अङ्क",
+                "३० वा सोभन्दा बढी: २.५० अङ्क"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p5c3",
+          "chapterNumber": 3,
+          "title": "Word Processing",
+          "titleNp": "वर्ड प्रोसेसिङ",
+          "weightageMarks": 2,
+          "summaryNotesEn": "Practical word-processing tasks (part of the combined 10-minute block).",
+          "summaryNotesNp": "वर्ड प्रोसेसिङ सम्बन्धी प्रयोगात्मक कार्य (संयुक्त १० मिनेट भित्र) ।",
+          "topics": [
+            {
+              "id": "p5c3t1",
+              "title": "Word processing contents",
+              "titleNp": "वर्ड प्रोसेसिङका विषयवस्तु",
+              "keyPoints": [
+                "Creating, saving and opening documents",
+                "Typing in Devanagari and English",
+                "Copying, moving, deleting and formatting text",
+                "Paragraph formatting (alignment, indentation, spacing etc.)",
+                "Lists with bullets and numbering",
+                "Creating and manipulating tables",
+                "Borders and shading",
+                "Newspaper-style documents using columns",
+                "Document security techniques",
+                "Inserting header, footer, page number, graphics, pictures, symbols",
+                "Mail merge"
+              ],
+              "keyPointsNp": [
+                "डकुमेन्ट बनाउने, सेभ गर्ने र खोल्ने",
+                "देवनागरी र अंग्रेजीमा टाइपिङ",
+                "Text कपी, मुभ, डिलिट र फर्म्याटिङ",
+                "अनुच्छेद फर्म्याटिङ (alignment, indentation, spacing आदि)",
+                "बुलेट र नम्बरिङसहितको सूची",
+                "तालिका बनाउने र परिमार्जन गर्ने",
+                "बोर्डर र शेडिङ",
+                "कोलम प्रयोग गरी पत्रिका शैलीको डकुमेन्ट",
+                "डकुमेन्ट सुरक्षाका तरिका",
+                "हेडर, फुटर, पृष्ठ नम्बर, ग्राफिक्स, चित्र, चिन्ह राख्ने",
+                "मेल मर्ज"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p5c4",
+          "chapterNumber": 4,
+          "title": "Presentation System",
+          "titleNp": "प्रेजेन्टेसन प्रणाली",
+          "weightageMarks": 1,
+          "summaryNotesEn": "Preparing a short slide presentation.",
+          "summaryNotesNp": "छोटो स्लाइड प्रेजेन्टेसन तयार गर्ने ।",
+          "topics": [
+            {
+              "id": "p5c4t1",
+              "title": "Presentation contents",
+              "titleNp": "प्रेजेन्टेसनका विषयवस्तु",
+              "keyPoints": [
+                "Introduction to presentation application",
+                "Creating, opening and saving slides",
+                "Formatting slides, slide design, header and footer",
+                "Slide show",
+                "Animation",
+                "Inserting built-in pictures, pictures, tables, charts, graphs and organization charts"
+              ],
+              "keyPointsNp": [
+                "प्रेजेन्टेसन एप्लिकेसनको परिचय",
+                "स्लाइड बनाउने, खोल्ने र सेभ गर्ने",
+                "स्लाइड फर्म्याटिङ, स्लाइड डिजाइन, हेडर र फुटर",
+                "स्लाइड शो",
+                "एनिमेसन",
+                "बिल्ट-इन चित्र, चित्र, तालिका, चार्ट, ग्राफ र संगठन चार्ट राख्ने"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p5c5",
+          "chapterNumber": 5,
+          "title": "Electronic Spreadsheet",
+          "titleNp": "इलेक्ट्रोनिक स्प्रेडसिट",
+          "weightageMarks": 1,
+          "summaryNotesEn": "Preparing a worksheet with formulas/functions.",
+          "summaryNotesNp": "सूत्र/फङ्सनसहितको वर्कसिट तयार गर्ने ।",
+          "topics": [
+            {
+              "id": "p5c5t1",
+              "title": "Spreadsheet contents",
+              "titleNp": "स्प्रेडसिटका विषयवस्तु",
+              "keyPoints": [
+                "Organization of spreadsheet applications (cells, rows, columns, worksheet, workbook, workspace)",
+                "Creating, opening and saving workbooks",
+                "Editing, copying, moving and deleting cell contents",
+                "Formatting cells (font, border, pattern, alignment, number, protection, margins, text wrap)",
+                "Formatting rows, columns and sheets",
+                "Formulas with relative and absolute cell references",
+                "Basic functions (IF, SUM, MAX, MIN, AVERAGE etc.)",
+                "Sorting and filtering data",
+                "Inserting header and footer",
+                "Page setting, previewing and printing"
+              ],
+              "keyPointsNp": [
+                "स्प्रेडसिटको संरचना (सेल, रो, कोलम, वर्कसिट, वर्कबुक, वर्कस्पेस)",
+                "वर्कबुक बनाउने, खोल्ने र सेभ गर्ने",
+                "सेलका सामग्री सम्पादन, कपी, मुभ र डिलिट",
+                "सेल फर्म्याटिङ (फन्ट, बोर्डर, प्याटर्न, alignment, नम्बर, सुरक्षा, मार्जिन, text wrap)",
+                "रो, कोलम र सिट फर्म्याटिङ",
+                "relative र absolute cell reference सहितका सूत्र",
+                "आधारभूत फङ्सन (IF, SUM, MAX, MIN, AVERAGE आदि)",
+                "डाटा सर्टिङ र फिल्टरिङ",
+                "हेडर र फुटर राख्ने",
+                "पेज सेटिङ, प्रिभ्यु र प्रिन्टिङ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p5c6",
+          "chapterNumber": 6,
+          "title": "Windows Basics, Email and Internet",
+          "titleNp": "विन्डोज आधारभूत, इमेल र इन्टरनेट",
+          "weightageMarks": 1,
+          "summaryNotesEn": "Basic operating-system, browser and email tasks.",
+          "summaryNotesNp": "अपरेटिङ सिस्टम, ब्राउजर र इमेल सम्बन्धी आधारभूत कार्य ।",
+          "topics": [
+            {
+              "id": "p5c6t1",
+              "title": "Windows, email and internet contents",
+              "titleNp": "विन्डोज, इमेल र इन्टरनेटका विषयवस्तु",
+              "keyPoints": [
+                "Graphical user interface",
+                "Using and updating antivirus",
+                "Concept of virus, worm, spam etc.",
+                "Starting and shutting down Windows",
+                "Basic Windows elements: desktop, taskbar, My Computer, Recycle Bin",
+                "Concept of file, folder, menu, toolbar",
+                "Searching files and folders",
+                "Internet browsing and searching web content",
+                "Creating an email ID; using email and mail client tools",
+                "Basic network troubleshooting (checking network and internet connectivity)"
+              ],
+              "keyPointsNp": [
+                "ग्राफिकल युजर इन्टरफेस",
+                "एन्टिभाइरस प्रयोग र अद्यावधिक",
+                "भाइरस, वर्म, स्प्याम आदिको अवधारणा",
+                "विन्डोज सुरु र बन्द गर्ने",
+                "विन्डोजका आधारभूत तत्व: डेस्कटप, टास्कबार, माई कम्प्युटर, रिसाइकल बिन",
+                "फाइल, फोल्डर, मेनु, टुलबारको अवधारणा",
+                "फाइल र फोल्डर खोज्ने",
+                "इन्टरनेट ब्राउजिङ र वेबमा सामग्री खोज्ने",
+                "इमेल आईडी बनाउने; इमेल र मेल क्लाइन्ट टुलको प्रयोग",
+                "आधारभूत नेटवर्क समस्या समाधान (नेटवर्क र इन्टरनेट जडान जाँच)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "paperNumber": 6,
+      "name": "Final Stage: Group Test (Leaderless Group Discussion)",
+      "nameNp": "अन्तिम चरण: सामूहिक परीक्षण (नेताविहीन सामूहिक छलफल)",
+      "paperType": "practical",
+      "fullMarks": 10,
+      "timeDurationMinutes": 30,
+      "questionPattern": "10 marks, 30 minutes; leaderless group discussion on one given topic with an individual presentation by each candidate in turn.",
+      "questionPatternNp": "१० पूर्णाङ्क, ३० मिनेट; दिइएको एउटा विषयमा नेताविहीन सामूहिक छलफल र प्रत्येक उम्मेदवारको पालैपालो व्यक्तिगत प्रस्तुति ।",
+      "chapters": [
+        {
+          "id": "p6c1",
+          "chapterNumber": 1,
+          "title": "Group Test",
+          "titleNp": "सामूहिक परीक्षण",
+          "weightageMarks": 10,
+          "summaryNotesEn": "Part of the personality test: candidates discuss a current issue/problem and work out effective, implementable solutions.",
+          "summaryNotesNp": "व्यक्तित्व परीक्षणको अंश: समसामयिक विषय/समस्यामा छलफल गरी प्रभावकारी र कार्यान्वयनयोग्य समाधान निकाल्ने ।",
+          "topics": [
+            {
+              "id": "p6c1t1",
+              "title": "Format",
+              "titleNp": "ढाँचा",
+              "keyPoints": [
+                "Leaderless group discussion",
+                "Each candidate gives an individual presentation within the set time",
+                "Only one topic is given, e.g. energy crisis, poverty alleviation, health insurance, food security, brain drain"
+              ],
+              "keyPointsNp": [
+                "नेताविहीन सामूहिक छलफल (Leaderless Group Discussion)",
+                "निर्दिष्ट समयभित्र प्रत्येक उम्मेदवारले व्यक्तिगत प्रस्तुति गर्नुपर्ने",
+                "एउटा मात्र Topic दिइने, जस्तै: ऊर्जा संकट, गरिबी निवारण, स्वास्थ्य बीमा, खाद्य सुरक्षा, प्रतिभा पलायन"
+              ]
+            },
+            {
+              "id": "p6c1t2",
+              "title": "Qualities assessed",
+              "titleNp": "मूल्याङ्कन गरिने गुणहरू",
+              "keyPoints": [
+                "Intellectual ability",
+                "Communication skill",
+                "Group dynamics and behaviour",
+                "Personality and attitude",
+                "Activeness",
+                "Decision-making",
+                "Problem solving",
+                "Leadership",
+                "Time management"
+              ],
+              "keyPointsNp": [
+                "बौद्धिक क्षमता",
+                "सञ्चार सीप",
+                "समूह गतिशीलता र व्यवहार",
+                "व्यक्तित्व र मनोवृत्ति",
+                "क्रियाशीलता",
+                "निर्णयशक्ति",
+                "समस्या समाधान क्षमता",
+                "नेतृत्व क्षमता",
+                "समय व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p6c1t3",
+              "title": "Evaluation panel",
+              "titleNp": "मूल्याङ्कन समिति",
+              "keyPoints": [
+                "Chairperson or member of the Commission (chair)",
+                "Psychologist (member)",
+                "One expert (member)"
+              ],
+              "keyPointsNp": [
+                "आयोगका अध्यक्ष वा सदस्य - अध्यक्ष",
+                "मनोविज्ञ - सदस्य",
+                "दक्ष/विज्ञ (१ जना) - सदस्य"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "paperNumber": 7,
+      "name": "Final Stage: Interview",
+      "nameNp": "अन्तिम चरण: अन्तर्वार्ता",
+      "paperType": "practical",
+      "fullMarks": 40,
+      "questionPattern": "Oral interview, 40 marks (for all services in this combined exam except Foreign Service, where it is 50 marks).",
+      "questionPatternNp": "मौखिक अन्तर्वार्ता, ४० अङ्क (परराष्ट्र सेवा बाहेक; परराष्ट्र सेवाका लागि ५० अङ्क) ।",
+      "chapters": [
+        {
+          "id": "p7c1",
+          "chapterNumber": 1,
+          "title": "Interview",
+          "titleNp": "अन्तर्वार्ता",
+          "weightageMarks": 40,
+          "summaryNotesEn": "Oral interview for candidates who pass the Stage II main written exam. The syllabus gives no topic list.",
+          "summaryNotesNp": "द्वितीय चरणको मूल परीक्षाबाट छनोट भएका उम्मेदवारको मौखिक अन्तर्वार्ता । पाठ्यक्रममा विषयसूची दिइएको छैन ।",
+          "topics": [
+            {
+              "id": "p7c1t1",
+              "title": "Interview format",
+              "titleNp": "अन्तर्वार्ताको ढाँचा",
+              "keyPoints": [
+                "Oral (maukhik)",
+                "Final result is based on the combined marks of the Stage II main exam and the final stage"
+              ],
+              "keyPointsNp": [
+                "मौखिक",
+                "द्वितीय चरणको मूल परीक्षा र अन्तिम चरणको कुल अङ्क योगका आधारमा अन्तिम नतिजा"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

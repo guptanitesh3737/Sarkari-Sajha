@@ -30,6 +30,10 @@ interface AdminAnnouncementsProps {
   adminRole: string;
 }
 
+/** Refreshes the public announcements cache and pushes a live announcement to app users (once per id). */
+const notifyAnnouncementSaved = (id: string) =>
+  fetch(`/api/admin/announcements/${encodeURIComponent(id)}/notify`, { method: 'POST' }).catch(() => null);
+
 export const AdminAnnouncements: React.FC<AdminAnnouncementsProps> = ({
   user,
   adminRole
@@ -126,6 +130,7 @@ export const AdminAnnouncements: React.FC<AdminAnnouncementsProps> = ({
       );
 
       if (ok) {
+        void notifyAnnouncementSaved(payload.id);
         setIsEditModalOpen(false);
         setEditingAnnouncement(null);
         setActionMessage('Announcement saved and synchronized to Firestore successfully.');
@@ -153,6 +158,7 @@ export const AdminAnnouncements: React.FC<AdminAnnouncementsProps> = ({
         user?.email || 'admin@sarkarisajha.gov.np'
       );
       if (ok) {
+        void notifyAnnouncementSaved(id);
         setActionMessage('Announcement deleted.');
         setTimeout(() => setActionMessage(null), 3000);
         await loadAnnouncements();
@@ -174,6 +180,7 @@ export const AdminAnnouncements: React.FC<AdminAnnouncementsProps> = ({
       user?.uid || 'admin',
       user?.email || 'admin@sarkarisajha.gov.np'
     );
+    void notifyAnnouncementSaved(updated.id);
     await loadAnnouncements();
   };
 

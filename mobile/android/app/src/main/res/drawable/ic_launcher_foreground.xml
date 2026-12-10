@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SarkariSajha mark; same geometry as public/logo-mark.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="26.00" android:translateY="29.26" android:scaleX="0.13592" android:scaleY="0.13592">
+        <path android:fillColor="#FFFFFF" android:pathData="M0 364L0 197C0 92 99 0 154 0L412 0L183 165L364 251L113 364Z"/>
+    </group>
+</vector>

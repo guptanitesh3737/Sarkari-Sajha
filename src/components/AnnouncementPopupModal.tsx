@@ -1,97 +1,112 @@
 import React, { useState, useEffect } from 'react';
-import { X, ExternalLink } from 'lucide-react';
-import { Announcement } from '../types';
-import { fetchAnnouncementsFromFirestore } from '../lib/firestoreService';
+import { X, ExternalLink, Megaphone } from 'lucide-react';
+import { Announcement, Language } from '../types';
 
-export const AnnouncementPopupModal: React.FC = () => {
-  const [activePopup, setActivePopup] = useState<Announcement | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
+const dismissKey = (id: string) => `dismissed_ann_${id}`;
+
+/**
+ * Published announcement shown as a slim, dismissible one-line strip under the
+ * header (previously a full-screen modal). "Read more" expands it in place.
+ * Dismissal is remembered per announcement id in localStorage.
+ * (File/export name kept for compatibility with existing imports.)
+ */
+export const AnnouncementPopupModal: React.FC<{ lang?: Language }> = ({ lang = 'en' }) => {
+  const [active, setActive] = useState<Announcement | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const np = lang === 'np';
 
   useEffect(() => {
-    const checkPopups = async () => {
+    let cancelled = false;
+    const load = async () => {
       try {
-        const announcements = await fetchAnnouncementsFromFirestore();
-        const popup = announcements.find((a) => {
+        // Public, edge-cached API (published, started, not expired) instead of a direct Firestore
+        // read, so the Firestore SDK is not needed on page load.
+        const res = await fetch('/api/announcements');
+        const data = res.ok ? await res.json() : [];
+        const announcements: Announcement[] = Array.isArray(data) ? data : [];
+        const found = announcements.find((a) => {
           if (a.status !== 'PUBLISHED' || !a.popup_enabled) return false;
           if (a.expires_at && new Date(a.expires_at).getTime() < Date.now()) return false;
-          // Check if dismissed in this session or today
-          const dismissed = localStorage.getItem(`dismissed_ann_${a.id}`);
-          if (dismissed) return false;
+          try {
+            if (localStorage.getItem(dismissKey(a.id))) return false;
+          } catch {
+            // Storage unavailable: still show it.
+          }
           return true;
         });
-
-        if (popup) {
-          setActivePopup(popup);
-          setIsOpen(true);
-        }
+        if (found && !cancelled) setActive(found);
       } catch (err) {
-        console.error('Error checking announcement popups:', err);
+        console.error('Error checking announcements:', err);
       }
     };
-
-    checkPopups();
+    load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const handleDismiss = () => {
-    if (activePopup) {
-      localStorage.setItem(`dismissed_ann_${activePopup.id}`, 'true');
+  const dismiss = () => {
+    if (active) {
+      try {
+        localStorage.setItem(dismissKey(active.id), 'true');
+      } catch {
+        // ignore
+      }
     }
-    setIsOpen(false);
+    setActive(null);
   };
 
-  if (!isOpen || !activePopup) return null;
+  if (!active) return null;
+
+  const dot =
+    active.priority === 'urgent' ? 'bg-rose-500' : active.priority === 'high' ? 'bg-amber-500' : 'bg-emerald-500';
+  const details =
+    active.full_content && active.full_content !== active.short_description ? active.full_content : active.short_description;
+  const hasMore = !!details || !!active.CTA_url;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-ink/30 backdrop-blur-sm">
-      <div className="relative w-full max-w-md rounded-[2rem] bg-white dark:bg-slate-900 shadow-soft ring-1 ring-black/5 dark:ring-white/10 overflow-hidden">
-        <div className="px-7 pt-7 pb-6 bg-gradient-to-b from-sky-100 to-white dark:from-[#0f2236] dark:to-slate-900">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 dark:bg-white/10 text-xs text-ink dark:text-slate-200">
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  activePopup.priority === 'urgent' ? 'bg-rose-500' : activePopup.priority === 'high' ? 'bg-amber-500' : 'bg-emerald-500'
-                }`}
-              />
-              Notice
-            </span>
+    <div role="region" aria-label={np ? 'सूचना' : 'Announcement'} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3">
+      <div className="rounded-2xl bg-white/85 dark:bg-slate-900/80 backdrop-blur ring-1 ring-black/[0.05] dark:ring-white/10 text-ink dark:text-slate-100">
+        <div className="flex items-center gap-2.5 pl-3.5 pr-1.5 py-1.5">
+          <span className="relative shrink-0 inline-flex">
+            <Megaphone className="w-4 h-4 text-ink-soft dark:text-slate-400" />
+            <span className={`absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full ${dot}`} />
+          </span>
+          <p className="flex-1 min-w-0 truncate text-[13px] font-medium">{active.title}</p>
+          {hasMore && (
             <button
-              onClick={handleDismiss}
-              className="w-9 h-9 inline-flex items-center justify-center rounded-full text-ink-soft hover:text-ink hover:bg-white/80 dark:text-slate-400 dark:hover:bg-white/10 transition"
-              aria-label="Close Announcement"
+              onClick={() => setExpanded((v) => !v)}
+              aria-expanded={expanded}
+              className="shrink-0 h-8 px-2.5 rounded-full text-[13px] text-ink-soft hover:text-ink dark:text-slate-400 dark:hover:text-white transition"
             >
-              <X className="w-4 h-4" />
+              {expanded ? (np ? 'कम' : 'Less') : np ? 'थप पढ्नुहोस्' : 'Read more'}
             </button>
-          </div>
-          <h3 className="mt-5 font-display text-2xl font-semibold leading-tight text-ink dark:text-white">{activePopup.title}</h3>
-          <p className="mt-2 text-sm text-ink-soft dark:text-slate-400 leading-relaxed">{activePopup.short_description}</p>
+          )}
+          <button
+            onClick={dismiss}
+            aria-label={np ? 'सूचना बन्द गर्नुहोस्' : 'Dismiss announcement'}
+            className="shrink-0 w-8 h-8 inline-flex items-center justify-center rounded-full text-ink-soft hover:text-ink hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10 transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        <div className="px-7 pb-7">
-          {activePopup.full_content && activePopup.full_content !== activePopup.short_description && (
-            <p className="text-[13px] text-ink-soft dark:text-slate-400 leading-relaxed">{activePopup.full_content}</p>
-          )}
-          <div className="mt-6 flex items-center justify-end gap-2">
-            <button onClick={handleDismiss} className="h-11 px-4 rounded-full text-sm text-ink-soft hover:text-ink dark:text-slate-400 dark:hover:text-white transition">
-              Dismiss
-            </button>
-            {activePopup.CTA_url ? (
+        {expanded && (
+          <div className="px-3.5 pb-3 pt-0.5 space-y-2.5">
+            {details && <p className="text-[13px] leading-relaxed text-ink-soft dark:text-slate-400 whitespace-pre-line">{details}</p>}
+            {active.CTA_url && (
               <a
-                href={activePopup.CTA_url}
+                href={active.CTA_url}
                 target="_blank"
-                rel="noreferrer"
-                onClick={handleDismiss}
-                className="h-11 px-5 inline-flex items-center gap-1.5 rounded-full bg-ink dark:bg-white text-white dark:text-ink text-sm font-medium shadow-pill"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-ink dark:bg-white text-white dark:text-ink text-xs font-medium"
               >
-                {activePopup.CTA_text || 'View notice'}
+                {active.CTA_text || (np ? 'सूचना हेर्नुहोस्' : 'View notice')}
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
-            ) : (
-              <button onClick={handleDismiss} className="h-11 px-5 rounded-full bg-ink dark:bg-white text-white dark:text-ink text-sm font-medium shadow-pill">
-                Got it
-              </button>
             )}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

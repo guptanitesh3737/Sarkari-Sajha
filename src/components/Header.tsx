@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { MARK_PATH, WORDMARK_PATH } from './brandPaths';
 import {
   Bell,
   ChevronDown,
   Sparkles,
   FileText,
   Trophy,
-  BookmarkCheck,
   ShieldAlert,
   Crown,
   Download,
@@ -40,16 +40,22 @@ interface HeaderProps {
   subscription?: UserSubscription;
 }
 
-/** Four-petal brand mark, echoing the reference logo. */
-export const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-    <g fill="#3b8fd6">
-      <circle cx="16" cy="8.5" r="6.5" />
-      <circle cx="16" cy="23.5" r="6.5" />
-      <circle cx="8.5" cy="16" r="6.5" />
-      <circle cx="23.5" cy="16" r="6.5" />
-    </g>
-    <circle cx="16" cy="16" r="3.2" fill="#fff" />
+/** Brand mark (the SarkariSajha "flag" shape). Purple on light, white in dark mode. */
+export const BrandMark: React.FC<{ className?: string; alwaysBrand?: boolean }> = ({ className = 'w-8 h-8', alwaysBrand = false }) => (
+  <svg viewBox="-24 -48 460 460" className={`${className} text-[#3b8fd6] ${alwaysBrand ? '' : 'dark:text-[#5ea9e2]'}`} aria-hidden="true">
+    <path fill="currentColor" d={MARK_PATH} />
+  </svg>
+);
+
+/** Full logo: mark + "SarkariSajha" wordmark. Set the height with className (e.g. h-7). */
+export const BrandLogo: React.FC<{ className?: string; title?: string; alwaysBrand?: boolean }> = ({
+  className = 'h-7',
+  title = 'SarkariSajha',
+  alwaysBrand = false
+}) => (
+  <svg viewBox="0 0 1976 356" className={`${className} w-auto shrink-0`} role="img" aria-label={title}>
+    <path fill="currentColor" className={`text-[#3b8fd6] ${alwaysBrand ? '' : 'dark:text-[#5ea9e2]'}`} transform="scale(0.966)" d={MARK_PATH} />
+    <path fill="currentColor" className={`text-[#0b1220] ${alwaysBrand ? '' : 'dark:text-white'}`} fillRule="evenodd" transform="translate(446 78)" d={WORDMARK_PATH} />
   </svg>
 );
 
@@ -95,16 +101,10 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'vacancies', label: lang === 'np' ? 'विज्ञापन' : 'Vacancies' },
     { id: 'syllabus', label: lang === 'np' ? 'पाठ्यक्रम' : 'Syllabus' },
     { id: 'quizzes', label: lang === 'np' ? 'क्विज' : 'Quiz' },
-    { id: 'matcher', label: lang === 'np' ? 'एआई मिलान' : 'AI Matcher' },
     { id: 'dashboard', label: lang === 'np' ? 'ड्यासबोर्ड' : 'Dashboard' }
   ];
 
   const secondary = [
-    { id: 'tracker', label: t('navTracker', lang), icon: BookmarkCheck },
-    { id: 'ai_assistant', label: lang === 'np' ? 'एआई सहायक' : 'AI Assistant', icon: Sparkles },
-    { id: 'subjective', label: t('navSubjective', lang), icon: FileText },
-    { id: 'leaderboard', label: t('navLeaderboard', lang), icon: Trophy },
-    { id: 'alerts', label: t('navAlerts', lang), icon: Bell },
     ...(canAdmin ? [{ id: 'admin', label: t('navAdmin', lang), icon: ShieldAlert }] : [])
   ];
 
@@ -115,7 +115,6 @@ export const Header: React.FC<HeaderProps> = ({
       onClick: onOpenSubscription
     },
     onOpenInstallPrompt && { label: lang === 'np' ? 'एप इन्स्टल' : 'Install app', icon: Download, onClick: onOpenInstallPrompt },
-    onOpenSheetsModal && { label: 'Google Sheets sync', icon: FileSpreadsheet, onClick: onOpenSheetsModal },
     onOpenBetaFeedback && {
       label: lang === 'np' ? 'प्रतिक्रिया' : 'Send feedback',
       icon: MessageSquarePlus,
@@ -140,10 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="flex items-center gap-2 shrink-0"
           aria-label="SarkariSajha home"
         >
-          <BrandMark />
-          <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-ink dark:text-white">
-            {lang === 'np' ? 'सरकारी साझा' : 'SarkariSajha'}
-          </span>
+          <BrandLogo className="h-6 sm:h-7" />
         </button>
 
         {/* Primary nav */}
@@ -247,10 +243,11 @@ export const Header: React.FC<HeaderProps> = ({
           {firebaseUser ? (
             <button
               onClick={onOpenProfile}
-              className="ml-1 w-10 h-10 rounded-full bg-ink dark:bg-white text-white dark:text-ink font-display font-semibold inline-flex items-center justify-center shadow-pill"
+              className="ml-1 w-10 h-10 rounded-full overflow-hidden bg-ink dark:bg-white text-white dark:text-ink font-display font-semibold inline-flex items-center justify-center shadow-pill"
               title={firebaseUser.email || firebaseUser.phoneNumber || 'Profile'}
+              aria-label={lang === 'np' ? 'प्रोफाइल' : 'Profile'}
             >
-              {initial}
+              {userProfile.photoUrl ? <img src={userProfile.photoUrl} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /> : initial}
             </button>
           ) : (
             <>

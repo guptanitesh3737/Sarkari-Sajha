@@ -1,0 +1,2017 @@
+{
+  "id": "syl_psc_staff_nurse",
+  "code": "PSC-STAFF-NURSE",
+  "name": "Staff Nurse (General Nursing), Open and Internal Competition",
+  "nameNp": "स्टाफ नर्स (जनरल नर्सिङ), खुला र आन्तरिक प्रतियोगितात्मक परीक्षा",
+  "service": "Nepal Health Service, General Nursing Group",
+  "level": "Assistant 5th level (Level 5)",
+  "organization": "Public Service Commission (PSC)",
+  "description": "Open and internal competitive exam for the Staff Nurse post in the General Nursing group of the Nepal Health Service (assistant 5th level). The first phase is a 200-mark written exam: Paper I (100 marks, 45 minutes) has 50 MCQs on general awareness, public management and nursing, and Paper II (100 marks, 2 hours 15 minutes) has short and long answer questions on nursing. Candidates who pass the written exam sit a 30-mark interview.",
+  "descriptionNp": "नेपाल स्वास्थ्य सेवा, जनरल नर्सिङ समूह, सहायक पाँचौं तह, स्टाफ नर्स पदको खुला र आन्तरिक प्रतियोगितात्मक परीक्षा। प्रथम चरणमा २०० पूर्णाङ्कको लिखित परीक्षा हुन्छ: प्रथम पत्र (१०० अङ्क, ४५ मिनेट) मा सामान्य ज्ञान, सार्वजनिक व्यवस्थापन र नर्सिङका ५० बहुवैकल्पिक प्रश्न, र द्वितीय पत्र (१०० अङ्क, २ घण्टा १५ मिनेट) मा नर्सिङका छोटो र लामो उत्तरका प्रश्न। लिखित परीक्षाबाट छनोट भएकाहरूको ३० अङ्कको अन्तर्वार्ता हुन्छ।",
+  "examStages": [
+    {
+      "name": "First phase: written examination (Paper I objective + Paper II subjective)",
+      "nameNp": "प्रथम चरण: लिखित परीक्षा (प्रथम पत्र वस्तुगत + द्वितीय पत्र विषयगत)",
+      "fullMarks": 200,
+      "note": "Only candidates selected from the first phase sit the second phase. Both papers are held separately but on the same day."
+    },
+    {
+      "name": "Second phase: interview (oral)",
+      "nameNp": "द्वितीय चरण: अन्तर्वार्ता (मौखिक)",
+      "fullMarks": 30
+    }
+  ],
+  "officialSourceName": "PSC syllabus: Nepal Health Service, General Nursing group, Assistant 5th level, Staff Nurse open and internal competitive exam; in force from 2080-10-22 BS",
+  "officialSourceUrl": "https://psc.gov.np/site_uploads/course/2024020608115165c1e9c7b2f9a.pdf",
+  "syllabusDate": "2080-10-22 BS (effective date printed in the syllabus)",
+  "verifiedAt": "2026-12-09",
+  "status": "published",
+  "source": "official-syllabus-import",
+  "notes": "Official syllabus is in Preeti-font Nepali/English; text was converted and translated. Rules in the document: 20% of a question's marks deducted per wrong MCQ answer (no deduction for unanswered); MCQ answers must be written in capital letters A-D or the answer sheet is void; calculators not allowed in the MCQ paper; exam language Nepali or English or both; laws/rules in the syllabus are as in force 3 months before the exam date; subjective papers use separate answer books per section. Question counts per unit are stated as 'as far as possible' (यथासम्भव). The interview has no pass mark or duration printed, so those fields are omitted. Found via psc.gov.np course listing (course id 271, service 'Nepal Health', level 5, group General Nursing, designation Staff Nurse). The same syllabus applies to open and internal competition. Paper I Part II per-unit question counts (as far as possible): units 1-9 = 4, 4, 6, 5, 3, 2, 2, 2, 2 (30 total). Paper II: Section A (units 1-4) and Section B (units 5-9), each 50 marks = 6 short x 5 + 2 long x 10. Most job-based sub-topics are one-line headings in the official text (no further sub-points); keyPoints only break those headings into their parts.",
+  "papers": [
+    {
+      "id": "p1",
+      "paperNumber": 1,
+      "name": "Paper I: General Awareness, Public Management and Job-based Knowledge",
+      "nameNp": "प्रथम पत्र: सामान्य ज्ञान र सार्वजनिक व्यवस्थापन तथा सेवा सम्बन्धित कार्य-ज्ञान",
+      "paperType": "objective_mcq",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 45,
+      "questionPattern": "50 MCQs x 2 marks: Part I General Awareness 10 + Public Management 10; Part II Job-based knowledge (nursing) 30. 20% negative marking per wrong answer.",
+      "questionPatternNp": "५० बहुवैकल्पिक प्रश्न × २ अङ्क: भाग I सामान्य ज्ञान १० + सार्वजनिक व्यवस्थापन १०; भाग II सेवा सम्बन्धित कार्य-ज्ञान ३०। गलत उत्तरमा २० प्रतिशत अङ्क कट्टा।",
+      "chapters": [
+        {
+          "id": "p1c1",
+          "chapterNumber": 1,
+          "title": "Part I, Section A: General Awareness",
+          "titleNp": "भाग I, खण्ड (क): सामान्य ज्ञान (General Awareness)",
+          "weightageMarks": 20,
+          "summaryNotesEn": "10 MCQs x 2 marks = 20 marks. Tests general knowledge of Nepal (geography, history, economy, constitution Parts 1-5), environment, science, public health, the UN and regional bodies, and current affairs.",
+          "summaryNotesNp": "१० प्रश्न × २ अङ्क = २० अङ्क। नेपालको भूगोल, इतिहास, अर्थतन्त्र, संविधान (भाग १-५), वातावरण, विज्ञान, जनस्वास्थ्य, संयुक्त राष्ट्रसंघ, क्षेत्रीय संगठन र समसामयिक विषयको सामान्य ज्ञान जाँचिन्छ।",
+          "topics": [
+            {
+              "id": "p1c1t1",
+              "title": "Geography and natural resources of Nepal",
+              "titleNp": "नेपालको भौगोलिक अवस्था, प्राकृतिक स्रोत र साधनहरू",
+              "keyPoints": [
+                "Geographical situation of Nepal",
+                "Natural resources and means of Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालको भौगोलिक अवस्था",
+                "नेपालका प्राकृतिक स्रोत र साधनहरू"
+              ]
+            },
+            {
+              "id": "p1c1t2",
+              "title": "Historical, cultural and social situation of Nepal",
+              "titleNp": "नेपालको ऐतिहासिक, सांस्कृतिक र सामाजिक अवस्था सम्बन्धी जानकारी",
+              "keyPoints": [
+                "Historical situation of Nepal",
+                "Cultural situation of Nepal",
+                "Social situation of Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालको ऐतिहासिक अवस्था",
+                "नेपालको सांस्कृतिक अवस्था",
+                "नेपालको सामाजिक अवस्था"
+              ]
+            },
+            {
+              "id": "p1c1t3",
+              "title": "Economy of Nepal and the current periodic plan",
+              "titleNp": "नेपालको आर्थिक अवस्था र चालु आवधिक योजना सम्बन्धी जानकारी",
+              "keyPoints": [
+                "Economic situation of Nepal",
+                "Current periodic (development) plan"
+              ],
+              "keyPointsNp": [
+                "नेपालको आर्थिक अवस्था",
+                "चालु आवधिक योजना"
+              ]
+            },
+            {
+              "id": "p1c1t4",
+              "title": "Biodiversity, sustainable development, environment, pollution, climate change and population management",
+              "titleNp": "जैविक विविधता, दिगो विकास, वातावरण, प्रदुषण, जलवायु परिवर्तन र जनसंख्या व्यवस्थापन",
+              "keyPoints": [
+                "Biodiversity",
+                "Sustainable development",
+                "Environment and pollution",
+                "Climate change",
+                "Population management"
+              ],
+              "keyPointsNp": [
+                "जैविक विविधता",
+                "दिगो विकास",
+                "वातावरण र प्रदुषण",
+                "जलवायु परिवर्तन",
+                "जनसंख्या व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c1t5",
+              "title": "Important achievements of science and technology affecting human life",
+              "titleNp": "मानव जीवनमा प्रत्यक्ष प्रभाव पार्ने विज्ञान र प्रविधिका महत्वपूर्ण उपलब्धिहरू",
+              "keyPoints": [
+                "Important achievements of science and technology that directly affect human life"
+              ],
+              "keyPointsNp": [
+                "मानव जीवनमा प्रत्यक्ष प्रभाव पार्ने विज्ञान र प्रविधिका महत्वपूर्ण उपलब्धिहरू"
+              ]
+            },
+            {
+              "id": "p1c1t6",
+              "title": "Public health, disease, food and nutrition",
+              "titleNp": "जनस्वास्थ्य, रोग, खाद्य र पोषण सम्बन्धी सामान्य जानकारी",
+              "keyPoints": [
+                "Public health",
+                "Diseases",
+                "Food and nutrition"
+              ],
+              "keyPointsNp": [
+                "जनस्वास्थ्य",
+                "रोग",
+                "खाद्य र पोषण"
+              ]
+            },
+            {
+              "id": "p1c1t7",
+              "title": "Constitution of Nepal (Parts 1 to 5 and Schedules)",
+              "titleNp": "नेपालको संविधान (भाग १ देखि ५ सम्म र अनुसूचीहरू)",
+              "keyPoints": [
+                "Parts 1 to 5 of the Constitution of Nepal",
+                "Schedules of the Constitution"
+              ],
+              "keyPointsNp": [
+                "नेपालको संविधानका भाग १ देखि ५ सम्म",
+                "संविधानका अनुसूचीहरू"
+              ]
+            },
+            {
+              "id": "p1c1t8",
+              "title": "United Nations and its specialized agencies",
+              "titleNp": "संयुक्त राष्ट्रसंघ र यसका विशिष्टीकृत संस्था सम्बन्धी जानकारी",
+              "keyPoints": [
+                "United Nations",
+                "UN specialized agencies"
+              ],
+              "keyPointsNp": [
+                "संयुक्त राष्ट्रसंघ",
+                "संयुक्त राष्ट्रसंघका विशिष्टीकृत संस्थाहरू"
+              ]
+            },
+            {
+              "id": "p1c1t9",
+              "title": "Regional organizations (SAARC, BIMSTEC, ASEAN and European Union)",
+              "titleNp": "क्षेत्रीय संगठन (सार्क, बिमस्टेक, आसियान र युरोपियन संघ) सम्बन्धी जानकारी",
+              "keyPoints": [
+                "SAARC",
+                "BIMSTEC",
+                "ASEAN",
+                "European Union"
+              ],
+              "keyPointsNp": [
+                "सार्क",
+                "बिमस्टेक",
+                "आसियान",
+                "युरोपियन संघ"
+              ]
+            },
+            {
+              "id": "p1c1t10",
+              "title": "Current affairs of national and international importance",
+              "titleNp": "राष्ट्रिय र अन्तर्राष्ट्रिय महत्वका समसामयिक गतिविधिहरू",
+              "keyPoints": [
+                "Contemporary events of national importance",
+                "Contemporary events of international importance"
+              ],
+              "keyPointsNp": [
+                "राष्ट्रिय महत्वका समसामयिक गतिविधिहरू",
+                "अन्तर्राष्ट्रिय महत्वका समसामयिक गतिविधिहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c2",
+          "chapterNumber": 2,
+          "title": "Part I, Section B: Public Management",
+          "titleNp": "भाग I, खण्ड (ख): सार्वजनिक व्यवस्थापन (Public Management)",
+          "weightageMarks": 20,
+          "summaryNotesEn": "10 MCQs x 2 marks = 20 marks. Tests office management and procedure, Civil Service Act/Regulation provisions, constitutional bodies, budget and audit, service delivery, governance and basic management concepts.",
+          "summaryNotesNp": "१० प्रश्न × २ अङ्क = २० अङ्क। कार्यालय व्यवस्थापन र कार्यविधि, निजामती सेवा ऐन/नियमावलीका व्यवस्था, संवैधानिक निकाय, बजेट र लेखापरीक्षण, सेवा प्रवाह, सुशासन र व्यवस्थापनका आधारभूत अवधारणा जाँचिन्छ।",
+          "topics": [
+            {
+              "id": "p1c2t1",
+              "title": "Office management",
+              "titleNp": "कार्यालय व्यवस्थापन (Office Management)",
+              "keyPoints": [
+                "Office: introduction, importance, functions and types",
+                "Functions and qualities of assistant-level staff",
+                "Office resources: introduction and types",
+                "Communication in the office: importance, types and means",
+                "Office procedure: correspondence, registration and dispatch, filing, circulars, orders (tok aadesh), note (tippani) writing and points to consider while preparing a tippani",
+                "Record management"
+              ],
+              "keyPointsNp": [
+                "कार्यालय (Office): परिचय, महत्व, कार्य र प्रकार",
+                "सहायक कर्मचारीका कार्य र गुणहरू",
+                "कार्यालय स्रोत साधन (Office Resources): परिचय र प्रकार",
+                "कार्यालयमा सञ्चारको महत्व, किसिम र साधन",
+                "कार्यालय कार्यविधि (Office Procedure): पत्र व्यवहार, दर्ता र चलानी, फाइलिङ, परिपत्र, तोक आदेश, टिप्पणी लेखन र टिप्पणी तयार पार्दा ध्यान दिनुपर्ने कुराहरू",
+                "अभिलेख व्यवस्थापन (Record Management)"
+              ]
+            },
+            {
+              "id": "p1c2t2",
+              "title": "Provisions of the Civil Service Act and Regulations",
+              "titleNp": "निजामती सेवा ऐन र नियमावलीमा भएका देहायका व्यवस्थाहरू",
+              "keyPoints": [
+                "Formation of the civil service, organizational structure, methods and processes of recruitment",
+                "Appointment, transfer, promotion, leave, departmental punishment and retirement of employees",
+                "Conduct, ethical responsibilities and duties to be observed by employees"
+              ],
+              "keyPointsNp": [
+                "निजामती सेवाको गठन, संगठन संरचना, पदपूर्ति गर्ने तरिका र प्रक्रियाहरू",
+                "कर्मचारीको नियुक्ति, सरुवा, बढुवा, बिदा, विभागीय सजाय र अवकाश",
+                "कर्मचारीले पालन गर्नुपर्ने आचरण, नैतिक दायित्व र कर्तव्यहरू"
+              ]
+            },
+            {
+              "id": "p1c2t3",
+              "title": "Ministry of Federal Affairs and General Administration",
+              "titleNp": "संघीय मामिला तथा सामान्य प्रशासन मन्त्रालय सम्बन्धी जानकारी",
+              "keyPoints": [
+                "General information about the Ministry of Federal Affairs and General Administration"
+              ],
+              "keyPointsNp": [
+                "संघीय मामिला तथा सामान्य प्रशासन मन्त्रालय सम्बन्धी जानकारी"
+              ]
+            },
+            {
+              "id": "p1c2t4",
+              "title": "Constitutional bodies",
+              "titleNp": "संवैधानिक निकाय सम्बन्धी जानकारी",
+              "keyPoints": [
+                "General information about the constitutional bodies of Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालका संवैधानिक निकायहरू सम्बन्धी जानकारी"
+              ]
+            },
+            {
+              "id": "p1c2t5",
+              "title": "Government budget, accounts and auditing system",
+              "titleNp": "सरकारी बजेट, लेखा र लेखापरीक्षण प्रणाली सम्बन्धी सामान्य जानकारी",
+              "keyPoints": [
+                "Government budget",
+                "Government accounting",
+                "Auditing system"
+              ],
+              "keyPointsNp": [
+                "सरकारी बजेट",
+                "सरकारी लेखा",
+                "लेखापरीक्षण प्रणाली"
+              ]
+            },
+            {
+              "id": "p1c2t6",
+              "title": "Public service delivery",
+              "titleNp": "सार्वजनिक सेवा प्रवाहको अर्थ, सेवा प्रवाह गर्ने निकाय, तरिका र माध्यमहरू",
+              "keyPoints": [
+                "Meaning of public service delivery",
+                "Service delivery agencies",
+                "Methods and means of service delivery"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक सेवा प्रवाहको अर्थ",
+                "सेवा प्रवाह गर्ने निकाय",
+                "सेवा प्रवाहका तरिका र माध्यमहरू"
+              ]
+            },
+            {
+              "id": "p1c2t7",
+              "title": "Human rights, good governance and right to information",
+              "titleNp": "मानव अधिकार, सुशासन र सूचनाको हक सम्बन्धी सामान्य जानकारी",
+              "keyPoints": [
+                "Human rights",
+                "Good governance",
+                "Right to information"
+              ],
+              "keyPointsNp": [
+                "मानव अधिकार",
+                "सुशासन",
+                "सूचनाको हक"
+              ]
+            },
+            {
+              "id": "p1c2t8",
+              "title": "Public charter (citizen charter)",
+              "titleNp": "सार्वजनिक बडापत्र (Public Charter)",
+              "keyPoints": [
+                "Public charter: concept and use in public offices"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक बडापत्र"
+              ]
+            },
+            {
+              "id": "p1c2t9",
+              "title": "Concept of management; direction, control, coordination, decision making, motivation and leadership in public management",
+              "titleNp": "व्यवस्थापनको अवधारणा तथा सार्वजनिक व्यवस्थापनमा निर्देशन, नियन्त्रण, समन्वय, निर्णय प्रक्रिया, उत्प्रेरणा र नेतृत्व सम्बन्धी जानकारी",
+              "keyPoints": [
+                "Concept of management",
+                "Direction",
+                "Control",
+                "Coordination",
+                "Decision-making process",
+                "Motivation",
+                "Leadership"
+              ],
+              "keyPointsNp": [
+                "व्यवस्थापनको अवधारणा",
+                "निर्देशन",
+                "नियन्त्रण",
+                "समन्वय",
+                "निर्णय प्रक्रिया",
+                "उत्प्रेरणा",
+                "नेतृत्व"
+              ]
+            },
+            {
+              "id": "p1c2t10",
+              "title": "Human values, civic duties and responsibilities, and discipline",
+              "titleNp": "मानवीय मूल्य मान्यता (Human Values), नागरिक कर्तव्य र दायित्व तथा अनुशासन",
+              "keyPoints": [
+                "Human values",
+                "Civic duties and responsibilities",
+                "Discipline"
+              ],
+              "keyPointsNp": [
+                "मानवीय मूल्य मान्यता",
+                "नागरिक कर्तव्य र दायित्व",
+                "अनुशासन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c3",
+          "chapterNumber": 3,
+          "title": "Unit 1: Fundamentals of Nursing",
+          "titleNp": "इकाई 1: नर्सिङका आधारभूत पक्ष (Fundamentals of Nursing)",
+          "weightageMarks": 8,
+          "summaryNotesEn": "About 4 MCQs x 2 marks = 8 marks (as far as possible). Covers client basic needs, the nursing process, common hospital procedures, stress and coping, first aid, drug administration, infection prevention and specimen collection.",
+          "summaryNotesNp": "यथासम्भव 4 प्रश्न × २ अङ्क = 8 अङ्क। बिरामीका आधारभूत आवश्यकता, नर्सिङ प्रक्रिया, अस्पतालका सामान्य प्रक्रिया, तनाव र सामना, प्राथमिक उपचार, औषधि प्रशासन, संक्रमण रोकथाम र नमुना संकलन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c3t1",
+              "title": "1.1 Basic needs of clients",
+              "titleNp": "1.1 बिरामी (सेवाग्राही) का आधारभूत आवश्यकता",
+              "keyPoints": [
+                "Basic needs of clients"
+              ],
+              "keyPointsNp": [
+                "सेवाग्राहीका आधारभूत आवश्यकता"
+              ]
+            },
+            {
+              "id": "p1c3t2",
+              "title": "1.2 The nursing process",
+              "titleNp": "1.2 नर्सिङ प्रक्रिया",
+              "keyPoints": [
+                "The nursing process"
+              ],
+              "keyPointsNp": [
+                "नर्सिङ प्रक्रिया"
+              ]
+            },
+            {
+              "id": "p1c3t3",
+              "title": "1.3 Common nursing procedures used in the hospital",
+              "titleNp": "1.3 अस्पतालमा प्रयोग हुने सामान्य नर्सिङ प्रक्रियाहरू",
+              "keyPoints": [
+                "Common nursing procedures used in the hospital"
+              ],
+              "keyPointsNp": [
+                "अस्पतालमा प्रयोग हुने सामान्य नर्सिङ प्रक्रिया"
+              ]
+            },
+            {
+              "id": "p1c3t4",
+              "title": "1.4 Stress and coping mechanism",
+              "titleNp": "1.4 तनाव र सामना गर्ने संयन्त्र",
+              "keyPoints": [
+                "Stress",
+                "Coping mechanisms"
+              ],
+              "keyPointsNp": [
+                "तनाव",
+                "सामना गर्ने संयन्त्र"
+              ]
+            },
+            {
+              "id": "p1c3t5",
+              "title": "1.5 First aid treatment",
+              "titleNp": "1.5 प्राथमिक उपचार",
+              "keyPoints": [
+                "First aid treatment"
+              ],
+              "keyPointsNp": [
+                "प्राथमिक उपचार"
+              ]
+            },
+            {
+              "id": "p1c3t6",
+              "title": "1.6 Administration of drugs",
+              "titleNp": "1.6 औषधि प्रशासन",
+              "keyPoints": [
+                "Administration of drugs"
+              ],
+              "keyPointsNp": [
+                "औषधि खुवाउने/दिने विधि"
+              ]
+            },
+            {
+              "id": "p1c3t7",
+              "title": "1.7 Infection prevention",
+              "titleNp": "1.7 संक्रमण रोकथाम",
+              "keyPoints": [
+                "Infection prevention"
+              ],
+              "keyPointsNp": [
+                "संक्रमण रोकथाम"
+              ]
+            },
+            {
+              "id": "p1c3t8",
+              "title": "1.8 Methods of collecting different specimens for routine and culture tests",
+              "titleNp": "1.8 रुटिन र कल्चर परीक्षणका लागि विभिन्न नमुना संकलन गर्ने विधि",
+              "keyPoints": [
+                "Specimen collection for routine tests",
+                "Specimen collection for culture tests"
+              ],
+              "keyPointsNp": [
+                "रुटिन परीक्षणका लागि नमुना संकलन",
+                "कल्चर परीक्षणका लागि नमुना संकलन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c4",
+          "chapterNumber": 4,
+          "title": "Unit 2: Applied Science",
+          "titleNp": "इकाई 2: प्रयुक्त विज्ञान (Applied Science)",
+          "weightageMarks": 8,
+          "summaryNotesEn": "About 4 MCQs x 2 marks = 8 marks (as far as possible). Covers anatomy and physiology of all body systems, applied physics and fluid-electrolyte/acid-base balance, rehydration, common investigations, microbiology, infectious diseases and common drugs.",
+          "summaryNotesNp": "यथासम्भव 4 प्रश्न × २ अङ्क = 8 अङ्क। सबै शरीर प्रणालीको एनाटोमी र फिजियोलोजी, प्रयुक्त भौतिकशास्त्र र तरल-इलेक्ट्रोलाइट/एसिड-बेस सन्तुलन, पुनर्जलीकरण, सामान्य परीक्षण, सूक्ष्मजीवविज्ञान, संक्रामक रोग र सामान्य औषधि समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c4t1",
+              "title": "2.1 Anatomy and physiology of all body systems and organs",
+              "titleNp": "2.1 सबै शरीर प्रणाली र अङ्गहरूको एनाटोमी र फिजियोलोजी",
+              "keyPoints": [
+                "Anatomy of all body systems and organs",
+                "Physiology of all body systems and organs"
+              ],
+              "keyPointsNp": [
+                "सबै शरीर प्रणाली र अङ्गको एनाटोमी",
+                "सबै शरीर प्रणाली र अङ्गको फिजियोलोजी"
+              ]
+            },
+            {
+              "id": "p1c4t2",
+              "title": "2.2 Body mechanics and applied physics/chemistry",
+              "titleNp": "2.2 शरीर यान्त्रिकी तथा प्रयुक्त भौतिक/रसायन विज्ञान",
+              "keyPoints": [
+                "Body mechanics",
+                "Friction",
+                "Gravity",
+                "Newton's laws",
+                "Force",
+                "Transfer of heat",
+                "Fluid and electrolytes",
+                "Osmosis",
+                "Diffusion",
+                "Acid-base balance"
+              ],
+              "keyPointsNp": [
+                "शरीर यान्त्रिकी",
+                "घर्षण",
+                "गुरुत्वाकर्षण",
+                "न्युटनका नियम",
+                "बल",
+                "ताप स्थानान्तरण",
+                "तरल र इलेक्ट्रोलाइट",
+                "अस्मोसिस",
+                "डिफ्युजन",
+                "एसिड-बेस सन्तुलन"
+              ]
+            },
+            {
+              "id": "p1c4t3",
+              "title": "2.3 Rehydration therapy",
+              "titleNp": "2.3 पुनर्जलीकरण उपचार",
+              "keyPoints": [
+                "Rehydration therapy"
+              ],
+              "keyPointsNp": [
+                "पुनर्जलीकरण उपचार"
+              ]
+            },
+            {
+              "id": "p1c4t4",
+              "title": "2.4 Common investigations and their significance",
+              "titleNp": "2.4 सामान्य परीक्षण र तिनको महत्व",
+              "keyPoints": [
+                "Common investigations",
+                "Significance of investigation results"
+              ],
+              "keyPointsNp": [
+                "सामान्य परीक्षणहरू",
+                "परीक्षण नतिजाको महत्व"
+              ]
+            },
+            {
+              "id": "p1c4t5",
+              "title": "2.5 Microbiology",
+              "titleNp": "2.5 सूक्ष्मजीवविज्ञान",
+              "keyPoints": [
+                "Microbiology"
+              ],
+              "keyPointsNp": [
+                "सूक्ष्मजीवविज्ञान"
+              ]
+            },
+            {
+              "id": "p1c4t6",
+              "title": "2.6 Infectious diseases",
+              "titleNp": "2.6 संक्रामक रोगहरू",
+              "keyPoints": [
+                "Infectious diseases"
+              ],
+              "keyPointsNp": [
+                "संक्रामक रोगहरू"
+              ]
+            },
+            {
+              "id": "p1c4t7",
+              "title": "2.7 Common drugs, their actions and side effects",
+              "titleNp": "2.7 सामान्य औषधि, तिनको कार्य र साइड इफेक्ट",
+              "keyPoints": [
+                "Common drugs",
+                "Drug actions",
+                "Side effects"
+              ],
+              "keyPointsNp": [
+                "सामान्य औषधि",
+                "औषधिको कार्य",
+                "साइड इफेक्ट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c5",
+          "chapterNumber": 5,
+          "title": "Unit 3: Medical/Surgical Nursing",
+          "titleNp": "इकाई 3: मेडिकल/सर्जिकल नर्सिङ (Medical/Surgical Nursing)",
+          "weightageMarks": 12,
+          "summaryNotesEn": "About 6 MCQs x 2 marks = 12 marks (as far as possible). Covers developmental tasks, application of the nursing process, diagnostic procedures and nursing management (including pre- and post-operative care) of a long list of common medical and surgical conditions, plus sensory disorders.",
+          "summaryNotesNp": "यथासम्भव 6 प्रश्न × २ अङ्क = 12 अङ्क। विकासात्मक कार्य, नर्सिङ प्रक्रियाको प्रयोग, निदान प्रक्रिया तथा सामान्य मेडिकल र सर्जिकल अवस्थाहरूको नर्सिङ व्यवस्थापन (शल्यक्रिया अघि र पछिको हेरचाह सहित) र इन्द्रिय सम्बन्धी समस्या समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c5t1",
+              "title": "3.1 Developmental tasks, application of the nursing process, common diagnostic procedures",
+              "titleNp": "3.1 विकासात्मक कार्य, नर्सिङ प्रक्रियाको प्रयोग, सामान्य निदान प्रक्रिया",
+              "keyPoints": [
+                "Developmental tasks",
+                "Application of the nursing process",
+                "Common diagnostic procedures"
+              ],
+              "keyPointsNp": [
+                "विकासात्मक कार्यहरू",
+                "नर्सिङ प्रक्रियाको प्रयोग",
+                "सामान्य निदान प्रक्रियाहरू"
+              ]
+            },
+            {
+              "id": "p1c5t2",
+              "title": "3.2 Nursing management of common disease conditions, including pre- and post-operative care",
+              "titleNp": "3.2 शल्यक्रिया अघि र पछिको हेरचाह सहित सामान्य रोग अवस्थाहरूको नर्सिङ व्यवस्थापन",
+              "keyPoints": [
+                "Pre- and post-operative care",
+                "Accidents, injuries, head injuries, spinal cord injury",
+                "Meningitis, encephalitis, tetanus, epilepsy",
+                "Bronchitis, asthma, pulmonary TB, pleurisy, common cold, rhinitis, atelectasis",
+                "Peptic ulcer, intestinal obstruction, appendicitis, peritonitis",
+                "Cirrhosis of liver, haemorrhoids, cholecystitis, hepatitis",
+                "Hernias, hydrocele",
+                "Bladder stones, pyelonephritis, urinary tract infection (UTI), renal stone",
+                "Acute and chronic renal failure, uraemia",
+                "Congestive heart failure (CHF), angina, cardiac arrest, myocardial infarction, hypertension",
+                "Anaemia, leukaemia",
+                "Gangrene",
+                "Diabetes mellitus, diabetes insipidus",
+                "Fracture, dislocation, osteomyelitis"
+              ],
+              "keyPointsNp": [
+                "शल्यक्रिया अघि र पछिको हेरचाह",
+                "दुर्घटना, चोटपटक, टाउकोको चोट, मेरुदण्डको चोट",
+                "मेनिन्जाइटिस, इन्सेफलाइटिस, धनुष्टङ्कार, छारेरोग",
+                "ब्रोन्काइटिस, दम, फोक्सोको क्षयरोग, प्लुरिसी, रुघा, राइनाइटिस, एटेलेक्टेसिस",
+                "पेप्टिक अल्सर, आन्द्रा अवरोध, एपेन्डिसाइटिस, पेरिटोनाइटिस",
+                "कलेजोको सिरोसिस, बवासीर, कोलेसिस्टाइटिस, हेपाटाइटिस",
+                "हर्निया, हाइड्रोसिल",
+                "मूत्रथैलीको पत्थरी, पाइलोनेफ्राइटिस, मूत्रनली संक्रमण (UTI), मिर्गौलाको पत्थरी",
+                "तीव्र र दीर्घ मिर्गौला विफलता, युरेमिया",
+                "कन्जेस्टिभ हार्ट फेलियर (CHF), एन्जाइना, हृदयघात (कार्डियाक एरेस्ट), मायोकार्डियल इन्फार्क्सन, उच्च रक्तचाप",
+                "रक्तअल्पता, ल्युकेमिया",
+                "ग्याङ्ग्रिन",
+                "डायबिटिज मेलाइटस, डायबिटिज इन्सिपिडस",
+                "हाड भाँचिनु, जोर्नी खुस्कनु, अस्टियोमाइलाइटिस"
+              ]
+            },
+            {
+              "id": "p1c5t3",
+              "title": "3.3 Care of patients with common sensory disorders and nursing management",
+              "titleNp": "3.3 सामान्य इन्द्रिय सम्बन्धी समस्या भएका बिरामीको हेरचाह र नर्सिङ व्यवस्थापन",
+              "keyPoints": [
+                "Common sensory disorders",
+                "Nursing management of sensory disorders"
+              ],
+              "keyPointsNp": [
+                "सामान्य इन्द्रिय सम्बन्धी समस्या",
+                "इन्द्रिय समस्याको नर्सिङ व्यवस्थापन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c6",
+          "chapterNumber": 6,
+          "title": "Unit 4: Community Health Nursing",
+          "titleNp": "इकाई 4: सामुदायिक स्वास्थ्य नर्सिङ (Community Health Nursing)",
+          "weightageMarks": 10,
+          "summaryNotesEn": "About 5 MCQs x 2 marks = 10 marks (as far as possible). Covers primary health care, epidemiology, nutrition and deficiency diseases, immunization, communicable diseases, health indicators and family planning.",
+          "summaryNotesNp": "यथासम्भव 5 प्रश्न × २ अङ्क = 10 अङ्क। प्राथमिक स्वास्थ्य सेवा, महामारीविज्ञान, पोषण र कुपोषणजन्य रोग, खोप, सरुवा रोग, स्वास्थ्य सूचक र परिवार नियोजन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c6t1",
+              "title": "4.1 Concepts of primary health care",
+              "titleNp": "4.1 प्राथमिक स्वास्थ्य सेवाको अवधारणा",
+              "keyPoints": [
+                "Concepts of primary health care"
+              ],
+              "keyPointsNp": [
+                "प्राथमिक स्वास्थ्य सेवाको अवधारणा"
+              ]
+            },
+            {
+              "id": "p1c6t2",
+              "title": "4.2 Epidemiological concepts and approaches",
+              "titleNp": "4.2 महामारीविज्ञानका अवधारणा र पद्धति",
+              "keyPoints": [
+                "Epidemiological concepts",
+                "Epidemiological approaches"
+              ],
+              "keyPointsNp": [
+                "महामारीविज्ञानका अवधारणा",
+                "महामारीविज्ञानका पद्धति"
+              ]
+            },
+            {
+              "id": "p1c6t3",
+              "title": "4.3 Nutrition, deficiency diseases and management",
+              "titleNp": "4.3 पोषण, न्यूनताजन्य रोग र व्यवस्थापन",
+              "keyPoints": [
+                "Nutrition",
+                "Deficiency diseases",
+                "Management of deficiency diseases"
+              ],
+              "keyPointsNp": [
+                "पोषण",
+                "न्यूनताजन्य रोग",
+                "न्यूनताजन्य रोगको व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c6t4",
+              "title": "4.4 Immunization",
+              "titleNp": "4.4 खोप",
+              "keyPoints": [
+                "Immunization"
+              ],
+              "keyPointsNp": [
+                "खोप"
+              ]
+            },
+            {
+              "id": "p1c6t5",
+              "title": "4.5 Communicable diseases and management",
+              "titleNp": "4.5 सरुवा रोग र व्यवस्थापन",
+              "keyPoints": [
+                "Communicable diseases",
+                "Management of communicable diseases"
+              ],
+              "keyPointsNp": [
+                "सरुवा रोग",
+                "सरुवा रोगको व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c6t6",
+              "title": "4.6 Health indicators",
+              "titleNp": "4.6 स्वास्थ्य सूचकहरू",
+              "keyPoints": [
+                "Health indicators"
+              ],
+              "keyPointsNp": [
+                "स्वास्थ्य सूचकहरू"
+              ]
+            },
+            {
+              "id": "p1c6t7",
+              "title": "4.7 Family planning",
+              "titleNp": "4.7 परिवार नियोजन",
+              "keyPoints": [
+                "Family planning"
+              ],
+              "keyPointsNp": [
+                "परिवार नियोजन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c7",
+          "chapterNumber": 7,
+          "title": "Unit 5: Midwifery",
+          "titleNp": "इकाई 5: मिडवाइफरी (Midwifery)",
+          "weightageMarks": 6,
+          "summaryNotesEn": "About 3 MCQs x 2 marks = 6 marks (as far as possible). Covers reproductive anatomy and physiology, antenatal/natal/postnatal care, high-risk mothers, disorders and diseases of pregnancy, newborn care and breast care.",
+          "summaryNotesNp": "यथासम्भव 3 प्रश्न × २ अङ्क = 6 अङ्क। प्रजनन अङ्गको एनाटोमी र फिजियोलोजी, गर्भावस्था, प्रसूति र सुत्केरी हेरचाह, उच्च जोखिमयुक्त आमा, गर्भावस्थाका समस्या र रोग, नवजात शिशु र स्तनको हेरचाह समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c7t1",
+              "title": "5.1 Anatomy and physiology of male and female reproductive systems",
+              "titleNp": "5.1 पुरुष र महिला प्रजनन प्रणालीको एनाटोमी र फिजियोलोजी",
+              "keyPoints": [
+                "Male reproductive system",
+                "Female reproductive system"
+              ],
+              "keyPointsNp": [
+                "पुरुष प्रजनन प्रणाली",
+                "महिला प्रजनन प्रणाली"
+              ]
+            },
+            {
+              "id": "p1c7t2",
+              "title": "5.2 Antenatal, natal and postnatal care of a mother",
+              "titleNp": "5.2 आमाको गर्भावस्था, प्रसूति र सुत्केरी अवस्थाको हेरचाह",
+              "keyPoints": [
+                "Antenatal care",
+                "Natal (intrapartum) care",
+                "Postnatal care"
+              ],
+              "keyPointsNp": [
+                "गर्भावस्थाको हेरचाह",
+                "प्रसूतिको हेरचाह",
+                "सुत्केरी हेरचाह"
+              ]
+            },
+            {
+              "id": "p1c7t3",
+              "title": "5.3 Management of high-risk mothers",
+              "titleNp": "5.3 उच्च जोखिमयुक्त आमाको व्यवस्थापन",
+              "keyPoints": [
+                "Management of high-risk mothers"
+              ],
+              "keyPointsNp": [
+                "उच्च जोखिमयुक्त आमाको व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c7t4",
+              "title": "5.4 Management of minor and major disorders of pregnancy",
+              "titleNp": "5.4 गर्भावस्थाका साना र ठूला समस्याको व्यवस्थापन",
+              "keyPoints": [
+                "Minor disorders of pregnancy",
+                "Major disorders of pregnancy"
+              ],
+              "keyPointsNp": [
+                "गर्भावस्थाका साना समस्या",
+                "गर्भावस्थाका ठूला समस्या"
+              ]
+            },
+            {
+              "id": "p1c7t5",
+              "title": "5.5 Diseases associated with pregnancy",
+              "titleNp": "5.5 गर्भावस्थासँग सम्बन्धित रोगहरू",
+              "keyPoints": [
+                "Diseases associated with pregnancy"
+              ],
+              "keyPointsNp": [
+                "गर्भावस्थासँग सम्बन्धित रोगहरू"
+              ]
+            },
+            {
+              "id": "p1c7t6",
+              "title": "5.6 Care of the newborn baby with observation and assessment",
+              "titleNp": "5.6 नवजात शिशुको अवलोकन र मूल्याङ्कन सहित हेरचाह",
+              "keyPoints": [
+                "Observation of the newborn",
+                "Assessment of the newborn",
+                "Care of the newborn"
+              ],
+              "keyPointsNp": [
+                "नवजात शिशुको अवलोकन",
+                "नवजात शिशुको मूल्याङ्कन",
+                "नवजात शिशुको हेरचाह"
+              ]
+            },
+            {
+              "id": "p1c7t7",
+              "title": "5.7 Breast care and management",
+              "titleNp": "5.7 स्तनको हेरचाह र व्यवस्थापन",
+              "keyPoints": [
+                "Breast care",
+                "Management of breast problems"
+              ],
+              "keyPointsNp": [
+                "स्तनको हेरचाह",
+                "स्तन सम्बन्धी समस्याको व्यवस्थापन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c8",
+          "chapterNumber": 8,
+          "title": "Unit 6: Nursing Care of Gynaecological Problems",
+          "titleNp": "इकाई 6: स्त्री रोग सम्बन्धी समस्याको नर्सिङ हेरचाह (Nursing Care of Gynaecological Problems)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers nursing care in abnormal uterine bleeding, cystocele/rectocele, uterine prolapse, vesico-vaginal fistula, STD/HIV/AIDS and infertility.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। असामान्य पाठेघर रक्तस्राव, सिस्टोसिल/रेक्टोसिल, पाठेघर खस्ने, भेसिको-भ्याजाइनल फिस्टुला, यौनरोग/एचआईभी/एड्स र बाँझोपनमा नर्सिङ हेरचाह समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c8t1",
+              "title": "6.1 Disorders of uterine bleeding",
+              "titleNp": "6.1 पाठेघरको रक्तस्राव सम्बन्धी समस्या",
+              "keyPoints": [
+                "Disorders of uterine bleeding"
+              ],
+              "keyPointsNp": [
+                "पाठेघर रक्तस्राव सम्बन्धी समस्या"
+              ]
+            },
+            {
+              "id": "p1c8t2",
+              "title": "6.2 Cystocele and rectocele",
+              "titleNp": "6.2 सिस्टोसिल र रेक्टोसिल",
+              "keyPoints": [
+                "Cystocele",
+                "Rectocele"
+              ],
+              "keyPointsNp": [
+                "सिस्टोसिल",
+                "रेक्टोसिल"
+              ]
+            },
+            {
+              "id": "p1c8t3",
+              "title": "6.3 Uterine prolapse",
+              "titleNp": "6.3 पाठेघर खस्ने समस्या",
+              "keyPoints": [
+                "Uterine prolapse"
+              ],
+              "keyPointsNp": [
+                "पाठेघर खस्ने समस्या"
+              ]
+            },
+            {
+              "id": "p1c8t4",
+              "title": "6.4 Vesico-vaginal fistula",
+              "titleNp": "6.4 भेसिको-भ्याजाइनल फिस्टुला",
+              "keyPoints": [
+                "Vesico-vaginal fistula (VVF)"
+              ],
+              "keyPointsNp": [
+                "भेसिको-भ्याजाइनल फिस्टुला (VVF)"
+              ]
+            },
+            {
+              "id": "p1c8t5",
+              "title": "6.5 STD/HIV/AIDS",
+              "titleNp": "6.5 यौनरोग/एचआईभी/एड्स",
+              "keyPoints": [
+                "Sexually transmitted diseases",
+                "HIV/AIDS"
+              ],
+              "keyPointsNp": [
+                "यौन रोग",
+                "एचआईभी/एड्स"
+              ]
+            },
+            {
+              "id": "p1c8t6",
+              "title": "6.6 Infertility",
+              "titleNp": "6.6 बाँझोपन",
+              "keyPoints": [
+                "Infertility"
+              ],
+              "keyPointsNp": [
+                "बाँझोपन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c9",
+          "chapterNumber": 9,
+          "title": "Unit 7: Pediatric Nursing",
+          "titleNp": "इकाई 7: बाल नर्सिङ (Pediatric Nursing)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers developmental milestones, promoting child development, adolescence, the six major killer diseases, common childhood illnesses and hazards in Nepal, congenital disorders, reducing child mortality and care of critically ill children.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। विकासका कोसेढुङ्गा, बाल विकास प्रवर्द्धन, किशोरावस्था, छ प्रमुख घातक रोग, नेपालका बालबालिकाका सामान्य रोग र जोखिम, जन्मजात विकार, बाल मृत्युदर घटाउने र गम्भीर बिरामी बालबालिकाको हेरचाह समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c9t1",
+              "title": "7.1 Major developmental characteristics and milestones",
+              "titleNp": "7.1 विकासका प्रमुख विशेषता र कोसेढुङ्गाहरू",
+              "keyPoints": [
+                "Major developmental characteristics",
+                "Developmental milestones"
+              ],
+              "keyPointsNp": [
+                "विकासका प्रमुख विशेषता",
+                "विकासका कोसेढुङ्गा"
+              ]
+            },
+            {
+              "id": "p1c9t2",
+              "title": "7.2 Promoting optimum development of children",
+              "titleNp": "7.2 बालबालिकाको उत्तम विकास प्रवर्द्धन",
+              "keyPoints": [
+                "Promoting optimum development of children"
+              ],
+              "keyPointsNp": [
+                "बालबालिकाको उत्तम विकास प्रवर्द्धन"
+              ]
+            },
+            {
+              "id": "p1c9t3",
+              "title": "7.3 Adolescent changes and problems",
+              "titleNp": "7.3 किशोरावस्थाका परिवर्तन र समस्या",
+              "keyPoints": [
+                "Adolescent changes",
+                "Adolescent problems"
+              ],
+              "keyPointsNp": [
+                "किशोरावस्थाका परिवर्तन",
+                "किशोरावस्थाका समस्या"
+              ]
+            },
+            {
+              "id": "p1c9t4",
+              "title": "7.4 Six major killer diseases",
+              "titleNp": "7.4 छ प्रमुख घातक रोगहरू",
+              "keyPoints": [
+                "Six major killer diseases of children"
+              ],
+              "keyPointsNp": [
+                "बालबालिकाका छ प्रमुख घातक रोग"
+              ]
+            },
+            {
+              "id": "p1c9t5",
+              "title": "7.5 Common health problems in children and their nursing management",
+              "titleNp": "7.5 बालबालिकाका सामान्य स्वास्थ्य समस्या र नर्सिङ व्यवस्थापन",
+              "keyPoints": [
+                "Common health problems in children",
+                "Nursing management"
+              ],
+              "keyPointsNp": [
+                "बालबालिकाका सामान्य स्वास्थ्य समस्या",
+                "नर्सिङ व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c9t6",
+              "title": "7.6 Common health hazards in children in Nepal and their prevention",
+              "titleNp": "7.6 नेपालमा बालबालिकाका सामान्य स्वास्थ्य जोखिम र रोकथाम",
+              "keyPoints": [
+                "Common health hazards in children in Nepal",
+                "Prevention"
+              ],
+              "keyPointsNp": [
+                "नेपालमा बालबालिकाका सामान्य स्वास्थ्य जोखिम",
+                "रोकथाम"
+              ]
+            },
+            {
+              "id": "p1c9t7",
+              "title": "7.7 Congenital disorders/disabilities",
+              "titleNp": "7.7 जन्मजात विकार/अपाङ्गता",
+              "keyPoints": [
+                "Congenital disorders and disabilities"
+              ],
+              "keyPointsNp": [
+                "जन्मजात विकार र अपाङ्गता"
+              ]
+            },
+            {
+              "id": "p1c9t8",
+              "title": "7.8 Role of nurses in reduction of child mortality",
+              "titleNp": "7.8 बाल मृत्युदर घटाउन नर्सको भूमिका",
+              "keyPoints": [
+                "Role of nurses in reducing child mortality rate"
+              ],
+              "keyPointsNp": [
+                "बाल मृत्युदर घटाउन नर्सको भूमिका"
+              ]
+            },
+            {
+              "id": "p1c9t9",
+              "title": "7.9 Nursing care of critically ill children",
+              "titleNp": "7.9 गम्भीर बिरामी बालबालिकाको नर्सिङ हेरचाह",
+              "keyPoints": [
+                "Nursing care of critically ill children"
+              ],
+              "keyPointsNp": [
+                "गम्भीर बिरामी बालबालिकाको नर्सिङ हेरचाह"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c10",
+          "chapterNumber": 10,
+          "title": "Unit 8: Mental Health",
+          "titleNp": "इकाई 8: मानसिक स्वास्थ्य (Mental Health)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers management of clients with mental disorders, characteristics of mentally ill patients and classification of mental disorders.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। मानसिक रोग भएका सेवाग्राहीको व्यवस्थापन, मानसिक रोगीका विशेषता र मानसिक रोगको वर्गीकरण समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c10t1",
+              "title": "8.1 Management of clients with mental disorders",
+              "titleNp": "8.1 मानसिक रोग भएका सेवाग्राहीको व्यवस्थापन",
+              "keyPoints": [
+                "Management of clients with mental disorders"
+              ],
+              "keyPointsNp": [
+                "मानसिक रोग भएका सेवाग्राहीको व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c10t2",
+              "title": "8.2 Characteristics of mentally ill patients",
+              "titleNp": "8.2 मानसिक रोगीका विशेषताहरू",
+              "keyPoints": [
+                "Characteristics of mentally ill patients"
+              ],
+              "keyPointsNp": [
+                "मानसिक रोगीका विशेषता"
+              ]
+            },
+            {
+              "id": "p1c10t3",
+              "title": "8.3 Classification of mental disorders",
+              "titleNp": "8.3 मानसिक रोगको वर्गीकरण",
+              "keyPoints": [
+                "Classification of mental disorders"
+              ],
+              "keyPointsNp": [
+                "मानसिक रोगको वर्गीकरण"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c11",
+          "chapterNumber": 11,
+          "title": "Unit 9: Leadership and Management in Nursing Planning",
+          "titleNp": "इकाई 9: नर्सिङ योजनामा नेतृत्व र व्यवस्थापन (Leadership and Management in Nursing Planning)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers the management process, leadership styles, government health service structure, national health planning and system, hospital/health-centre management policies and rules, and communication.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। व्यवस्थापन प्रक्रिया, नेतृत्व शैली, सरकारी स्वास्थ्य सेवाको संरचना, राष्ट्रिय स्वास्थ्य योजना र प्रणाली, अस्पताल/स्वास्थ्य केन्द्र व्यवस्थापनका नीति-नियम र सञ्चार समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c11t1",
+              "title": "9.1 Management process: supervision, motivation, implementation and evaluation",
+              "titleNp": "9.1 व्यवस्थापन प्रक्रिया: सुपरिवेक्षण, उत्प्रेरणा, कार्यान्वयन र मूल्याङ्कन",
+              "keyPoints": [
+                "Supervision",
+                "Motivation",
+                "Implementation",
+                "Evaluation"
+              ],
+              "keyPointsNp": [
+                "सुपरिवेक्षण",
+                "उत्प्रेरणा",
+                "कार्यान्वयन",
+                "मूल्याङ्कन"
+              ]
+            },
+            {
+              "id": "p1c11t2",
+              "title": "9.2 Leadership style",
+              "titleNp": "9.2 नेतृत्व शैली",
+              "keyPoints": [
+                "Leadership styles"
+              ],
+              "keyPointsNp": [
+                "नेतृत्व शैलीहरू"
+              ]
+            },
+            {
+              "id": "p1c11t3",
+              "title": "9.3 Organizational structure of government health services",
+              "titleNp": "9.3 सरकारी स्वास्थ्य सेवाको संगठनात्मक संरचना",
+              "keyPoints": [
+                "Organizational structure of government health services"
+              ],
+              "keyPointsNp": [
+                "सरकारी स्वास्थ्य सेवाको संगठनात्मक संरचना"
+              ]
+            },
+            {
+              "id": "p1c11t4",
+              "title": "9.4 National health planning and concept of the national health system",
+              "titleNp": "9.4 राष्ट्रिय स्वास्थ्य योजना र राष्ट्रिय स्वास्थ्य प्रणालीको अवधारणा",
+              "keyPoints": [
+                "National health planning",
+                "Concept of the national health system"
+              ],
+              "keyPointsNp": [
+                "राष्ट्रिय स्वास्थ्य योजना",
+                "राष्ट्रिय स्वास्थ्य प्रणालीको अवधारणा"
+              ]
+            },
+            {
+              "id": "p1c11t5",
+              "title": "9.5 Policies, rules and regulations in management of different levels of hospitals and health centres",
+              "titleNp": "9.5 विभिन्न तहका अस्पताल र स्वास्थ्य केन्द्र व्यवस्थापनका नीति, नियम र विनियम",
+              "keyPoints": [
+                "Policies, rules and regulations for managing hospitals and health centres at different levels"
+              ],
+              "keyPointsNp": [
+                "विभिन्न तहका अस्पताल र स्वास्थ्य केन्द्र व्यवस्थापनका नीति, नियम र विनियम"
+              ]
+            },
+            {
+              "id": "p1c11t6",
+              "title": "9.6 Communication process",
+              "titleNp": "9.6 सञ्चार प्रक्रिया",
+              "keyPoints": [
+                "Communication process"
+              ],
+              "keyPointsNp": [
+                "सञ्चार प्रक्रिया"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "paperNumber": 2,
+      "name": "Paper II: Job-based Knowledge (Nursing)",
+      "nameNp": "द्वितीय पत्र: सेवा सम्बन्धित कार्य-ज्ञान",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 135,
+      "questionPattern": "Subjective: 12 short-answer x 5 marks + 4 long-answer x 10 marks. Section A (units 1-4): 6 short x 5 + 2 long x 10 = 50; Section B (units 5-9): 6 short x 5 + 2 long x 10 = 50. Separate answer books per section.",
+      "questionPatternNp": "विषयगत: छोटो उत्तर १२ × ५ + लामो उत्तर ४ × १०। खण्ड (क) (इकाई १-४): ६ × ५ + २ × १० = ५०; खण्ड (ख) (इकाई ५-९): ६ × ५ + २ × १० = ५०। प्रत्येक खण्डको छुट्टै उत्तरपुस्तिका।",
+      "chapters": [
+        {
+          "id": "p2c1",
+          "chapterNumber": 1,
+          "title": "Unit 1: Fundamentals of Nursing",
+          "titleNp": "इकाई 1: नर्सिङका आधारभूत पक्ष (Fundamentals of Nursing)",
+          "summaryNotesEn": "Paper II Section A (units 1-4): 50 marks for the section = 6 short x 5 + 2 long x 10. Covers client basic needs, the nursing process, common hospital procedures, stress and coping, first aid, drug administration, infection prevention and specimen collection.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (इकाई १-४): खण्डको ५० अङ्क = छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०। बिरामीका आधारभूत आवश्यकता, नर्सिङ प्रक्रिया, अस्पतालका सामान्य प्रक्रिया, तनाव र सामना, प्राथमिक उपचार, औषधि प्रशासन, संक्रमण रोकथाम र नमुना संकलन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c1t1",
+              "title": "1.1 Basic needs of clients",
+              "titleNp": "1.1 बिरामी (सेवाग्राही) का आधारभूत आवश्यकता",
+              "keyPoints": [
+                "Basic needs of clients"
+              ],
+              "keyPointsNp": [
+                "सेवाग्राहीका आधारभूत आवश्यकता"
+              ]
+            },
+            {
+              "id": "p2c1t2",
+              "title": "1.2 The nursing process",
+              "titleNp": "1.2 नर्सिङ प्रक्रिया",
+              "keyPoints": [
+                "The nursing process"
+              ],
+              "keyPointsNp": [
+                "नर्सिङ प्रक्रिया"
+              ]
+            },
+            {
+              "id": "p2c1t3",
+              "title": "1.3 Common nursing procedures used in the hospital",
+              "titleNp": "1.3 अस्पतालमा प्रयोग हुने सामान्य नर्सिङ प्रक्रियाहरू",
+              "keyPoints": [
+                "Common nursing procedures used in the hospital"
+              ],
+              "keyPointsNp": [
+                "अस्पतालमा प्रयोग हुने सामान्य नर्सिङ प्रक्रिया"
+              ]
+            },
+            {
+              "id": "p2c1t4",
+              "title": "1.4 Stress and coping mechanism",
+              "titleNp": "1.4 तनाव र सामना गर्ने संयन्त्र",
+              "keyPoints": [
+                "Stress",
+                "Coping mechanisms"
+              ],
+              "keyPointsNp": [
+                "तनाव",
+                "सामना गर्ने संयन्त्र"
+              ]
+            },
+            {
+              "id": "p2c1t5",
+              "title": "1.5 First aid treatment",
+              "titleNp": "1.5 प्राथमिक उपचार",
+              "keyPoints": [
+                "First aid treatment"
+              ],
+              "keyPointsNp": [
+                "प्राथमिक उपचार"
+              ]
+            },
+            {
+              "id": "p2c1t6",
+              "title": "1.6 Administration of drugs",
+              "titleNp": "1.6 औषधि प्रशासन",
+              "keyPoints": [
+                "Administration of drugs"
+              ],
+              "keyPointsNp": [
+                "औषधि खुवाउने/दिने विधि"
+              ]
+            },
+            {
+              "id": "p2c1t7",
+              "title": "1.7 Infection prevention",
+              "titleNp": "1.7 संक्रमण रोकथाम",
+              "keyPoints": [
+                "Infection prevention"
+              ],
+              "keyPointsNp": [
+                "संक्रमण रोकथाम"
+              ]
+            },
+            {
+              "id": "p2c1t8",
+              "title": "1.8 Methods of collecting different specimens for routine and culture tests",
+              "titleNp": "1.8 रुटिन र कल्चर परीक्षणका लागि विभिन्न नमुना संकलन गर्ने विधि",
+              "keyPoints": [
+                "Specimen collection for routine tests",
+                "Specimen collection for culture tests"
+              ],
+              "keyPointsNp": [
+                "रुटिन परीक्षणका लागि नमुना संकलन",
+                "कल्चर परीक्षणका लागि नमुना संकलन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c2",
+          "chapterNumber": 2,
+          "title": "Unit 2: Applied Science",
+          "titleNp": "इकाई 2: प्रयुक्त विज्ञान (Applied Science)",
+          "summaryNotesEn": "Paper II Section A (units 1-4): 50 marks for the section = 6 short x 5 + 2 long x 10. Covers anatomy and physiology of all body systems, applied physics and fluid-electrolyte/acid-base balance, rehydration, common investigations, microbiology, infectious diseases and common drugs.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (इकाई १-४): खण्डको ५० अङ्क = छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०। सबै शरीर प्रणालीको एनाटोमी र फिजियोलोजी, प्रयुक्त भौतिकशास्त्र र तरल-इलेक्ट्रोलाइट/एसिड-बेस सन्तुलन, पुनर्जलीकरण, सामान्य परीक्षण, सूक्ष्मजीवविज्ञान, संक्रामक रोग र सामान्य औषधि समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c2t1",
+              "title": "2.1 Anatomy and physiology of all body systems and organs",
+              "titleNp": "2.1 सबै शरीर प्रणाली र अङ्गहरूको एनाटोमी र फिजियोलोजी",
+              "keyPoints": [
+                "Anatomy of all body systems and organs",
+                "Physiology of all body systems and organs"
+              ],
+              "keyPointsNp": [
+                "सबै शरीर प्रणाली र अङ्गको एनाटोमी",
+                "सबै शरीर प्रणाली र अङ्गको फिजियोलोजी"
+              ]
+            },
+            {
+              "id": "p2c2t2",
+              "title": "2.2 Body mechanics and applied physics/chemistry",
+              "titleNp": "2.2 शरीर यान्त्रिकी तथा प्रयुक्त भौतिक/रसायन विज्ञान",
+              "keyPoints": [
+                "Body mechanics",
+                "Friction",
+                "Gravity",
+                "Newton's laws",
+                "Force",
+                "Transfer of heat",
+                "Fluid and electrolytes",
+                "Osmosis",
+                "Diffusion",
+                "Acid-base balance"
+              ],
+              "keyPointsNp": [
+                "शरीर यान्त्रिकी",
+                "घर्षण",
+                "गुरुत्वाकर्षण",
+                "न्युटनका नियम",
+                "बल",
+                "ताप स्थानान्तरण",
+                "तरल र इलेक्ट्रोलाइट",
+                "अस्मोसिस",
+                "डिफ्युजन",
+                "एसिड-बेस सन्तुलन"
+              ]
+            },
+            {
+              "id": "p2c2t3",
+              "title": "2.3 Rehydration therapy",
+              "titleNp": "2.3 पुनर्जलीकरण उपचार",
+              "keyPoints": [
+                "Rehydration therapy"
+              ],
+              "keyPointsNp": [
+                "पुनर्जलीकरण उपचार"
+              ]
+            },
+            {
+              "id": "p2c2t4",
+              "title": "2.4 Common investigations and their significance",
+              "titleNp": "2.4 सामान्य परीक्षण र तिनको महत्व",
+              "keyPoints": [
+                "Common investigations",
+                "Significance of investigation results"
+              ],
+              "keyPointsNp": [
+                "सामान्य परीक्षणहरू",
+                "परीक्षण नतिजाको महत्व"
+              ]
+            },
+            {
+              "id": "p2c2t5",
+              "title": "2.5 Microbiology",
+              "titleNp": "2.5 सूक्ष्मजीवविज्ञान",
+              "keyPoints": [
+                "Microbiology"
+              ],
+              "keyPointsNp": [
+                "सूक्ष्मजीवविज्ञान"
+              ]
+            },
+            {
+              "id": "p2c2t6",
+              "title": "2.6 Infectious diseases",
+              "titleNp": "2.6 संक्रामक रोगहरू",
+              "keyPoints": [
+                "Infectious diseases"
+              ],
+              "keyPointsNp": [
+                "संक्रामक रोगहरू"
+              ]
+            },
+            {
+              "id": "p2c2t7",
+              "title": "2.7 Common drugs, their actions and side effects",
+              "titleNp": "2.7 सामान्य औषधि, तिनको कार्य र साइड इफेक्ट",
+              "keyPoints": [
+                "Common drugs",
+                "Drug actions",
+                "Side effects"
+              ],
+              "keyPointsNp": [
+                "सामान्य औषधि",
+                "औषधिको कार्य",
+                "साइड इफेक्ट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c3",
+          "chapterNumber": 3,
+          "title": "Unit 3: Medical/Surgical Nursing",
+          "titleNp": "इकाई 3: मेडिकल/सर्जिकल नर्सिङ (Medical/Surgical Nursing)",
+          "summaryNotesEn": "Paper II Section A (units 1-4): 50 marks for the section = 6 short x 5 + 2 long x 10. Covers developmental tasks, application of the nursing process, diagnostic procedures and nursing management (including pre- and post-operative care) of a long list of common medical and surgical conditions, plus sensory disorders.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (इकाई १-४): खण्डको ५० अङ्क = छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०। विकासात्मक कार्य, नर्सिङ प्रक्रियाको प्रयोग, निदान प्रक्रिया तथा सामान्य मेडिकल र सर्जिकल अवस्थाहरूको नर्सिङ व्यवस्थापन (शल्यक्रिया अघि र पछिको हेरचाह सहित) र इन्द्रिय सम्बन्धी समस्या समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c3t1",
+              "title": "3.1 Developmental tasks, application of the nursing process, common diagnostic procedures",
+              "titleNp": "3.1 विकासात्मक कार्य, नर्सिङ प्रक्रियाको प्रयोग, सामान्य निदान प्रक्रिया",
+              "keyPoints": [
+                "Developmental tasks",
+                "Application of the nursing process",
+                "Common diagnostic procedures"
+              ],
+              "keyPointsNp": [
+                "विकासात्मक कार्यहरू",
+                "नर्सिङ प्रक्रियाको प्रयोग",
+                "सामान्य निदान प्रक्रियाहरू"
+              ]
+            },
+            {
+              "id": "p2c3t2",
+              "title": "3.2 Nursing management of common disease conditions, including pre- and post-operative care",
+              "titleNp": "3.2 शल्यक्रिया अघि र पछिको हेरचाह सहित सामान्य रोग अवस्थाहरूको नर्सिङ व्यवस्थापन",
+              "keyPoints": [
+                "Pre- and post-operative care",
+                "Accidents, injuries, head injuries, spinal cord injury",
+                "Meningitis, encephalitis, tetanus, epilepsy",
+                "Bronchitis, asthma, pulmonary TB, pleurisy, common cold, rhinitis, atelectasis",
+                "Peptic ulcer, intestinal obstruction, appendicitis, peritonitis",
+                "Cirrhosis of liver, haemorrhoids, cholecystitis, hepatitis",
+                "Hernias, hydrocele",
+                "Bladder stones, pyelonephritis, urinary tract infection (UTI), renal stone",
+                "Acute and chronic renal failure, uraemia",
+                "Congestive heart failure (CHF), angina, cardiac arrest, myocardial infarction, hypertension",
+                "Anaemia, leukaemia",
+                "Gangrene",
+                "Diabetes mellitus, diabetes insipidus",
+                "Fracture, dislocation, osteomyelitis"
+              ],
+              "keyPointsNp": [
+                "शल्यक्रिया अघि र पछिको हेरचाह",
+                "दुर्घटना, चोटपटक, टाउकोको चोट, मेरुदण्डको चोट",
+                "मेनिन्जाइटिस, इन्सेफलाइटिस, धनुष्टङ्कार, छारेरोग",
+                "ब्रोन्काइटिस, दम, फोक्सोको क्षयरोग, प्लुरिसी, रुघा, राइनाइटिस, एटेलेक्टेसिस",
+                "पेप्टिक अल्सर, आन्द्रा अवरोध, एपेन्डिसाइटिस, पेरिटोनाइटिस",
+                "कलेजोको सिरोसिस, बवासीर, कोलेसिस्टाइटिस, हेपाटाइटिस",
+                "हर्निया, हाइड्रोसिल",
+                "मूत्रथैलीको पत्थरी, पाइलोनेफ्राइटिस, मूत्रनली संक्रमण (UTI), मिर्गौलाको पत्थरी",
+                "तीव्र र दीर्घ मिर्गौला विफलता, युरेमिया",
+                "कन्जेस्टिभ हार्ट फेलियर (CHF), एन्जाइना, हृदयघात (कार्डियाक एरेस्ट), मायोकार्डियल इन्फार्क्सन, उच्च रक्तचाप",
+                "रक्तअल्पता, ल्युकेमिया",
+                "ग्याङ्ग्रिन",
+                "डायबिटिज मेलाइटस, डायबिटिज इन्सिपिडस",
+                "हाड भाँचिनु, जोर्नी खुस्कनु, अस्टियोमाइलाइटिस"
+              ]
+            },
+            {
+              "id": "p2c3t3",
+              "title": "3.3 Care of patients with common sensory disorders and nursing management",
+              "titleNp": "3.3 सामान्य इन्द्रिय सम्बन्धी समस्या भएका बिरामीको हेरचाह र नर्सिङ व्यवस्थापन",
+              "keyPoints": [
+                "Common sensory disorders",
+                "Nursing management of sensory disorders"
+              ],
+              "keyPointsNp": [
+                "सामान्य इन्द्रिय सम्बन्धी समस्या",
+                "इन्द्रिय समस्याको नर्सिङ व्यवस्थापन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c4",
+          "chapterNumber": 4,
+          "title": "Unit 4: Community Health Nursing",
+          "titleNp": "इकाई 4: सामुदायिक स्वास्थ्य नर्सिङ (Community Health Nursing)",
+          "summaryNotesEn": "Paper II Section A (units 1-4): 50 marks for the section = 6 short x 5 + 2 long x 10. Covers primary health care, epidemiology, nutrition and deficiency diseases, immunization, communicable diseases, health indicators and family planning.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (इकाई १-४): खण्डको ५० अङ्क = छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०। प्राथमिक स्वास्थ्य सेवा, महामारीविज्ञान, पोषण र कुपोषणजन्य रोग, खोप, सरुवा रोग, स्वास्थ्य सूचक र परिवार नियोजन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c4t1",
+              "title": "4.1 Concepts of primary health care",
+              "titleNp": "4.1 प्राथमिक स्वास्थ्य सेवाको अवधारणा",
+              "keyPoints": [
+                "Concepts of primary health care"
+              ],
+              "keyPointsNp": [
+                "प्राथमिक स्वास्थ्य सेवाको अवधारणा"
+              ]
+            },
+            {
+              "id": "p2c4t2",
+              "title": "4.2 Epidemiological concepts and approaches",
+              "titleNp": "4.2 महामारीविज्ञानका अवधारणा र पद्धति",
+              "keyPoints": [
+                "Epidemiological concepts",
+                "Epidemiological approaches"
+              ],
+              "keyPointsNp": [
+                "महामारीविज्ञानका अवधारणा",
+                "महामारीविज्ञानका पद्धति"
+              ]
+            },
+            {
+              "id": "p2c4t3",
+              "title": "4.3 Nutrition, deficiency diseases and management",
+              "titleNp": "4.3 पोषण, न्यूनताजन्य रोग र व्यवस्थापन",
+              "keyPoints": [
+                "Nutrition",
+                "Deficiency diseases",
+                "Management of deficiency diseases"
+              ],
+              "keyPointsNp": [
+                "पोषण",
+                "न्यूनताजन्य रोग",
+                "न्यूनताजन्य रोगको व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p2c4t4",
+              "title": "4.4 Immunization",
+              "titleNp": "4.4 खोप",
+              "keyPoints": [
+                "Immunization"
+              ],
+              "keyPointsNp": [
+                "खोप"
+              ]
+            },
+            {
+              "id": "p2c4t5",
+              "title": "4.5 Communicable diseases and management",
+              "titleNp": "4.5 सरुवा रोग र व्यवस्थापन",
+              "keyPoints": [
+                "Communicable diseases",
+                "Management of communicable diseases"
+              ],
+              "keyPointsNp": [
+                "सरुवा रोग",
+                "सरुवा रोगको व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p2c4t6",
+              "title": "4.6 Health indicators",
+              "titleNp": "4.6 स्वास्थ्य सूचकहरू",
+              "keyPoints": [
+                "Health indicators"
+              ],
+              "keyPointsNp": [
+                "स्वास्थ्य सूचकहरू"
+              ]
+            },
+            {
+              "id": "p2c4t7",
+              "title": "4.7 Family planning",
+              "titleNp": "4.7 परिवार नियोजन",
+              "keyPoints": [
+                "Family planning"
+              ],
+              "keyPointsNp": [
+                "परिवार नियोजन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c5",
+          "chapterNumber": 5,
+          "title": "Unit 5: Midwifery",
+          "titleNp": "इकाई 5: मिडवाइफरी (Midwifery)",
+          "summaryNotesEn": "Paper II Section B (units 5-9): 50 marks for the section = 6 short x 5 + 2 long x 10. Covers reproductive anatomy and physiology, antenatal/natal/postnatal care, high-risk mothers, disorders and diseases of pregnancy, newborn care and breast care.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (इकाई ५-९): खण्डको ५० अङ्क = छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०। प्रजनन अङ्गको एनाटोमी र फिजियोलोजी, गर्भावस्था, प्रसूति र सुत्केरी हेरचाह, उच्च जोखिमयुक्त आमा, गर्भावस्थाका समस्या र रोग, नवजात शिशु र स्तनको हेरचाह समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c5t1",
+              "title": "5.1 Anatomy and physiology of male and female reproductive systems",
+              "titleNp": "5.1 पुरुष र महिला प्रजनन प्रणालीको एनाटोमी र फिजियोलोजी",
+              "keyPoints": [
+                "Male reproductive system",
+                "Female reproductive system"
+              ],
+              "keyPointsNp": [
+                "पुरुष प्रजनन प्रणाली",
+                "महिला प्रजनन प्रणाली"
+              ]
+            },
+            {
+              "id": "p2c5t2",
+              "title": "5.2 Antenatal, natal and postnatal care of a mother",
+              "titleNp": "5.2 आमाको गर्भावस्था, प्रसूति र सुत्केरी अवस्थाको हेरचाह",
+              "keyPoints": [
+                "Antenatal care",
+                "Natal (intrapartum) care",
+                "Postnatal care"
+              ],
+              "keyPointsNp": [
+                "गर्भावस्थाको हेरचाह",
+                "प्रसूतिको हेरचाह",
+                "सुत्केरी हेरचाह"
+              ]
+            },
+            {
+              "id": "p2c5t3",
+              "title": "5.3 Management of high-risk mothers",
+              "titleNp": "5.3 उच्च जोखिमयुक्त आमाको व्यवस्थापन",
+              "keyPoints": [
+                "Management of high-risk mothers"
+              ],
+              "keyPointsNp": [
+                "उच्च जोखिमयुक्त आमाको व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p2c5t4",
+              "title": "5.4 Management of minor and major disorders of pregnancy",
+              "titleNp": "5.4 गर्भावस्थाका साना र ठूला समस्याको व्यवस्थापन",
+              "keyPoints": [
+                "Minor disorders of pregnancy",
+                "Major disorders of pregnancy"
+              ],
+              "keyPointsNp": [
+                "गर्भावस्थाका साना समस्या",
+                "गर्भावस्थाका ठूला समस्या"
+              ]
+            },
+            {
+              "id": "p2c5t5",
+              "title": "5.5 Diseases associated with pregnancy",
+              "titleNp": "5.5 गर्भावस्थासँग सम्बन्धित रोगहरू",
+              "keyPoints": [
+                "Diseases associated with pregnancy"
+              ],
+              "keyPointsNp": [
+                "गर्भावस्थासँग सम्बन्धित रोगहरू"
+              ]
+            },
+            {
+              "id": "p2c5t6",
+              "title": "5.6 Care of the newborn baby with observation and assessment",
+              "titleNp": "5.6 नवजात शिशुको अवलोकन र मूल्याङ्कन सहित हेरचाह",
+              "keyPoints": [
+                "Observation of the newborn",
+                "Assessment of the newborn",
+                "Care of the newborn"
+              ],
+              "keyPointsNp": [
+                "नवजात शिशुको अवलोकन",
+                "नवजात शिशुको मूल्याङ्कन",
+                "नवजात शिशुको हेरचाह"
+              ]
+            },
+            {
+              "id": "p2c5t7",
+              "title": "5.7 Breast care and management",
+              "titleNp": "5.7 स्तनको हेरचाह र व्यवस्थापन",
+              "keyPoints": [
+                "Breast care",
+                "Management of breast problems"
+              ],
+              "keyPointsNp": [
+                "स्तनको हेरचाह",
+                "स्तन सम्बन्धी समस्याको व्यवस्थापन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c6",
+          "chapterNumber": 6,
+          "title": "Unit 6: Nursing Care of Gynaecological Problems",
+          "titleNp": "इकाई 6: स्त्री रोग सम्बन्धी समस्याको नर्सिङ हेरचाह (Nursing Care of Gynaecological Problems)",
+          "summaryNotesEn": "Paper II Section B (units 5-9): 50 marks for the section = 6 short x 5 + 2 long x 10. Covers nursing care in abnormal uterine bleeding, cystocele/rectocele, uterine prolapse, vesico-vaginal fistula, STD/HIV/AIDS and infertility.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (इकाई ५-९): खण्डको ५० अङ्क = छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०। असामान्य पाठेघर रक्तस्राव, सिस्टोसिल/रेक्टोसिल, पाठेघर खस्ने, भेसिको-भ्याजाइनल फिस्टुला, यौनरोग/एचआईभी/एड्स र बाँझोपनमा नर्सिङ हेरचाह समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c6t1",
+              "title": "6.1 Disorders of uterine bleeding",
+              "titleNp": "6.1 पाठेघरको रक्तस्राव सम्बन्धी समस्या",
+              "keyPoints": [
+                "Disorders of uterine bleeding"
+              ],
+              "keyPointsNp": [
+                "पाठेघर रक्तस्राव सम्बन्धी समस्या"
+              ]
+            },
+            {
+              "id": "p2c6t2",
+              "title": "6.2 Cystocele and rectocele",
+              "titleNp": "6.2 सिस्टोसिल र रेक्टोसिल",
+              "keyPoints": [
+                "Cystocele",
+                "Rectocele"
+              ],
+              "keyPointsNp": [
+                "सिस्टोसिल",
+                "रेक्टोसिल"
+              ]
+            },
+            {
+              "id": "p2c6t3",
+              "title": "6.3 Uterine prolapse",
+              "titleNp": "6.3 पाठेघर खस्ने समस्या",
+              "keyPoints": [
+                "Uterine prolapse"
+              ],
+              "keyPointsNp": [
+                "पाठेघर खस्ने समस्या"
+              ]
+            },
+            {
+              "id": "p2c6t4",
+              "title": "6.4 Vesico-vaginal fistula",
+              "titleNp": "6.4 भेसिको-भ्याजाइनल फिस्टुला",
+              "keyPoints": [
+                "Vesico-vaginal fistula (VVF)"
+              ],
+              "keyPointsNp": [
+                "भेसिको-भ्याजाइनल फिस्टुला (VVF)"
+              ]
+            },
+            {
+              "id": "p2c6t5",
+              "title": "6.5 STD/HIV/AIDS",
+              "titleNp": "6.5 यौनरोग/एचआईभी/एड्स",
+              "keyPoints": [
+                "Sexually transmitted diseases",
+                "HIV/AIDS"
+              ],
+              "keyPointsNp": [
+                "यौन रोग",
+                "एचआईभी/एड्स"
+              ]
+            },
+            {
+              "id": "p2c6t6",
+              "title": "6.6 Infertility",
+              "titleNp": "6.6 बाँझोपन",
+              "keyPoints": [
+                "Infertility"
+              ],
+              "keyPointsNp": [
+                "बाँझोपन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c7",
+          "chapterNumber": 7,
+          "title": "Unit 7: Pediatric Nursing",
+          "titleNp": "इकाई 7: बाल नर्सिङ (Pediatric Nursing)",
+          "summaryNotesEn": "Paper II Section B (units 5-9): 50 marks for the section = 6 short x 5 + 2 long x 10. Covers developmental milestones, promoting child development, adolescence, the six major killer diseases, common childhood illnesses and hazards in Nepal, congenital disorders, reducing child mortality and care of critically ill children.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (इकाई ५-९): खण्डको ५० अङ्क = छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०। विकासका कोसेढुङ्गा, बाल विकास प्रवर्द्धन, किशोरावस्था, छ प्रमुख घातक रोग, नेपालका बालबालिकाका सामान्य रोग र जोखिम, जन्मजात विकार, बाल मृत्युदर घटाउने र गम्भीर बिरामी बालबालिकाको हेरचाह समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c7t1",
+              "title": "7.1 Major developmental characteristics and milestones",
+              "titleNp": "7.1 विकासका प्रमुख विशेषता र कोसेढुङ्गाहरू",
+              "keyPoints": [
+                "Major developmental characteristics",
+                "Developmental milestones"
+              ],
+              "keyPointsNp": [
+                "विकासका प्रमुख विशेषता",
+                "विकासका कोसेढुङ्गा"
+              ]
+            },
+            {
+              "id": "p2c7t2",
+              "title": "7.2 Promoting optimum development of children",
+              "titleNp": "7.2 बालबालिकाको उत्तम विकास प्रवर्द्धन",
+              "keyPoints": [
+                "Promoting optimum development of children"
+              ],
+              "keyPointsNp": [
+                "बालबालिकाको उत्तम विकास प्रवर्द्धन"
+              ]
+            },
+            {
+              "id": "p2c7t3",
+              "title": "7.3 Adolescent changes and problems",
+              "titleNp": "7.3 किशोरावस्थाका परिवर्तन र समस्या",
+              "keyPoints": [
+                "Adolescent changes",
+                "Adolescent problems"
+              ],
+              "keyPointsNp": [
+                "किशोरावस्थाका परिवर्तन",
+                "किशोरावस्थाका समस्या"
+              ]
+            },
+            {
+              "id": "p2c7t4",
+              "title": "7.4 Six major killer diseases",
+              "titleNp": "7.4 छ प्रमुख घातक रोगहरू",
+              "keyPoints": [
+                "Six major killer diseases of children"
+              ],
+              "keyPointsNp": [
+                "बालबालिकाका छ प्रमुख घातक रोग"
+              ]
+            },
+            {
+              "id": "p2c7t5",
+              "title": "7.5 Common health problems in children and their nursing management",
+              "titleNp": "7.5 बालबालिकाका सामान्य स्वास्थ्य समस्या र नर्सिङ व्यवस्थापन",
+              "keyPoints": [
+                "Common health problems in children",
+                "Nursing management"
+              ],
+              "keyPointsNp": [
+                "बालबालिकाका सामान्य स्वास्थ्य समस्या",
+                "नर्सिङ व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p2c7t6",
+              "title": "7.6 Common health hazards in children in Nepal and their prevention",
+              "titleNp": "7.6 नेपालमा बालबालिकाका सामान्य स्वास्थ्य जोखिम र रोकथाम",
+              "keyPoints": [
+                "Common health hazards in children in Nepal",
+                "Prevention"
+              ],
+              "keyPointsNp": [
+                "नेपालमा बालबालिकाका सामान्य स्वास्थ्य जोखिम",
+                "रोकथाम"
+              ]
+            },
+            {
+              "id": "p2c7t7",
+              "title": "7.7 Congenital disorders/disabilities",
+              "titleNp": "7.7 जन्मजात विकार/अपाङ्गता",
+              "keyPoints": [
+                "Congenital disorders and disabilities"
+              ],
+              "keyPointsNp": [
+                "जन्मजात विकार र अपाङ्गता"
+              ]
+            },
+            {
+              "id": "p2c7t8",
+              "title": "7.8 Role of nurses in reduction of child mortality",
+              "titleNp": "7.8 बाल मृत्युदर घटाउन नर्सको भूमिका",
+              "keyPoints": [
+                "Role of nurses in reducing child mortality rate"
+              ],
+              "keyPointsNp": [
+                "बाल मृत्युदर घटाउन नर्सको भूमिका"
+              ]
+            },
+            {
+              "id": "p2c7t9",
+              "title": "7.9 Nursing care of critically ill children",
+              "titleNp": "7.9 गम्भीर बिरामी बालबालिकाको नर्सिङ हेरचाह",
+              "keyPoints": [
+                "Nursing care of critically ill children"
+              ],
+              "keyPointsNp": [
+                "गम्भीर बिरामी बालबालिकाको नर्सिङ हेरचाह"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c8",
+          "chapterNumber": 8,
+          "title": "Unit 8: Mental Health",
+          "titleNp": "इकाई 8: मानसिक स्वास्थ्य (Mental Health)",
+          "summaryNotesEn": "Paper II Section B (units 5-9): 50 marks for the section = 6 short x 5 + 2 long x 10. Covers management of clients with mental disorders, characteristics of mentally ill patients and classification of mental disorders.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (इकाई ५-९): खण्डको ५० अङ्क = छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०। मानसिक रोग भएका सेवाग्राहीको व्यवस्थापन, मानसिक रोगीका विशेषता र मानसिक रोगको वर्गीकरण समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c8t1",
+              "title": "8.1 Management of clients with mental disorders",
+              "titleNp": "8.1 मानसिक रोग भएका सेवाग्राहीको व्यवस्थापन",
+              "keyPoints": [
+                "Management of clients with mental disorders"
+              ],
+              "keyPointsNp": [
+                "मानसिक रोग भएका सेवाग्राहीको व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p2c8t2",
+              "title": "8.2 Characteristics of mentally ill patients",
+              "titleNp": "8.2 मानसिक रोगीका विशेषताहरू",
+              "keyPoints": [
+                "Characteristics of mentally ill patients"
+              ],
+              "keyPointsNp": [
+                "मानसिक रोगीका विशेषता"
+              ]
+            },
+            {
+              "id": "p2c8t3",
+              "title": "8.3 Classification of mental disorders",
+              "titleNp": "8.3 मानसिक रोगको वर्गीकरण",
+              "keyPoints": [
+                "Classification of mental disorders"
+              ],
+              "keyPointsNp": [
+                "मानसिक रोगको वर्गीकरण"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c9",
+          "chapterNumber": 9,
+          "title": "Unit 9: Leadership and Management in Nursing Planning",
+          "titleNp": "इकाई 9: नर्सिङ योजनामा नेतृत्व र व्यवस्थापन (Leadership and Management in Nursing Planning)",
+          "summaryNotesEn": "Paper II Section B (units 5-9): 50 marks for the section = 6 short x 5 + 2 long x 10. Covers the management process, leadership styles, government health service structure, national health planning and system, hospital/health-centre management policies and rules, and communication.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (इकाई ५-९): खण्डको ५० अङ्क = छोटो उत्तर ६ × ५ + लामो उत्तर २ × १०। व्यवस्थापन प्रक्रिया, नेतृत्व शैली, सरकारी स्वास्थ्य सेवाको संरचना, राष्ट्रिय स्वास्थ्य योजना र प्रणाली, अस्पताल/स्वास्थ्य केन्द्र व्यवस्थापनका नीति-नियम र सञ्चार समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c9t1",
+              "title": "9.1 Management process: supervision, motivation, implementation and evaluation",
+              "titleNp": "9.1 व्यवस्थापन प्रक्रिया: सुपरिवेक्षण, उत्प्रेरणा, कार्यान्वयन र मूल्याङ्कन",
+              "keyPoints": [
+                "Supervision",
+                "Motivation",
+                "Implementation",
+                "Evaluation"
+              ],
+              "keyPointsNp": [
+                "सुपरिवेक्षण",
+                "उत्प्रेरणा",
+                "कार्यान्वयन",
+                "मूल्याङ्कन"
+              ]
+            },
+            {
+              "id": "p2c9t2",
+              "title": "9.2 Leadership style",
+              "titleNp": "9.2 नेतृत्व शैली",
+              "keyPoints": [
+                "Leadership styles"
+              ],
+              "keyPointsNp": [
+                "नेतृत्व शैलीहरू"
+              ]
+            },
+            {
+              "id": "p2c9t3",
+              "title": "9.3 Organizational structure of government health services",
+              "titleNp": "9.3 सरकारी स्वास्थ्य सेवाको संगठनात्मक संरचना",
+              "keyPoints": [
+                "Organizational structure of government health services"
+              ],
+              "keyPointsNp": [
+                "सरकारी स्वास्थ्य सेवाको संगठनात्मक संरचना"
+              ]
+            },
+            {
+              "id": "p2c9t4",
+              "title": "9.4 National health planning and concept of the national health system",
+              "titleNp": "9.4 राष्ट्रिय स्वास्थ्य योजना र राष्ट्रिय स्वास्थ्य प्रणालीको अवधारणा",
+              "keyPoints": [
+                "National health planning",
+                "Concept of the national health system"
+              ],
+              "keyPointsNp": [
+                "राष्ट्रिय स्वास्थ्य योजना",
+                "राष्ट्रिय स्वास्थ्य प्रणालीको अवधारणा"
+              ]
+            },
+            {
+              "id": "p2c9t5",
+              "title": "9.5 Policies, rules and regulations in management of different levels of hospitals and health centres",
+              "titleNp": "9.5 विभिन्न तहका अस्पताल र स्वास्थ्य केन्द्र व्यवस्थापनका नीति, नियम र विनियम",
+              "keyPoints": [
+                "Policies, rules and regulations for managing hospitals and health centres at different levels"
+              ],
+              "keyPointsNp": [
+                "विभिन्न तहका अस्पताल र स्वास्थ्य केन्द्र व्यवस्थापनका नीति, नियम र विनियम"
+              ]
+            },
+            {
+              "id": "p2c9t6",
+              "title": "9.6 Communication process",
+              "titleNp": "9.6 सञ्चार प्रक्रिया",
+              "keyPoints": [
+                "Communication process"
+              ],
+              "keyPointsNp": [
+                "सञ्चार प्रक्रिया"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "paperNumber": 3,
+      "name": "Second phase: Interview",
+      "nameNp": "द्वितीय चरण: अन्तर्वार्ता (Interview)",
+      "paperType": "practical",
+      "fullMarks": 30,
+      "questionPattern": "Oral interview",
+      "questionPatternNp": "मौखिक",
+      "chapters": []
+    }
+  ]
+}

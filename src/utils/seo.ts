@@ -63,7 +63,7 @@ export function setPageSEO(config: Partial<SeoConfig>) {
   setMetaTag('robots', finalConfig.noIndex ? 'noindex, nofollow' : 'index, follow');
 
   // 6. Canonical URL
-  const origin = window.location.origin || 'https://sarkarisajha.gov.np';
+  const origin = window.location.origin || 'https://sarkari-sajha.com';
   const canonicalHref = finalConfig.canonicalUrl || `${origin}${window.location.pathname}`;
   setCanonicalLink(canonicalHref);
 
@@ -96,7 +96,7 @@ export function setJobPostingSchema(vacancy: Vacancy) {
   if (typeof document === 'undefined') return;
   removeSchemaElement('job-posting-schema');
 
-  const origin = window.location.origin || 'https://sarkarisajha.gov.np';
+  const origin = window.location.origin || 'https://sarkari-sajha.com';
   const validThroughDate = vacancy.application_deadline ? `${vacancy.application_deadline}T23:59:59+05:45` : undefined;
   const datePosted = vacancy.published_at || vacancy.createdAt || '2026-08-15T00:00:00+05:45';
 
@@ -153,7 +153,7 @@ export function setBreadcrumbSchema(items: { name: string; path: string }[]) {
   if (typeof document === 'undefined') return;
   removeSchemaElement('breadcrumb-schema');
 
-  const origin = window.location.origin || 'https://sarkarisajha.gov.np';
+  const origin = window.location.origin || 'https://sarkari-sajha.com';
   const schemaData = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -175,7 +175,7 @@ export function setSyllabusSchema(post: SyllabusPost) {
   if (typeof document === 'undefined') return;
   removeSchemaElement('syllabus-course-schema');
 
-  const origin = window.location.origin || 'https://sarkarisajha.gov.np';
+  const origin = window.location.origin || 'https://sarkari-sajha.com';
   const schemaData = {
     '@context': 'https://schema.org',
     '@type': 'Course',
@@ -228,7 +228,7 @@ export function setWebSiteSearchSchema() {
   if (typeof document === 'undefined') return;
   removeSchemaElement('website-search-schema');
 
-  const origin = window.location.origin || 'https://sarkarisajha.gov.np';
+  const origin = window.location.origin || 'https://sarkari-sajha.com';
   const schemaData = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',

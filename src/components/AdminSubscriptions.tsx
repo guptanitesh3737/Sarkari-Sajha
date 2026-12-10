@@ -213,7 +213,7 @@ export const AdminSubscriptions: React.FC<AdminSubscriptionsProps> = ({
             <DollarSign className="w-4 h-4 text-emerald-400" />
           </div>
           <p className="text-2xl font-black text-white mt-2">
-            NPR {(metrics?.totalRevenue || 48700).toLocaleString()}
+            NPR {(metrics?.totalRevenue || 0).toLocaleString()}
           </p>
           <span className="text-[11px] text-emerald-400 font-medium">Lifetime Collections</span>
         </div>
@@ -224,7 +224,7 @@ export const AdminSubscriptions: React.FC<AdminSubscriptionsProps> = ({
             <Users className="w-4 h-4 text-purple-400" />
           </div>
           <p className="text-2xl font-black text-white mt-2">
-            {(metrics?.activeSubscribers || 164).toLocaleString()}
+            {(metrics?.activeSubscribers || 0).toLocaleString()}
           </p>
           <span className="text-[11px] text-purple-400 font-medium">Valid Pro Access</span>
         </div>
@@ -235,7 +235,7 @@ export const AdminSubscriptions: React.FC<AdminSubscriptionsProps> = ({
             <TrendingUp className="w-4 h-4 text-blue-400" />
           </div>
           <p className="text-2xl font-black text-white mt-2">
-            NPR {(metrics?.monthlyRevenue || 34600).toLocaleString()}
+            NPR {(metrics?.monthlyRevenue || 0).toLocaleString()}
           </p>
           <span className="text-[11px] text-blue-400 font-medium">Current Month</span>
         </div>

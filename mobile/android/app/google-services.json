@@ -1,0 +1,31 @@
+{
+  "project_info": {
+    "project_number": "650762660421",
+    "project_id": "sarkari-sanjha",
+    "storage_bucket": "sarkari-sanjha.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:650762660421:android:5a2f689bc0a31ffee4d12c",
+        "android_client_info": { "package_name": "com.sarkarisajha.sarkari_sajha" }
+      },
+      "oauth_client": [
+        { "client_id": "650762660421-0kletfusge4ucmsu8gjdccqv8t79n7s0.apps.googleusercontent.com", "client_type": 1,
+          "android_info": { "package_name": "com.sarkarisajha.sarkari_sajha", "certificate_hash": "b41dd1c02f933f3baccf9a0e83cde774a7f855b9" } },
+        { "client_id": "650762660421-18v7hn52te9kpok98s4e7b2tbrj1jqut.apps.googleusercontent.com", "client_type": 1,
+          "android_info": { "package_name": "com.sarkarisajha.sarkari_sajha", "certificate_hash": "f2428e67a92200c5e47faee1e5dc660999f0d16d" } },
+        { "client_id": "650762660421-6vohua5l7uitb28feh568ghjlqa64usj.apps.googleusercontent.com", "client_type": 3 }
+      ],
+      "api_key": [ { "current_key": "AIzaSyC_CUDNNdNRprRVJseHtwywnxPKHEhELzI" } ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            { "client_id": "650762660421-6vohua5l7uitb28feh568ghjlqa64usj.apps.googleusercontent.com", "client_type": 3 }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

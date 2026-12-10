@@ -8,7 +8,8 @@ import {
   Bot,
   HelpCircle,
   Home,
-  Sparkles
+  Sparkles,
+  LayoutDashboard
 } from 'lucide-react';
 import { Language } from '../types';
 
@@ -49,10 +50,10 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ lang, onNavigateHome
       color: 'text-amber-500 bg-amber-50 dark:bg-amber-950/60'
     },
     {
-      id: 'ai_assistant',
-      title: lang === 'np' ? 'एआई करियर सहायक' : 'AI Assistant',
-      desc: lang === 'np' ? 'योग्यता तथा तयारी सल्लाह' : 'Eligibility & study blueprints',
-      icon: Bot,
+      id: 'dashboard',
+      title: lang === 'np' ? 'ड्यासबोर्ड' : 'Dashboard',
+      desc: lang === 'np' ? 'सुरक्षित विज्ञापन र अभ्यास' : 'Saved vacancies & practice',
+      icon: LayoutDashboard,
       color: 'text-purple-500 bg-purple-50 dark:bg-purple-950/60'
     }
   ];

@@ -62,6 +62,12 @@ export function SubscriptionModal({
         setTimeout(() => {
           onClose();
         }, 1800);
+      } else {
+        setSuccessMessage(
+          res.status === 401
+            ? 'Please sign in first.'
+            : 'Payments are not enabled yet. All features are free during launch.'
+        );
       }
     } catch (err) {
       console.error('Subscription error:', err);

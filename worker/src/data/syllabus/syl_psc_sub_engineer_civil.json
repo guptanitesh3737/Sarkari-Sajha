@@ -1,0 +1,2464 @@
+{
+  "id": "syl_psc_sub_engineer_civil",
+  "code": "PSC-SUB-ENGINEER-CIVIL",
+  "name": "Sub-Engineer (Civil), Open Competition",
+  "nameNp": "सब-इन्जिनियर (सिभिल), खुला प्रतियोगितात्मक परीक्षा",
+  "service": "Nepal Engineering Service, Civil Group (General, Highway, Sanitary, Irrigation, Hydropower, Hydrology and Airport sub-groups)",
+  "level": "Non-gazetted 1st class technical (Level 5)",
+  "organization": "Public Service Commission (PSC)",
+  "description": "Open competitive exam for Sub-Engineer and equivalent posts (Non-gazetted 1st class) in the Civil group of the Nepal Engineering Service, covering the General, Highway, Sanitary, Irrigation, Hydropower, Hydrology and Airport sub-groups. The first phase is a 200-mark written exam: Paper I (100 marks, 45 minutes) has 50 MCQs on general awareness, public management and civil engineering, and Paper II (100 marks, 2 hours 15 minutes) has short and long answer questions on civil engineering. Candidates who pass the written exam sit a 30-mark interview.",
+  "descriptionNp": "नेपाल इञ्जिनियरिङ्ग सेवा, सिभिल समूह अन्तर्गतका जनरल, हाईवे, स्यानीटरी, इरिगेशन, हाइड्रोपावर, हाइड्रोलोजी र एयरपोर्ट उप-समूहका राजपत्र अनंकित प्रथम श्रेणी (सब-इन्जिनियर वा सो सरह) पदको खुला प्रतियोगितात्मक परीक्षा। प्रथम चरणमा २०० पूर्णाङ्कको लिखित परीक्षा हुन्छ: प्रथम पत्र (१०० अङ्क, ४५ मिनेट) मा सामान्य ज्ञान, सार्वजनिक व्यवस्थापन र सिभिल इन्जिनियरिङका ५० बहुवैकल्पिक प्रश्न, र द्वितीय पत्र (१०० अङ्क, २ घण्टा १५ मिनेट) मा सिभिल इन्जिनियरिङका छोटो र लामो उत्तरका प्रश्न। लिखित परीक्षाबाट छनोट भएकाहरूको ३० अङ्कको अन्तर्वार्ता हुन्छ।",
+  "examStages": [
+    {
+      "name": "First phase: written examination (Paper I objective + Paper II subjective)",
+      "nameNp": "प्रथम चरण: लिखित परीक्षा (प्रथम पत्र वस्तुगत + द्वितीय पत्र विषयगत)",
+      "fullMarks": 200,
+      "note": "Only candidates selected from the first phase sit the second phase. Both papers are held separately but on the same day."
+    },
+    {
+      "name": "Second phase: interview (oral)",
+      "nameNp": "द्वितीय चरण: अन्तर्वार्ता (मौखिक)",
+      "fullMarks": 30
+    }
+  ],
+  "officialSourceName": "PSC syllabus: Nepal Engineering Service, Civil group (General, Highway, Sanitary, Irrigation, Hydropower, Hydrology and Airport sub-groups), Non-gazetted 1st class open competitive exam; in force from 2080-10-22 BS",
+  "officialSourceUrl": "https://psc.gov.np/site_uploads/course/2024020608010665c1e7429183a.pdf",
+  "syllabusDate": "2080-10-22 BS (effective date printed in the syllabus)",
+  "verifiedAt": "2026-12-09",
+  "status": "published",
+  "source": "official-syllabus-import",
+  "notes": "Official syllabus is in Preeti-font Nepali/English; text was converted and translated. Rules in the document: 20% of a question's marks deducted per wrong MCQ answer (no deduction for unanswered); MCQ answers must be written in capital letters A-D or the answer sheet is void; calculators not allowed in the MCQ paper; exam language Nepali or English or both; laws/rules in the syllabus are as in force 3 months before the exam date; subjective papers use separate answer books per section. Question counts per unit are stated as 'as far as possible' (यथासम्भव). The interview has no pass mark or duration printed, so those fields are omitted. Found via psc.gov.np course listing (course id 510, service 'Nepal Engineering', group Civil, designation 'Sub-Engineer or equivalent', open); an identical PDF is also listed under course id 298. This syllabus is the shared one for the General, Highway, Sanitary, Irrigation, Hydropower, Hydrology and Airport sub-groups; the Building and Architecture sub-group has a separate syllabus. Paper II is split into Section A (units 1-6) and Section B (units 7-13), 50 marks each; the document gives 12 short answers x 5 and 4 long answers x 10 for the paper but does not print the per-section split for this post. Paper II does not list sub-unit 13.3 Airport maintenance (Paper I does). Paper I Part II per-unit question counts: units 1-4 three each, units 5-13 two each (30 total). A few garbled sub-items in the PDF (2.4.3, 2.5.3) read 'Use'.",
+  "papers": [
+    {
+      "id": "p1",
+      "paperNumber": 1,
+      "name": "Paper I: General Awareness, Public Management and Job-based Knowledge",
+      "nameNp": "प्रथम पत्र: सामान्य ज्ञान र सार्वजनिक व्यवस्थापन तथा सेवा सम्बन्धित कार्य-ज्ञान",
+      "paperType": "objective_mcq",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 45,
+      "questionPattern": "50 MCQs x 2 marks: Part I General Awareness 10 + Public Management 10; Part II Job-based knowledge 30. 20% negative marking per wrong answer.",
+      "questionPatternNp": "५० बहुवैकल्पिक प्रश्न × २ अङ्क: भाग I सामान्य ज्ञान १० + सार्वजनिक व्यवस्थापन १०; भाग II सेवा सम्बन्धित कार्य-ज्ञान ३०। गलत उत्तरमा २० प्रतिशत अङ्क कट्टा।",
+      "chapters": [
+        {
+          "id": "p1c1",
+          "chapterNumber": 1,
+          "title": "Part I, Section A: General Awareness",
+          "titleNp": "भाग I, खण्ड (क): सामान्य ज्ञान (General Awareness)",
+          "weightageMarks": 20,
+          "summaryNotesEn": "10 MCQs x 2 marks = 20 marks. Tests general knowledge of Nepal (geography, history, economy, constitution Parts 1-5), environment, science, public health, the UN and regional bodies, and current affairs.",
+          "summaryNotesNp": "१० प्रश्न × २ अङ्क = २० अङ्क। नेपालको भूगोल, इतिहास, अर्थतन्त्र, संविधान (भाग १-५), वातावरण, विज्ञान, जनस्वास्थ्य, संयुक्त राष्ट्रसंघ, क्षेत्रीय संगठन र समसामयिक विषयको सामान्य ज्ञान जाँचिन्छ।",
+          "topics": [
+            {
+              "id": "p1c1t1",
+              "title": "Geography and natural resources of Nepal",
+              "titleNp": "नेपालको भौगोलिक अवस्था, प्राकृतिक स्रोत र साधनहरू",
+              "keyPoints": [
+                "Geographical situation of Nepal",
+                "Natural resources and means of Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालको भौगोलिक अवस्था",
+                "नेपालका प्राकृतिक स्रोत र साधनहरू"
+              ]
+            },
+            {
+              "id": "p1c1t2",
+              "title": "Historical, cultural and social situation of Nepal",
+              "titleNp": "नेपालको ऐतिहासिक, सांस्कृतिक र सामाजिक अवस्था सम्बन्धी जानकारी",
+              "keyPoints": [
+                "Historical situation of Nepal",
+                "Cultural situation of Nepal",
+                "Social situation of Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालको ऐतिहासिक अवस्था",
+                "नेपालको सांस्कृतिक अवस्था",
+                "नेपालको सामाजिक अवस्था"
+              ]
+            },
+            {
+              "id": "p1c1t3",
+              "title": "Economy of Nepal and the current periodic plan",
+              "titleNp": "नेपालको आर्थिक अवस्था र चालु आवधिक योजना सम्बन्धी जानकारी",
+              "keyPoints": [
+                "Economic situation of Nepal",
+                "Current periodic (development) plan"
+              ],
+              "keyPointsNp": [
+                "नेपालको आर्थिक अवस्था",
+                "चालु आवधिक योजना"
+              ]
+            },
+            {
+              "id": "p1c1t4",
+              "title": "Biodiversity, sustainable development, environment, pollution, climate change and population management",
+              "titleNp": "जैविक विविधता, दिगो विकास, वातावरण, प्रदुषण, जलवायु परिवर्तन र जनसंख्या व्यवस्थापन",
+              "keyPoints": [
+                "Biodiversity",
+                "Sustainable development",
+                "Environment and pollution",
+                "Climate change",
+                "Population management"
+              ],
+              "keyPointsNp": [
+                "जैविक विविधता",
+                "दिगो विकास",
+                "वातावरण र प्रदुषण",
+                "जलवायु परिवर्तन",
+                "जनसंख्या व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p1c1t5",
+              "title": "Important achievements of science and technology affecting human life",
+              "titleNp": "मानव जीवनमा प्रत्यक्ष प्रभाव पार्ने विज्ञान र प्रविधिका महत्वपूर्ण उपलब्धिहरू",
+              "keyPoints": [
+                "Important achievements of science and technology that directly affect human life"
+              ],
+              "keyPointsNp": [
+                "मानव जीवनमा प्रत्यक्ष प्रभाव पार्ने विज्ञान र प्रविधिका महत्वपूर्ण उपलब्धिहरू"
+              ]
+            },
+            {
+              "id": "p1c1t6",
+              "title": "Public health, disease, food and nutrition",
+              "titleNp": "जनस्वास्थ्य, रोग, खाद्य र पोषण सम्बन्धी सामान्य जानकारी",
+              "keyPoints": [
+                "Public health",
+                "Diseases",
+                "Food and nutrition"
+              ],
+              "keyPointsNp": [
+                "जनस्वास्थ्य",
+                "रोग",
+                "खाद्य र पोषण"
+              ]
+            },
+            {
+              "id": "p1c1t7",
+              "title": "Constitution of Nepal (Parts 1 to 5 and Schedules)",
+              "titleNp": "नेपालको संविधान (भाग १ देखि ५ सम्म र अनुसूचीहरू)",
+              "keyPoints": [
+                "Parts 1 to 5 of the Constitution of Nepal",
+                "Schedules of the Constitution"
+              ],
+              "keyPointsNp": [
+                "नेपालको संविधानका भाग १ देखि ५ सम्म",
+                "संविधानका अनुसूचीहरू"
+              ]
+            },
+            {
+              "id": "p1c1t8",
+              "title": "United Nations and its specialized agencies",
+              "titleNp": "संयुक्त राष्ट्रसंघ र यसका विशिष्टीकृत संस्था सम्बन्धी जानकारी",
+              "keyPoints": [
+                "United Nations",
+                "UN specialized agencies"
+              ],
+              "keyPointsNp": [
+                "संयुक्त राष्ट्रसंघ",
+                "संयुक्त राष्ट्रसंघका विशिष्टीकृत संस्थाहरू"
+              ]
+            },
+            {
+              "id": "p1c1t9",
+              "title": "Regional organizations (SAARC, BIMSTEC, ASEAN and European Union)",
+              "titleNp": "क्षेत्रीय संगठन (सार्क, बिमस्टेक, आसियान र युरोपियन संघ) सम्बन्धी जानकारी",
+              "keyPoints": [
+                "SAARC",
+                "BIMSTEC",
+                "ASEAN",
+                "European Union"
+              ],
+              "keyPointsNp": [
+                "सार्क",
+                "बिमस्टेक",
+                "आसियान",
+                "युरोपियन संघ"
+              ]
+            },
+            {
+              "id": "p1c1t10",
+              "title": "Current affairs of national and international importance",
+              "titleNp": "राष्ट्रिय र अन्तर्राष्ट्रिय महत्वका समसामयिक गतिविधिहरू",
+              "keyPoints": [
+                "Contemporary events of national importance",
+                "Contemporary events of international importance"
+              ],
+              "keyPointsNp": [
+                "राष्ट्रिय महत्वका समसामयिक गतिविधिहरू",
+                "अन्तर्राष्ट्रिय महत्वका समसामयिक गतिविधिहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c2",
+          "chapterNumber": 2,
+          "title": "Part I, Section B: Public Management",
+          "titleNp": "भाग I, खण्ड (ख): सार्वजनिक व्यवस्थापन (Public Management)",
+          "weightageMarks": 20,
+          "summaryNotesEn": "10 MCQs x 2 marks = 20 marks. Tests office management and procedure, Civil Service Act/Regulation provisions, constitutional bodies, budget and audit, service delivery, governance and basic management concepts.",
+          "summaryNotesNp": "१० प्रश्न × २ अङ्क = २० अङ्क। कार्यालय व्यवस्थापन र कार्यविधि, निजामती सेवा ऐन/नियमावलीका व्यवस्था, संवैधानिक निकाय, बजेट र लेखापरीक्षण, सेवा प्रवाह, सुशासन र व्यवस्थापनका आधारभूत अवधारणा जाँचिन्छ।",
+          "topics": [
+            {
+              "id": "p1c2t1",
+              "title": "Office management",
+              "titleNp": "कार्यालय व्यवस्थापन (Office Management)",
+              "keyPoints": [
+                "Office: introduction, importance, functions and types",
+                "Functions and qualities of assistant-level staff",
+                "Office resources: introduction and types",
+                "Communication in the office: importance, types and means",
+                "Office procedure: correspondence, registration and dispatch, filing, circulars, orders (tok aadesh), note (tippani) writing and points to consider while preparing a tippani",
+                "Record management"
+              ],
+              "keyPointsNp": [
+                "कार्यालय (Office): परिचय, महत्व, कार्य र प्रकार",
+                "सहायक कर्मचारीका कार्य र गुणहरू",
+                "कार्यालय स्रोत साधन (Office Resources): परिचय र प्रकार",
+                "कार्यालयमा सञ्चारको महत्व, किसिम र साधन",
+                "कार्यालय कार्यविधि (Office Procedure): पत्र व्यवहार, दर्ता र चलानी, फाइलिङ, परिपत्र, तोक आदेश, टिप्पणी लेखन र टिप्पणी तयार पार्दा ध्यान दिनुपर्ने कुराहरू",
+                "अभिलेख व्यवस्थापन (Record Management)"
+              ]
+            },
+            {
+              "id": "p1c2t2",
+              "title": "Provisions of the Civil Service Act and Regulations",
+              "titleNp": "निजामती सेवा ऐन र नियमावलीमा भएका देहायका व्यवस्थाहरू",
+              "keyPoints": [
+                "Formation of the civil service, organizational structure, methods and processes of recruitment",
+                "Appointment, transfer, promotion, leave, departmental punishment and retirement of employees",
+                "Conduct, ethical responsibilities and duties to be observed by employees"
+              ],
+              "keyPointsNp": [
+                "निजामती सेवाको गठन, संगठन संरचना, पदपूर्ति गर्ने तरिका र प्रक्रियाहरू",
+                "कर्मचारीको नियुक्ति, सरुवा, बढुवा, बिदा, विभागीय सजाय र अवकाश",
+                "कर्मचारीले पालन गर्नुपर्ने आचरण, नैतिक दायित्व र कर्तव्यहरू"
+              ]
+            },
+            {
+              "id": "p1c2t3",
+              "title": "Ministry of Federal Affairs and General Administration",
+              "titleNp": "संघीय मामिला तथा सामान्य प्रशासन मन्त्रालय सम्बन्धी जानकारी",
+              "keyPoints": [
+                "General information about the Ministry of Federal Affairs and General Administration"
+              ],
+              "keyPointsNp": [
+                "संघीय मामिला तथा सामान्य प्रशासन मन्त्रालय सम्बन्धी जानकारी"
+              ]
+            },
+            {
+              "id": "p1c2t4",
+              "title": "Constitutional bodies",
+              "titleNp": "संवैधानिक निकाय सम्बन्धी जानकारी",
+              "keyPoints": [
+                "General information about the constitutional bodies of Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालका संवैधानिक निकायहरू सम्बन्धी जानकारी"
+              ]
+            },
+            {
+              "id": "p1c2t5",
+              "title": "Government budget, accounts and auditing system",
+              "titleNp": "सरकारी बजेट, लेखा र लेखापरीक्षण प्रणाली सम्बन्धी सामान्य जानकारी",
+              "keyPoints": [
+                "Government budget",
+                "Government accounting",
+                "Auditing system"
+              ],
+              "keyPointsNp": [
+                "सरकारी बजेट",
+                "सरकारी लेखा",
+                "लेखापरीक्षण प्रणाली"
+              ]
+            },
+            {
+              "id": "p1c2t6",
+              "title": "Public service delivery",
+              "titleNp": "सार्वजनिक सेवा प्रवाहको अर्थ, सेवा प्रवाह गर्ने निकाय, तरिका र माध्यमहरू",
+              "keyPoints": [
+                "Meaning of public service delivery",
+                "Service delivery agencies",
+                "Methods and means of service delivery"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक सेवा प्रवाहको अर्थ",
+                "सेवा प्रवाह गर्ने निकाय",
+                "सेवा प्रवाहका तरिका र माध्यमहरू"
+              ]
+            },
+            {
+              "id": "p1c2t7",
+              "title": "Human rights, good governance and right to information",
+              "titleNp": "मानव अधिकार, सुशासन र सूचनाको हक सम्बन्धी सामान्य जानकारी",
+              "keyPoints": [
+                "Human rights",
+                "Good governance",
+                "Right to information"
+              ],
+              "keyPointsNp": [
+                "मानव अधिकार",
+                "सुशासन",
+                "सूचनाको हक"
+              ]
+            },
+            {
+              "id": "p1c2t8",
+              "title": "Public charter (citizen charter)",
+              "titleNp": "सार्वजनिक बडापत्र (Public Charter)",
+              "keyPoints": [
+                "Public charter: concept and use in public offices"
+              ],
+              "keyPointsNp": [
+                "सार्वजनिक बडापत्र"
+              ]
+            },
+            {
+              "id": "p1c2t9",
+              "title": "Concept of management; direction, control, coordination, decision making, motivation and leadership in public management",
+              "titleNp": "व्यवस्थापनको अवधारणा तथा सार्वजनिक व्यवस्थापनमा निर्देशन, नियन्त्रण, समन्वय, निर्णय प्रक्रिया, उत्प्रेरणा र नेतृत्व सम्बन्धी जानकारी",
+              "keyPoints": [
+                "Concept of management",
+                "Direction",
+                "Control",
+                "Coordination",
+                "Decision-making process",
+                "Motivation",
+                "Leadership"
+              ],
+              "keyPointsNp": [
+                "व्यवस्थापनको अवधारणा",
+                "निर्देशन",
+                "नियन्त्रण",
+                "समन्वय",
+                "निर्णय प्रक्रिया",
+                "उत्प्रेरणा",
+                "नेतृत्व"
+              ]
+            },
+            {
+              "id": "p1c2t10",
+              "title": "Human values, civic duties and responsibilities, and discipline",
+              "titleNp": "मानवीय मूल्य मान्यता (Human Values), नागरिक कर्तव्य र दायित्व तथा अनुशासन",
+              "keyPoints": [
+                "Human values",
+                "Civic duties and responsibilities",
+                "Discipline"
+              ],
+              "keyPointsNp": [
+                "मानवीय मूल्य मान्यता",
+                "नागरिक कर्तव्य र दायित्व",
+                "अनुशासन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c3",
+          "chapterNumber": 3,
+          "title": "Unit 1: Surveying",
+          "titleNp": "इकाई 1: सर्भेक्षण (Surveying)",
+          "weightageMarks": 6,
+          "summaryNotesEn": "About 3 MCQs x 2 marks = 6 marks (as far as possible). Covers survey classification and principles, levelling, plane tabling, theodolite/traverse work, contouring and setting out of buildings and curves.",
+          "summaryNotesNp": "यथासम्भव 3 प्रश्न × २ अङ्क = 6 अङ्क। सर्भेक्षणको वर्गीकरण र सिद्धान्त, लेभलिङ, प्लेन टेबलिङ, थियोडोलाइट/ट्राभर्स, कन्टुरिङ तथा भवन र कर्भको सेटिङ आउट समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c3t1",
+              "title": "1.1 General",
+              "titleNp": "1.1 सामान्य",
+              "keyPoints": [
+                "Classifications of surveying",
+                "Principles of surveying",
+                "Selection of a suitable method",
+                "Scales, plans and maps",
+                "Entry into survey field books and level books"
+              ],
+              "keyPointsNp": [
+                "सर्भेक्षणको वर्गीकरण",
+                "सर्भेक्षणका सिद्धान्त",
+                "उपयुक्त विधिको छनोट",
+                "स्केल, प्लान र नक्सा",
+                "सर्भे फिल्ड बुक र लेभल बुकमा प्रविष्टि"
+              ]
+            },
+            {
+              "id": "p1c3t2",
+              "title": "1.2 Levelling",
+              "titleNp": "1.2 लेभलिङ",
+              "keyPoints": [
+                "Methods of levelling",
+                "Levelling instruments and accessories",
+                "Principles of levelling"
+              ],
+              "keyPointsNp": [
+                "लेभलिङका विधिहरू",
+                "लेभलिङ उपकरण तथा सहायक सामग्री",
+                "लेभलिङका सिद्धान्त"
+              ]
+            },
+            {
+              "id": "p1c3t3",
+              "title": "1.3 Plane tabling",
+              "titleNp": "1.3 प्लेन टेबलिङ",
+              "keyPoints": [
+                "Equipment required",
+                "Methods of plane tabling",
+                "Two-point and three-point problems"
+              ],
+              "keyPointsNp": [
+                "आवश्यक उपकरण",
+                "प्लेन टेबलिङका विधिहरू",
+                "दुई बिन्दु र तीन बिन्दु समस्या"
+              ]
+            },
+            {
+              "id": "p1c3t4",
+              "title": "1.4 Theodolite and traverse surveying",
+              "titleNp": "1.4 थियोडोलाइट र ट्राभर्स सर्भेक्षण",
+              "keyPoints": [
+                "Basic differences between different theodolites",
+                "Temporary adjustments of theodolites",
+                "Fundamental lines and desired relations",
+                "Tacheometry: stadia method",
+                "Trigonometrical levelling",
+                "Checks in a closed traverse"
+              ],
+              "keyPointsNp": [
+                "विभिन्न थियोडोलाइटबीचको आधारभूत भिन्नता",
+                "थियोडोलाइटको अस्थायी समायोजन",
+                "आधारभूत रेखाहरू र तिनको अपेक्षित सम्बन्ध",
+                "ट्याकियोमेट्री: स्टेडिया विधि",
+                "त्रिकोणमितीय लेभलिङ",
+                "बन्द ट्राभर्समा जाँचहरू"
+              ]
+            },
+            {
+              "id": "p1c3t5",
+              "title": "1.5 Contouring",
+              "titleNp": "1.5 कन्टुरिङ",
+              "keyPoints": [
+                "Characteristics of contour lines",
+                "Methods of locating contours",
+                "Contour plotting"
+              ],
+              "keyPointsNp": [
+                "कन्टुर रेखाका विशेषताहरू",
+                "कन्टुर पत्ता लगाउने विधिहरू",
+                "कन्टुर प्लटिङ"
+              ]
+            },
+            {
+              "id": "p1c3t6",
+              "title": "1.6 Setting out",
+              "titleNp": "1.6 सेटिङ आउट",
+              "keyPoints": [
+                "Setting out small buildings",
+                "Setting out simple curves"
+              ],
+              "keyPointsNp": [
+                "साना भवनहरूको सेटिङ आउट",
+                "साधारण कर्भको सेटिङ आउट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c4",
+          "chapterNumber": 4,
+          "title": "Unit 2: Construction Materials",
+          "titleNp": "इकाई 2: निर्माण सामग्री (Construction Materials)",
+          "weightageMarks": 6,
+          "summaryNotesEn": "About 3 MCQs x 2 marks = 6 marks (as far as possible). Covers stone, cement and admixtures, bricks, paints/varnishes and bitumen: types, properties, manufacture, storage and use.",
+          "summaryNotesNp": "यथासम्भव 3 प्रश्न × २ अङ्क = 6 अङ्क। ढुङ्गा, सिमेन्ट र एडमिक्चर, इँटा, रङ/वार्निस र बिटुमिनका प्रकार, गुण, उत्पादन, भण्डारण र प्रयोग समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c4t1",
+              "title": "2.1 Stone",
+              "titleNp": "2.1 ढुङ्गा",
+              "keyPoints": [
+                "Formation and availability of stones in Nepal",
+                "Methods of laying and construction with various stones"
+              ],
+              "keyPointsNp": [
+                "नेपालमा ढुङ्गाको निर्माण (उत्पत्ति) र उपलब्धता",
+                "विभिन्न ढुङ्गाले गरिने जोडाइ र निर्माण विधि"
+              ]
+            },
+            {
+              "id": "p1c4t2",
+              "title": "2.2 Cement",
+              "titleNp": "2.2 सिमेन्ट",
+              "keyPoints": [
+                "Different cements: ingredients, properties and manufacture",
+                "Storage and transport",
+                "Admixtures"
+              ],
+              "keyPointsNp": [
+                "विभिन्न सिमेन्ट: अवयव, गुण र उत्पादन",
+                "भण्डारण र ढुवानी",
+                "एडमिक्चरहरू"
+              ]
+            },
+            {
+              "id": "p1c4t3",
+              "title": "2.3 Clay and clay products",
+              "titleNp": "2.3 माटो र माटोजन्य उत्पादन",
+              "keyPoints": [
+                "Brick: types, manufacture, laying and bonds"
+              ],
+              "keyPointsNp": [
+                "इँटा: प्रकार, उत्पादन, जोडाइ र बन्ड"
+              ]
+            },
+            {
+              "id": "p1c4t4",
+              "title": "2.4 Paints and varnishes",
+              "titleNp": "2.4 रङ र वार्निस",
+              "keyPoints": [
+                "Types and selection",
+                "Preparation techniques",
+                "Use"
+              ],
+              "keyPointsNp": [
+                "प्रकार र छनोट",
+                "तयारी प्रविधि",
+                "प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c4t5",
+              "title": "2.5 Bitumen",
+              "titleNp": "2.5 बिटुमिन",
+              "keyPoints": [
+                "Types",
+                "Selection",
+                "Use"
+              ],
+              "keyPointsNp": [
+                "प्रकार",
+                "छनोट",
+                "प्रयोग"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c5",
+          "chapterNumber": 5,
+          "title": "Unit 3: Mechanics of Materials and Structures",
+          "titleNp": "इकाई 3: पदार्थ तथा संरचनाको यान्त्रिकी (Mechanics of Materials and Structures)",
+          "weightageMarks": 6,
+          "summaryNotesEn": "About 3 MCQs x 2 marks = 6 marks (as far as possible). Covers internal effects of loading, ultimate and working stresses, shear force/bending moment and thrust diagrams for determinate beams, and simple strut theory.",
+          "summaryNotesNp": "यथासम्भव 3 प्रश्न × २ अङ्क = 6 अङ्क। भारका आन्तरिक प्रभाव, अल्टिमेट र वर्किङ स्ट्रेस, डिटरमिनेट बीमका थ्रस्ट/सियर फोर्स/बेन्डिङ मोमेन्ट डायग्राम र साधारण स्ट्रट सिद्धान्त समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c5t1",
+              "title": "3.1 Mechanics of materials",
+              "titleNp": "3.1 पदार्थको यान्त्रिकी",
+              "keyPoints": [
+                "Internal effects of loading",
+                "Ultimate strength and working stress of materials"
+              ],
+              "keyPointsNp": [
+                "भारका आन्तरिक प्रभावहरू",
+                "पदार्थको अल्टिमेट स्ट्रेन्थ र वर्किङ स्ट्रेस"
+              ]
+            },
+            {
+              "id": "p1c5t2",
+              "title": "3.2 Mechanics of beams",
+              "titleNp": "3.2 बीमको यान्त्रिकी",
+              "keyPoints": [
+                "Shear force and bending moment",
+                "Thrust, shear and bending moment diagrams for statically determinate beams under various types of loading"
+              ],
+              "keyPointsNp": [
+                "सियर फोर्स र बेन्डिङ मोमेन्ट",
+                "विभिन्न प्रकारका भार अन्तर्गत स्ट्याटिकल्ली डिटरमिनेट बीमका थ्रस्ट, सियर र बेन्डिङ मोमेन्ट डायग्राम"
+              ]
+            },
+            {
+              "id": "p1c5t3",
+              "title": "3.3 Simple strut theory",
+              "titleNp": "3.3 साधारण स्ट्रट सिद्धान्त",
+              "keyPoints": [
+                "Simple strut theory (compression members)"
+              ],
+              "keyPointsNp": [
+                "साधारण स्ट्रट सिद्धान्त (कम्प्रेसन सदस्य)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c6",
+          "chapterNumber": 6,
+          "title": "Unit 4: Hydraulics",
+          "titleNp": "इकाई 4: हाइड्रोलिक्स (Hydraulics)",
+          "weightageMarks": 6,
+          "summaryNotesEn": "About 3 MCQs x 2 marks = 6 marks (as far as possible). Covers fluid properties, pressure and Pascal's law, energy of flowing liquids, discharge measurement with weirs/notches, and pipe vs open-channel flow.",
+          "summaryNotesNp": "यथासम्भव 3 प्रश्न × २ अङ्क = 6 अङ्क। तरल पदार्थका गुण, चाप र पास्कलको नियम, बग्ने तरलको ऊर्जा, वियर/नचद्वारा डिस्चार्ज मापन र पाइप तथा खुला नहर प्रवाह समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c6t1",
+              "title": "4.1 General",
+              "titleNp": "4.1 सामान्य",
+              "keyPoints": [
+                "Properties of fluid: mass, weight, specific weight, density, specific volume, specific gravity, viscosity",
+                "Pressure and Pascal's law"
+              ],
+              "keyPointsNp": [
+                "तरलका गुण: पिण्ड, तौल, विशिष्ट तौल, घनत्व, विशिष्ट आयतन, विशिष्ट गुरुत्व, भिस्कोसिटी",
+                "चाप र पास्कलको नियम"
+              ]
+            },
+            {
+              "id": "p1c6t2",
+              "title": "4.2 Hydro-kinematics and hydro-dynamics",
+              "titleNp": "4.2 हाइड्रो-काइनेमेटिक्स र हाइड्रो-डाइनामिक्स",
+              "keyPoints": [
+                "Energy of flowing liquid: kinetic energy, potential energy, internal energy"
+              ],
+              "keyPointsNp": [
+                "बग्ने तरलको ऊर्जा: गतिज ऊर्जा, स्थितिज ऊर्जा, आन्तरिक ऊर्जा"
+              ]
+            },
+            {
+              "id": "p1c6t3",
+              "title": "4.3 Measurement of discharge",
+              "titleNp": "4.3 डिस्चार्ज मापन",
+              "keyPoints": [
+                "Weirs and notches",
+                "Discharge formulas"
+              ],
+              "keyPointsNp": [
+                "वियर र नचहरू",
+                "डिस्चार्ज सूत्रहरू"
+              ]
+            },
+            {
+              "id": "p1c6t4",
+              "title": "4.4 Flows",
+              "titleNp": "4.4 प्रवाह",
+              "keyPoints": [
+                "Characteristics of pipe flow and open channel flow"
+              ],
+              "keyPointsNp": [
+                "पाइप प्रवाह र खुला नहर प्रवाहका विशेषताहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c7",
+          "chapterNumber": 7,
+          "title": "Unit 5: Soil Mechanics",
+          "titleNp": "इकाई 5: माटो यान्त्रिकी (Soil Mechanics)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers soil classification and phase relationships, effective stress and permeability, compaction, shear strength, earth pressure theories and Terzaghi's bearing capacity.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। माटोको वर्गीकरण र फेज सम्बन्ध, इफेक्टिभ स्ट्रेस र पारगम्यता, कम्प्याक्सन, सियर स्ट्रेन्थ, अर्थ प्रेसर सिद्धान्त र टेर्जाघीको बियरिङ क्षमता समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c7t1",
+              "title": "5.1 General",
+              "titleNp": "5.1 सामान्य",
+              "keyPoints": [
+                "Soil types and classification",
+                "Three-phase system of soil",
+                "Unit weight of soil mass: bulk, saturated, submerged and dry density",
+                "Interrelationships between specific gravity, void ratio, porosity, degree of saturation, percentage air voids, air content and density index"
+              ],
+              "keyPointsNp": [
+                "माटोका प्रकार र वर्गीकरण",
+                "माटोको तीन-फेज प्रणाली",
+                "माटोको एकाइ तौल: बल्क, स्याचुरेटेड, सबमर्ज्ड र ड्राई घनत्व",
+                "विशिष्ट गुरुत्व, भोइड रेसियो, पोरोसिटी, स्याचुरेसनको डिग्री, एयर भोइड प्रतिशत, एयर कन्टेन्ट र डेन्सिटी इन्डेक्सबीचको अन्तरसम्बन्ध"
+              ]
+            },
+            {
+              "id": "p1c7t2",
+              "title": "5.2 Soil-water relation",
+              "titleNp": "5.2 माटो-पानी सम्बन्ध",
+              "keyPoints": [
+                "Terzaghi's principle of effective stress",
+                "Darcy's law",
+                "Factors affecting permeability"
+              ],
+              "keyPointsNp": [
+                "टेर्जाघीको इफेक्टिभ स्ट्रेस सिद्धान्त",
+                "डार्सीको नियम",
+                "पारगम्यतालाई असर गर्ने तत्वहरू"
+              ]
+            },
+            {
+              "id": "p1c7t3",
+              "title": "5.3 Compaction of soil",
+              "titleNp": "5.3 माटोको कम्प्याक्सन",
+              "keyPoints": [
+                "Factors affecting soil compaction",
+                "Optimum moisture content",
+                "Relation between dry density and moisture content"
+              ],
+              "keyPointsNp": [
+                "माटोको कम्प्याक्सनलाई असर गर्ने तत्वहरू",
+                "अप्टिमम मोइस्चर कन्टेन्ट",
+                "ड्राई घनत्व र मोइस्चर कन्टेन्टबीचको सम्बन्ध"
+              ]
+            },
+            {
+              "id": "p1c7t4",
+              "title": "5.4 Shear strength of soils",
+              "titleNp": "5.4 माटोको सियर स्ट्रेन्थ",
+              "keyPoints": [
+                "Mohr-Coulomb failure theory",
+                "Cohesion and angle of internal friction"
+              ],
+              "keyPointsNp": [
+                "मोर-कुलम्ब फेलियर सिद्धान्त",
+                "कोहेसन र आन्तरिक घर्षण कोण"
+              ]
+            },
+            {
+              "id": "p1c7t5",
+              "title": "5.5 Earth pressures",
+              "titleNp": "5.5 अर्थ प्रेसर",
+              "keyPoints": [
+                "Active and passive earth pressures",
+                "Lateral earth pressure theory",
+                "Rankine's earth pressure theory"
+              ],
+              "keyPointsNp": [
+                "एक्टिभ र प्यासिभ अर्थ प्रेसर",
+                "पार्श्व अर्थ प्रेसर सिद्धान्त",
+                "र्‍याङ्किनको अर्थ प्रेसर सिद्धान्त"
+              ]
+            },
+            {
+              "id": "p1c7t6",
+              "title": "5.6 Foundation engineering",
+              "titleNp": "5.6 फाउन्डेसन इन्जिनियरिङ",
+              "keyPoints": [
+                "Terzaghi's general bearing capacity formulas and their application"
+              ],
+              "keyPointsNp": [
+                "टेर्जाघीका सामान्य बियरिङ क्षमता सूत्र र तिनको प्रयोग"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c8",
+          "chapterNumber": 8,
+          "title": "Unit 6: Structural Design",
+          "titleNp": "इकाई 6: संरचनात्मक डिजाइन (Structural Design)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers reinforced concrete sections in bending, shear and bond, axially loaded columns, and design/drafting of beams, slabs and columns.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। बेन्डिङमा आर.सी. सेक्सन, सियर र बन्ड, अक्षीय भार भएका स्तम्भ तथा बीम, स्ल्याब र स्तम्भको डिजाइन/ड्राफ्टिङ समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c8t1",
+              "title": "6.1 R.C. sections in bending",
+              "titleNp": "6.1 बेन्डिङमा आर.सी. सेक्सन",
+              "keyPoints": [
+                "Under-reinforced, over-reinforced and balanced sections",
+                "Analysis of singly and doubly reinforced rectangular sections"
+              ],
+              "keyPointsNp": [
+                "अन्डर-रिइन्फोर्स्ड, ओभर-रिइन्फोर्स्ड र ब्यालेन्स्ड सेक्सन",
+                "सिंगल र डबल रिइन्फोर्स्ड आयताकार सेक्सनको विश्लेषण"
+              ]
+            },
+            {
+              "id": "p1c8t2",
+              "title": "6.2 Shear and bond for R.C. sections",
+              "titleNp": "6.2 आर.सी. सेक्सनका लागि सियर र बन्ड",
+              "keyPoints": [
+                "Shear resistance of an R.C. section",
+                "Types of shear reinforcement and their design",
+                "Determination of anchorage length"
+              ],
+              "keyPointsNp": [
+                "आर.सी. सेक्सनको सियर प्रतिरोध",
+                "सियर रिइन्फोर्समेन्टका प्रकार र डिजाइन",
+                "एङ्कोरेज लम्बाइ निर्धारण"
+              ]
+            },
+            {
+              "id": "p1c8t3",
+              "title": "6.3 Axially loaded R.C. columns",
+              "titleNp": "6.3 अक्षीय भार भएका आर.सी. स्तम्भ",
+              "keyPoints": [
+                "Short and long columns",
+                "Design of a rectangular column section"
+              ],
+              "keyPointsNp": [
+                "छोटा र लामा स्तम्भ",
+                "आयताकार स्तम्भ सेक्सनको डिजाइन"
+              ]
+            },
+            {
+              "id": "p1c8t4",
+              "title": "6.4 Design and drafting of R.C. structures",
+              "titleNp": "6.4 आर.सी. संरचनाको डिजाइन र ड्राफ्टिङ",
+              "keyPoints": [
+                "Singly and doubly reinforced rectangular beams",
+                "Simple one-way and two-way slabs",
+                "Axially loaded short and long columns"
+              ],
+              "keyPointsNp": [
+                "सिंगल र डबल रिइन्फोर्स्ड आयताकार बीम",
+                "साधारण वन-वे र टु-वे स्ल्याब",
+                "अक्षीय भार भएका छोटा र लामा स्तम्भ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c9",
+          "chapterNumber": 9,
+          "title": "Unit 7: Building Construction Technology",
+          "titleNp": "इकाई 7: भवन निर्माण प्रविधि (Building Construction Technology)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers foundations, walls, damp proofing, concrete technology, wood work, stairs, flooring and plastering.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। जग, गारो, ड्याम्प प्रुफिङ, कंक्रिट प्रविधि, काठको काम, भर्याङ, फ्लोरिङ र प्लास्टर समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c9t1",
+              "title": "7.1 Foundations",
+              "titleNp": "7.1 जग (फाउन्डेसन)",
+              "keyPoints": [
+                "Subsoil exploration",
+                "Types and suitability of different foundations: shallow, deep",
+                "Shoring and dewatering",
+                "Design of simple brick or stone masonry foundations"
+              ],
+              "keyPointsNp": [
+                "उपसतह माटो अन्वेषण",
+                "विभिन्न जगका प्रकार र उपयुक्तता: सतही, गहिरो",
+                "शोरिङ र डिवाटरिङ",
+                "साधारण इँटा वा ढुङ्गाको गारो जगको डिजाइन"
+              ]
+            },
+            {
+              "id": "p1c9t2",
+              "title": "7.2 Walls",
+              "titleNp": "7.2 गारो (पर्खाल)",
+              "keyPoints": [
+                "Types of walls and their functions",
+                "Choosing wall thickness; height-to-length relation",
+                "Use of scaffolding"
+              ],
+              "keyPointsNp": [
+                "गारोका प्रकार र कार्य",
+                "गारोको मोटाइ छनोट; उचाइ-लम्बाइ सम्बन्ध",
+                "स्क्याफोल्डिङको प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c9t3",
+              "title": "7.3 Damp proofing",
+              "titleNp": "7.3 ड्याम्प प्रुफिङ",
+              "keyPoints": [
+                "Sources of dampness",
+                "Remedial measures to prevent dampness"
+              ],
+              "keyPointsNp": [
+                "चिस्यानका स्रोतहरू",
+                "चिस्यान रोक्ने उपायहरू"
+              ]
+            },
+            {
+              "id": "p1c9t4",
+              "title": "7.4 Concrete technology",
+              "titleNp": "7.4 कंक्रिट प्रविधि",
+              "keyPoints": [
+                "Constituents of cement concrete",
+                "Grading of aggregates",
+                "Concrete mixes",
+                "Water-cement ratio",
+                "Factors affecting strength of concrete",
+                "Formwork",
+                "Curing"
+              ],
+              "keyPointsNp": [
+                "सिमेन्ट कंक्रिटका अवयव",
+                "एग्रिगेटको ग्रेडिङ",
+                "कंक्रिट मिक्स",
+                "पानी-सिमेन्ट अनुपात",
+                "कंक्रिटको बललाई असर गर्ने तत्वहरू",
+                "फर्मवर्क",
+                "क्युरिङ"
+              ]
+            },
+            {
+              "id": "p1c9t5",
+              "title": "7.5 Wood work",
+              "titleNp": "7.5 काठको काम",
+              "keyPoints": [
+                "Frames and shutters of doors and windows",
+                "Timber construction of upper floors",
+                "Design and construction of stairs"
+              ],
+              "keyPointsNp": [
+                "ढोका र झ्यालका फ्रेम र सटर",
+                "माथिल्ला तलाको काठ निर्माण",
+                "भर्याङको डिजाइन र निर्माण"
+              ]
+            },
+            {
+              "id": "p1c9t6",
+              "title": "7.6 Flooring and finishing",
+              "titleNp": "7.6 फ्लोरिङ र फिनिसिङ",
+              "keyPoints": [
+                "Floor finishes: brick, concrete, flagstone",
+                "Plastering"
+              ],
+              "keyPointsNp": [
+                "भुइँ फिनिस: इँटा, कंक्रिट, फ्ल्यागस्टोन",
+                "प्लास्टर"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c10",
+          "chapterNumber": 10,
+          "title": "Unit 8: Water Supply and Sanitation Engineering",
+          "titleNp": "इकाई 8: खानेपानी तथा सरसफाइ इन्जिनियरिङ (Water Supply and Sanitation Engineering)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers water sources, gravity water supply design (demand, storage, pipes, HGL), sewer design and on-site excreta disposal.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। पानीका स्रोत, गुरुत्व खानेपानी प्रणालीको डिजाइन (माग, भण्डारण, पाइप, HGL), ढल डिजाइन र दिसा व्यवस्थापन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c10t1",
+              "title": "8.1 General",
+              "titleNp": "8.1 सामान्य",
+              "keyPoints": [
+                "Objectives of a water supply system",
+                "Sources of water and their selection: gravity and artesian springs, shallow and deep wells, infiltration galleries"
+              ],
+              "keyPointsNp": [
+                "खानेपानी प्रणालीका उद्देश्य",
+                "पानीका स्रोत र छनोट: गुरुत्व र आर्टिजियन मूल, कम गहिरा र गहिरा इनार, इन्फिल्ट्रेसन ग्यालरी"
+              ]
+            },
+            {
+              "id": "p1c10t2",
+              "title": "8.2 Gravity water supply system",
+              "titleNp": "8.2 गुरुत्व खानेपानी प्रणाली",
+              "keyPoints": [
+                "Design period",
+                "Determination of daily water demand",
+                "Determination of storage tank capacity",
+                "Selection of pipe",
+                "Pipeline design and hydraulic grade line"
+              ],
+              "keyPointsNp": [
+                "डिजाइन अवधि",
+                "दैनिक पानी माग निर्धारण",
+                "भण्डारण ट्याङ्कीको क्षमता निर्धारण",
+                "पाइप छनोट",
+                "पाइपलाइन डिजाइन र हाइड्रोलिक ग्रेड लाइन"
+              ]
+            },
+            {
+              "id": "p1c10t3",
+              "title": "8.3 Design of sewer",
+              "titleNp": "8.3 ढलको डिजाइन",
+              "keyPoints": [
+                "Quantity of sanitary sewage",
+                "Maximum, minimum and self-cleansing velocity"
+              ],
+              "keyPointsNp": [
+                "सेनिटरी ढलको परिमाण",
+                "अधिकतम, न्यूनतम र सेल्फ-क्लिनिङ वेग"
+              ]
+            },
+            {
+              "id": "p1c10t4",
+              "title": "8.4 Excreta disposal and unsewered areas",
+              "titleNp": "8.4 दिसा विसर्जन र ढल नभएका क्षेत्र",
+              "keyPoints": [
+                "Pit latrine",
+                "Design of septic tank"
+              ],
+              "keyPointsNp": [
+                "खाल्डे चर्पी",
+                "सेप्टिक ट्याङ्कीको डिजाइन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c11",
+          "chapterNumber": 11,
+          "title": "Unit 9: Irrigation Engineering",
+          "titleNp": "इकाई 9: सिंचाइ इन्जिनियरिङ (Irrigation Engineering)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers merits of irrigation, crop water requirement (duty, delta, base period), canal losses, velocities, Manning's design, weirs/barrages and small headworks.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। सिंचाइका फाइदा-बेफाइदा, बालीको पानी आवश्यकता (ड्युटी, डेल्टा, बेस पिरियड), नहर क्षति, वेग, म्यानिङ सूत्रद्वारा डिजाइन, वियर/ब्यारेज र साना हेडवर्क समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c11t1",
+              "title": "9.1 General",
+              "titleNp": "9.1 सामान्य",
+              "keyPoints": [
+                "Advantages and disadvantages of irrigation"
+              ],
+              "keyPointsNp": [
+                "सिंचाइका फाइदा र बेफाइदा"
+              ]
+            },
+            {
+              "id": "p1c11t2",
+              "title": "9.2 Crop water requirement",
+              "titleNp": "9.2 बालीको पानी आवश्यकता",
+              "keyPoints": [
+                "Crop seasons and crop water requirement for principal crops",
+                "Duty, delta and base period"
+              ],
+              "keyPointsNp": [
+                "बाली मौसम र मुख्य बालीको पानी आवश्यकता",
+                "ड्युटी, डेल्टा र बेस पिरियड"
+              ]
+            },
+            {
+              "id": "p1c11t3",
+              "title": "9.3 Irrigation canals",
+              "titleNp": "9.3 सिंचाइ नहर",
+              "keyPoints": [
+                "Canal losses and their minimization",
+                "Maximum and minimum velocities",
+                "Design of irrigation canal section using Manning's formula",
+                "Need and location of weir/barrage",
+                "Headworks for small canals"
+              ],
+              "keyPointsNp": [
+                "नहर क्षति र न्यूनीकरण",
+                "अधिकतम र न्यूनतम वेग",
+                "म्यानिङ सूत्र प्रयोग गरी सिंचाइ नहर सेक्सन डिजाइन",
+                "वियर/ब्यारेजको आवश्यकता र स्थान",
+                "साना नहरका हेडवर्क"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c12",
+          "chapterNumber": 12,
+          "title": "Unit 10: Highway Engineering",
+          "titleNp": "इकाई 10: राजमार्ग इन्जिनियरिङ (Highway Engineering)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers road classification and alignment in Nepal, geometric design (camber, curves, super-elevation, sight distance, gradient, Nepal Road Standard), drainage, pavement, machinery, bridges, maintenance and trails.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। नेपालमा सडक वर्गीकरण र एलाइनमेन्ट, ज्यामितीय डिजाइन (क्याम्बर, कर्भ, सुपर-एलिभेसन, साइट डिस्टेन्स, ग्रेडियन्ट, नेपाल सडक मापदण्ड), ढल निकास, पेभमेन्ट, मेसिनरी, पुल, मर्मत र गोरेटो समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c12t1",
+              "title": "10.1 General",
+              "titleNp": "10.1 सामान्य",
+              "keyPoints": [
+                "Introduction to transportation systems",
+                "Historic development of roads in Nepal",
+                "Classification of roads in Nepal",
+                "Basic requirements of road alignment"
+              ],
+              "keyPointsNp": [
+                "यातायात प्रणालीको परिचय",
+                "नेपालमा सडकको ऐतिहासिक विकास",
+                "नेपालमा सडकको वर्गीकरण",
+                "सडक एलाइनमेन्टका आधारभूत आवश्यकता"
+              ]
+            },
+            {
+              "id": "p1c12t2",
+              "title": "10.2 Geometric design",
+              "titleNp": "10.2 ज्यामितीय डिजाइन",
+              "keyPoints": [
+                "Basic design controls and criteria for design",
+                "Elements of cross-section; typical cross-sections for all roads in filling and cutting",
+                "Camber",
+                "Determination of radius of horizontal curves",
+                "Super-elevation",
+                "Sight distances",
+                "Gradient",
+                "Use of Nepal Road Standard and subsequent revisions in road design"
+              ],
+              "keyPointsNp": [
+                "आधारभूत डिजाइन नियन्त्रण र मापदण्ड",
+                "क्रस-सेक्सनका तत्व; भराइ र कटाइमा सबै सडकका सामान्य क्रस-सेक्सन",
+                "क्याम्बर",
+                "होरिजेन्टल कर्भको अर्धव्यास निर्धारण",
+                "सुपर-एलिभेसन",
+                "साइट डिस्टेन्स",
+                "ग्रेडियन्ट (भिरालोपन)",
+                "सडक डिजाइनमा नेपाल सडक मापदण्ड र त्यसका पछिल्ला संशोधनको प्रयोग"
+              ]
+            },
+            {
+              "id": "p1c12t3",
+              "title": "10.3 Drainage system",
+              "titleNp": "10.3 ढल निकास प्रणाली",
+              "keyPoints": [
+                "Importance of drainage and requirements of a good drainage system"
+              ],
+              "keyPointsNp": [
+                "ढल निकासको महत्व र राम्रो ढल निकास प्रणालीका आवश्यकता"
+              ]
+            },
+            {
+              "id": "p1c12t4",
+              "title": "10.4 Road pavement",
+              "titleNp": "10.4 सडक पेभमेन्ट",
+              "keyPoints": [
+                "Pavement structure and its components: subgrade, sub-base, base and surface courses"
+              ],
+              "keyPointsNp": [
+                "पेभमेन्ट संरचना र अवयव: सबग्रेड, सब-बेस, बेस र सर्फेस कोर्स"
+              ]
+            },
+            {
+              "id": "p1c12t5",
+              "title": "10.5 Road machineries",
+              "titleNp": "10.5 सडक मेसिनरी",
+              "keyPoints": [
+                "Earth-moving and compacting machines"
+              ],
+              "keyPointsNp": [
+                "माटो सार्ने र कम्प्याक्ट गर्ने मेसिन"
+              ]
+            },
+            {
+              "id": "p1c12t6",
+              "title": "10.6 Road construction technology",
+              "titleNp": "10.6 सडक निर्माण प्रविधि",
+              "keyPoints": [
+                "Road construction technology"
+              ],
+              "keyPointsNp": [
+                "सडक निर्माण प्रविधि"
+              ]
+            },
+            {
+              "id": "p1c12t7",
+              "title": "10.7 Bridge",
+              "titleNp": "10.7 पुल",
+              "keyPoints": [
+                "T-beam bridge",
+                "Timber bridges"
+              ],
+              "keyPointsNp": [
+                "टी-बीम पुल",
+                "काठे पुल"
+              ]
+            },
+            {
+              "id": "p1c12t8",
+              "title": "10.8 Road maintenance and repair",
+              "titleNp": "10.8 सडक मर्मत सम्भार",
+              "keyPoints": [
+                "Types of maintenance works"
+              ],
+              "keyPointsNp": [
+                "मर्मत कार्यका प्रकार"
+              ]
+            },
+            {
+              "id": "p1c12t9",
+              "title": "10.9 Tracks and trails",
+              "titleNp": "10.9 ट्र्याक र गोरेटो बाटो",
+              "keyPoints": [
+                "Tracks and trails"
+              ],
+              "keyPointsNp": [
+                "ट्र्याक र गोरेटो बाटो"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c13",
+          "chapterNumber": 13,
+          "title": "Unit 11: Estimating and Costing",
+          "titleNp": "इकाई 11: इस्टिमेटिङ र कस्टिङ (Estimating and Costing)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers items of work, units of measurement and payment, government estimate formats, rate analysis norms and district rates, specifications and valuation.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। कामका मुख्य आइटम, नाप र भुक्तानीका एकाइ, सरकारी इस्टिमेट ढाँचा, दर विश्लेषण नर्म्स र जिल्ला दररेट, स्पेसिफिकेसन र मूल्याङ्कन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c13t1",
+              "title": "11.1 General",
+              "titleNp": "11.1 सामान्य",
+              "keyPoints": [
+                "Main items of work",
+                "Units of measurement and payment of various items of work and material",
+                "Standard estimate formats of government offices"
+              ],
+              "keyPointsNp": [
+                "कामका मुख्य आइटम",
+                "विभिन्न काम र सामग्रीको नाप र भुक्तानीका एकाइ",
+                "सरकारी कार्यालयका मानक इस्टिमेट ढाँचा"
+              ]
+            },
+            {
+              "id": "p1c13t2",
+              "title": "11.2 Rate analysis",
+              "titleNp": "11.2 दर विश्लेषण",
+              "keyPoints": [
+                "Basic knowledge of the Government of Nepal rate analysis norms and approved district rates"
+              ],
+              "keyPointsNp": [
+                "नेपाल सरकारको दर विश्लेषण नर्म्स र स्वीकृत जिल्ला दररेटको आधारभूत ज्ञान"
+              ]
+            },
+            {
+              "id": "p1c13t3",
+              "title": "11.3 Specifications",
+              "titleNp": "11.3 स्पेसिफिकेसन",
+              "keyPoints": [
+                "Interpretation of specifications"
+              ],
+              "keyPointsNp": [
+                "स्पेसिफिकेसनको व्याख्या"
+              ]
+            },
+            {
+              "id": "p1c13t4",
+              "title": "11.4 Valuation",
+              "titleNp": "11.4 मूल्याङ्कन",
+              "keyPoints": [
+                "Methods of valuation",
+                "Basic knowledge of standard valuation formats used by commercial banks and NIDC"
+              ],
+              "keyPointsNp": [
+                "मूल्याङ्कनका विधि",
+                "वाणिज्य बैंक र NIDC ले प्रयोग गर्ने मानक मूल्याङ्कन ढाँचाको आधारभूत ज्ञान"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c14",
+          "chapterNumber": 14,
+          "title": "Unit 12: Construction Management",
+          "titleNp": "इकाई 12: निर्माण व्यवस्थापन (Construction Management)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers organization and the sub-engineer's responsibilities, site and labour management, contract and tender procedures, government accounts (approvals, muster roll, completion report) and planning tools such as bar charts.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। संगठन र सब-इन्जिनियरको जिम्मेवारी, साइट र श्रमिक व्यवस्थापन, ठेक्का र टेन्डर प्रक्रिया, सरकारी लेखा (स्वीकृति, हाजिरी फाराम, सम्पन्न प्रतिवेदन) तथा बार चार्ट जस्ता योजना साधन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c14t1",
+              "title": "12.1 Organization",
+              "titleNp": "12.1 संगठन",
+              "keyPoints": [
+                "Need for organization",
+                "Responsibilities of a civil sub-engineer",
+                "Relation between owner, contractor and engineer"
+              ],
+              "keyPointsNp": [
+                "संगठनको आवश्यकता",
+                "सिभिल सब-इन्जिनियरका जिम्मेवारी",
+                "धनी (मालिक), ठेकेदार र इन्जिनियरबीचको सम्बन्ध"
+              ]
+            },
+            {
+              "id": "p1c14t2",
+              "title": "12.2 Site management",
+              "titleNp": "12.2 साइट व्यवस्थापन",
+              "keyPoints": [
+                "Preparation of site plan",
+                "Organizing labour",
+                "Measures to improve labour efficiency",
+                "Accident prevention"
+              ],
+              "keyPointsNp": [
+                "साइट प्लान तयारी",
+                "श्रमिक व्यवस्थापन",
+                "श्रमिक दक्षता बढाउने उपाय",
+                "दुर्घटना रोकथाम"
+              ]
+            },
+            {
+              "id": "p1c14t3",
+              "title": "12.3 Contract procedure",
+              "titleNp": "12.3 ठेक्का प्रक्रिया",
+              "keyPoints": [
+                "Contracts",
+                "Force account and day-works",
+                "Types of contracts",
+                "Tender and tender notice",
+                "Bid security",
+                "Preparation before inviting tender",
+                "Agreement",
+                "Conditions of contract",
+                "Construction supervision"
+              ],
+              "keyPointsNp": [
+                "ठेक्का",
+                "अमानत र दैनिक ज्यालादारी काम",
+                "ठेक्काका प्रकार",
+                "टेन्डर र टेन्डर सूचना",
+                "बोलपत्र जमानत",
+                "टेन्डर आह्वान अघिको तयारी",
+                "सम्झौता",
+                "ठेक्काका सर्तहरू",
+                "निर्माण सुपरिवेक्षण"
+              ]
+            },
+            {
+              "id": "p1c14t4",
+              "title": "12.4 Accounts",
+              "titleNp": "12.4 लेखा",
+              "keyPoints": [
+                "Administrative approval and technical sanction",
+                "Familiarity with standard account-keeping formats used in government organizations",
+                "Muster roll",
+                "Completion report"
+              ],
+              "keyPointsNp": [
+                "प्रशासनिक स्वीकृति र प्राविधिक स्वीकृति",
+                "सरकारी निकायमा प्रयोग हुने मानक लेखा ढाँचासँग परिचय",
+                "मस्टर रोल (हाजिरी फाराम)",
+                "कार्य सम्पन्न प्रतिवेदन"
+              ]
+            },
+            {
+              "id": "p1c14t5",
+              "title": "12.5 Planning and control",
+              "titleNp": "12.5 योजना र नियन्त्रण",
+              "keyPoints": [
+                "Construction schedule",
+                "Equipment and materials schedule",
+                "Construction stages and operations",
+                "Bar chart"
+              ],
+              "keyPointsNp": [
+                "निर्माण तालिका",
+                "उपकरण र सामग्री तालिका",
+                "निर्माणका चरण र कार्यहरू",
+                "बार चार्ट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c15",
+          "chapterNumber": 15,
+          "title": "Unit 13: Airport Engineering",
+          "titleNp": "इकाई 13: विमानस्थल इन्जिनियरिङ (Airport Engineering)",
+          "weightageMarks": 4,
+          "summaryNotesEn": "About 2 MCQs x 2 marks = 4 marks (as far as possible). Covers air transport and airport development in Nepal, airport classification and terminology, design per ICAO Annex 14, terminal/control tower, drainage, pavements, heliports/hangars and maintenance.",
+          "summaryNotesNp": "यथासम्भव 2 प्रश्न × २ अङ्क = 4 अङ्क। हवाई यातायात र नेपालमा विमानस्थल विकास, वर्गीकरण र शब्दावली, ICAO एनेक्स १४ अनुसार डिजाइन, टर्मिनल/कन्ट्रोल टावर, ढल निकास, पेभमेन्ट, हेलिपोर्ट/ह्याङ्गर र मर्मत समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p1c15t1",
+              "title": "13.1 General",
+              "titleNp": "13.1 सामान्य",
+              "keyPoints": [
+                "Introduction to the air transport system",
+                "Historic development of airports in Nepal",
+                "Classification of airports",
+                "Airport terminologies"
+              ],
+              "keyPointsNp": [
+                "हवाई यातायात प्रणालीको परिचय",
+                "नेपालमा विमानस्थलको ऐतिहासिक विकास",
+                "विमानस्थलको वर्गीकरण",
+                "विमानस्थल शब्दावली"
+              ]
+            },
+            {
+              "id": "p1c15t2",
+              "title": "13.2 Design",
+              "titleNp": "13.2 डिजाइन",
+              "keyPoints": [
+                "Basic design controls and criteria for design",
+                "General items contained in Annex 14 (ICAO publication)",
+                "Planning of an airport and its elements",
+                "Terminal building and control tower",
+                "Drainage system",
+                "Geometric design, pavement structure and its components",
+                "Basic knowledge of heliports and hangars"
+              ],
+              "keyPointsNp": [
+                "आधारभूत डिजाइन नियन्त्रण र मापदण्ड",
+                "एनेक्स १४ (ICAO प्रकाशन) मा समावेश सामान्य विषय",
+                "विमानस्थल र यसका तत्वहरूको योजना",
+                "टर्मिनल भवन र कन्ट्रोल टावर",
+                "ढल निकास प्रणाली",
+                "ज्यामितीय डिजाइन, पेभमेन्ट संरचना र अवयव",
+                "हेलिपोर्ट र ह्याङ्गरको आधारभूत ज्ञान"
+              ]
+            },
+            {
+              "id": "p1c15t3",
+              "title": "13.3 Airport maintenance",
+              "titleNp": "13.3 विमानस्थल मर्मत सम्भार",
+              "keyPoints": [
+                "Types of maintenance",
+                "Methods of maintenance"
+              ],
+              "keyPointsNp": [
+                "मर्मतका प्रकार",
+                "मर्मतका विधि"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "paperNumber": 2,
+      "name": "Paper II: Job-based Knowledge (Civil Engineering)",
+      "nameNp": "द्वितीय पत्र: सेवा सम्बन्धित कार्य-ज्ञान",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 135,
+      "questionPattern": "Subjective: 12 short-answer questions x 5 marks + 4 long-answer questions x 10 marks. Section A (units 1-6) 50 marks, Section B (units 7-13) 50 marks, separate answer books per section.",
+      "questionPatternNp": "विषयगत: छोटो उत्तर १२ प्रश्न × ५ अङ्क + लामो उत्तर ४ प्रश्न × १० अङ्क। खण्ड (क) (इकाई १-६) ५० अङ्क, खण्ड (ख) (इकाई ७-१३) ५० अङ्क, प्रत्येक खण्डको छुट्टै उत्तरपुस्तिका।",
+      "chapters": [
+        {
+          "id": "p2c1",
+          "chapterNumber": 1,
+          "title": "Unit 1: Surveying",
+          "titleNp": "इकाई 1: सर्भेक्षण (Surveying)",
+          "summaryNotesEn": "Paper II Section A (50 marks for the whole section). Covers survey classification and principles, levelling, plane tabling, theodolite/traverse work, contouring and setting out of buildings and curves.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (सम्पूर्ण खण्डको ५० अङ्क)। सर्भेक्षणको वर्गीकरण र सिद्धान्त, लेभलिङ, प्लेन टेबलिङ, थियोडोलाइट/ट्राभर्स, कन्टुरिङ तथा भवन र कर्भको सेटिङ आउट समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c1t1",
+              "title": "1.1 General",
+              "titleNp": "1.1 सामान्य",
+              "keyPoints": [
+                "Classifications of surveying",
+                "Principles of surveying",
+                "Selection of a suitable method",
+                "Scales, plans and maps",
+                "Entry into survey field books and level books"
+              ],
+              "keyPointsNp": [
+                "सर्भेक्षणको वर्गीकरण",
+                "सर्भेक्षणका सिद्धान्त",
+                "उपयुक्त विधिको छनोट",
+                "स्केल, प्लान र नक्सा",
+                "सर्भे फिल्ड बुक र लेभल बुकमा प्रविष्टि"
+              ]
+            },
+            {
+              "id": "p2c1t2",
+              "title": "1.2 Levelling",
+              "titleNp": "1.2 लेभलिङ",
+              "keyPoints": [
+                "Methods of levelling",
+                "Levelling instruments and accessories",
+                "Principles of levelling"
+              ],
+              "keyPointsNp": [
+                "लेभलिङका विधिहरू",
+                "लेभलिङ उपकरण तथा सहायक सामग्री",
+                "लेभलिङका सिद्धान्त"
+              ]
+            },
+            {
+              "id": "p2c1t3",
+              "title": "1.3 Plane tabling",
+              "titleNp": "1.3 प्लेन टेबलिङ",
+              "keyPoints": [
+                "Equipment required",
+                "Methods of plane tabling",
+                "Two-point and three-point problems"
+              ],
+              "keyPointsNp": [
+                "आवश्यक उपकरण",
+                "प्लेन टेबलिङका विधिहरू",
+                "दुई बिन्दु र तीन बिन्दु समस्या"
+              ]
+            },
+            {
+              "id": "p2c1t4",
+              "title": "1.4 Theodolite and traverse surveying",
+              "titleNp": "1.4 थियोडोलाइट र ट्राभर्स सर्भेक्षण",
+              "keyPoints": [
+                "Basic differences between different theodolites",
+                "Temporary adjustments of theodolites",
+                "Fundamental lines and desired relations",
+                "Tacheometry: stadia method",
+                "Trigonometrical levelling",
+                "Checks in a closed traverse"
+              ],
+              "keyPointsNp": [
+                "विभिन्न थियोडोलाइटबीचको आधारभूत भिन्नता",
+                "थियोडोलाइटको अस्थायी समायोजन",
+                "आधारभूत रेखाहरू र तिनको अपेक्षित सम्बन्ध",
+                "ट्याकियोमेट्री: स्टेडिया विधि",
+                "त्रिकोणमितीय लेभलिङ",
+                "बन्द ट्राभर्समा जाँचहरू"
+              ]
+            },
+            {
+              "id": "p2c1t5",
+              "title": "1.5 Contouring",
+              "titleNp": "1.5 कन्टुरिङ",
+              "keyPoints": [
+                "Characteristics of contour lines",
+                "Methods of locating contours",
+                "Contour plotting"
+              ],
+              "keyPointsNp": [
+                "कन्टुर रेखाका विशेषताहरू",
+                "कन्टुर पत्ता लगाउने विधिहरू",
+                "कन्टुर प्लटिङ"
+              ]
+            },
+            {
+              "id": "p2c1t6",
+              "title": "1.6 Setting out",
+              "titleNp": "1.6 सेटिङ आउट",
+              "keyPoints": [
+                "Setting out small buildings",
+                "Setting out simple curves"
+              ],
+              "keyPointsNp": [
+                "साना भवनहरूको सेटिङ आउट",
+                "साधारण कर्भको सेटिङ आउट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c2",
+          "chapterNumber": 2,
+          "title": "Unit 2: Construction Materials",
+          "titleNp": "इकाई 2: निर्माण सामग्री (Construction Materials)",
+          "summaryNotesEn": "Paper II Section A (50 marks for the whole section). Covers stone, cement and admixtures, bricks, paints/varnishes and bitumen: types, properties, manufacture, storage and use.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (सम्पूर्ण खण्डको ५० अङ्क)। ढुङ्गा, सिमेन्ट र एडमिक्चर, इँटा, रङ/वार्निस र बिटुमिनका प्रकार, गुण, उत्पादन, भण्डारण र प्रयोग समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c2t1",
+              "title": "2.1 Stone",
+              "titleNp": "2.1 ढुङ्गा",
+              "keyPoints": [
+                "Formation and availability of stones in Nepal",
+                "Methods of laying and construction with various stones"
+              ],
+              "keyPointsNp": [
+                "नेपालमा ढुङ्गाको निर्माण (उत्पत्ति) र उपलब्धता",
+                "विभिन्न ढुङ्गाले गरिने जोडाइ र निर्माण विधि"
+              ]
+            },
+            {
+              "id": "p2c2t2",
+              "title": "2.2 Cement",
+              "titleNp": "2.2 सिमेन्ट",
+              "keyPoints": [
+                "Different cements: ingredients, properties and manufacture",
+                "Storage and transport",
+                "Admixtures"
+              ],
+              "keyPointsNp": [
+                "विभिन्न सिमेन्ट: अवयव, गुण र उत्पादन",
+                "भण्डारण र ढुवानी",
+                "एडमिक्चरहरू"
+              ]
+            },
+            {
+              "id": "p2c2t3",
+              "title": "2.3 Clay and clay products",
+              "titleNp": "2.3 माटो र माटोजन्य उत्पादन",
+              "keyPoints": [
+                "Brick: types, manufacture, laying and bonds"
+              ],
+              "keyPointsNp": [
+                "इँटा: प्रकार, उत्पादन, जोडाइ र बन्ड"
+              ]
+            },
+            {
+              "id": "p2c2t4",
+              "title": "2.4 Paints and varnishes",
+              "titleNp": "2.4 रङ र वार्निस",
+              "keyPoints": [
+                "Types and selection",
+                "Preparation techniques",
+                "Use"
+              ],
+              "keyPointsNp": [
+                "प्रकार र छनोट",
+                "तयारी प्रविधि",
+                "प्रयोग"
+              ]
+            },
+            {
+              "id": "p2c2t5",
+              "title": "2.5 Bitumen",
+              "titleNp": "2.5 बिटुमिन",
+              "keyPoints": [
+                "Types",
+                "Selection",
+                "Use"
+              ],
+              "keyPointsNp": [
+                "प्रकार",
+                "छनोट",
+                "प्रयोग"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c3",
+          "chapterNumber": 3,
+          "title": "Unit 3: Mechanics of Materials and Structures",
+          "titleNp": "इकाई 3: पदार्थ तथा संरचनाको यान्त्रिकी (Mechanics of Materials and Structures)",
+          "summaryNotesEn": "Paper II Section A (50 marks for the whole section). Covers internal effects of loading, ultimate and working stresses, shear force/bending moment and thrust diagrams for determinate beams, and simple strut theory.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (सम्पूर्ण खण्डको ५० अङ्क)। भारका आन्तरिक प्रभाव, अल्टिमेट र वर्किङ स्ट्रेस, डिटरमिनेट बीमका थ्रस्ट/सियर फोर्स/बेन्डिङ मोमेन्ट डायग्राम र साधारण स्ट्रट सिद्धान्त समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c3t1",
+              "title": "3.1 Mechanics of materials",
+              "titleNp": "3.1 पदार्थको यान्त्रिकी",
+              "keyPoints": [
+                "Internal effects of loading",
+                "Ultimate strength and working stress of materials"
+              ],
+              "keyPointsNp": [
+                "भारका आन्तरिक प्रभावहरू",
+                "पदार्थको अल्टिमेट स्ट्रेन्थ र वर्किङ स्ट्रेस"
+              ]
+            },
+            {
+              "id": "p2c3t2",
+              "title": "3.2 Mechanics of beams",
+              "titleNp": "3.2 बीमको यान्त्रिकी",
+              "keyPoints": [
+                "Shear force and bending moment",
+                "Thrust, shear and bending moment diagrams for statically determinate beams under various types of loading"
+              ],
+              "keyPointsNp": [
+                "सियर फोर्स र बेन्डिङ मोमेन्ट",
+                "विभिन्न प्रकारका भार अन्तर्गत स्ट्याटिकल्ली डिटरमिनेट बीमका थ्रस्ट, सियर र बेन्डिङ मोमेन्ट डायग्राम"
+              ]
+            },
+            {
+              "id": "p2c3t3",
+              "title": "3.3 Simple strut theory",
+              "titleNp": "3.3 साधारण स्ट्रट सिद्धान्त",
+              "keyPoints": [
+                "Simple strut theory (compression members)"
+              ],
+              "keyPointsNp": [
+                "साधारण स्ट्रट सिद्धान्त (कम्प्रेसन सदस्य)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c4",
+          "chapterNumber": 4,
+          "title": "Unit 4: Hydraulics",
+          "titleNp": "इकाई 4: हाइड्रोलिक्स (Hydraulics)",
+          "summaryNotesEn": "Paper II Section A (50 marks for the whole section). Covers fluid properties, pressure and Pascal's law, energy of flowing liquids, discharge measurement with weirs/notches, and pipe vs open-channel flow.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (सम्पूर्ण खण्डको ५० अङ्क)। तरल पदार्थका गुण, चाप र पास्कलको नियम, बग्ने तरलको ऊर्जा, वियर/नचद्वारा डिस्चार्ज मापन र पाइप तथा खुला नहर प्रवाह समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c4t1",
+              "title": "4.1 General",
+              "titleNp": "4.1 सामान्य",
+              "keyPoints": [
+                "Properties of fluid: mass, weight, specific weight, density, specific volume, specific gravity, viscosity",
+                "Pressure and Pascal's law"
+              ],
+              "keyPointsNp": [
+                "तरलका गुण: पिण्ड, तौल, विशिष्ट तौल, घनत्व, विशिष्ट आयतन, विशिष्ट गुरुत्व, भिस्कोसिटी",
+                "चाप र पास्कलको नियम"
+              ]
+            },
+            {
+              "id": "p2c4t2",
+              "title": "4.2 Hydro-kinematics and hydro-dynamics",
+              "titleNp": "4.2 हाइड्रो-काइनेमेटिक्स र हाइड्रो-डाइनामिक्स",
+              "keyPoints": [
+                "Energy of flowing liquid: kinetic energy, potential energy, internal energy"
+              ],
+              "keyPointsNp": [
+                "बग्ने तरलको ऊर्जा: गतिज ऊर्जा, स्थितिज ऊर्जा, आन्तरिक ऊर्जा"
+              ]
+            },
+            {
+              "id": "p2c4t3",
+              "title": "4.3 Measurement of discharge",
+              "titleNp": "4.3 डिस्चार्ज मापन",
+              "keyPoints": [
+                "Weirs and notches",
+                "Discharge formulas"
+              ],
+              "keyPointsNp": [
+                "वियर र नचहरू",
+                "डिस्चार्ज सूत्रहरू"
+              ]
+            },
+            {
+              "id": "p2c4t4",
+              "title": "4.4 Flows",
+              "titleNp": "4.4 प्रवाह",
+              "keyPoints": [
+                "Characteristics of pipe flow and open channel flow"
+              ],
+              "keyPointsNp": [
+                "पाइप प्रवाह र खुला नहर प्रवाहका विशेषताहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c5",
+          "chapterNumber": 5,
+          "title": "Unit 5: Soil Mechanics",
+          "titleNp": "इकाई 5: माटो यान्त्रिकी (Soil Mechanics)",
+          "summaryNotesEn": "Paper II Section A (50 marks for the whole section). Covers soil classification and phase relationships, effective stress and permeability, compaction, shear strength, earth pressure theories and Terzaghi's bearing capacity.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (सम्पूर्ण खण्डको ५० अङ्क)। माटोको वर्गीकरण र फेज सम्बन्ध, इफेक्टिभ स्ट्रेस र पारगम्यता, कम्प्याक्सन, सियर स्ट्रेन्थ, अर्थ प्रेसर सिद्धान्त र टेर्जाघीको बियरिङ क्षमता समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c5t1",
+              "title": "5.1 General",
+              "titleNp": "5.1 सामान्य",
+              "keyPoints": [
+                "Soil types and classification",
+                "Three-phase system of soil",
+                "Unit weight of soil mass: bulk, saturated, submerged and dry density",
+                "Interrelationships between specific gravity, void ratio, porosity, degree of saturation, percentage air voids, air content and density index"
+              ],
+              "keyPointsNp": [
+                "माटोका प्रकार र वर्गीकरण",
+                "माटोको तीन-फेज प्रणाली",
+                "माटोको एकाइ तौल: बल्क, स्याचुरेटेड, सबमर्ज्ड र ड्राई घनत्व",
+                "विशिष्ट गुरुत्व, भोइड रेसियो, पोरोसिटी, स्याचुरेसनको डिग्री, एयर भोइड प्रतिशत, एयर कन्टेन्ट र डेन्सिटी इन्डेक्सबीचको अन्तरसम्बन्ध"
+              ]
+            },
+            {
+              "id": "p2c5t2",
+              "title": "5.2 Soil-water relation",
+              "titleNp": "5.2 माटो-पानी सम्बन्ध",
+              "keyPoints": [
+                "Terzaghi's principle of effective stress",
+                "Darcy's law",
+                "Factors affecting permeability"
+              ],
+              "keyPointsNp": [
+                "टेर्जाघीको इफेक्टिभ स्ट्रेस सिद्धान्त",
+                "डार्सीको नियम",
+                "पारगम्यतालाई असर गर्ने तत्वहरू"
+              ]
+            },
+            {
+              "id": "p2c5t3",
+              "title": "5.3 Compaction of soil",
+              "titleNp": "5.3 माटोको कम्प्याक्सन",
+              "keyPoints": [
+                "Factors affecting soil compaction",
+                "Optimum moisture content",
+                "Relation between dry density and moisture content"
+              ],
+              "keyPointsNp": [
+                "माटोको कम्प्याक्सनलाई असर गर्ने तत्वहरू",
+                "अप्टिमम मोइस्चर कन्टेन्ट",
+                "ड्राई घनत्व र मोइस्चर कन्टेन्टबीचको सम्बन्ध"
+              ]
+            },
+            {
+              "id": "p2c5t4",
+              "title": "5.4 Shear strength of soils",
+              "titleNp": "5.4 माटोको सियर स्ट्रेन्थ",
+              "keyPoints": [
+                "Mohr-Coulomb failure theory",
+                "Cohesion and angle of internal friction"
+              ],
+              "keyPointsNp": [
+                "मोर-कुलम्ब फेलियर सिद्धान्त",
+                "कोहेसन र आन्तरिक घर्षण कोण"
+              ]
+            },
+            {
+              "id": "p2c5t5",
+              "title": "5.5 Earth pressures",
+              "titleNp": "5.5 अर्थ प्रेसर",
+              "keyPoints": [
+                "Active and passive earth pressures",
+                "Lateral earth pressure theory",
+                "Rankine's earth pressure theory"
+              ],
+              "keyPointsNp": [
+                "एक्टिभ र प्यासिभ अर्थ प्रेसर",
+                "पार्श्व अर्थ प्रेसर सिद्धान्त",
+                "र्‍याङ्किनको अर्थ प्रेसर सिद्धान्त"
+              ]
+            },
+            {
+              "id": "p2c5t6",
+              "title": "5.6 Foundation engineering",
+              "titleNp": "5.6 फाउन्डेसन इन्जिनियरिङ",
+              "keyPoints": [
+                "Terzaghi's general bearing capacity formulas and their application"
+              ],
+              "keyPointsNp": [
+                "टेर्जाघीका सामान्य बियरिङ क्षमता सूत्र र तिनको प्रयोग"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c6",
+          "chapterNumber": 6,
+          "title": "Unit 6: Structural Design",
+          "titleNp": "इकाई 6: संरचनात्मक डिजाइन (Structural Design)",
+          "summaryNotesEn": "Paper II Section A (50 marks for the whole section). Covers reinforced concrete sections in bending, shear and bond, axially loaded columns, and design/drafting of beams, slabs and columns.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (क) (सम्पूर्ण खण्डको ५० अङ्क)। बेन्डिङमा आर.सी. सेक्सन, सियर र बन्ड, अक्षीय भार भएका स्तम्भ तथा बीम, स्ल्याब र स्तम्भको डिजाइन/ड्राफ्टिङ समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c6t1",
+              "title": "6.1 R.C. sections in bending",
+              "titleNp": "6.1 बेन्डिङमा आर.सी. सेक्सन",
+              "keyPoints": [
+                "Under-reinforced, over-reinforced and balanced sections",
+                "Analysis of singly and doubly reinforced rectangular sections"
+              ],
+              "keyPointsNp": [
+                "अन्डर-रिइन्फोर्स्ड, ओभर-रिइन्फोर्स्ड र ब्यालेन्स्ड सेक्सन",
+                "सिंगल र डबल रिइन्फोर्स्ड आयताकार सेक्सनको विश्लेषण"
+              ]
+            },
+            {
+              "id": "p2c6t2",
+              "title": "6.2 Shear and bond for R.C. sections",
+              "titleNp": "6.2 आर.सी. सेक्सनका लागि सियर र बन्ड",
+              "keyPoints": [
+                "Shear resistance of an R.C. section",
+                "Types of shear reinforcement and their design",
+                "Determination of anchorage length"
+              ],
+              "keyPointsNp": [
+                "आर.सी. सेक्सनको सियर प्रतिरोध",
+                "सियर रिइन्फोर्समेन्टका प्रकार र डिजाइन",
+                "एङ्कोरेज लम्बाइ निर्धारण"
+              ]
+            },
+            {
+              "id": "p2c6t3",
+              "title": "6.3 Axially loaded R.C. columns",
+              "titleNp": "6.3 अक्षीय भार भएका आर.सी. स्तम्भ",
+              "keyPoints": [
+                "Short and long columns",
+                "Design of a rectangular column section"
+              ],
+              "keyPointsNp": [
+                "छोटा र लामा स्तम्भ",
+                "आयताकार स्तम्भ सेक्सनको डिजाइन"
+              ]
+            },
+            {
+              "id": "p2c6t4",
+              "title": "6.4 Design and drafting of R.C. structures",
+              "titleNp": "6.4 आर.सी. संरचनाको डिजाइन र ड्राफ्टिङ",
+              "keyPoints": [
+                "Singly and doubly reinforced rectangular beams",
+                "Simple one-way and two-way slabs",
+                "Axially loaded short and long columns"
+              ],
+              "keyPointsNp": [
+                "सिंगल र डबल रिइन्फोर्स्ड आयताकार बीम",
+                "साधारण वन-वे र टु-वे स्ल्याब",
+                "अक्षीय भार भएका छोटा र लामा स्तम्भ"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c7",
+          "chapterNumber": 7,
+          "title": "Unit 7: Building Construction Technology",
+          "titleNp": "इकाई 7: भवन निर्माण प्रविधि (Building Construction Technology)",
+          "summaryNotesEn": "Paper II Section B (50 marks for the whole section). Covers foundations, walls, damp proofing, concrete technology, wood work, stairs, flooring and plastering.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (सम्पूर्ण खण्डको ५० अङ्क)। जग, गारो, ड्याम्प प्रुफिङ, कंक्रिट प्रविधि, काठको काम, भर्याङ, फ्लोरिङ र प्लास्टर समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c7t1",
+              "title": "7.1 Foundations",
+              "titleNp": "7.1 जग (फाउन्डेसन)",
+              "keyPoints": [
+                "Subsoil exploration",
+                "Types and suitability of different foundations: shallow, deep",
+                "Shoring and dewatering",
+                "Design of simple brick or stone masonry foundations"
+              ],
+              "keyPointsNp": [
+                "उपसतह माटो अन्वेषण",
+                "विभिन्न जगका प्रकार र उपयुक्तता: सतही, गहिरो",
+                "शोरिङ र डिवाटरिङ",
+                "साधारण इँटा वा ढुङ्गाको गारो जगको डिजाइन"
+              ]
+            },
+            {
+              "id": "p2c7t2",
+              "title": "7.2 Walls",
+              "titleNp": "7.2 गारो (पर्खाल)",
+              "keyPoints": [
+                "Types of walls and their functions",
+                "Choosing wall thickness; height-to-length relation",
+                "Use of scaffolding"
+              ],
+              "keyPointsNp": [
+                "गारोका प्रकार र कार्य",
+                "गारोको मोटाइ छनोट; उचाइ-लम्बाइ सम्बन्ध",
+                "स्क्याफोल्डिङको प्रयोग"
+              ]
+            },
+            {
+              "id": "p2c7t3",
+              "title": "7.3 Damp proofing",
+              "titleNp": "7.3 ड्याम्प प्रुफिङ",
+              "keyPoints": [
+                "Sources of dampness",
+                "Remedial measures to prevent dampness"
+              ],
+              "keyPointsNp": [
+                "चिस्यानका स्रोतहरू",
+                "चिस्यान रोक्ने उपायहरू"
+              ]
+            },
+            {
+              "id": "p2c7t4",
+              "title": "7.4 Concrete technology",
+              "titleNp": "7.4 कंक्रिट प्रविधि",
+              "keyPoints": [
+                "Constituents of cement concrete",
+                "Grading of aggregates",
+                "Concrete mixes",
+                "Water-cement ratio",
+                "Factors affecting strength of concrete",
+                "Formwork",
+                "Curing"
+              ],
+              "keyPointsNp": [
+                "सिमेन्ट कंक्रिटका अवयव",
+                "एग्रिगेटको ग्रेडिङ",
+                "कंक्रिट मिक्स",
+                "पानी-सिमेन्ट अनुपात",
+                "कंक्रिटको बललाई असर गर्ने तत्वहरू",
+                "फर्मवर्क",
+                "क्युरिङ"
+              ]
+            },
+            {
+              "id": "p2c7t5",
+              "title": "7.5 Wood work",
+              "titleNp": "7.5 काठको काम",
+              "keyPoints": [
+                "Frames and shutters of doors and windows",
+                "Timber construction of upper floors",
+                "Design and construction of stairs"
+              ],
+              "keyPointsNp": [
+                "ढोका र झ्यालका फ्रेम र सटर",
+                "माथिल्ला तलाको काठ निर्माण",
+                "भर्याङको डिजाइन र निर्माण"
+              ]
+            },
+            {
+              "id": "p2c7t6",
+              "title": "7.6 Flooring and finishing",
+              "titleNp": "7.6 फ्लोरिङ र फिनिसिङ",
+              "keyPoints": [
+                "Floor finishes: brick, concrete, flagstone",
+                "Plastering"
+              ],
+              "keyPointsNp": [
+                "भुइँ फिनिस: इँटा, कंक्रिट, फ्ल्यागस्टोन",
+                "प्लास्टर"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c8",
+          "chapterNumber": 8,
+          "title": "Unit 8: Water Supply and Sanitation Engineering",
+          "titleNp": "इकाई 8: खानेपानी तथा सरसफाइ इन्जिनियरिङ (Water Supply and Sanitation Engineering)",
+          "summaryNotesEn": "Paper II Section B (50 marks for the whole section). Covers water sources, gravity water supply design (demand, storage, pipes, HGL), sewer design and on-site excreta disposal.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (सम्पूर्ण खण्डको ५० अङ्क)। पानीका स्रोत, गुरुत्व खानेपानी प्रणालीको डिजाइन (माग, भण्डारण, पाइप, HGL), ढल डिजाइन र दिसा व्यवस्थापन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c8t1",
+              "title": "8.1 General",
+              "titleNp": "8.1 सामान्य",
+              "keyPoints": [
+                "Objectives of a water supply system",
+                "Sources of water and their selection: gravity and artesian springs, shallow and deep wells, infiltration galleries"
+              ],
+              "keyPointsNp": [
+                "खानेपानी प्रणालीका उद्देश्य",
+                "पानीका स्रोत र छनोट: गुरुत्व र आर्टिजियन मूल, कम गहिरा र गहिरा इनार, इन्फिल्ट्रेसन ग्यालरी"
+              ]
+            },
+            {
+              "id": "p2c8t2",
+              "title": "8.2 Gravity water supply system",
+              "titleNp": "8.2 गुरुत्व खानेपानी प्रणाली",
+              "keyPoints": [
+                "Design period",
+                "Determination of daily water demand",
+                "Determination of storage tank capacity",
+                "Selection of pipe",
+                "Pipeline design and hydraulic grade line"
+              ],
+              "keyPointsNp": [
+                "डिजाइन अवधि",
+                "दैनिक पानी माग निर्धारण",
+                "भण्डारण ट्याङ्कीको क्षमता निर्धारण",
+                "पाइप छनोट",
+                "पाइपलाइन डिजाइन र हाइड्रोलिक ग्रेड लाइन"
+              ]
+            },
+            {
+              "id": "p2c8t3",
+              "title": "8.3 Design of sewer",
+              "titleNp": "8.3 ढलको डिजाइन",
+              "keyPoints": [
+                "Quantity of sanitary sewage",
+                "Maximum, minimum and self-cleansing velocity"
+              ],
+              "keyPointsNp": [
+                "सेनिटरी ढलको परिमाण",
+                "अधिकतम, न्यूनतम र सेल्फ-क्लिनिङ वेग"
+              ]
+            },
+            {
+              "id": "p2c8t4",
+              "title": "8.4 Excreta disposal and unsewered areas",
+              "titleNp": "8.4 दिसा विसर्जन र ढल नभएका क्षेत्र",
+              "keyPoints": [
+                "Pit latrine",
+                "Design of septic tank"
+              ],
+              "keyPointsNp": [
+                "खाल्डे चर्पी",
+                "सेप्टिक ट्याङ्कीको डिजाइन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c9",
+          "chapterNumber": 9,
+          "title": "Unit 9: Irrigation Engineering",
+          "titleNp": "इकाई 9: सिंचाइ इन्जिनियरिङ (Irrigation Engineering)",
+          "summaryNotesEn": "Paper II Section B (50 marks for the whole section). Covers merits of irrigation, crop water requirement (duty, delta, base period), canal losses, velocities, Manning's design, weirs/barrages and small headworks.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (सम्पूर्ण खण्डको ५० अङ्क)। सिंचाइका फाइदा-बेफाइदा, बालीको पानी आवश्यकता (ड्युटी, डेल्टा, बेस पिरियड), नहर क्षति, वेग, म्यानिङ सूत्रद्वारा डिजाइन, वियर/ब्यारेज र साना हेडवर्क समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c9t1",
+              "title": "9.1 General",
+              "titleNp": "9.1 सामान्य",
+              "keyPoints": [
+                "Advantages and disadvantages of irrigation"
+              ],
+              "keyPointsNp": [
+                "सिंचाइका फाइदा र बेफाइदा"
+              ]
+            },
+            {
+              "id": "p2c9t2",
+              "title": "9.2 Crop water requirement",
+              "titleNp": "9.2 बालीको पानी आवश्यकता",
+              "keyPoints": [
+                "Crop seasons and crop water requirement for principal crops",
+                "Duty, delta and base period"
+              ],
+              "keyPointsNp": [
+                "बाली मौसम र मुख्य बालीको पानी आवश्यकता",
+                "ड्युटी, डेल्टा र बेस पिरियड"
+              ]
+            },
+            {
+              "id": "p2c9t3",
+              "title": "9.3 Irrigation canals",
+              "titleNp": "9.3 सिंचाइ नहर",
+              "keyPoints": [
+                "Canal losses and their minimization",
+                "Maximum and minimum velocities",
+                "Design of irrigation canal section using Manning's formula",
+                "Need and location of weir/barrage",
+                "Headworks for small canals"
+              ],
+              "keyPointsNp": [
+                "नहर क्षति र न्यूनीकरण",
+                "अधिकतम र न्यूनतम वेग",
+                "म्यानिङ सूत्र प्रयोग गरी सिंचाइ नहर सेक्सन डिजाइन",
+                "वियर/ब्यारेजको आवश्यकता र स्थान",
+                "साना नहरका हेडवर्क"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c10",
+          "chapterNumber": 10,
+          "title": "Unit 10: Highway Engineering",
+          "titleNp": "इकाई 10: राजमार्ग इन्जिनियरिङ (Highway Engineering)",
+          "summaryNotesEn": "Paper II Section B (50 marks for the whole section). Covers road classification and alignment in Nepal, geometric design (camber, curves, super-elevation, sight distance, gradient, Nepal Road Standard), drainage, pavement, machinery, bridges, maintenance and trails.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (सम्पूर्ण खण्डको ५० अङ्क)। नेपालमा सडक वर्गीकरण र एलाइनमेन्ट, ज्यामितीय डिजाइन (क्याम्बर, कर्भ, सुपर-एलिभेसन, साइट डिस्टेन्स, ग्रेडियन्ट, नेपाल सडक मापदण्ड), ढल निकास, पेभमेन्ट, मेसिनरी, पुल, मर्मत र गोरेटो समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c10t1",
+              "title": "10.1 General",
+              "titleNp": "10.1 सामान्य",
+              "keyPoints": [
+                "Introduction to transportation systems",
+                "Historic development of roads in Nepal",
+                "Classification of roads in Nepal",
+                "Basic requirements of road alignment"
+              ],
+              "keyPointsNp": [
+                "यातायात प्रणालीको परिचय",
+                "नेपालमा सडकको ऐतिहासिक विकास",
+                "नेपालमा सडकको वर्गीकरण",
+                "सडक एलाइनमेन्टका आधारभूत आवश्यकता"
+              ]
+            },
+            {
+              "id": "p2c10t2",
+              "title": "10.2 Geometric design",
+              "titleNp": "10.2 ज्यामितीय डिजाइन",
+              "keyPoints": [
+                "Basic design controls and criteria for design",
+                "Elements of cross-section; typical cross-sections for all roads in filling and cutting",
+                "Camber",
+                "Determination of radius of horizontal curves",
+                "Super-elevation",
+                "Sight distances",
+                "Gradient",
+                "Use of Nepal Road Standard and subsequent revisions in road design"
+              ],
+              "keyPointsNp": [
+                "आधारभूत डिजाइन नियन्त्रण र मापदण्ड",
+                "क्रस-सेक्सनका तत्व; भराइ र कटाइमा सबै सडकका सामान्य क्रस-सेक्सन",
+                "क्याम्बर",
+                "होरिजेन्टल कर्भको अर्धव्यास निर्धारण",
+                "सुपर-एलिभेसन",
+                "साइट डिस्टेन्स",
+                "ग्रेडियन्ट (भिरालोपन)",
+                "सडक डिजाइनमा नेपाल सडक मापदण्ड र त्यसका पछिल्ला संशोधनको प्रयोग"
+              ]
+            },
+            {
+              "id": "p2c10t3",
+              "title": "10.3 Drainage system",
+              "titleNp": "10.3 ढल निकास प्रणाली",
+              "keyPoints": [
+                "Importance of drainage and requirements of a good drainage system"
+              ],
+              "keyPointsNp": [
+                "ढल निकासको महत्व र राम्रो ढल निकास प्रणालीका आवश्यकता"
+              ]
+            },
+            {
+              "id": "p2c10t4",
+              "title": "10.4 Road pavement",
+              "titleNp": "10.4 सडक पेभमेन्ट",
+              "keyPoints": [
+                "Pavement structure and its components: subgrade, sub-base, base and surface courses"
+              ],
+              "keyPointsNp": [
+                "पेभमेन्ट संरचना र अवयव: सबग्रेड, सब-बेस, बेस र सर्फेस कोर्स"
+              ]
+            },
+            {
+              "id": "p2c10t5",
+              "title": "10.5 Road machineries",
+              "titleNp": "10.5 सडक मेसिनरी",
+              "keyPoints": [
+                "Earth-moving and compacting machines"
+              ],
+              "keyPointsNp": [
+                "माटो सार्ने र कम्प्याक्ट गर्ने मेसिन"
+              ]
+            },
+            {
+              "id": "p2c10t6",
+              "title": "10.6 Road construction technology",
+              "titleNp": "10.6 सडक निर्माण प्रविधि",
+              "keyPoints": [
+                "Road construction technology"
+              ],
+              "keyPointsNp": [
+                "सडक निर्माण प्रविधि"
+              ]
+            },
+            {
+              "id": "p2c10t7",
+              "title": "10.7 Bridge",
+              "titleNp": "10.7 पुल",
+              "keyPoints": [
+                "T-beam bridge",
+                "Timber bridges"
+              ],
+              "keyPointsNp": [
+                "टी-बीम पुल",
+                "काठे पुल"
+              ]
+            },
+            {
+              "id": "p2c10t8",
+              "title": "10.8 Road maintenance and repair",
+              "titleNp": "10.8 सडक मर्मत सम्भार",
+              "keyPoints": [
+                "Types of maintenance works"
+              ],
+              "keyPointsNp": [
+                "मर्मत कार्यका प्रकार"
+              ]
+            },
+            {
+              "id": "p2c10t9",
+              "title": "10.9 Tracks and trails",
+              "titleNp": "10.9 ट्र्याक र गोरेटो बाटो",
+              "keyPoints": [
+                "Tracks and trails"
+              ],
+              "keyPointsNp": [
+                "ट्र्याक र गोरेटो बाटो"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c11",
+          "chapterNumber": 11,
+          "title": "Unit 11: Estimating and Costing",
+          "titleNp": "इकाई 11: इस्टिमेटिङ र कस्टिङ (Estimating and Costing)",
+          "summaryNotesEn": "Paper II Section B (50 marks for the whole section). Covers items of work, units of measurement and payment, government estimate formats, rate analysis norms and district rates, specifications and valuation.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (सम्पूर्ण खण्डको ५० अङ्क)। कामका मुख्य आइटम, नाप र भुक्तानीका एकाइ, सरकारी इस्टिमेट ढाँचा, दर विश्लेषण नर्म्स र जिल्ला दररेट, स्पेसिफिकेसन र मूल्याङ्कन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c11t1",
+              "title": "11.1 General",
+              "titleNp": "11.1 सामान्य",
+              "keyPoints": [
+                "Main items of work",
+                "Units of measurement and payment of various items of work and material",
+                "Standard estimate formats of government offices"
+              ],
+              "keyPointsNp": [
+                "कामका मुख्य आइटम",
+                "विभिन्न काम र सामग्रीको नाप र भुक्तानीका एकाइ",
+                "सरकारी कार्यालयका मानक इस्टिमेट ढाँचा"
+              ]
+            },
+            {
+              "id": "p2c11t2",
+              "title": "11.2 Rate analysis",
+              "titleNp": "11.2 दर विश्लेषण",
+              "keyPoints": [
+                "Basic knowledge of the Government of Nepal rate analysis norms and approved district rates"
+              ],
+              "keyPointsNp": [
+                "नेपाल सरकारको दर विश्लेषण नर्म्स र स्वीकृत जिल्ला दररेटको आधारभूत ज्ञान"
+              ]
+            },
+            {
+              "id": "p2c11t3",
+              "title": "11.3 Specifications",
+              "titleNp": "11.3 स्पेसिफिकेसन",
+              "keyPoints": [
+                "Interpretation of specifications"
+              ],
+              "keyPointsNp": [
+                "स्पेसिफिकेसनको व्याख्या"
+              ]
+            },
+            {
+              "id": "p2c11t4",
+              "title": "11.4 Valuation",
+              "titleNp": "11.4 मूल्याङ्कन",
+              "keyPoints": [
+                "Methods of valuation",
+                "Basic knowledge of standard valuation formats used by commercial banks and NIDC"
+              ],
+              "keyPointsNp": [
+                "मूल्याङ्कनका विधि",
+                "वाणिज्य बैंक र NIDC ले प्रयोग गर्ने मानक मूल्याङ्कन ढाँचाको आधारभूत ज्ञान"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c12",
+          "chapterNumber": 12,
+          "title": "Unit 12: Construction Management",
+          "titleNp": "इकाई 12: निर्माण व्यवस्थापन (Construction Management)",
+          "summaryNotesEn": "Paper II Section B (50 marks for the whole section). Covers organization and the sub-engineer's responsibilities, site and labour management, contract and tender procedures, government accounts (approvals, muster roll, completion report) and planning tools such as bar charts.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (सम्पूर्ण खण्डको ५० अङ्क)। संगठन र सब-इन्जिनियरको जिम्मेवारी, साइट र श्रमिक व्यवस्थापन, ठेक्का र टेन्डर प्रक्रिया, सरकारी लेखा (स्वीकृति, हाजिरी फाराम, सम्पन्न प्रतिवेदन) तथा बार चार्ट जस्ता योजना साधन समेटिन्छ।",
+          "topics": [
+            {
+              "id": "p2c12t1",
+              "title": "12.1 Organization",
+              "titleNp": "12.1 संगठन",
+              "keyPoints": [
+                "Need for organization",
+                "Responsibilities of a civil sub-engineer",
+                "Relation between owner, contractor and engineer"
+              ],
+              "keyPointsNp": [
+                "संगठनको आवश्यकता",
+                "सिभिल सब-इन्जिनियरका जिम्मेवारी",
+                "धनी (मालिक), ठेकेदार र इन्जिनियरबीचको सम्बन्ध"
+              ]
+            },
+            {
+              "id": "p2c12t2",
+              "title": "12.2 Site management",
+              "titleNp": "12.2 साइट व्यवस्थापन",
+              "keyPoints": [
+                "Preparation of site plan",
+                "Organizing labour",
+                "Measures to improve labour efficiency",
+                "Accident prevention"
+              ],
+              "keyPointsNp": [
+                "साइट प्लान तयारी",
+                "श्रमिक व्यवस्थापन",
+                "श्रमिक दक्षता बढाउने उपाय",
+                "दुर्घटना रोकथाम"
+              ]
+            },
+            {
+              "id": "p2c12t3",
+              "title": "12.3 Contract procedure",
+              "titleNp": "12.3 ठेक्का प्रक्रिया",
+              "keyPoints": [
+                "Contracts",
+                "Force account and day-works",
+                "Types of contracts",
+                "Tender and tender notice",
+                "Bid security",
+                "Preparation before inviting tender",
+                "Agreement",
+                "Conditions of contract",
+                "Construction supervision"
+              ],
+              "keyPointsNp": [
+                "ठेक्का",
+                "अमानत र दैनिक ज्यालादारी काम",
+                "ठेक्काका प्रकार",
+                "टेन्डर र टेन्डर सूचना",
+                "बोलपत्र जमानत",
+                "टेन्डर आह्वान अघिको तयारी",
+                "सम्झौता",
+                "ठेक्काका सर्तहरू",
+                "निर्माण सुपरिवेक्षण"
+              ]
+            },
+            {
+              "id": "p2c12t4",
+              "title": "12.4 Accounts",
+              "titleNp": "12.4 लेखा",
+              "keyPoints": [
+                "Administrative approval and technical sanction",
+                "Familiarity with standard account-keeping formats used in government organizations",
+                "Muster roll",
+                "Completion report"
+              ],
+              "keyPointsNp": [
+                "प्रशासनिक स्वीकृति र प्राविधिक स्वीकृति",
+                "सरकारी निकायमा प्रयोग हुने मानक लेखा ढाँचासँग परिचय",
+                "मस्टर रोल (हाजिरी फाराम)",
+                "कार्य सम्पन्न प्रतिवेदन"
+              ]
+            },
+            {
+              "id": "p2c12t5",
+              "title": "12.5 Planning and control",
+              "titleNp": "12.5 योजना र नियन्त्रण",
+              "keyPoints": [
+                "Construction schedule",
+                "Equipment and materials schedule",
+                "Construction stages and operations",
+                "Bar chart"
+              ],
+              "keyPointsNp": [
+                "निर्माण तालिका",
+                "उपकरण र सामग्री तालिका",
+                "निर्माणका चरण र कार्यहरू",
+                "बार चार्ट"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c13",
+          "chapterNumber": 13,
+          "title": "Unit 13: Airport Engineering",
+          "titleNp": "इकाई 13: विमानस्थल इन्जिनियरिङ (Airport Engineering)",
+          "summaryNotesEn": "Paper II Section B (50 marks for the whole section). Covers air transport and airport development in Nepal, airport classification and terminology, design per ICAO Annex 14, terminal/control tower, drainage, pavements, heliports/hangars and maintenance. Note: sub-unit 13.3 (Airport maintenance) is not listed in the Paper II syllabus.",
+          "summaryNotesNp": "द्वितीय पत्र खण्ड (ख) (सम्पूर्ण खण्डको ५० अङ्क)। हवाई यातायात र नेपालमा विमानस्थल विकास, वर्गीकरण र शब्दावली, ICAO एनेक्स १४ अनुसार डिजाइन, टर्मिनल/कन्ट्रोल टावर, ढल निकास, पेभमेन्ट, हेलिपोर्ट/ह्याङ्गर र मर्मत समेटिन्छ। द्रष्टव्य: उप-इकाई १३.३ (विमानस्थल मर्मत) द्वितीय पत्रको पाठ्यक्रममा उल्लेख छैन।",
+          "topics": [
+            {
+              "id": "p2c13t1",
+              "title": "13.1 General",
+              "titleNp": "13.1 सामान्य",
+              "keyPoints": [
+                "Introduction to the air transport system",
+                "Historic development of airports in Nepal",
+                "Classification of airports",
+                "Airport terminologies"
+              ],
+              "keyPointsNp": [
+                "हवाई यातायात प्रणालीको परिचय",
+                "नेपालमा विमानस्थलको ऐतिहासिक विकास",
+                "विमानस्थलको वर्गीकरण",
+                "विमानस्थल शब्दावली"
+              ]
+            },
+            {
+              "id": "p2c13t2",
+              "title": "13.2 Design",
+              "titleNp": "13.2 डिजाइन",
+              "keyPoints": [
+                "Basic design controls and criteria for design",
+                "General items contained in Annex 14 (ICAO publication)",
+                "Planning of an airport and its elements",
+                "Terminal building and control tower",
+                "Drainage system",
+                "Geometric design, pavement structure and its components",
+                "Basic knowledge of heliports and hangars"
+              ],
+              "keyPointsNp": [
+                "आधारभूत डिजाइन नियन्त्रण र मापदण्ड",
+                "एनेक्स १४ (ICAO प्रकाशन) मा समावेश सामान्य विषय",
+                "विमानस्थल र यसका तत्वहरूको योजना",
+                "टर्मिनल भवन र कन्ट्रोल टावर",
+                "ढल निकास प्रणाली",
+                "ज्यामितीय डिजाइन, पेभमेन्ट संरचना र अवयव",
+                "हेलिपोर्ट र ह्याङ्गरको आधारभूत ज्ञान"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "paperNumber": 3,
+      "name": "Second phase: Interview",
+      "nameNp": "द्वितीय चरण: अन्तर्वार्ता (Interview)",
+      "paperType": "practical",
+      "fullMarks": 30,
+      "questionPattern": "Oral interview",
+      "questionPatternNp": "मौखिक",
+      "chapters": []
+    }
+  ]
+}

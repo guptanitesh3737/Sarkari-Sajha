@@ -1,0 +1,575 @@
+{
+  "id": "syl_police_constable",
+  "code": "NP-POLICE-CONSTABLE",
+  "name": "Police Constable (Janapad Police), Open Competition",
+  "nameNp": "प्रहरी जवान (जनपद प्रहरी), खुला प्रतियोगितात्मक परीक्षा",
+  "service": "Nepal Police, Janapad Police Group",
+  "level": "Non-gazetted 4th class (Rajpatra Anankit Chaturtha)",
+  "organization": "Nepal Police Headquarters (Human Resource Development Department, Recruitment and Selection Section), Naxal",
+  "description": "Open competitive exam for the entry post of Police Constable (Jawan) in Nepal Police's Janapad group. Selection runs in four phases: initial medical check plus a 100-mark physical fitness test (pass 40), a detailed medical check, a single 2-hour written paper of 100 marks (pass 40) mixing subjective Nepali, English and Mathematics with 40 MCQs on general knowledge, police service and IQ, and a 20-mark interview.",
+  "descriptionNp": "नेपाल प्रहरीको जनपद समूहमा प्रहरी जवान पदको खुला प्रतियोगितात्मक परीक्षा। छनोट चार चरणमा हुन्छ: प्रारम्भिक स्वास्थ्य परीक्षण र १०० पूर्णाङ्कको शारीरिक तन्दुरुस्ती परीक्षा (उत्तीर्णाङ्क ४०), विस्तृत स्वास्थ्य परीक्षण, नेपाली, अंग्रेजी र गणितका विषयगत प्रश्न तथा सामान्य ज्ञान, प्रहरी सेवा र बौद्धिक परीक्षणका ४० वस्तुगत प्रश्नसहितको २ घण्टाको १०० पूर्णाङ्क (उत्तीर्णाङ्क ४०) को एक पत्र लिखित परीक्षा, र २० पूर्णाङ्कको अन्तर्वार्ता।",
+  "examStages": [
+    {
+      "name": "Phase 1: Initial medical check-up and physical fitness test",
+      "nameNp": "प्रथम चरण: प्रारम्भिक स्वास्थ्य परीक्षण र शारीरिक तन्दुरुस्ती परीक्षा",
+      "fullMarks": 100,
+      "note": "Initial medical check per Schedule 6 of the General Principles for Appointment and Promotion in Police Service, 2069 (no marks). Physical fitness test 100 marks, pass 40 (seven events; see the Physical Fitness Test paper). Failing any event bars later events."
+    },
+    {
+      "name": "Phase 2: Detailed medical check-up",
+      "nameNp": "द्वितीय चरण: विस्तृत स्वास्थ्य परीक्षण",
+      "note": "Per Schedule 8 of the General Principles for Appointment and Promotion in Police Service, 2069. No marks."
+    },
+    {
+      "name": "Phase 3: Written examination",
+      "nameNp": "तृतीय चरण: लिखित परीक्षा",
+      "fullMarks": 100,
+      "note": "One paper, 2 hours, pass 40."
+    },
+    {
+      "name": "Phase 4: Interview",
+      "nameNp": "चतुर्थ चरण: अन्तर्वार्ता",
+      "fullMarks": 20,
+      "note": "Oral."
+    }
+  ],
+  "officialSourceName": "Nepal Police Headquarters, syllabus for the open competitive exam for Police Constable (Janapad), effective 2079/10/19 BS (file dated 2079-11-16)",
+  "officialSourceUrl": "https://sudurpashchim.nepalpolice.gov.np/media/filer_public/7b/e7/7be71643-ba11-435e-bc57-51e3a8982490/jawan-syllabus-2079-11-16.pdf",
+  "syllabusDate": "2079-10-19 BS (effective date printed in the syllabus)",
+  "verifiedAt": "2026-12-09",
+  "status": "published",
+  "source": "official-syllabus-import",
+  "notes": "Source PDF is hosted on the Sudurpashchim Province Police Office subdomain of nepalpolice.gov.np; it is the HQ (Naxal) syllabus and repeals the earlier Janapad Constable syllabus. No newer (2080+) Janapad Constable syllabus was found on nepalpolice.gov.np on 2026-12-09; confirm against the current vacancy notice. The written test is one paper mixing subjective (Nepali, English, Maths: 60 marks) and objective MCQ (40 marks) parts, so paperType is set to subjective_written. Section-wise pass marks are not given (only the paper pass mark of 40). Interview: no pass mark or duration is given, so passMarks and timeDurationMinutes are omitted for it; the physical test has no duration, so timeDurationMinutes is omitted there too. Acts and rules are read as they stand 3 months before the exam date. Technical constable groups (e.g. engineering, computer) have separate syllabi and are not covered here.",
+  "papers": [
+    {
+      "id": "p1",
+      "paperNumber": 1,
+      "name": "Written Examination (single paper): Nepali, English, Mathematics, General Knowledge, Police Service and IQ",
+      "nameNp": "लिखित परीक्षा (एक पत्र): नेपाली, अंग्रेजी, गणित, सामान्य ज्ञान, प्रहरी सेवा र बौद्धिक परीक्षण",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 120,
+      "questionPattern": "One paper, 2 hours, two separate answer books. Subjective part (60 marks): Section A Nepali 20 (2 long questions x 5 + 5 short questions x 2), Section B English 15 (5 questions x 3), Section C Mathematics 25 (5 questions x 3 + 5 questions x 2). Objective MCQ part (40 marks): Section D General Knowledge 20 x 1, Police Service 10 x 1, IQ 10 x 1. MCQ: 1 mark per correct answer, 20% of the mark deducted per wrong answer, no deduction for unanswered. Medium: Nepali or English or both.",
+      "questionPatternNp": "एक पत्र, २ घण्टा, वस्तुगत र विषयगत प्रश्नका लागि छुट्टाछुट्टै २ उत्तरपुस्तिका। विषयगत (६० अङ्क): खण्ड 'क' नेपाली २० (२ प्रश्न × ५ + ५ प्रश्न × २), खण्ड 'ख' अंग्रेजी १५ (५ प्रश्न × ३), खण्ड 'ग' गणित २५ (५ प्रश्न × ३ + ५ प्रश्न × २)। वस्तुगत बहुवैकल्पिक (४० अङ्क): खण्ड 'घ' सामान्य ज्ञान २० × १, प्रहरी सेवा १० × १, बौद्धिक परीक्षण (आई.क्यू.) १० × १। सही उत्तरमा १ अङ्क, गलत उत्तरमा २०% अङ्क कट्टा, उत्तर नदिएमा अङ्क कट्टा नहुने। माध्यम: नेपाली वा अंग्रेजी वा दुवै।",
+      "chapters": [
+        {
+          "id": "p1c1",
+          "chapterNumber": 1,
+          "title": "Section A: Nepali",
+          "titleNp": "खण्ड 'क': नेपाली",
+          "weightageMarks": 20,
+          "summaryNotesEn": "Subjective. Nepali writing (2 long questions x 5 marks = 10) and Nepali grammar (5 short questions x 2 marks, 1+1 = 10), pitched at basic level (Grade 6-8).",
+          "summaryNotesNp": "विषयगत। नेपाली लेखन (लामो उत्तर २ प्रश्न × ५ अङ्क = १०) र नेपाली व्याकरण (छोटो उत्तर ५ प्रश्न × २ अङ्क (१+१) = १०), आधारभूत तह (कक्षा ६-८) स्तरको।",
+          "topics": [
+            {
+              "id": "p1c1t1",
+              "title": "Nepali Writing (long answer, 2 questions x 5 marks = 10)",
+              "titleNp": "नेपाली लेखन (लामो उत्तर, २ प्रश्न × ५ अङ्क = १०)",
+              "keyPoints": [
+                "(a) The National Anthem of Nepal (writing it out)",
+                "(b) Essay writing: an essay of at least 100 words on one of two simple topics suitable for basic level (Grade 6-8)",
+                "(c) Letter or application writing: a simple letter or application for office purposes, suitable for basic level (Grade 6-8)"
+              ],
+              "keyPointsNp": [
+                "(क) राष्ट्रिय गान",
+                "(ख) निबन्ध लेखन – आधारभूत तह (कक्षा ६-८) सम्मका लागि उपयुक्त हुने सरल प्रकारको कुनै दुई शीर्षकमध्ये एक विषयमा कम्तीमा १०० शब्द नघटाई निबन्ध लेखन",
+                "(ग) चिठी वा निवेदन लेखन – आधारभूत तह (कक्षा ६-८) सम्मका लागि उपयुक्त हुने सरल प्रकारको कार्यालय प्रयोजनका लागि चिठी वा निवेदन लेखन"
+              ]
+            },
+            {
+              "id": "p1c1t2",
+              "title": "Nepali Grammar (short answer, 5 questions x 2 marks (1+1) = 10)",
+              "titleNp": "नेपाली व्याकरण (छोटो उत्तर, ५ प्रश्न × २ अङ्क (१+१) = १०)",
+              "keyPoints": [
+                "(a) General Nepali grammar: noun, pronoun, affirmative/negative (करण/अकरण) and gender change",
+                "(b) Word meaning: meaning of common Nepali words",
+                "(c) Use in a sentence: using common words in sentences",
+                "(d) Antonyms: opposite meaning of common words",
+                "(e) Correct writing: rewriting a simple incorrectly written sentence correctly"
+              ],
+              "keyPointsNp": [
+                "(क) सामान्य नेपाली व्याकरण (नाम, सर्वनाम, करण, अकरण र लिङ्ग परिवर्तन) सम्बन्धी सामान्य जानकारी",
+                "(ख) शब्दार्थ – प्रचलित नेपाली शब्दको अर्थ",
+                "(ग) वाक्यमा प्रयोग – प्रचलित शब्दको वाक्यमा प्रयोग",
+                "(घ) विपरीतार्थक शब्द – प्रचलित शब्दको विपरीत अर्थ",
+                "(ङ) शुद्ध लेखन – अशुद्ध गरी लेखिएको सामान्य किसिमको वाक्यलाई शुद्ध गरी लेख्ने"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c2",
+          "chapterNumber": 2,
+          "title": "Section B: English",
+          "titleNp": "खण्ड 'ख': अंग्रेजी",
+          "weightageMarks": 15,
+          "summaryNotesEn": "Subjective. Basic skill and knowledge in English: 5 questions x 3 marks (1+1+1) = 15.",
+          "summaryNotesNp": "विषयगत। अंग्रेजीको आधारभूत सीप र ज्ञान: ५ प्रश्न × ३ अङ्क (१+१+१) = १५।",
+          "topics": [
+            {
+              "id": "p1c2t1",
+              "title": "Basic skill and knowledge in English (5 questions x 3 marks = 15)",
+              "titleNp": "अंग्रेजीको आधारभूत सीप र ज्ञान (५ प्रश्न × ३ अङ्क = १५)",
+              "keyPoints": [
+                "(a) Translation English to Nepali and Nepali to English (simple sentences in simple present tense, 3 to 5 words)",
+                "(b) Word meaning",
+                "(c) Matching different words according to their suitable words/groups",
+                "(d) Spelling writing (two and three digit numbers)",
+                "(e) Singular/plural (simple words)"
+              ],
+              "keyPointsNp": [
+                "(क) अंग्रेजीबाट नेपाली र नेपालीबाट अंग्रेजी अनुवाद (सामान्य वर्तमान कालका ३ देखि ५ शब्दसम्मका सरल वाक्य)",
+                "(ख) शब्दको अर्थ (Word Meaning)",
+                "(ग) उपयुक्त शब्द/समूहसँग शब्द मिलाउने (Matching)",
+                "(घ) दुई र तीन अङ्कका सङ्ख्याको अंग्रेजी हिज्जे लेखन (Spelling Writing)",
+                "(ङ) एकवचन/बहुवचन (सरल शब्द)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c3",
+          "chapterNumber": 3,
+          "title": "Section C: Mathematics",
+          "titleNp": "खण्ड 'ग': गणित",
+          "weightageMarks": 25,
+          "summaryNotesEn": "Subjective. Part 1: 5 questions x 3 marks (1.5+1.5) = 15 on basic operations; Part 2: 5 questions x 2 marks = 10 on simplification and word problems.",
+          "summaryNotesNp": "विषयगत। प्रथम खण्ड: ५ प्रश्न × ३ अङ्क (१.५+१.५) = १५ आधारभूत क्रिया; द्वितीय खण्ड: ५ प्रश्न × २ अङ्क = १० सरलीकरण र शाब्दिक समस्या।",
+          "topics": [
+            {
+              "id": "p1c3t1",
+              "title": "Part 1: Basic operations (5 questions x 3 marks = 15)",
+              "titleNp": "प्रथम खण्ड: आधारभूत गणितीय क्रिया (५ प्रश्न × ३ अङ्क = १५)",
+              "keyPoints": [
+                "(a) Addition (vertical/horizontal, up to three digits)",
+                "(b) Subtraction (vertical/horizontal, up to three digits)",
+                "(c) Multiplication (up to two digits)",
+                "(d) Division (up to two digits)",
+                "(e) Writing numbers in figures and in words (up to four digits)"
+              ],
+              "keyPointsNp": [
+                "(क) जोड (ठाडो/तेर्सो तीन अङ्कसम्मको)",
+                "(ख) घटाउ (ठाडो/तेर्सो तीन अङ्कसम्मको)",
+                "(ग) गुणन (दुई अङ्कसम्मको)",
+                "(घ) भाग (दुई अङ्कसम्मको)",
+                "(ङ) अङ्क र अक्षरमा लेखन (चार अङ्कसम्मको)"
+              ]
+            },
+            {
+              "id": "p1c3t2",
+              "title": "Part 2: Simplification and word problems (5 questions x 2 marks = 10)",
+              "titleNp": "द्वितीय खण्ड: सरलीकरण र शाब्दिक समस्या (५ प्रश्न × २ अङ्क = १०)",
+              "keyPoints": [
+                "(a) Simplification: simple expressions solvable using addition, subtraction, multiplication and division",
+                "(b) Mathematical word problems: simple word problems solvable using addition, subtraction, multiplication and division (e.g. cost, profit/loss, unit price in the sample paper)"
+              ],
+              "keyPointsNp": [
+                "(क) सरलीकरण – जोड, घटाउ, गुणन र भागको प्रयोग गरेर हल गर्न मिल्ने सामान्य किसिमको सरलीकरण",
+                "(ख) गणितीय शाब्दिक समस्या – जोड, घटाउ, गुणन र भागको प्रयोग गरेर हल गर्न मिल्ने सामान्य किसिमका शाब्दिक समस्या"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c4",
+          "chapterNumber": 4,
+          "title": "Section D(i): General Knowledge (MCQ)",
+          "titleNp": "खण्ड 'घ' (अ): सामान्य ज्ञान (वस्तुगत)",
+          "weightageMarks": 20,
+          "summaryNotesEn": "Objective MCQ, 20 questions x 1 mark. Nepal's history, geography, society and culture, the current Constitution, and important current national events.",
+          "summaryNotesNp": "वस्तुगत बहुवैकल्पिक, २० प्रश्न × १ अङ्क। नेपालको इतिहास, भूगोल, धर्म-भाषा-संस्कृति, वर्तमान संविधान र महत्त्वपूर्ण समसामयिक राष्ट्रिय घटना।",
+          "topics": [
+            {
+              "id": "p1c4t1",
+              "title": "History of Nepal",
+              "titleNp": "नेपालको इतिहास सम्बन्धी सामान्य जानकारी",
+              "keyPoints": [
+                "Important historical, religious and tourist places of Nepal",
+                "Modern history of Nepal"
+              ],
+              "keyPointsNp": [
+                "ऐतिहासिक, धार्मिक तथा पर्यटकीय दृष्टिले नेपालका महत्त्वपूर्ण स्थलहरू",
+                "नेपालको आधुनिक इतिहास"
+              ]
+            },
+            {
+              "id": "p1c4t2",
+              "title": "Geography of Nepal",
+              "titleNp": "नेपालको भूगोल सम्बन्धी सामान्य ज्ञान",
+              "keyPoints": [
+                "Area, boundaries, geographical and political (federal, provincial and local) divisions",
+                "Division of Nepal on the basis of rivers and climate",
+                "Major peaks, rivers, lakes, ponds (kunda), passes (bhanjyang) and waterfalls of Nepal",
+                "Forests and vegetation found in Nepal",
+                "Protected animals and medicinal herbs",
+                "National parks and protected areas of Nepal"
+              ],
+              "keyPointsNp": [
+                "क्षेत्रफल, सिमाना, भौगोलिक र राजनैतिक (संघ, प्रदेश र स्थानीय) विभाजन",
+                "नदी तथा हावापानीको आधारमा नेपालको विभाजन",
+                "नेपालका प्रमुख शिखर, नदी, ताल, कुण्ड, भन्ज्याङ र झरनाहरू",
+                "नेपालमा पाइने वन तथा वनस्पति",
+                "संरक्षित जनावर तथा जडीबुटी",
+                "नेपालका राष्ट्रिय निकुञ्ज तथा संरक्षित क्षेत्र"
+              ]
+            },
+            {
+              "id": "p1c4t3",
+              "title": "Religion, language, culture, ethnic groups and population of Nepal",
+              "titleNp": "नेपालमा प्रचलित धर्म, भाषा, संस्कृति, जातजाति र जनसंख्या",
+              "keyPoints": [
+                "General knowledge of religions, languages, cultures, ethnic groups (castes/communities) and population of Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालमा प्रचलित धर्म, भाषा, संस्कृति, जातजाति र जनसंख्या सम्बन्धी ज्ञान"
+              ]
+            },
+            {
+              "id": "p1c4t4",
+              "title": "Current Constitution of Nepal",
+              "titleNp": "नेपालको वर्तमान संविधान",
+              "keyPoints": [
+                "Date of promulgation",
+                "Number of parts, articles and schedules"
+              ],
+              "keyPointsNp": [
+                "जारी मिति",
+                "भाग, धारा र अनुसूची संख्या"
+              ]
+            },
+            {
+              "id": "p1c4t5",
+              "title": "Important current national events",
+              "titleNp": "महत्त्वपूर्ण समसामयिक राष्ट्रिय घटनाहरू",
+              "keyPoints": [
+                "Current national events: economic, social, political, sports and human rights"
+              ],
+              "keyPointsNp": [
+                "आर्थिक, सामाजिक, राजनैतिक, खेलकुद र मानव अधिकार सम्बन्धी महत्त्वपूर्ण समसामयिक राष्ट्रिय घटनाहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c5",
+          "chapterNumber": 5,
+          "title": "Section D(ii): General Information about Nepal Police (MCQ)",
+          "titleNp": "खण्ड 'घ' (आ): नेपाल प्रहरी सम्बन्धी सामान्य जानकारी (वस्तुगत)",
+          "weightageMarks": 10,
+          "summaryNotesEn": "Objective MCQ, 10 questions x 1 mark. Nepal Police offices, ranks, specified chapters of the Police Regulations 2071, and traffic rules and signs.",
+          "summaryNotesNp": "वस्तुगत बहुवैकल्पिक, १० प्रश्न × १ अङ्क। नेपाल प्रहरीका कार्यालय, पद तथा दर्जा, प्रहरी नियमावली, २०७१ का तोकिएका प्रावधान र ट्राफिक सम्बन्धी।",
+          "topics": [
+            {
+              "id": "p1c5t1",
+              "title": "Offices of Nepal Police",
+              "titleNp": "नेपाल प्रहरीका कार्यालयहरू",
+              "keyPoints": [
+                "Offices of Nepal Police (organisational units and offices)"
+              ],
+              "keyPointsNp": [
+                "नेपाल प्रहरीका कार्यालयहरू सम्बन्धी"
+              ]
+            },
+            {
+              "id": "p1c5t2",
+              "title": "Posts and ranks of Nepal Police",
+              "titleNp": "नेपाल प्रहरीको पद तथा दर्जा",
+              "keyPoints": [
+                "Posts and ranks (and rank badges) of Nepal Police"
+              ],
+              "keyPointsNp": [
+                "नेपाल प्रहरीको पद तथा दर्जा सम्बन्धी"
+              ]
+            },
+            {
+              "id": "p1c5t3",
+              "title": "Police Regulations, 2071 (specified provisions)",
+              "titleNp": "प्रहरी नियमावली, २०७१ (तोकिएका प्रावधान)",
+              "keyPoints": [
+                "Duties and responsibilities of police personnel (Rule 66)",
+                "Leave (Chapter 8)",
+                "Conduct (Chapter 9)",
+                "Minimum qualification required for the post of Police Constable (Schedule 3, clause 3)"
+              ],
+              "keyPointsNp": [
+                "प्रहरी कर्मचारीको काम कर्तव्य सम्बन्धी (नियम ६६)",
+                "बिदा सम्बन्धी (परिच्छेद ८)",
+                "आचरण सम्बन्धी (परिच्छेद ९)",
+                "प्रहरी जवान पदका लागि आवश्यक न्यूनतम योग्यता (अनुसूची–३ को प्रकरण ३)"
+              ]
+            },
+            {
+              "id": "p1c5t4",
+              "title": "Traffic",
+              "titleNp": "ट्राफिक सम्बन्धी",
+              "keyPoints": [
+                "Traffic signs",
+                "Road signals",
+                "Traffic rules"
+              ],
+              "keyPointsNp": [
+                "ट्राफिक चिन्ह",
+                "सडक संकेत",
+                "ट्राफिक नियम"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c6",
+          "chapterNumber": 6,
+          "title": "Section D(iii): Intelligence Test (IQ) (MCQ)",
+          "titleNp": "खण्ड 'घ' (इ): बौद्धिक परीक्षण (आई.क्यू.) (वस्तुगत)",
+          "weightageMarks": 10,
+          "summaryNotesEn": "Objective MCQ, 10 questions x 1 mark testing basic reasoning.",
+          "summaryNotesNp": "वस्तुगत बहुवैकल्पिक, १० प्रश्न × १ अङ्क, आधारभूत तार्किक क्षमताको परीक्षण।",
+          "topics": [
+            {
+              "id": "p1c6t1",
+              "title": "Reasoning tests",
+              "titleNp": "बौद्धिक परीक्षण",
+              "keyPoints": [
+                "Verbal series (sequence)",
+                "Analogy",
+                "Classification",
+                "Coding-decoding",
+                "Identifying the matching / odd one out",
+                "Direction and distance sense"
+              ],
+              "keyPointsNp": [
+                "शाब्दिक अनुक्रम",
+                "समरूपता",
+                "वर्गीकरण",
+                "कोडिङ–डिकोडिङ",
+                "मिल्दो नमिल्दो छुट्याउने",
+                "दिशा र दूरी ज्ञान सम्बन्धी परीक्षण"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "paperNumber": 2,
+      "name": "Physical Fitness Test (Annex A)",
+      "nameNp": "शारीरिक तन्दुरुस्ती परीक्षा (परिशिष्ट-क)",
+      "paperType": "practical",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "questionPattern": "Seven events in order: 300 m run 20, long jump 10, high jump 10, sit-up 10, push-up 10, chin-up/pull-up 10, 3.2 km (2 mile) run 30 = 100 (pass 40). Each event has its own pass mark (8/4/4/4/4/4/12); failing any event bars the candidate from the remaining events.",
+      "questionPatternNp": "क्रमशः ३०० मि. दौड २०, लङ जम्प १०, हाई जम्प १०, सिट अप १०, पुस अप १०, चिन अप/पुल अप १०, ३.२ कि.मी. (२ माइल) दौड ३० = १०० (उत्तीर्णाङ्क ४०)। प्रत्येक इभेन्टको उत्तीर्णाङ्क ८/४/४/४/४/४/१२; कुनै पनि इभेन्टमा अनुत्तीर्ण भए त्यसपछिका इभेन्टमा सहभागी गराइने छैन।",
+      "chapters": [
+        {
+          "id": "p2c1",
+          "chapterNumber": 1,
+          "title": "300 m run",
+          "titleNp": "३०० मिटर दौड",
+          "weightageMarks": 20,
+          "summaryNotesEn": "20 marks, pass 8. Failing this event bars the candidate from later events.",
+          "summaryNotesNp": "पूर्णाङ्क 20, उत्तीर्णाङ्क 8। यो इभेन्टमा अनुत्तीर्ण भए त्यसपछिका इभेन्टमा सहभागी गराइने छैन।",
+          "topics": [
+            {
+              "id": "p2c1t1",
+              "title": "300 m run: scoring (men / women)",
+              "titleNp": "३०० मिटर दौड: अंकभार (पुरुष / महिला)",
+              "keyPoints": [
+                "Men: 45 s or less = 20; up to 47 s = 18; 49 s = 16; 51 s = 14; 53 s = 12; 54 s = 10; within 56 s = 8; over 56 s = fail",
+                "Women: 55 s or less = 20; up to 57 s = 18; 59 s = 16; 61 s = 14; 63 s = 12; 65 s = 10; within 67 s = 8; over 67 s = fail"
+              ],
+              "keyPointsNp": [
+                "पुरुष: ४५ सेकेण्ड वा कम = २०; ४७ सेकेण्डसम्म = १८; ४९ = १६; ५१ = १४; ५३ = १२; ५४ = १०; ५६ सेकेण्डभित्र = ८; ५६ सेकेण्डभन्दा बढी = अनुत्तीर्ण",
+                "महिला: ५५ सेकेण्ड वा कम = २०; ५७ सेकेण्डसम्म = १८; ५९ = १६; ६१ = १४; ६३ = १२; ६५ = १०; ६७ सेकेण्डभित्र = ८; ६७ सेकेण्डभन्दा बढी = अनुत्तीर्ण"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c2",
+          "chapterNumber": 2,
+          "title": "Long jump",
+          "titleNp": "लङ जम्प",
+          "weightageMarks": 10,
+          "summaryNotesEn": "10 marks, pass 4. Failing this event bars the candidate from later events.",
+          "summaryNotesNp": "पूर्णाङ्क 10, उत्तीर्णाङ्क 4। यो इभेन्टमा अनुत्तीर्ण भए त्यसपछिका इभेन्टमा सहभागी गराइने छैन।",
+          "topics": [
+            {
+              "id": "p2c2t1",
+              "title": "Long jump: scoring (men / women)",
+              "titleNp": "लङ जम्प: अंकभार (पुरुष / महिला)",
+              "keyPoints": [
+                "Men: 15 ft or more = 10; 14 ft = 8.5; 13 ft = 7; 12 ft = 5.5; 11 ft = 4; cannot reach 11 ft = fail",
+                "Women: 12 ft or more = 10; 11 ft = 8.5; 10 ft = 7; 9 ft = 5.5; 8 ft = 4; cannot reach 8 ft = fail",
+                "Up to three attempts allowed"
+              ],
+              "keyPointsNp": [
+                "पुरुष: १५ फिट वा माथि = १०; १४ फिट = ८.५; १३ फिट = ७; १२ फिट = ५.५; ११ फिट = ४; ११ फिट पनि नसक्ने = अनुत्तीर्ण",
+                "महिला: १२ फिट वा माथि = १०; ११ फिट = ८.५; १० फिट = ७; ९ फिट = ५.५; ८ फिट = ४; ८ फिट पनि नसक्ने = अनुत्तीर्ण",
+                "तीन पटकसम्म प्रयास गर्न पाइने"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c3",
+          "chapterNumber": 3,
+          "title": "High jump",
+          "titleNp": "हाई जम्प",
+          "weightageMarks": 10,
+          "summaryNotesEn": "10 marks, pass 4. Failing this event bars the candidate from later events.",
+          "summaryNotesNp": "पूर्णाङ्क 10, उत्तीर्णाङ्क 4। यो इभेन्टमा अनुत्तीर्ण भए त्यसपछिका इभेन्टमा सहभागी गराइने छैन।",
+          "topics": [
+            {
+              "id": "p2c3t1",
+              "title": "High jump: scoring (men / women)",
+              "titleNp": "हाई जम्प: अंकभार (पुरुष / महिला)",
+              "keyPoints": [
+                "Men: 4.5 ft = 10; 4 ft = 8; 3.5 ft = 6; 3 ft = 4; cannot clear 3 ft = fail",
+                "Women: 3.5 ft = 10; 3 ft = 8; 2.5 ft = 6; 2 ft = 4; cannot clear 2 ft = fail",
+                "Up to three attempts allowed"
+              ],
+              "keyPointsNp": [
+                "पुरुष: ४.५ फिट = १०; ४ फिट = ८; ३.५ फिट = ६; ३ फिट = ४; ३ फिट पनि नसक्ने = अनुत्तीर्ण",
+                "महिला: ३.५ फिट = १०; ३ फिट = ८; २.५ फिट = ६; २ फिट = ४; २ फिट पनि नसक्ने = अनुत्तीर्ण",
+                "तीन पटकसम्म प्रयास गर्न पाइने"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c4",
+          "chapterNumber": 4,
+          "title": "Sit-up",
+          "titleNp": "सिट अप",
+          "weightageMarks": 10,
+          "summaryNotesEn": "10 marks, pass 4. Failing this event bars the candidate from later events.",
+          "summaryNotesNp": "पूर्णाङ्क 10, उत्तीर्णाङ्क 4। यो इभेन्टमा अनुत्तीर्ण भए त्यसपछिका इभेन्टमा सहभागी गराइने छैन।",
+          "topics": [
+            {
+              "id": "p2c4t1",
+              "title": "Sit-up: scoring (men / women)",
+              "titleNp": "सिट अप: अंकभार (पुरुष / महिला)",
+              "keyPoints": [
+                "Men: 20 or more = 10; 18 = 8; 15 = 6; 12 = 4; fewer than 12 = fail",
+                "Women: 15 or more = 10; 11 = 8; 8 = 6; 5 = 4; fewer than 5 = fail"
+              ],
+              "keyPointsNp": [
+                "पुरुष: २० पटक वा माथि = १०; १८ = ८; १५ = ६; १२ = ४; १२ पटक पनि नसक्ने = अनुत्तीर्ण",
+                "महिला: १५ पटक वा माथि = १०; ११ = ८; ८ = ६; ५ = ४; ५ पटक पनि नसक्ने = अनुत्तीर्ण"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c5",
+          "chapterNumber": 5,
+          "title": "Push-up",
+          "titleNp": "पुस अप",
+          "weightageMarks": 10,
+          "summaryNotesEn": "10 marks, pass 4. Failing this event bars the candidate from later events.",
+          "summaryNotesNp": "पूर्णाङ्क 10, उत्तीर्णाङ्क 4। यो इभेन्टमा अनुत्तीर्ण भए त्यसपछिका इभेन्टमा सहभागी गराइने छैन।",
+          "topics": [
+            {
+              "id": "p2c5t1",
+              "title": "Push-up: scoring (men / women)",
+              "titleNp": "पुस अप: अंकभार (पुरुष / महिला)",
+              "keyPoints": [
+                "Men: 20 or more = 10; 17 = 8; 14 = 6; 10 = 4; fewer than 10 = fail",
+                "Women: 14 or more = 10; 11 = 8; 8 = 6; 4 = 4; fewer than 4 = fail"
+              ],
+              "keyPointsNp": [
+                "पुरुष: २० पटक वा माथि = १०; १७ = ८; १४ = ६; १० = ४; १० पटक पनि नसक्ने = अनुत्तीर्ण",
+                "महिला: १४ पटक वा माथि = १०; ११ = ८; ८ = ६; ४ = ४; ४ पटक पनि नसक्ने = अनुत्तीर्ण"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c6",
+          "chapterNumber": 6,
+          "title": "Chin-up / pull-up",
+          "titleNp": "चिन अप / पुल अप",
+          "weightageMarks": 10,
+          "summaryNotesEn": "10 marks, pass 4. Failing this event bars the candidate from later events.",
+          "summaryNotesNp": "पूर्णाङ्क 10, उत्तीर्णाङ्क 4। यो इभेन्टमा अनुत्तीर्ण भए त्यसपछिका इभेन्टमा सहभागी गराइने छैन।",
+          "topics": [
+            {
+              "id": "p2c6t1",
+              "title": "Chin-up / pull-up: scoring (men / women)",
+              "titleNp": "चिन अप / पुल अप: अंकभार (पुरुष / महिला)",
+              "keyPoints": [
+                "Men: 12 or more = 10; 10 = 8; 8 = 6; 5 = 4; fewer than 5 = fail",
+                "Women: 3 or more = 10; 2 = 8; 1 = 6; able to hang for 30 seconds = 4; cannot hang 30 seconds = fail"
+              ],
+              "keyPointsNp": [
+                "पुरुष: १२ पटक वा माथि = १०; १० = ८; ८ = ६; ५ = ४; ५ पटक पनि नसक्ने = अनुत्तीर्ण",
+                "महिला: ३ पटक वा माथि = १०; २ = ८; १ = ६; ३० सेकेण्डसम्म झुण्डिन सक्ने = ४; ३० सेकेण्डसम्म पनि झुण्डिन नसक्ने = अनुत्तीर्ण"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c7",
+          "chapterNumber": 7,
+          "title": "3.2 km (2 mile) run",
+          "titleNp": "३.२ कि.मी. (२ माइल) दौड",
+          "weightageMarks": 30,
+          "summaryNotesEn": "30 marks, pass 12. Failing this event bars the candidate from later events.",
+          "summaryNotesNp": "पूर्णाङ्क 30, उत्तीर्णाङ्क 12। यो इभेन्टमा अनुत्तीर्ण भए त्यसपछिका इभेन्टमा सहभागी गराइने छैन।",
+          "topics": [
+            {
+              "id": "p2c7t1",
+              "title": "3.2 km (2 mile) run: scoring (men / women)",
+              "titleNp": "३.२ कि.मी. (२ माइल) दौड: अंकभार (पुरुष / महिला)",
+              "keyPoints": [
+                "Men: 14 min or less = 30; up to 15 min = 26; 16 min = 20; 17 min = 16; within 18 min = 12; over 18 min = fail",
+                "Women: 18 min or less = 30; up to 19 min = 26; 20 min = 20; 21 min = 16; within 22 min = 12; over 22 min = fail"
+              ],
+              "keyPointsNp": [
+                "पुरुष: १४ मिनेट वा कम = ३०; १५ मिनेटसम्म = २६; १६ = २०; १७ = १६; १८ मिनेटभित्र = १२; १८ मिनेटभन्दा बढी = अनुत्तीर्ण",
+                "महिला: १८ मिनेट वा कम = ३०; १९ मिनेटसम्म = २६; २० = २०; २१ = १६; २२ मिनेटभित्र = १२; २२ मिनेटभन्दा बढी = अनुत्तीर्ण"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "paperNumber": 3,
+      "name": "Interview (fourth phase)",
+      "nameNp": "अन्तर्वार्ता (चतुर्थ चरण)",
+      "paperType": "practical",
+      "fullMarks": 20,
+      "questionPattern": "Oral interview, 20 marks. The syllabus gives no pass mark, duration or topic list for the interview.",
+      "questionPatternNp": "मौखिक अन्तर्वार्ता, पूर्णाङ्क २०। पाठ्यक्रममा उत्तीर्णाङ्क, समय वा विषयसूची तोकिएको छैन।",
+      "chapters": [
+        {
+          "id": "p3c1",
+          "chapterNumber": 1,
+          "title": "Oral interview",
+          "titleNp": "मौखिक अन्तर्वार्ता",
+          "weightageMarks": 20,
+          "summaryNotesEn": "Oral interview for candidates who pass the written exam; only the full marks (20) and oral format are specified.",
+          "summaryNotesNp": "लिखित परीक्षा उत्तीर्ण उम्मेदवारका लागि मौखिक अन्तर्वार्ता; पूर्णाङ्क २० र मौखिक प्रणाली मात्र तोकिएको।",
+          "topics": [
+            {
+              "id": "p3c1t1",
+              "title": "Interview format",
+              "titleNp": "अन्तर्वार्ताको ढाँचा",
+              "keyPoints": [
+                "Full marks 20",
+                "Exam system: oral"
+              ],
+              "keyPointsNp": [
+                "पूर्णाङ्क २०",
+                "परीक्षा प्रणाली: मौखिक"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

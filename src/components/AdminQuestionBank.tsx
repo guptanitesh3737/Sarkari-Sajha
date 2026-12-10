@@ -322,7 +322,7 @@ export const AdminQuestionBank: React.FC<AdminQuestionBankProps> = ({ lang }) =>
                 </span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Manage official syllabus-aligned practice questions, verify AI validations, and curate authentic grounding sources.
+                Manage practice questions, review and publish them, and keep the official sources they come from.
               </p>
             </div>
           </div>
@@ -765,7 +765,7 @@ export const AdminQuestionBank: React.FC<AdminQuestionBankProps> = ({ lang }) =>
             <div>
               <h3 className="text-sm font-bold text-white">Reference Acts, Gazettes & Syllabi Documents</h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                AI Quiz generation is strictly grounded in these verified sources to eliminate factual hallucinations.
+                Official sources (past papers, acts, gazettes) that questions are written from.
               </p>
             </div>
 

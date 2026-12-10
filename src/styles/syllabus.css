@@ -1,0 +1,109 @@
+/* ---------- Syllabus: friendly study map (builds on the rc-* report-card look in index.css) ---------- */
+
+/* Exam picker cards */
+.sy-card {
+  position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 26px; overflow: hidden;
+  background: #fffdf8; border: 2px solid #0b1220; box-shadow: 4px 4px 0 #0b1220;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.sy-card:hover { transform: translate(-2px, -2px) rotate(-.3deg); box-shadow: 6px 6px 0 #0b1220; }
+.sy-card:focus-visible { outline: 3px solid #3b8fd6; outline-offset: 3px; }
+.dark .sy-card { background: #111a2c; border-color: #cbd5e1; box-shadow: 4px 4px 0 #cbd5e1; }
+.dark .sy-card:hover { box-shadow: 6px 6px 0 #cbd5e1; }
+.sy-card-art {
+  position: relative; height: 168px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+  border-bottom: 2px dashed rgba(11,18,32,.18);
+  background-image: radial-gradient(rgba(11,18,32,.08) 1px, transparent 1.2px); background-size: 16px 16px;
+}
+.dark .sy-card-art { border-bottom-color: rgba(255,255,255,.15); filter: saturate(.9); }
+.sy-card-art img { width: 184px; height: 184px; transform: translateY(18px); transition: transform .25s ease; }
+.sy-card:hover .sy-card-art img { transform: translateY(10px) rotate(-2deg); }
+
+.sy-sticker {
+  position: absolute; display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; background: #fff; color: #0b1220; border: 1.5px solid #0b1220;
+}
+.sy-rank {
+  position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 15px; background: #0b1220; color: #fff; transform: rotate(8deg);
+  box-shadow: 0 2px 0 rgba(0,0,0,.15);
+}
+
+/* Small fact chips: icon + number + word */
+.sy-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 6px; border-radius: 999px;
+  font-size: 12.5px; color: #344054; background: #f2f4f7; white-space: nowrap;
+}
+.sy-chip b { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #0b1220; }
+.sy-chip i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; }
+.dark .sy-chip { background: rgba(255,255,255,.07); color: #cbd5e1; }
+.dark .sy-chip b { color: #fff; }
+
+/* Stage path: numbered stops joined by a dashed road */
+.sy-path { position: relative; display: grid; gap: 14px; }
+@media (min-width: 720px) { .sy-path { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; } }
+.sy-stop { position: relative; display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+@media (min-width: 720px) { .sy-stop { flex-direction: column; align-items: center; text-align: center; } }
+.sy-stop-dot {
+  position: relative; z-index: 1; flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 18px; color: #0b1220; border: 2px solid #0b1220;
+  box-shadow: 3px 3px 0 #0b1220;
+}
+.dark .sy-stop-dot { border-color: #e2e8f0; box-shadow: 3px 3px 0 #e2e8f0; }
+/* road between stops */
+.sy-stop:not(:last-child)::after {
+  content: ""; position: absolute; left: 23px; top: 52px; bottom: -14px; border-left: 3px dashed #b8c0cc;
+}
+@media (min-width: 720px) {
+  .sy-stop:not(:last-child)::after { left: calc(50% + 30px); right: calc(-50% + 30px); top: 23px; bottom: auto; border-left: 0; border-top: 3px dashed #b8c0cc; }
+}
+.dark .sy-stop:not(:last-child)::after { border-color: #475569; }
+.sy-flag { font-size: 18px; line-height: 1; }
+
+/* Paper card */
+.sy-paper { border-radius: 24px; background: #fff; border: 1.5px solid #e4e7ec; overflow: hidden; min-width: 0; }
+.dark .sy-paper { background: #0f172a; border-color: #1e293b; }
+.sy-paper[data-open="true"] { border-color: #0b1220; box-shadow: 4px 4px 0 #0b1220; }
+.dark .sy-paper[data-open="true"] { border-color: #cbd5e1; box-shadow: 4px 4px 0 #cbd5e1; }
+.sy-roman {
+  flex: none; width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; transform: rotate(-4deg);
+  font-family: var(--font-display); font-weight: 700; font-size: 19px; color: #0b1220; border: 2px solid #0b1220;
+}
+
+/* Time bar */
+.sy-bar { position: relative; height: 10px; border-radius: 999px; background: #eef1f5; overflow: hidden; }
+.dark .sy-bar { background: rgba(255,255,255,.08); }
+.sy-bar > span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; transition: width .8s cubic-bezier(.3,.8,.3,1); }
+
+/* Unit checklist */
+.sy-unit { border-top: 1.5px dashed #e4e7ec; min-width: 0; }
+.dark .sy-unit { border-top-color: #1e293b; }
+.sy-unit:first-child { border-top: 0; }
+.sy-tick {
+  flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; border: 2px solid #98a2b3;
+  font-size: 12.5px; font-weight: 700; color: #475467; background: #fff;
+}
+.dark .sy-tick { background: transparent; border-color: #475569; color: #cbd5e1; }
+.sy-tick.done { background: #12a150; border-color: #12a150; color: #fff; transform: rotate(-4deg); }
+.sy-weight { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sy-weight .sy-bar { flex: 1; height: 8px; }
+.sy-topic { position: relative; padding-left: 20px; }
+.sy-topic::before { content: ""; position: absolute; left: 4px; top: 7px; width: 9px; height: 9px; border-radius: 3px; border: 2px solid #3b8fd6; transform: rotate(45deg); }
+.sy-practise {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  font-weight: 700; font-size: 14px; background: #f97316; color: #fff; border: 2px solid #0b1220; box-shadow: 3px 3px 0 #0b1220;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.sy-practise:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #0b1220; }
+.sy-practise:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0b1220; }
+.dark .sy-practise { border-color: #e2e8f0; box-shadow: 3px 3px 0 #e2e8f0; }
+.sy-ghost {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  font-weight: 600; font-size: 13.5px; background: #fff; color: #0b1220; border: 1.5px solid #d0d5dd;
+}
+.sy-ghost:hover { background: #f0f7ff; }
+.dark .sy-ghost { background: transparent; color: #fff; border-color: #475569; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sy-card, .sy-card-art img, .sy-bar > span, .sy-practise { transition: none; }
+}

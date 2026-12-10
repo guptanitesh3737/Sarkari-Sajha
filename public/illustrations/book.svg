@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Open book floating with sparkles">
+  <defs>
+    <linearGradient id="cv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A4FA8"/><stop offset="1" stop-color="#4E1962"/></linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6ECF0"/></linearGradient>
+    <linearGradient id="pc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F4A766"/><stop offset="1" stop-color="#E8833A"/></linearGradient>
+  </defs>
+  <ellipse cx="160" cy="290" rx="86" ry="10" fill="#4E1962" opacity=".1"/>
+  <g transform="rotate(-8 160 170)">
+    <path d="M40 120q60-26 120 0 60-26 120 0v120q-60-24-120 0-60-24-120 0z" fill="url(#cv)"/>
+    <path d="M52 110q54-24 104 2v116q-50-24-104-4z" fill="url(#pg)"/>
+    <path d="M268 110q-54-24-104 2v116q50-24 104-4z" fill="url(#pg)"/>
+    <path d="M156 112v116M164 112v116" stroke="#E7D5EE" stroke-width="3"/>
+    <path d="M72 136q36-12 70 0M72 156q36-12 70 0M72 176q36-12 70 0M72 196q24-8 46-2" fill="none" stroke="#D6BCE2" stroke-width="5" stroke-linecap="round"/>
+    <path d="M178 136q36-12 70 0M178 156q36-12 70 0M178 176q36-12 54-4" fill="none" stroke="#D6BCE2" stroke-width="5" stroke-linecap="round"/>
+    <path d="M232 108v40l10-8 10 8v-44" fill="#E06B5F"/>
+  </g>
+  <!-- pencil -->
+  <g transform="rotate(35 250 230)"><rect x="196" y="222" width="96" height="18" rx="6" fill="url(#pc)"/><path d="M292 222l22 9-22 9z" fill="#F7D9B8"/><path d="M306 228l8 3-8 3z" fill="#2A1B2E"/><rect x="186" y="222" width="14" height="18" rx="5" fill="#E06B5F"/></g>
+  <path d="M70 56l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" fill="#F2A65A"/>
+  <path d="M258 44l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#9A6BB3"/>
+  <circle cx="160" cy="54" r="6" fill="#E7D5EE"/><circle cx="36" cy="200" r="5" fill="#CDE0F5"/>
+</svg>

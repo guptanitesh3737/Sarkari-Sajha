@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Character } from './characters/Character';
 import {
   Bell,
   Mail,
@@ -77,7 +78,7 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
   onUpdateProfile,
   onSelectVacancy
 }) => {
-  const [activeTab, setActiveTab] = useState<'feed' | 'preferences' | 'deadline_radar' | 'channels'>('feed');
+  const [activeTab, setActiveTab] = useState<'feed' | 'preferences' | 'deadline_radar'>('feed');
   const [feedFilter, setFeedFilter] = useState<'all' | 'job_match' | 'deadline_reminder' | 'unread'>('all');
 
   // Notifications State
@@ -139,7 +140,7 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
   const fetchInAppNotifications = async () => {
     try {
       setLoadingFeed(true);
-      const res = await fetch(`/api/notifications/in-app?userId=${userProfile.id || 'usr_default_01'}`);
+      const res = await fetch(`/api/notifications/in-app`);
       if (res.ok) {
         const data = await res.json();
         setNotifications(data.notifications || []);
@@ -183,6 +184,10 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updated)
       });
+      if (res.status === 401) {
+        alert('Please sign in to save your job alert preferences.');
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         setPrefs(updated);
@@ -223,7 +228,7 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
       await fetch('/api/notifications/in-app/mark-all-read', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: userProfile.id || 'usr_default_01' })
+        body: JSON.stringify({})
       });
       setNotifications(prev => prev.map(n => ({ ...n, isRead: true, readAt: new Date().toISOString() })));
       setUnreadCount(0);
@@ -253,10 +258,13 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          preferences: prefs,
-          userId: userProfile.id || 'usr_default_01'
+          preferences: prefs
         })
       });
+      if (res.status === 401) {
+        setScanResultSummary('Please sign in to scan for matching alerts.');
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         setScanResultSummary(data.message);
@@ -523,18 +531,6 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
           <Clock className="w-3.5 h-3.5" />
           <span>{lang === 'np' ? 'म्याद राडार तथा काउन्टडाउन' : 'Deadline Radar'}</span>
         </button>
-
-        <button
-          onClick={() => setActiveTab('channels')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition whitespace-nowrap ${
-            activeTab === 'channels'
-              ? 'shadow-xs bg-ink hover:bg-black text-white dark:bg-white dark:text-ink'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 border border-slate-200 dark:border-slate-800'
-          }`}
-        >
-          <Send className="w-3.5 h-3.5" />
-          <span>{lang === 'np' ? 'च्यानल तथा नमुना सन्देश' : 'Channels & Previews'}</span>
-        </button>
       </div>
 
       {/* ------------------------------------------------------------- */}
@@ -607,9 +603,7 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
             </div>
           ) : filteredFeed.length === 0 ? (
             <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-12 text-center space-y-3 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400">
-                <Bell className="w-6 h-6" />
-              </div>
+              <Character pose="sleep" size={124} className="mx-auto ss-ch-pop" />
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
                 {lang === 'np' ? 'कुनै सूचना छैन' : 'No notifications in this filter'}
               </h3>
@@ -1224,175 +1218,6 @@ export const JobAlertsCenter: React.FC<JobAlertsCenterProps> = ({
         </div>
       )}
 
-      {/* ------------------------------------------------------------- */}
-      {/* TAB 4: CHANNELS & PREVIEWS */}
-      {/* ------------------------------------------------------------- */}
-      {activeTab === 'channels' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Channel Settings Card */}
-          <div className="lg:col-span-1 bg-white dark:bg-slate-900 rounded-[2rem] p-6 space-y-6 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-            <h3 className="text-base font-black text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3">
-              {lang === 'np' ? 'प्रवाह च्यानल सेटिङहरू' : 'Dispatch Channels'}
-            </h3>
-
-            {/* In-App */}
-            <div className="p-4 rounded-2xl bg-sky-50/70 dark:bg-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600">
-                  <Bell className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="font-bold text-xs text-slate-900 dark:text-white block">In-App Alerts</span>
-                  <span className="text-[10px] text-slate-500">Direct dashboard feed</span>
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={prefs.channels.inApp}
-                onChange={e => {
-                  const updated = { ...prefs, channels: { ...prefs.channels, inApp: e.target.checked } };
-                  handleSavePreferences(updated);
-                }}
-                className="w-4 h-4 accent-blue-600 rounded cursor-pointer"
-              />
-            </div>
-
-            {/* Email */}
-            <div className="p-4 rounded-2xl bg-sky-50/70 dark:bg-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="font-bold text-xs text-slate-900 dark:text-white block">Email Alerts</span>
-                  <span className="text-[10px] text-slate-500 truncate max-w-[140px] block">
-                    {userProfile.email || 'candidate@sarkarisajha.com'}
-                  </span>
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={prefs.channels.email}
-                onChange={e => {
-                  const updated = { ...prefs, channels: { ...prefs.channels, email: e.target.checked } };
-                  handleSavePreferences(updated);
-                }}
-                className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
-              />
-            </div>
-
-            {/* Push */}
-            <div className="p-4 rounded-2xl bg-sky-50/70 dark:bg-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-purple-600">
-                  <Smartphone className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="font-bold text-xs text-slate-900 dark:text-white block">Web / Mobile Push</span>
-                  <span className="text-[10px] text-slate-500">Firebase Cloud Messaging</span>
-                </div>
-              </div>
-              <input
-                type="checkbox"
-                checked={prefs.channels.push}
-                onChange={e => {
-                  const updated = { ...prefs, channels: { ...prefs.channels, push: e.target.checked } };
-                  handleSavePreferences(updated);
-                }}
-                className="w-4 h-4 accent-purple-600 rounded cursor-pointer"
-              />
-            </div>
-
-            {/* Test Trigger Buttons */}
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-              <span className="text-[11px] font-bold text-slate-400 block">Dispatch Sample Alert:</span>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={handleTestEmail}
-                  disabled={testingEmail}
-                  className="py-2 px-3 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-100 transition"
-                >
-                  {testingEmail ? 'Sending...' : 'Test Email'}
-                </button>
-                <button
-                  onClick={handleTestPush}
-                  disabled={testingPush}
-                  className="py-2 px-3 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-800 dark:text-purple-300 text-xs font-bold hover:bg-purple-100 transition"
-                >
-                  {testingPush ? 'Sending...' : 'Test Push'}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Email Preview Frame */}
-          <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-[2rem] p-6 sm:p-8 space-y-4 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <Mail className="w-4 h-4 text-emerald-600" />
-                <span>{lang === 'np' ? 'इमेल सूचना ढाँचा (Live Preview)' : 'Official Email Notification Preview'}</span>
-              </h3>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
-                HTML + CSS
-              </span>
-            </div>
-
-            {/* Email Container Mockup */}
-            <div className="rounded-2xl bg-sky-50/70 dark:bg-slate-950 p-6 text-slate-800 dark:text-slate-200 space-y-4 max-w-xl mx-auto shadow-inner">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-black text-sm">
-                    SS
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">SarkariSajha Notifications</h4>
-                    <span className="text-[10px] text-slate-400">alerts@sarkarisajha.gov.np</span>
-                  </div>
-                </div>
-                <span className="text-[10px] font-mono text-slate-400">10:30 AM</span>
-              </div>
-
-              <div className="space-y-3 text-xs leading-relaxed">
-                <p>
-                  Dear <strong>{userProfile.name || 'Candidate'}</strong>,
-                </p>
-                <p>
-                  A new high-priority government vacancy notice matching your candidate profile has been announced:
-                </p>
-
-                <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
-                      Level 7 Officer
-                    </span>
-                    <span className="text-[10px] font-bold text-rose-600">7 Days Remaining</span>
-                  </div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                    Section Officer (General Administration & Governance)
-                  </h4>
-                  <p className="text-[11px] text-slate-500">
-                    Public Service Commission (Lok Sewa Aayog) • Kathmandu / All Nepal
-                  </p>
-                  <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 text-[11px]">
-                    <span className="text-slate-500">Deadline: 2026-08-25</span>
-                    <span className="font-bold text-emerald-600">Fee: Rs. 1,000</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 text-center">
-                  <button className="px-5 py-2.5 rounded-full font-bold text-xs transition bg-ink hover:bg-black text-white dark:bg-white dark:text-ink">
-                    View Complete Syllabus & Apply
-                  </button>
-                </div>
-
-                <p className="text-[10px] text-slate-400 text-center pt-2">
-                  You are receiving this alert because you subscribed to Lok Sewa vacancy notifications on SarkariSajha.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

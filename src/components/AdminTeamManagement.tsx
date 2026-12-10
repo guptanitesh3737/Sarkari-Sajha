@@ -11,7 +11,6 @@ import {
   Tag
 } from 'lucide-react';
 import { AdminTeamMember, Language } from '../types';
-import { INITIAL_TEAM_MEMBERS } from '../data/seedData';
 
 export type TeamRole = 'super_admin' | 'content_creator' | 'verifier' | 'finance_manager';
 
@@ -22,7 +21,7 @@ interface AdminTeamManagementProps {
 }
 
 export function AdminTeamManagement({ lang, currentRole, userEmail }: AdminTeamManagementProps) {
-  const [team, setTeam] = useState<AdminTeamMember[]>(INITIAL_TEAM_MEMBERS);
+  const [team, setTeam] = useState<AdminTeamMember[]>([]);
   const [loading, setLoading] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [name, setName] = useState('');
@@ -54,7 +53,7 @@ export function AdminTeamManagement({ lang, currentRole, userEmail }: AdminTeamM
         if (Array.isArray(data)) setTeam(data);
       })
       .catch(err => {
-        console.warn('Notice: Using cached initial admin team directory.', err.message);
+        console.warn('Could not load the admin team.', err.message);
       })
       .finally(() => setLoading(false));
   };
@@ -116,7 +115,7 @@ export function AdminTeamManagement({ lang, currentRole, userEmail }: AdminTeamM
   const roleConfigs: Record<string, { label: string; color: string; desc: string }> = {
     super_admin: { label: 'Super Admin', color: 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border-purple-200', desc: 'Full platform access, billing, user moderation and data export' },
     notice_publisher: { label: 'Notice Publisher', color: 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border-blue-200', desc: 'PDF notice ingestion, vacancy publication & administrative alerts' },
-    quiz_reviewer: { label: 'Quiz Reviewer', color: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-200', desc: 'Syllabus alignment check, answer key verification & AI audit' },
+    quiz_reviewer: { label: 'Quiz Reviewer', color: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-200', desc: 'Syllabus alignment check, answer key verification' },
     content_creator: { label: 'Content Creator', color: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200', desc: 'Drafting chapter study notes and model quiz sets' }
   };
 

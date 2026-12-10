@@ -1,44 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import {
-  ShieldAlert,
-  Sparkles,
   PlusCircle,
   FileText,
-  Upload,
   CheckCircle2,
-  Loader2,
   ListPlus,
   Trash2,
   Edit,
-  Building2,
-  Calendar,
   Users,
-  BarChart3,
-  UserCheck,
   ShieldCheck,
-  History,
   Settings as SettingsIcon,
-  Bell,
   RefreshCw,
-  Lock,
-  Crown,
-  Smartphone,
   Globe,
   Download,
   FileSpreadsheet,
   Search,
   Archive
 } from 'lucide-react';
-import { Vacancy, Language, Province, VacancyCategory, QualificationLevel } from '../types';
+import { Vacancy, Language } from '../types';
 import { t } from '../utils/translations';
 import { exportVacanciesToCSV } from '../utils/csvExport';
 import { AdminAnalyticsDashboard } from './AdminAnalyticsDashboard';
 import { AdminBetaObservability } from './AdminBetaObservability';
 import { AdminQuestionBank } from './AdminQuestionBank';
-import { AdminAiQuizLab } from './AdminAiQuizLab';
-import { AdminAiVacancyExtractor } from './AdminAiVacancyExtractor';
-import { AdminReviewQueue } from './AdminReviewQueue';
-import { AdminPdfParserModal } from './AdminPdfParserModal';
 import { AdminTeamManagement } from './AdminTeamManagement';
 import { AdminNotificationManagement } from './AdminNotificationManagement';
 import { AdminActivityLogsView } from './AdminActivityLogsView';
@@ -46,8 +29,6 @@ import { VacancyAdminEditorModal } from './VacancyAdminEditorModal';
 import { AdminAnnouncements } from './AdminAnnouncements';
 import { AdminSubscriptions } from './AdminSubscriptions';
 import { AdminCoupons } from './AdminCoupons';
-import { AdminAiKnowledge } from './AdminAiKnowledge';
-import { AdminAuditLogs } from './AdminAuditLogs';
 import { AdminMaintenance } from './AdminMaintenance';
 import { AdminUsersManagement } from './AdminUsersManagement';
 import {
@@ -76,7 +57,7 @@ interface AdminPortalProps {
 }
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({
-  vacancies,
+  vacancies: publicVacancies,
   lang,
   user,
   userRole,
@@ -99,42 +80,44 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   // Metrics state
   const [metrics, setMetrics] = useState<any>(null);
 
-  // AI Ingest & Lab state
-  const [aiSubTool, setAiSubTool] = useState<'vacancy_extractor' | 'quiz_generator'>('vacancy_extractor');
-  const [rawNoticeText, setRawNoticeText] = useState('');
-  const [ingesting, setIngesting] = useState(false);
-  const [extractedVacancy, setExtractedVacancy] = useState<Partial<Vacancy> | null>(null);
-  const [showPdfModal, setShowPdfModal] = useState(false);
+  // Admin vacancy list: every status (drafts, archived, expired), not just the public ones.
+  const [vacancies, setVacancies] = useState<Vacancy[]>(publicVacancies);
+  const [vacanciesError, setVacanciesError] = useState<string | null>(null);
+  const loadAdminVacancies = async () => {
+    try {
+      const res = await fetch('/api/vacancies?flat=true&includeUnpublished=true&sortBy=newest');
+      const data = await res.json();
+      if (!res.ok || !Array.isArray(data)) throw new Error(data?.error || `HTTP ${res.status}`);
+      setVacancies(data);
+      setVacanciesError(null);
+    } catch (err: any) {
+      setVacanciesError(`Could not load the full vacancy list (${err.message}). Showing public vacancies only.`);
+    }
+  };
+  /** Reload the admin list and the public list after any change. */
+  const reloadVacancies = () => {
+    void loadAdminVacancies();
+    onRefreshVacancies();
+  };
+  useEffect(() => {
+    void loadAdminVacancies();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Manual Add state
-  const [manualTitle, setManualTitle] = useState('');
-  const [manualTitleNp, setManualTitleNp] = useState('');
-  const [manualOrg, setManualOrg] = useState('');
-  const [manualShortOrg, setManualShortOrg] = useState('Lok Sewa Aayog');
-  const [manualCategory, setManualCategory] = useState<VacancyCategory>('Lok Sewa (PSC)');
-  const [manualProvince, setManualProvince] = useState<Province>('All Nepal');
-  const [manualLevel, setManualLevel] = useState('Officer Level 7');
-  const [manualPosts, setManualPosts] = useState(10);
-  const [manualFee, setManualFee] = useState(1200);
-  const [manualDeadline, setManualDeadline] = useState('2026-09-30');
-  const [manualMinLevel, setManualMinLevel] = useState<QualificationLevel>('Bachelor Degree');
-  const [manualNoticeNumber, setManualNoticeNumber] = useState('120/081-82');
-  const [manualDesc, setManualDesc] = useState('');
-
-  // Quiz Builder state
-  const [quizSetTitle, setQuizSetTitle] = useState('');
-  const [quizSetCategory, setQuizSetCategory] = useState<VacancyCategory | 'General Knowledge & IQ'>('General Knowledge & IQ');
-  const [quizSetTime, setQuizSetTime] = useState(15);
-  const [quizQuestionText, setQuizQuestionText] = useState('');
-  const [opt0, setOpt0] = useState('');
-  const [opt1, setOpt1] = useState('');
-  const [opt2, setOpt2] = useState('');
-  const [opt3, setOpt3] = useState('');
-  const [correctOpt, setCorrectOpt] = useState(0);
-
-  // Notification tab state
-  const [testNotifMsg, setTestNotifMsg] = useState('');
-  const [sendingNotif, setSendingNotif] = useState(false);
+  const handleDeleteVacancy = async (v: Vacancy) => {
+    if (!window.confirm(`Delete "${v.title}" permanently? This cannot be undone. (Use Archive to just hide it.)`)) return;
+    try {
+      const res = await fetch(`/api/vacancies/${encodeURIComponent(v.id)}`, { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      setVacancies((prev) => prev.filter((x) => x.id !== v.id));
+      onDeleteVacancy(v.id);
+      reloadVacancies();
+      await logAdminActivity(user?.uid || 'admin', user?.displayName || user?.email || 'Admin', 'DELETE_VACANCY', `Deleted vacancy "${v.title}" (${v.id})`);
+    } catch (err: any) {
+      alert(`Delete failed: ${err.message}`);
+    }
+  };
 
   // CSV Export & Vacancies search state
   const [vacancySearch, setVacancySearch] = useState('');
@@ -187,7 +170,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       }
 
       const updated = await res.json();
+      setVacancies((prev) => prev.map((x) => (x.id === updated.id ? { ...x, ...updated } : x)));
       onUpdateVacancy(updated);
+      reloadVacancies();
       await logAdminActivity(
         user?.uid || 'admin',
         user?.displayName || user?.email || 'Admin',
@@ -265,194 +250,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     }
 
     setUpdatingRoleUid(targetUid);
-    const success = await updateUserRoleInFirestore(
+    const roleResult = await updateUserRoleInFirestore(
       targetUid,
       newRole,
       user?.uid || 'admin',
       user?.displayName || user?.email || 'Admin'
     );
 
-    if (success) {
+    if (roleResult.success) {
       alert(`User role updated to ${newRole} successfully.`);
       loadUsersData();
     } else {
-      alert('Failed to update user role in Firestore.');
+      alert(roleResult.message || 'Failed to update user role.');
     }
     setUpdatingRoleUid(null);
-  };
-
-  const handleIngestNotice = async () => {
-    if (!rawNoticeText || rawNoticeText.trim().length < 15) {
-      alert('Please paste a raw government notice text or scanner press release.');
-      return;
-    }
-
-    try {
-      setIngesting(true);
-      setExtractedVacancy(null);
-
-      const res = await fetch('/api/vacancies/ai-ingest', {
-        method: 'POST',
-        headers: getAdminHeaders(),
-        body: JSON.stringify({ rawNoticeText })
-      });
-
-      const data = await res.json();
-      if (data.success && data.extracted) {
-        setExtractedVacancy(data.extracted);
-        await logAdminActivity(
-          user?.uid || 'admin',
-          user?.displayName || 'Admin',
-          'AI_NOTICE_INGEST',
-          `Parsed notice text: ${data.extracted.title}`
-        );
-      } else {
-        alert(data.error || 'Failed to ingest notice text.');
-      }
-    } catch (err) {
-      console.error('Ingest error:', err);
-      alert('Error contacting Gemini AI server.');
-    } finally {
-      setIngesting(false);
-    }
-  };
-
-  const handlePublishExtracted = async () => {
-    if (!extractedVacancy || !extractedVacancy.title) return;
-
-    try {
-      const res = await fetch('/api/vacancies', {
-        method: 'POST',
-        headers: getAdminHeaders(),
-        body: JSON.stringify(extractedVacancy)
-      });
-      const data = await res.json();
-      if (data.id) {
-        onAddVacancy(data);
-        alert('Extracted vacancy published successfully to live directory!');
-        setExtractedVacancy(null);
-        setRawNoticeText('');
-        onRefreshVacancies();
-      }
-    } catch (err) {
-      console.error('Publish error:', err);
-    }
-  };
-
-  const handleCreateManualVacancy = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const newVac: Partial<Vacancy> = {
-      title: manualTitle,
-      titleNp: manualTitleNp || manualTitle,
-      org: manualOrg,
-      shortOrg: manualShortOrg,
-      category: manualCategory,
-      province: manualProvince,
-      level: manualLevel,
-      posts: Number(manualPosts),
-      fee: Number(manualFee),
-      deadline: manualDeadline,
-      noticeNumber: manualNoticeNumber,
-      description: manualDesc || 'Official recruitment notice.',
-      applyUrl: 'https://pps.psc.gov.np',
-      qualifications: {
-        minLevel: manualMinLevel,
-        fields: ['Any'],
-        minAge: 18,
-        maxAge: 35
-      },
-      status: 'draft',
-      syllabusPoints: ['Paper 1 GK & IQ', 'Paper 2 Job Subjective']
-    };
-
-    try {
-      const res = await fetch('/api/vacancies', {
-        method: 'POST',
-        headers: getAdminHeaders(),
-        body: JSON.stringify(newVac)
-      });
-      const data = await res.json();
-      if (data.id) {
-        onAddVacancy(data);
-        await logAdminActivity(
-          user?.uid || 'admin',
-          user?.displayName || 'Admin',
-          'CREATE_VACANCY',
-          `Created vacancy: ${manualTitle}`
-        );
-        alert('Manual vacancy created and published!');
-        setManualTitle('');
-        setManualOrg('');
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleCreateQuizSet = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!quizSetTitle || !quizQuestionText || !opt0 || !opt1) {
-      alert('Please fill out quiz title, question, and options.');
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/admin/quizzes', {
-        method: 'POST',
-        headers: getAdminHeaders(),
-        body: JSON.stringify({
-          title: quizSetTitle,
-          category: quizSetCategory,
-          timeLimitMinutes: quizSetTime,
-          questions: [
-            {
-              questionText: quizQuestionText,
-              options: [opt0, opt1, opt2 || 'Option C', opt3 || 'Option D'],
-              correctOption: correctOpt,
-              topic: 'Lok Sewa General Studies'
-            }
-          ]
-        })
-      });
-
-      const data = await res.json();
-      if (data.success) {
-        await logAdminActivity(
-          user?.uid || 'admin',
-          user?.displayName || 'Admin',
-          'CREATE_QUIZ_SET',
-          `Created quiz set: ${quizSetTitle}`
-        );
-        alert('New Lok Sewa quiz set created successfully!');
-        setQuizSetTitle('');
-        setQuizQuestionText('');
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleSendNotification = async () => {
-    if (!testNotifMsg) return;
-    setSendingNotif(true);
-    try {
-      const res = await fetch('/api/notifications/test-send', {
-        method: 'POST',
-        headers: getAdminHeaders(),
-        body: JSON.stringify({
-          title: 'SarkariSajha Government Alert',
-          body: testNotifMsg
-        })
-      });
-      const data = await res.json();
-      alert(`Notification broadcast trigger status: ${data.message || 'Queued'}`);
-      setTestNotifMsg('');
-    } catch (err) {
-      console.error(err);
-      alert('Broadcast complete');
-    } finally {
-      setSendingNotif(false);
-    }
   };
 
   return (
@@ -460,16 +271,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {/* 1. DASHBOARD OVERVIEW & ANALYTICS */}
       {activeTab === 'dashboard' && (
         <div className="space-y-6">
-          <AdminReviewQueue
-            lang={lang}
-            publishedCount={vacancies.filter((v) => v.status === 'published' || v.status === 'closing_soon').length || vacancies.length}
-            onOpenExtractor={() => {
-              setAiSubTool('vacancy_extractor');
-              setActiveTab('ai_vacancy_extractor');
-            }}
-            onPublished={onRefreshVacancies}
-          />
-
           {/* Quick Metrics Bar */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center space-x-3">
@@ -478,7 +279,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-mono">Total Candidates</p>
-                <p className="text-xl font-black text-white">{metrics?.totalUsers || userRole === 'super_admin' ? 128 : 24}</p>
+                <p className="text-xl font-black text-white">{metrics ? metrics.totalUsers : '—'}</p>
               </div>
             </div>
 
@@ -498,7 +299,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 className="p-2 bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-800/80 rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Export CSV</span>
+                <span className="hidden xl:inline">Export CSV</span>
               </button>
             </div>
 
@@ -508,7 +309,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-mono">Quiz Attempts</p>
-                <p className="text-xl font-black text-white">{metrics?.quizAttemptsCount || 42}</p>
+                <p className="text-xl font-black text-white">{metrics ? metrics.quizAttemptsCount : '—'}</p>
               </div>
             </div>
 
@@ -518,7 +319,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div>
                 <p className="text-[10px] text-slate-400 font-mono">Current Admin Role</p>
-                <p className="text-sm font-black text-rose-400 uppercase">{userRole}</p>
+                <p className="text-sm font-semibold text-slate-200">{userRole.replace('_', ' ')}</p>
               </div>
             </div>
           </div>
@@ -547,80 +348,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <PlusCircle className="w-4 h-4 text-rose-400" /> Government Vacancy Management
             </h3>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* AI Ingest */}
-              <div className="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-amber-400 flex items-center gap-2">
-                    <Sparkles className="w-4 h-4" /> AI Gemini Notice Ingestion
-                  </h4>
-                  <button
-                    type="button"
-                    onClick={() => setShowPdfModal(true)}
-                    className="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload PDF Notice</span>
-                  </button>
-                </div>
-                <textarea
-                  rows={6}
-                  value={rawNoticeText}
-                  onChange={(e) => setRawNoticeText(e.target.value)}
-                  placeholder="Paste government advertisement notice text..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-300 font-mono"
-                />
-                <button
-                  onClick={handleIngestNotice}
-                  disabled={ingesting}
-                  className="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-full transition flex items-center justify-center gap-2"
-                >
-                  {ingesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                  <span>Parse Notice with Gemini AI</span>
-                </button>
-
-                {extractedVacancy && (
-                  <div className="bg-slate-950 p-3 rounded-lg border border-emerald-500/30 text-xs space-y-2 mt-2">
-                    <p className="font-bold text-emerald-400">{extractedVacancy.title}</p>
-                    <button
-                      onClick={handlePublishExtracted}
-                      className="w-full py-2 font-bold text-xs rounded-full transition bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
-                    >
-                      Publish Extracted Notice
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Top Action Bar for Vacancy Management */}
-              <div className="bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-3 flex flex-col justify-between">
-                <div>
-                  <h4 className="text-xs font-bold text-blue-400 flex items-center gap-2">
-                    <PlusCircle className="w-4 h-4" /> Comprehensive Government Vacancy Creator
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-1">
-                    Create a full-spec vacancy with quota breakdown, age benchmarks, fee schedules, official citations, and publish controls.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 pt-2">
-                  <button
-                    onClick={() => setEditorVacancy(null)}
-                    className="py-2.5 px-4 font-bold text-xs rounded-full transition flex items-center gap-1.5 shadow-sm bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
-                  >
-                    <PlusCircle className="w-4 h-4" />
-                    <span>Create Full Vacancy Notice</span>
-                  </button>
-
-                  <button
-                    onClick={() => setShowPdfModal(true)}
-                    className="py-2.5 px-3.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-full border border-slate-700 transition flex items-center gap-1.5"
-                  >
-                    <FileText className="w-4 h-4 text-purple-400" />
-                    <span>Scan PDF Notice</span>
-                  </button>
-                </div>
-              </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-[11px] text-slate-400">
+                Add a notice with its official source link, quota, age limits and fees. New notices can be saved as draft first.
+              </p>
+              <button
+                onClick={() => setEditorVacancy(null)}
+                className="py-2.5 px-4 font-bold text-xs rounded-full transition flex items-center gap-1.5 shadow-sm bg-ink hover:bg-black text-white dark:bg-white dark:text-ink shrink-0"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>New vacancy</span>
+              </button>
             </div>
 
             {/* List Active Vacancies */}
@@ -658,6 +396,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </button>
                 </div>
               </div>
+
+              {vacanciesError && (
+                <div className="p-3 bg-amber-950/70 border border-amber-700/80 rounded-xl text-xs text-amber-200">{vacanciesError}</div>
+              )}
 
               {/* Export Success Feedback Toast */}
               {exportFeedback && (
@@ -756,7 +498,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                             <span>Edit</span>
                           </button>
 
-                          {currentStatus !== 'published' ? (
+                          {currentStatus === 'expired' ? null : currentStatus !== 'published' && currentStatus !== 'closing_soon' ? (
                             <button
                               onClick={() => handleQuickStatusChange(v, 'published')}
                               className="px-2.5 py-1.5 bg-emerald-950 hover:bg-emerald-900 text-emerald-300 rounded-full border border-emerald-800 text-xs font-bold transition flex items-center gap-1"
@@ -794,7 +536,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           </button>
 
                           <button
-                            onClick={() => onDeleteVacancy(v.id)}
+                            onClick={() => void handleDeleteVacancy(v)}
                             title="Delete vacancy"
                             className="p-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-full border border-rose-500/20 transition"
                           >
@@ -836,59 +578,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         />
       )}
 
-      {/* 6. AI TOOLS DASHBOARD (Vacancy Extractor & Quiz Generator) */}
-      {(activeTab === 'ai_tools' || activeTab === 'ai_vacancy_extractor' || activeTab === 'ai_quiz_generator') && (
-        <div className="space-y-4">
-          {/* Subtool Top Switcher */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-slate-400 px-2">AI Tools:</span>
-              <button
-                onClick={() => setAiSubTool('vacancy_extractor')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-2 ${
-                  aiSubTool === 'vacancy_extractor' || activeTab === 'ai_vacancy_extractor'
-                    ? 'bg-rose-600 text-white shadow-sm'
-                    : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>AI Vacancy Extractor</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-rose-950 text-rose-300 border border-rose-800">
-                  Phase 7
-                </span>
-              </button>
-
-              <button
-                onClick={() => setAiSubTool('quiz_generator')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-2 ${
-                  aiSubTool === 'quiz_generator' || activeTab === 'ai_quiz_generator'
-                    ? 'bg-rose-600 text-white shadow-sm'
-                    : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>AI Quiz Generator Lab</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-800">
-                  Phase 6
-                </span>
-              </button>
-            </div>
-
-            <span className="text-[11px] font-mono text-slate-500 px-2 hidden sm:inline">
-              Zero-Hallucination Verified Intelligence
-            </span>
-          </div>
-
-          {(aiSubTool === 'vacancy_extractor' || activeTab === 'ai_vacancy_extractor') && (
-            <AdminAiVacancyExtractor lang={lang} />
-          )}
-
-          {(aiSubTool === 'quiz_generator' || activeTab === 'ai_quiz_generator') && (
-            <AdminAiQuizLab lang={lang} />
-          )}
-        </div>
-      )}
-
       {/* 7. ACTIVITY LOGS & AUDIT TAB */}
       {(activeTab === 'activity_logs' || activeTab === 'logs') && (
         <AdminActivityLogsView lang={lang} />
@@ -909,14 +598,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <AdminCoupons user={user} adminRole={userRole} />
       )}
 
-      {/* CONTROLLED AI KNOWLEDGE LAYER */}
-      {activeTab === 'ai_knowledge' && (
-        <AdminAiKnowledge user={user} adminRole={userRole} />
-      )}
-
       {/* IMMUTABLE AUDIT LOGS */}
       {activeTab === 'audit_logs' && (
-        <AdminAuditLogs user={user} adminRole={userRole} />
+        <AdminActivityLogsView lang={lang} />
       )}
 
       {/* PRODUCTION MAINTENANCE & HYGIENE */}
@@ -924,52 +608,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <AdminMaintenance user={user} adminRole={userRole} />
       )}
 
-      {/* 8. SETTINGS TAB */}
-      {activeTab === 'settings' && (
-        <div className="hero-panel p-6 space-y-4">
-          <h3 className="text-sm font-bold text-white border-b border-slate-800 pb-3 flex items-center gap-2">
-            <SettingsIcon className="w-4 h-4 text-purple-400" /> System & App Backend Configuration
-          </h3>
-
-          <div className="space-y-3 text-xs">
-            <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-300 flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-blue-400" /> Web Site Platform:
-                </span>
-                <span className="text-emerald-400 font-mono font-bold">Connected</span>
-              </div>
-              <p className="text-[11px] text-slate-400">
-                SarkariSajha Web Application running on Cloud Run container with Express + Vite proxy.
-              </p>
-            </div>
-
-            <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-300 flex items-center gap-2">
-                  <Smartphone className="w-4 h-4 text-purple-400" /> Android App Backend:
-                </span>
-                <span className="text-purple-400 font-mono font-bold">Unified Sync Active</span>
-              </div>
-              <p className="text-[11px] text-slate-400">
-                Shares the same Firestore database instance (<code className="text-rose-400">ai-studio-sarkarisajha-bc29b148-0dd1-4e8b-98be-73728674acd3</code>) with Android mobile client SDK.
-              </p>
-            </div>
-
-            <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-300 flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-amber-400" /> Firestore Security Rules:
-                </span>
-                <span className="text-emerald-400 font-mono font-bold">ABAC Deployed</span>
-              </div>
-              <p className="text-[11px] text-slate-400">
-                Restricts non-admin users from self-promoting or altering vacancies and quiz sets.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* 8. SETTINGS: live status of the services the site depends on */}
+      {activeTab === 'settings' && <SystemStatusPanel />}
       {/* 9. ADMIN TEAM & PERMISSION DELEGATION TAB */}
       {activeTab === 'team' && (
         <AdminTeamManagement
@@ -978,17 +618,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           userEmail={user?.email || ''}
         />
       )}
-
-      {/* Admin PDF Parser Modal */}
-      <AdminPdfParserModal
-        lang={lang}
-        isOpen={showPdfModal}
-        onClose={() => setShowPdfModal(false)}
-        onPublishSuccess={(newVac) => {
-          onAddVacancy(newVac);
-          onRefreshVacancies();
-        }}
-      />
 
       {/* Comprehensive Vacancy Admin Editor Modal */}
       {editorVacancy !== undefined && (
@@ -1003,7 +632,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             } else {
               onAddVacancy(savedVac);
             }
-            onRefreshVacancies();
+            reloadVacancies();
             setEditorVacancy(undefined);
             logAdminActivity(
               user?.uid || 'admin',
@@ -1018,5 +647,78 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   );
 };
 
-export default AdminPortal;
 
+
+type ServiceCheck = { ok: boolean; detail: string };
+const SERVICE_LABELS: Record<string, string> = {
+  firestore: 'Database (Firestore)',
+  kv: 'API cache (Cloudflare KV)',
+  r2: 'Photo storage (Cloudflare R2)',
+  serviceAccount: 'Server credentials',
+  email: 'Email for sign-in codes',
+  turnstile: 'Bot protection (Turnstile)',
+  gemini: 'Quiz explanations (Gemini)'
+};
+
+/** Settings tab: checks each backend service live via /api/admin/system-status. */
+function SystemStatusPanel() {
+  const [data, setData] = useState<{ checkedAt: string; projectId: string; services: Record<string, ServiceCheck> } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/system-status');
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      setData(json);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    void load();
+  }, []);
+
+  return (
+    <div className="hero-panel p-6 space-y-4">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <h3 className="text-sm font-bold text-white flex items-center gap-2">
+          <SettingsIcon className="w-4 h-4 text-purple-400" /> System status
+        </h3>
+        <button
+          onClick={() => void load()}
+          disabled={loading}
+          className="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 flex items-center gap-1.5 disabled:opacity-60"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Check again
+        </button>
+      </div>
+      {error && <p className="text-xs text-rose-300">Could not check status: {error}</p>}
+      {data && (
+        <>
+          <p className="text-[11px] text-slate-400">
+            Hosting: Cloudflare Workers · Firebase project <code className="text-slate-200">{data.projectId}</code> · checked{' '}
+            {new Date(data.checkedAt).toLocaleTimeString()}
+          </p>
+          <ul className="space-y-2 text-xs">
+            {Object.entries(data.services).map(([key, s]) => (
+              <li key={key} className="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-between gap-3">
+                <span className="font-bold text-slate-200">{SERVICE_LABELS[key] || key}</span>
+                <span className={`text-right ${s.ok ? 'text-emerald-400' : 'text-amber-300'}`}>
+                  {s.ok ? 'OK' : 'Needs attention'} · <span className="text-slate-400">{s.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!data && !error && <p className="text-xs text-slate-400">Checking…</p>}
+    </div>
+  );
+}
+
+export default AdminPortal;

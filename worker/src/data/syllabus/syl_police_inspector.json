@@ -1,0 +1,1308 @@
+{
+  "id": "syl_police_inspector",
+  "code": "NP-POLICE-INSPECTOR",
+  "name": "Police Inspector (Janapad Police), Open Competition",
+  "nameNp": "प्रहरी निरीक्षक (जनपद प्रहरी), खुला प्रतियोगितात्मक परीक्षा",
+  "service": "Nepal Police, Janapad Police Group",
+  "level": "Gazetted 3rd class (Rajpatrankit Tritiya)",
+  "organization": "Nepal Police Headquarters (Human Resource Development Department, Recruitment and Selection Section), Naxal",
+  "description": "Open competitive exam for direct entry as Police Inspector, the officer entry post of Nepal Police's Janapad group. Selection runs in five phases: application screening and initial medical check; a pass/fail Physical Endurance Evaluation Test and detailed medical check; three written papers of 100 marks each (GART MCQ, Language Proficiency, Professional Orientation Aptitude), pass 40 each; a special medical check; and a 10-mark presentation plus a 40-mark competency-based interview. Merit is based on written + presentation + interview marks (350 in total).",
+  "descriptionNp": "नेपाल प्रहरीको जनपद समूहमा अधिकृत प्रवेश पद प्रहरी निरीक्षकको खुला प्रतियोगितात्मक परीक्षा। छनोट पाँच चरणमा हुन्छ: दरखास्त छनोट र प्रारम्भिक स्वास्थ्य परीक्षण; उत्तीर्ण/अनुत्तीर्ण शारीरिक तन्दुरुस्ती मूल्याङ्कन (PEET) र विस्तृत स्वास्थ्य परीक्षण; प्रत्येक १०० पूर्णाङ्क र ४० उत्तीर्णाङ्कका तीन लिखित पत्र (GART वस्तुगत, लिखित सञ्चार सीप, पेशागत अभिवृत्ति); विशेष स्वास्थ्य परीक्षण; र १० अङ्कको सक्षमता परीक्षण (प्रस्तुतीकरण) तथा ४० अङ्कको सक्षमतामा आधारित अन्तर्वार्ता। लिखित, प्रस्तुतीकरण र अन्तर्वार्ताको जम्मा प्राप्ताङ्क (३५०) का आधारमा योग्यताक्रम निकालिन्छ।",
+  "examStages": [
+    {
+      "name": "Phase 1: Application screening and Initial Medical Check-up Examination (IMCE)",
+      "nameNp": "प्रथम चरण: दरखास्त छनोट र प्रारम्भिक स्वास्थ्य परीक्षण",
+      "note": "No marks. Medical per Schedule 6 of the General Principles for Appointment and Promotion in Police Service, 2069."
+    },
+    {
+      "name": "Phase 2: Physical Endurance Evaluation Test (PEET) and Detailed Medical Check-up",
+      "nameNp": "द्वितीय चरण: शारीरिक तन्दुरुस्ती मूल्याङ्कन परीक्षा (PEET) र विस्तृत स्वास्थ्य परीक्षण",
+      "note": "Pass/fail, no marks. Pass standards (men / women): 300 m run within 55 s / 67 s; high jump at least 3 ft / 2 ft; sit-ups at least 12 / 5; push-ups at least 10 / 4; chin-up/pull-up at least 3 / hang 30 s; 3.2 km (2 mile) run within 18 min / 21 min. Failing any event bars later events. Detailed medical per Schedule 8 of the 2069 General Principles."
+    },
+    {
+      "name": "Phase 3: Written examination (Papers I-III)",
+      "nameNp": "तृतीय चरण: लिखित परीक्षा (प्रथम, द्वितीय र तृतीय पत्र)",
+      "fullMarks": 300,
+      "note": "GART 100 (pass 40), LPT 100 (pass 40), POAT 100 (pass 40); papers held separately."
+    },
+    {
+      "name": "Phase 4: Special Medical Check-up",
+      "nameNp": "चतुर्थ चरण: विशेष स्वास्थ्य परीक्षण",
+      "note": "No marks. Per Schedule 9 of the 2069 General Principles."
+    },
+    {
+      "name": "Phase 5: Competency Test (Presentation) and Competency Based Interview",
+      "nameNp": "पाँचौं चरण: सक्षमता परीक्षण (प्रस्तुतीकरण) तथा अन्तर्वार्ता",
+      "fullMarks": 50,
+      "note": "Presentation 10 (oral) + interview 40 (oral)."
+    }
+  ],
+  "officialSourceName": "Nepal Police Headquarters, syllabus for the open competitive exam for Police Inspector (Janapad), effective 2079/10/19 BS (file dated 2079-11-16)",
+  "officialSourceUrl": "https://sudurpashchim.nepalpolice.gov.np/media/filer_public/14/a2/14a2458b-34b5-425f-a593-8e4e94e2f9b9/insp-syllabus-final-2079-11-16.pdf",
+  "syllabusDate": "2079-10-19 BS (effective date printed in the syllabus)",
+  "verifiedAt": "2026-12-09",
+  "status": "published",
+  "source": "official-syllabus-import",
+  "notes": "Source PDF is the Nepal Police HQ (Naxal) syllabus hosted on the Sudurpashchim Province Police Office subdomain of nepalpolice.gov.np; it repeals the earlier Janapad Inspector syllabus. No newer (2080+) version was found on nepalpolice.gov.np on 2026-12-09, and no separate Inspector syllabus was located on psc.gov.np; the document itself names Nepal Police HQ as issuer, so confirm against the current vacancy notice (where PSC involvement would be stated). Paper III time is 2 h 15 min (Part I) + 45 min (Part II) = 180 min total, with 10 extra minutes to read Part II instructions. Paper II pass mark 40 is from the summary table; each language section also has its own pass mark of 20. The English section of Paper II numbers 'Grammar and Vocabulary' as a second item 5 (a numbering slip in the PDF); it is listed here as the seventh item. The Competency Based Interview has no stated duration and neither presentation nor interview has a stated pass mark, so those fields are omitted. Acts and rules are read as they stand 3 months before the exam date. Technical inspector groups (e.g. computer) have separate syllabi.",
+  "papers": [
+    {
+      "id": "p1",
+      "paperNumber": 1,
+      "name": "Paper I: General Ability and Reasoning Test (GART)",
+      "nameNp": "प्रथम पत्र: सामान्य ज्ञान तथा बौद्धिक परीक्षण (GART)",
+      "paperType": "objective_mcq",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 50,
+      "questionPattern": "50 MCQs x 2 marks: Section A General Knowledge 25 x 2 = 50, Section B Reasoning Test 25 x 2 = 50. 2 marks per correct answer, 20% deducted per wrong answer, no deduction for unanswered. Time 50 minutes.",
+      "questionPatternNp": "५० बहुवैकल्पिक प्रश्न × २ अङ्क: खण्ड 'क' सामान्य ज्ञान २५ × २ = ५०, खण्ड 'ख' बौद्धिक परीक्षण २५ × २ = ५०। सही उत्तरमा २ अङ्क, गलत उत्तरमा २०% अङ्क कट्टा, उत्तर नदिएमा कट्टा नहुने। समय ५० मिनेट।",
+      "chapters": [
+        {
+          "id": "p1c1",
+          "chapterNumber": 1,
+          "title": "Section A: General Knowledge",
+          "titleNp": "खण्ड 'क': सामान्य ज्ञान",
+          "weightageMarks": 50,
+          "summaryNotesEn": "25 MCQs x 2 marks. Nepal and world geography and history, development, environment, technology, international organisations, the Constitution, forensic basics, security agencies and current affairs.",
+          "summaryNotesNp": "२५ बहुवैकल्पिक प्रश्न × २ अङ्क। नेपाल र विश्वको भूगोल तथा इतिहास, विकास, वातावरण, प्रविधि, अन्तर्राष्ट्रिय संगठन, संविधान, विधि विज्ञान, सुरक्षा निकाय र समसामयिक विषय।",
+          "topics": [
+            {
+              "id": "p1c1t1",
+              "title": "Geography",
+              "titleNp": "भूगोल",
+              "keyPoints": [
+                "Geography of Nepal: location, climate, Himalayan ranges, rivers and streams, lakes and ponds, forests",
+                "World geography: continents, oceans, rivers, mountain ranges"
+              ],
+              "keyPointsNp": [
+                "नेपालको भूगोल: अवस्थिति, हावापानी, हिमशृङ्खला, नदीनाला, ताल तलैया र वनजंगल",
+                "विश्वको भूगोल: महादेश, महासागर, नदीनाला, पर्वतशृङ्खला"
+              ]
+            },
+            {
+              "id": "p1c1t2",
+              "title": "History, culture and social conditions",
+              "titleNp": "इतिहास, संस्कृति र सामाजिक अवस्था",
+              "keyPoints": [
+                "Major world historical events: Magna Carta, the World Wars, the Industrial Revolution, the Renaissance, American independence, the French Revolution; general information on the systems of government of India and China",
+                "Political, economic and socio-cultural conditions of ancient and medieval Nepal",
+                "Modern history of Nepal: political, economic and socio-cultural conditions from Prithvi Narayan Shah to the present",
+                "Historic wars and treaties of Nepal",
+                "Religions, cultures, ethnic groups, languages, literature and art of Nepal"
+              ],
+              "keyPointsNp": [
+                "विश्वका प्रमुख ऐतिहासिक घटनाहरू: म्याग्नाकार्टा, विश्वयुद्ध, औद्योगिक क्रान्ति, पुनर्जागरण, अमेरिकी स्वतन्त्रता, फ्रेन्च राज्यक्रान्ति, भारत र चीनको शासन व्यवस्था सम्बन्धी सामान्य जानकारी",
+                "नेपालको प्राचीनकाल तथा मध्यकालको राजनीतिक, आर्थिक एवं सामाजिक-सांस्कृतिक अवस्था",
+                "आधुनिक नेपालको इतिहास: पृथ्वीनारायण शाहदेखि वर्तमान अवस्थासम्मको राजनीतिक, आर्थिक एवं सामाजिक-सांस्कृतिक अवस्था",
+                "नेपालका ऐतिहासिक युद्ध तथा सम्झौताहरू",
+                "नेपालका प्रचलित धर्म, संस्कृति, जातजाति, भाषा, साहित्य र कला"
+              ]
+            },
+            {
+              "id": "p1c1t3",
+              "title": "Planned development of Nepal (periodic plans)",
+              "titleNp": "नेपालको योजनाबद्ध विकासक्रम (योजनाहरू)",
+              "keyPoints": [
+                "History and sequence of Nepal's periodic development plans"
+              ],
+              "keyPointsNp": [
+                "नेपालको योजनाबद्ध विकासक्रम (योजनाहरू)"
+              ]
+            },
+            {
+              "id": "p1c1t4",
+              "title": "Sustainable development, environment and population",
+              "titleNp": "दिगो विकास, वातावरण र जनसंख्या",
+              "keyPoints": [
+                "Sustainable development",
+                "Environmental conditions and environmental conservation",
+                "Climate change",
+                "Demography, urbanisation and settlement",
+                "Pollution",
+                "National heritage, and conservation of national parks and reserves"
+              ],
+              "keyPointsNp": [
+                "दिगो विकास",
+                "वातावरणीय परिस्थिति, पर्यावरणीय संरक्षण",
+                "जलवायु परिवर्तन",
+                "जनसांख्यिकी, शहरीकरण, बसोबास",
+                "प्रदूषण",
+                "राष्ट्रिय सम्पदा, राष्ट्रिय निकुञ्ज तथा आरक्षित क्षेत्रको संरक्षण सम्बन्धी जानकारी"
+              ]
+            },
+            {
+              "id": "p1c1t5",
+              "title": "Impact of new technology",
+              "titleNp": "नवीनतम प्रविधिको प्रभाव",
+              "keyPoints": [
+                "Impact on human life of the latest technologies such as computers, mobile phones, email and internet, social networks, drones and robots"
+              ],
+              "keyPointsNp": [
+                "कम्प्युटर, मोबाइल, इमेल-इन्टरनेट, सामाजिक सञ्जाल, ड्रोन, रोबोट जस्ता नवीनतम प्रविधिले मानव जीवनमा पारेको प्रभाव"
+              ]
+            },
+            {
+              "id": "p1c1t6",
+              "title": "United Nations and Nepal Police in UN missions",
+              "titleNp": "संयुक्त राष्ट्रसंघ र यसको मिसनमा नेपाल प्रहरी",
+              "keyPoints": [
+                "The United Nations and Nepal Police's participation in its (peacekeeping) missions"
+              ],
+              "keyPointsNp": [
+                "संयुक्त राष्ट्रसंघ तथा यसको मिसनमा नेपाल प्रहरीको सहभागिता"
+              ]
+            },
+            {
+              "id": "p1c1t7",
+              "title": "Regional and international organisations",
+              "titleNp": "क्षेत्रीय तथा अन्तर्राष्ट्रिय संगठन",
+              "keyPoints": [
+                "SAARC",
+                "BIMSTEC",
+                "ASEAN",
+                "European Union",
+                "NATO",
+                "INTERPOL"
+              ],
+              "keyPointsNp": [
+                "सार्क (SAARC)",
+                "बिमस्टेक (BIMSTEC)",
+                "आसियान (ASEAN)",
+                "युरोपियन युनियन (European Union)",
+                "नेटो (NATO)",
+                "इन्टरपोल (INTERPOL)"
+              ]
+            },
+            {
+              "id": "p1c1t8",
+              "title": "Current affairs",
+              "titleNp": "समसामयिक घटना",
+              "keyPoints": [
+                "General information about current events and latest activities: political, social, cultural, economic, sports, awards, art and literature"
+              ],
+              "keyPointsNp": [
+                "राजनीतिक, सामाजिक, सांस्कृतिक, आर्थिक, खेलकुद, पुरस्कार, कला र साहित्य सम्बन्धी समसामयिक घटना तथा नवीनतम गतिविधिबारे सामान्य जानकारी"
+              ]
+            },
+            {
+              "id": "p1c1t9",
+              "title": "Constitution of Nepal",
+              "titleNp": "नेपालको संविधान",
+              "keyPoints": [
+                "General information about the Constitution of Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालको संविधान सम्बन्धी जानकारी"
+              ]
+            },
+            {
+              "id": "p1c1t10",
+              "title": "Gene, genetics and forensic science",
+              "titleNp": "वंश, वंशाणु र विधि विज्ञान",
+              "keyPoints": [
+                "General information on genes, genetics and forensic science"
+              ],
+              "keyPointsNp": [
+                "वंश (Gene), वंशाणु (Genetics) र विधि विज्ञान (Forensic Science) सम्बन्धी सामान्य जानकारी"
+              ]
+            },
+            {
+              "id": "p1c1t11",
+              "title": "Security agencies of Nepal",
+              "titleNp": "नेपालका सुरक्षा निकायहरू",
+              "keyPoints": [
+                "Current information on Nepal's security agencies",
+                "Rank insignia, posts and classes",
+                "Traffic signs"
+              ],
+              "keyPointsNp": [
+                "नेपालका सुरक्षा निकायहरू सम्बन्धी समसामयिक जानकारी",
+                "दर्ज्यानी चिन्ह, पद तथा श्रेणी",
+                "ट्राफिक संकेत सम्बन्धी जानकारी"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c2",
+          "chapterNumber": 2,
+          "title": "Section B: Reasoning Test",
+          "titleNp": "खण्ड 'ख': बौद्धिक परीक्षण",
+          "weightageMarks": 50,
+          "summaryNotesEn": "25 MCQs x 2 marks across verbal (16), numerical (10), arithmetic (10) and non-verbal (14) reasoning.",
+          "summaryNotesNp": "२५ बहुवैकल्पिक प्रश्न × २ अङ्क: शाब्दिक (१६), सङ्ख्यात्मक (१०), अङ्कगणित (१०) र अशाब्दिक (१४) तार्किक परीक्षण।",
+          "topics": [
+            {
+              "id": "p1c2t1",
+              "title": "Verbal Reasoning (8 questions x 2 marks = 16)",
+              "titleNp": "शाब्दिक तार्किक परीक्षण (८ प्रश्न × २ अङ्क = १६)",
+              "keyPoints": [
+                "Series",
+                "Analogy",
+                "Classification",
+                "Coding-decoding",
+                "Matrix",
+                "Ranking order test",
+                "Direction and distance sense test",
+                "Logical reasoning",
+                "Assertion and reason",
+                "Statement and conclusions",
+                "Statement and course of action",
+                "Situational judgment"
+              ],
+              "keyPointsNp": [
+                "श्रृंखला (Series)",
+                "समरूपता (Analogy)",
+                "वर्गीकरण (Classification)",
+                "कोडिङ-डिकोडिङ",
+                "म्याट्रिक्स (Matrix)",
+                "क्रम निर्धारण (Ranking Order)",
+                "दिशा र दूरी ज्ञान",
+                "तार्किक विवेचना (Logical Reasoning)",
+                "कथन र कारण (Assertion and Reason)",
+                "कथन र निष्कर्ष",
+                "कथन र कार्यदिशा (Course of Action)",
+                "परिस्थितिजन्य निर्णय (Situational Judgment)"
+              ]
+            },
+            {
+              "id": "p1c2t2",
+              "title": "Numerical Reasoning (5 questions x 2 marks = 10)",
+              "titleNp": "सङ्ख्यात्मक तार्किक परीक्षण (५ प्रश्न × २ अङ्क = १०)",
+              "keyPoints": [
+                "Series",
+                "Analogy",
+                "Classification",
+                "Coding-decoding",
+                "Matrix",
+                "Common property",
+                "Data interpretation and data verification",
+                "Date/calendar"
+              ],
+              "keyPointsNp": [
+                "श्रृंखला",
+                "समरूपता",
+                "वर्गीकरण",
+                "कोडिङ-डिकोडिङ",
+                "म्याट्रिक्स",
+                "साझा गुण (Common Property)",
+                "तथ्याङ्क विश्लेषण र प्रमाणीकरण (Data Interpretation & Verification)",
+                "मिति/पात्रो (Date/Calendar)"
+              ]
+            },
+            {
+              "id": "p1c2t3",
+              "title": "Arithmetical Test (5 questions x 2 marks = 10)",
+              "titleNp": "अङ्कगणितीय परीक्षण (५ प्रश्न × २ अङ्क = १०)",
+              "keyPoints": [
+                "Arithmetical operations",
+                "Percentage",
+                "Ratio",
+                "Fraction",
+                "Decimal",
+                "Average",
+                "Profit and loss",
+                "Time and work"
+              ],
+              "keyPointsNp": [
+                "अङ्कगणितीय क्रियाहरू",
+                "प्रतिशत",
+                "अनुपात",
+                "भिन्न",
+                "दशमलव",
+                "औसत",
+                "नाफा र नोक्सान",
+                "समय र काम"
+              ]
+            },
+            {
+              "id": "p1c2t4",
+              "title": "Non-Verbal Reasoning (7 questions x 2 marks = 14)",
+              "titleNp": "अशाब्दिक तार्किक परीक्षण (७ प्रश्न × २ अङ्क = १४)",
+              "keyPoints": [
+                "Figure series",
+                "Figure analogy",
+                "Figure classification",
+                "Figure matrix",
+                "Pattern completion/finding",
+                "Figure formation and analysis",
+                "Rule detection",
+                "Dot situation",
+                "Water/mirror image",
+                "Venn diagram",
+                "Construction of triangles and squares"
+              ],
+              "keyPointsNp": [
+                "चित्र श्रृंखला",
+                "चित्र समरूपता",
+                "चित्र वर्गीकरण",
+                "चित्र म्याट्रिक्स",
+                "ढाँचा पूर्ति/पहिचान",
+                "चित्र निर्माण र विश्लेषण",
+                "नियम पहिचान (Rule Detection)",
+                "डट परिस्थिति (Dot Situation)",
+                "पानी/ऐना प्रतिबिम्ब",
+                "भेन चित्र",
+                "त्रिभुज र वर्ग निर्माण/गणना"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "paperNumber": 2,
+      "name": "Paper II: Language Proficiency Test (LPT)",
+      "nameNp": "द्वितीय पत्र: लिखित सञ्चार सीप परीक्षण (LPT)",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 180,
+      "questionPattern": "Subjective, 3 hours. Section A English Language 50 (pass 20); Section B Nepali Language 50 (pass 20). Question counts as listed under each section.",
+      "questionPatternNp": "विषयगत, ३ घण्टा। खण्ड 'क' अंग्रेजी भाषा ५० (उत्तीर्णाङ्क २०); खण्ड 'ख' नेपाली भाषा ५० (उत्तीर्णाङ्क २०)। प्रश्न संख्या पाठ्यक्रममा उल्लेख भएअनुसार।",
+      "chapters": [
+        {
+          "id": "p2c1",
+          "chapterNumber": 1,
+          "title": "Section A: English Language Test",
+          "titleNp": "खण्ड 'क': अंग्रेजी भाषा परीक्षण",
+          "weightageMarks": 50,
+          "summaryNotesEn": "Subjective, 50 marks (pass 20): comprehension, summary/elaboration, letter, report, essay, translation and grammar/vocabulary.",
+          "summaryNotesNp": "विषयगत, ५० अङ्क (उत्तीर्णाङ्क २०): बोध, सारांश/विस्तार, पत्र, प्रतिवेदन, निबन्ध, अनुवाद र व्याकरण/शब्दभण्डार।",
+          "topics": [
+            {
+              "id": "p2c1t1",
+              "title": "Comprehension (5 questions x 1 mark = 5)",
+              "titleNp": "बोध (५ प्रश्न × १ अङ्क = ५)",
+              "keyPoints": [
+                "A passage is given, followed by five questions"
+              ],
+              "keyPointsNp": [
+                "एउटा अनुच्छेद दिई त्यसमा आधारित पाँच प्रश्न सोधिने"
+              ]
+            },
+            {
+              "id": "p2c1t2",
+              "title": "Accurate Summary OR Elaboration (1 question x 5 marks = 5)",
+              "titleNp": "सारांश वा विस्तार (१ प्रश्न × ५ अङ्क = ५)",
+              "keyPoints": [
+                "Summarise a given paragraph, OR elaborate a given statement"
+              ],
+              "keyPointsNp": [
+                "दिइएको अनुच्छेदको सारांश वा दिइएको कथनको विस्तार"
+              ]
+            },
+            {
+              "id": "p2c1t3",
+              "title": "Letter Writing (1 question x 5 marks = 5)",
+              "titleNp": "पत्र लेखन (१ प्रश्न × ५ अङ्क = ५)",
+              "keyPoints": [
+                "Informal letter writing",
+                "Business letter writing",
+                "Official letter and application writing"
+              ],
+              "keyPointsNp": [
+                "अनौपचारिक पत्र लेखन",
+                "व्यावसायिक पत्र लेखन",
+                "कार्यालयीय पत्र र निवेदन लेखन"
+              ]
+            },
+            {
+              "id": "p2c1t4",
+              "title": "Report Writing (1 question x 5 marks = 5)",
+              "titleNp": "प्रतिवेदन लेखन (१ प्रश्न × ५ अङ्क = ५)",
+              "keyPoints": [
+                "Crime and incident report",
+                "Event or ceremony report"
+              ],
+              "keyPointsNp": [
+                "अपराध तथा घटना प्रतिवेदन",
+                "कार्यक्रम वा समारोह प्रतिवेदन"
+              ]
+            },
+            {
+              "id": "p2c1t5",
+              "title": "Essay Writing (5 marks)",
+              "titleNp": "निबन्ध लेखन (५ अङ्क)",
+              "keyPoints": [
+                "A brief (not more than 200 words) but organised essay on a topical issue, not necessarily related to the profession",
+                "Prompts are given as hints"
+              ],
+              "keyPointsNp": [
+                "कुनै समसामयिक विषयमा २०० शब्दभन्दा बढी नहुने संक्षिप्त तर व्यवस्थित निबन्ध (पेशासँग अनिवार्य रूपमा सम्बन्धित नहुन सक्ने)",
+                "निबन्ध लेख्न सहयोग पुग्ने संकेत (prompts) दिइने"
+              ]
+            },
+            {
+              "id": "p2c1t6",
+              "title": "Translation (1 question x 5 marks = 5)",
+              "titleNp": "अनुवाद (१ प्रश्न × ५ अङ्क = ५)",
+              "keyPoints": [
+                "A short Nepali OR English text to be translated into English OR Nepali"
+              ],
+              "keyPointsNp": [
+                "छोटो नेपाली वा अंग्रेजी पाठलाई अंग्रेजी वा नेपालीमा अनुवाद"
+              ]
+            },
+            {
+              "id": "p2c1t7",
+              "title": "Grammar and Vocabulary (10 questions x 2 marks = 20)",
+              "titleNp": "व्याकरण र शब्दभण्डार (१० प्रश्न × २ अङ्क = २०)",
+              "keyPoints": [
+                "Use of correct parts of speech",
+                "Tense",
+                "Word order",
+                "Voice",
+                "Reported speech (narration)",
+                "Relative clause",
+                "Fill in the gaps (prepositions)",
+                "Punctuation",
+                "Using a word in a sentence retaining the meaning",
+                "Single word for expressions",
+                "Synonyms/antonyms",
+                "Derivatives",
+                "Prefix and suffix use"
+              ],
+              "keyPointsNp": [
+                "शब्दभेद (Parts of Speech) को सही प्रयोग",
+                "काल (Tense)",
+                "शब्दक्रम (Word Order)",
+                "वाच्य (Voice)",
+                "उक्ति परिवर्तन (Reported Speech)",
+                "सम्बन्धवाचक उपवाक्य (Relative Clause)",
+                "खाली ठाउँ भर्ने (Preposition)",
+                "विराम चिह्न (Punctuation)",
+                "अर्थ नबदलिने गरी शब्दको वाक्यमा प्रयोग",
+                "अभिव्यक्तिका लागि एक शब्द",
+                "पर्यायवाची/विपरीतार्थी शब्द",
+                "व्युत्पन्न शब्द (Derivatives)",
+                "उपसर्ग र प्रत्ययको प्रयोग"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c2",
+          "chapterNumber": 2,
+          "title": "Section B: Nepali Language Test",
+          "titleNp": "खण्ड 'ख': नेपाली भाषा परीक्षण",
+          "weightageMarks": 50,
+          "summaryNotesEn": "Subjective, 50 marks (pass 20): Nepali writing 30, grammar 10, miscellaneous 10.",
+          "summaryNotesNp": "विषयगत, ५० अङ्क (उत्तीर्णाङ्क २०): नेपाली लेखन ३०, व्याकरण १०, विविध १०।",
+          "topics": [
+            {
+              "id": "p2c2t1",
+              "title": "Nepali writing (30 marks)",
+              "titleNp": "नेपाली लेखन (३० अङ्क)",
+              "keyPoints": [
+                "Essay writing on a current topic (7.5 marks)",
+                "Report or application writing on a given subject (7.5 marks)",
+                "Reminder letters, reply letters, invitations and advertisements on various subjects (7.5 marks)",
+                "Comment/note writing on a current issue (7.5 marks)"
+              ],
+              "keyPointsNp": [
+                "समसामयिक शीर्षकमा निबन्ध लेखन (७.५ अङ्क)",
+                "निर्धारित विषयका सम्बन्धमा प्रतिवेदन वा निवेदन लेखन (७.५ अङ्क)",
+                "विभिन्न विषयको पत्र – ताकेता पत्र, प्रतिउत्तर पत्र, निमन्त्रणा र विज्ञापन लेखन (७.५ अङ्क)",
+                "समसामयिक विषयमा टिप्पणी लेखन (७.५ अङ्क)"
+              ]
+            },
+            {
+              "id": "p2c2t2",
+              "title": "Nepali grammar (5 questions x 2 marks = 10)",
+              "titleNp": "नेपाली व्याकरण (५ प्रश्न × २ अङ्क = १०)",
+              "keyPoints": [
+                "Noun, pronoun, verb, adjective and particles (nipat)",
+                "Voice; direct/indirect speech",
+                "Compounds (samas)",
+                "Use of suffixes and prefixes",
+                "Synthesis: forming compound and complex sentences from simple sentences",
+                "Correct/incorrect usage (shuddhashuddhi)"
+              ],
+              "keyPointsNp": [
+                "नाम, सर्वनाम, क्रियापद, विशेषण र निपात",
+                "वाच्य, उक्ति परिवर्तन (प्रत्यक्ष/अप्रत्यक्ष)",
+                "समास",
+                "प्रत्यय, उपसर्गको प्रयोग",
+                "वाक्यांश संश्लेषण: सरल वाक्यबाट संयुक्त र मिश्र वाक्य संश्लेषण",
+                "शुद्धाशुद्धि"
+              ]
+            },
+            {
+              "id": "p2c2t3",
+              "title": "Miscellaneous (5 questions x 2 marks = 10)",
+              "titleNp": "विविध (५ प्रश्न × २ अङ्क = १०)",
+              "keyPoints": [
+                "Use of various words in sentences; sentence agreement",
+                "Meaning of proverbs and idioms, used in sentences to show their sense",
+                "Précis (abridging a paragraph)",
+                "Elaboration of a paragraph",
+                "Note-taking of points from a paragraph"
+              ],
+              "keyPointsNp": [
+                "विभिन्न शब्दहरूको वाक्यमा प्रयोग, वाक्यको मेल",
+                "उखान टुक्काको अर्थ तथा भाव खुल्ने गरी वाक्यमा प्रयोग",
+                "अनुच्छेदको संक्षेपीकरण",
+                "अनुच्छेदको विस्तृतीकरण",
+                "अनुच्छेदबाट बुँदा टिपोट"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "paperNumber": 3,
+      "name": "Paper III: Professional Orientation Aptitude Test (POAT)",
+      "nameNp": "तृतीय पत्र: पेशागत अभिवृत्ति परीक्षण (POAT)",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 180,
+      "questionPattern": "Subjective. Part I Professional Knowledge (85 marks, 2 h 15 min): 13 questions x 5 marks + 2 questions x 10 marks, in Section A (Nepal Police intro 15, security management 15, crime and investigation 20) and Section B (police management 15, legal provisions 20), each section in a separate answer book. Part II Professional Behavioral Test (15 marks, 45 min): 3 questions x 5 marks. A 10-mark question may be one long question, a multi-part question or short notes.",
+      "questionPatternNp": "विषयगत। Part I पेशागत सैद्धान्तिक ज्ञान (८५ अङ्क, २ घण्टा १५ मिनेट): १३ प्रश्न × ५ अङ्क + २ प्रश्न × १० अङ्क, खण्ड 'क' (प्रहरी परिचय १५, सुरक्षा व्यवस्थापन १५, अपराध र अनुसन्धान २०) र खण्ड 'ख' (प्रहरी व्यवस्थापन १५, कानुनी व्यवस्था २०), प्रत्येक खण्डको छुट्टै उत्तरपुस्तिका। Part II पेशागत व्यवहारिक परीक्षण (१५ अङ्क, ४५ मिनेट): ३ प्रश्न × ५ अङ्क। १० अङ्कका प्रश्न एउटा लामो, एउटै प्रश्नका दुई वा बढी भाग वा टिप्पणीका रूपमा सोधिन सक्ने।",
+      "chapters": [
+        {
+          "id": "p3c1",
+          "chapterNumber": 1,
+          "title": "Part I, Section A-1: Introduction to Nepal Police",
+          "titleNp": "Part I, खण्ड 'क'-१: नेपाल प्रहरी परिचय",
+          "weightageMarks": 15,
+          "summaryNotesEn": "3 questions x 5 marks on the history, duties, structure and qualities of Nepal Police.",
+          "summaryNotesNp": "३ प्रश्न × ५ अङ्क: नेपाल प्रहरीको इतिहास, काम-कर्तव्य, संरचना र गुण।",
+          "topics": [
+            {
+              "id": "p3c1t1",
+              "title": "History and present state of police service in Nepal",
+              "titleNp": "नेपालमा प्रहरी सेवाको ऐतिहासिक पृष्ठभूमि तथा विद्यमान अवस्था",
+              "keyPoints": [
+                "Historical background of police service in Nepal",
+                "Present state of Nepal Police"
+              ],
+              "keyPointsNp": [
+                "नेपालमा प्रहरी सेवाको ऐतिहासिक पृष्ठभूमि",
+                "विद्यमान अवस्था"
+              ]
+            },
+            {
+              "id": "p3c1t2",
+              "title": "Functions, duties and code of conduct of Nepal Police",
+              "titleNp": "नेपाल प्रहरीको काम, कर्तव्य र पालना गर्नुपर्ने आचरण",
+              "keyPoints": [
+                "Functions and duties of Nepal Police",
+                "Codes of conduct to be followed"
+              ],
+              "keyPointsNp": [
+                "नेपाल प्रहरीको काम, कर्तव्य",
+                "पालना गर्नुपर्ने आचरणहरू"
+              ]
+            },
+            {
+              "id": "p3c1t3",
+              "title": "Organisational structure of Nepal Police",
+              "titleNp": "नेपाल प्रहरीको संगठनात्मक संरचना",
+              "keyPoints": [
+                "Organisational structure of Nepal Police"
+              ],
+              "keyPointsNp": [
+                "नेपाल प्रहरीको संगठनात्मक संरचना"
+              ]
+            },
+            {
+              "id": "p3c1t4",
+              "title": "Qualities required of police personnel",
+              "titleNp": "प्रहरी कर्मचारीमा हुनुपर्ने गुणहरू",
+              "keyPoints": [
+                "Qualities a police employee should have"
+              ],
+              "keyPointsNp": [
+                "प्रहरी कर्मचारीमा हुनुपर्ने गुणहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c2",
+          "chapterNumber": 2,
+          "title": "Part I, Section A-2: Security Management",
+          "titleNp": "Part I, खण्ड 'क'-२: सुरक्षा व्यवस्थापन",
+          "weightageMarks": 15,
+          "summaryNotesEn": "3 questions x 5 marks on security concepts, threats, coordination, intelligence, disaster/crisis and crowd management.",
+          "summaryNotesNp": "३ प्रश्न × ५ अङ्क: सुरक्षाको अवधारणा, चुनौती, समन्वय, खबर, विपद्/संकट र भीड व्यवस्थापन।",
+          "topics": [
+            {
+              "id": "p3c2t1",
+              "title": "Concept of security",
+              "titleNp": "सुरक्षाको अवधारणा",
+              "keyPoints": [
+                "Concept and importance of security",
+                "Traditional and latest trends in security"
+              ],
+              "keyPointsNp": [
+                "सुरक्षाको अवधारणा, महत्त्व",
+                "परम्परागत तथा नवीनतम प्रवृत्तिहरू"
+              ]
+            },
+            {
+              "id": "p3c2t2",
+              "title": "Security alertness: planning and implementation",
+              "titleNp": "सुरक्षा सतर्कता: योजना तथा कार्यान्वयन",
+              "keyPoints": [
+                "Security alertness: planning and implementation"
+              ],
+              "keyPointsNp": [
+                "सुरक्षा सतर्कता: योजना तथा कार्यान्वयन"
+              ]
+            },
+            {
+              "id": "p3c2t3",
+              "title": "Internal and external security challenges",
+              "titleNp": "आन्तरिक तथा बाह्य सुरक्षा चुनौतीहरू",
+              "keyPoints": [
+                "Nepal's internal and external security challenges in the national and international context"
+              ],
+              "keyPointsNp": [
+                "राष्ट्रिय र अन्तर्राष्ट्रिय परिवेशमा नेपालको आन्तरिक तथा बाह्य सुरक्षा चुनौतीहरू"
+              ]
+            },
+            {
+              "id": "p3c2t4",
+              "title": "National security provisions and coordination",
+              "titleNp": "राष्ट्रिय सुरक्षाका प्रावधान र समन्वय",
+              "keyPoints": [
+                "Existing national security provisions in Nepal",
+                "Security committees (central, provincial and district)",
+                "Coordination and cooperation among other security agencies"
+              ],
+              "keyPointsNp": [
+                "नेपालमा राष्ट्रिय सुरक्षाका विद्यमान प्रावधानहरू",
+                "सुरक्षा समितिहरू (केन्द्र, प्रदेश र जिल्ला)",
+                "अन्य सुरक्षा निकायबीचको समन्वय र सहकार्य"
+              ]
+            },
+            {
+              "id": "p3c2t5",
+              "title": "Intelligence, patrolling and reporting in security management",
+              "titleNp": "सुरक्षा व्यवस्थापनमा खबर, गस्ती र प्रतिवेदन",
+              "keyPoints": [
+                "Importance of information gathering and information analysis",
+                "Police patrolling",
+                "Reporting"
+              ],
+              "keyPointsNp": [
+                "खबर संकलन, खबर विश्लेषणको महत्त्व",
+                "प्रहरी गस्ती",
+                "प्रतिवेदनको महत्त्व"
+              ]
+            },
+            {
+              "id": "p3c2t6",
+              "title": "Disaster management",
+              "titleNp": "विपद् व्यवस्थापन",
+              "keyPoints": [
+                "Disaster management"
+              ],
+              "keyPointsNp": [
+                "विपद् व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p3c2t7",
+              "title": "Crisis management",
+              "titleNp": "संकट व्यवस्थापन",
+              "keyPoints": [
+                "Crisis management"
+              ],
+              "keyPointsNp": [
+                "संकट व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p3c2t8",
+              "title": "Crowds",
+              "titleNp": "भीड",
+              "keyPoints": [
+                "Concept of crowd",
+                "Crowd behaviour",
+                "Measures for crowd control"
+              ],
+              "keyPointsNp": [
+                "भीडको अवधारणा",
+                "भीडको व्यवहार",
+                "भीड नियन्त्रणका उपायहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c3",
+          "chapterNumber": 3,
+          "title": "Part I, Section A-3: Crime and Crime Investigation",
+          "titleNp": "Part I, खण्ड 'क'-३: अपराध र अपराध अनुसन्धान",
+          "weightageMarks": 20,
+          "summaryNotesEn": "1 question x 10 marks + 2 questions x 5 marks on crime types and investigation procedure.",
+          "summaryNotesNp": "१ प्रश्न × १० अङ्क + २ प्रश्न × ५ अङ्क: अपराधका प्रकार र अनुसन्धान प्रक्रिया।",
+          "topics": [
+            {
+              "id": "p3c3t1",
+              "title": "Crime: introduction, types and causes",
+              "titleNp": "अपराध: परिचय, प्रकार र कारण",
+              "keyPoints": [
+                "Introduction to crime",
+                "Types of crime",
+                "Causes of crime"
+              ],
+              "keyPointsNp": [
+                "अपराधको परिचय",
+                "प्रकार",
+                "कारण"
+              ]
+            },
+            {
+              "id": "p3c3t2",
+              "title": "Current state and challenges of crime in Nepal",
+              "titleNp": "नेपालमा अपराधका विद्यमान अवस्था र चुनौती",
+              "keyPoints": [
+                "Organised crime",
+                "Border crime",
+                "Smuggling",
+                "Narcotic drugs",
+                "Human trafficking",
+                "Terrorism",
+                "Cybercrime",
+                "Juvenile crime",
+                "Gender-based and domestic violence"
+              ],
+              "keyPointsNp": [
+                "संगठित अपराध",
+                "सीमा अपराध",
+                "तस्करी",
+                "लागूऔषध",
+                "मानव बेचबिखन",
+                "आतङ्कवाद",
+                "साइबर अपराध",
+                "बाल अपराध",
+                "लैङ्गिक तथा घरेलु हिंसा"
+              ]
+            },
+            {
+              "id": "p3c3t3",
+              "title": "Crime investigation",
+              "titleNp": "अपराध अनुसन्धान",
+              "keyPoints": [
+                "Introduction",
+                "Importance",
+                "Methods"
+              ],
+              "keyPointsNp": [
+                "परिचय",
+                "महत्त्व",
+                "विधिहरू"
+              ]
+            },
+            {
+              "id": "p3c3t4",
+              "title": "First information report (jaheri darkhast)",
+              "titleNp": "जाहेरी दरखास्त",
+              "keyPoints": [
+                "Introduction",
+                "Importance"
+              ],
+              "keyPointsNp": [
+                "परिचय",
+                "महत्त्व"
+              ]
+            },
+            {
+              "id": "p3c3t5",
+              "title": "Crime scene management and protection",
+              "titleNp": "घटनास्थल व्यवस्थापन तथा संरक्षण",
+              "keyPoints": [
+                "Crime scene management",
+                "Crime scene protection"
+              ],
+              "keyPointsNp": [
+                "घटनास्थल व्यवस्थापन",
+                "घटनास्थल संरक्षण"
+              ]
+            },
+            {
+              "id": "p3c3t6",
+              "title": "Search (khanatalasi)",
+              "titleNp": "खानतलासी",
+              "keyPoints": [
+                "Definition of search",
+                "Points to note while conducting a search"
+              ],
+              "keyPointsNp": [
+                "परिभाषा",
+                "खानतलासी गर्दा ध्यान दिनुपर्ने कुराहरू"
+              ]
+            },
+            {
+              "id": "p3c3t7",
+              "title": "Arrest and detention",
+              "titleNp": "पक्राउ र हिरासत",
+              "keyPoints": [
+                "Procedures to follow before arrest and detention"
+              ],
+              "keyPointsNp": [
+                "पक्राउ र हिरासत गर्नुपूर्व अपनाउनुपर्ने विधिहरू"
+              ]
+            },
+            {
+              "id": "p3c3t8",
+              "title": "Evidence",
+              "titleNp": "प्रमाण",
+              "keyPoints": [
+                "Introduction to evidence",
+                "Points to note while collecting evidence"
+              ],
+              "keyPointsNp": [
+                "प्रमाणको परिचय",
+                "प्रमाण संकलन गर्दा ध्यान दिनुपर्ने कुराहरू"
+              ]
+            },
+            {
+              "id": "p3c3t9",
+              "title": "Disputes, reconciliation and mediation",
+              "titleNp": "विवाद, मेलमिलाप तथा मध्यस्थता",
+              "keyPoints": [
+                "Disputes",
+                "Reconciliation",
+                "Mediation"
+              ],
+              "keyPointsNp": [
+                "विवाद",
+                "मेलमिलाप",
+                "मध्यस्थता"
+              ]
+            },
+            {
+              "id": "p3c3t10",
+              "title": "Role of civil society in crime control",
+              "titleNp": "अपराध नियन्त्रणमा नागरिक समाजको भूमिका",
+              "keyPoints": [
+                "Role of civil society in crime control"
+              ],
+              "keyPointsNp": [
+                "अपराध नियन्त्रणमा नागरिक समाजको भूमिका"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c4",
+          "chapterNumber": 4,
+          "title": "Part I, Section B-4: Police Management",
+          "titleNp": "Part I, खण्ड 'ख'-४: प्रहरी व्यवस्थापन",
+          "weightageMarks": 15,
+          "summaryNotesEn": "1 question x 10 marks + 1 question x 5 marks on records, resources, leadership, service delivery, human rights and INTERPOL.",
+          "summaryNotesNp": "१ प्रश्न × १० अङ्क + १ प्रश्न × ५ अङ्क: अभिलेख, स्रोत, नेतृत्व, सेवा प्रवाह, मानव अधिकार र इन्टरपोल।",
+          "topics": [
+            {
+              "id": "p3c4t1",
+              "title": "Records management",
+              "titleNp": "अभिलेख व्यवस्थापन",
+              "keyPoints": [
+                "Records management"
+              ],
+              "keyPointsNp": [
+                "अभिलेख व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p3c4t2",
+              "title": "Resource management",
+              "titleNp": "स्रोत साधनको व्यवस्थापन",
+              "keyPoints": [
+                "Management of resources and means"
+              ],
+              "keyPointsNp": [
+                "स्रोत साधनको व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p3c4t3",
+              "title": "Leadership, motivation, decision-making, teamwork and coordination",
+              "titleNp": "नेतृत्व, उत्प्रेरणा, निर्णय प्रक्रिया, समूह कार्य तथा समन्वय",
+              "keyPoints": [
+                "Leadership",
+                "Motivation",
+                "Decision-making process",
+                "Teamwork",
+                "Coordination"
+              ],
+              "keyPointsNp": [
+                "नेतृत्व",
+                "उत्प्रेरणा",
+                "निर्णय प्रक्रिया",
+                "समूह कार्य",
+                "समन्वय"
+              ]
+            },
+            {
+              "id": "p3c4t4",
+              "title": "Police service delivery and good governance",
+              "titleNp": "प्रहरी सेवा प्रवाह तथा सुशासन",
+              "keyPoints": [
+                "Police service delivery",
+                "Good governance"
+              ],
+              "keyPointsNp": [
+                "प्रहरी सेवा प्रवाह",
+                "सुशासन"
+              ]
+            },
+            {
+              "id": "p3c4t5",
+              "title": "Communication and its types",
+              "titleNp": "सञ्चार तथा यसका प्रकार",
+              "keyPoints": [
+                "Communication",
+                "Types of communication"
+              ],
+              "keyPointsNp": [
+                "सञ्चार",
+                "यसका प्रकार"
+              ]
+            },
+            {
+              "id": "p3c4t6",
+              "title": "Stress management",
+              "titleNp": "तनाव व्यवस्थापन",
+              "keyPoints": [
+                "Stress management"
+              ],
+              "keyPointsNp": [
+                "तनाव व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p3c4t7",
+              "title": "Human rights and Nepal Police in the UN",
+              "titleNp": "मानव अधिकार तथा संयुक्त राष्ट्रसंघमा नेपाल प्रहरी",
+              "keyPoints": [
+                "Human rights",
+                "Participation and role of Nepal Police in the United Nations"
+              ],
+              "keyPointsNp": [
+                "मानव अधिकार",
+                "संयुक्त राष्ट्रसंघमा नेपाल प्रहरीको सहभागिता र भूमिका"
+              ]
+            },
+            {
+              "id": "p3c4t8",
+              "title": "INTERPOL",
+              "titleNp": "इन्टरपोल",
+              "keyPoints": [
+                "Introduction to INTERPOL",
+                "Notices issued by INTERPOL"
+              ],
+              "keyPointsNp": [
+                "इन्टरपोलको परिचय",
+                "इन्टरपोलद्वारा जारी हुने सूचनाहरू"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c5",
+          "chapterNumber": 5,
+          "title": "Part I, Section B-5: Legal Provisions",
+          "titleNp": "Part I, खण्ड 'ख'-५: कानुनी व्यवस्था",
+          "weightageMarks": 20,
+          "summaryNotesEn": "4 questions x 5 marks on the Constitution and specified police, criminal and administrative laws.",
+          "summaryNotesNp": "४ प्रश्न × ५ अङ्क: संविधान र तोकिएका प्रहरी, फौजदारी तथा प्रशासनिक कानुन।",
+          "topics": [
+            {
+              "id": "p3c5t1",
+              "title": "Constitution of Nepal",
+              "titleNp": "नेपालको संविधान",
+              "keyPoints": [
+                "The Constitution of Nepal and its features"
+              ],
+              "keyPointsNp": [
+                "नेपालको संविधान र यसका विशेषताहरू"
+              ]
+            },
+            {
+              "id": "p3c5t2",
+              "title": "Police Act, 2012 and Police Regulations, 2071",
+              "titleNp": "प्रहरी ऐन, २०१२ तथा प्रहरी नियमावली, २०७१",
+              "keyPoints": [
+                "Police Act, 2012 BS",
+                "Police Regulations, 2071 BS"
+              ],
+              "keyPointsNp": [
+                "प्रहरी ऐन, २०१२",
+                "प्रहरी नियमावली, २०७१"
+              ]
+            },
+            {
+              "id": "p3c5t3",
+              "title": "Muluki Criminal Code, 2074 (specified parts)",
+              "titleNp": "मुलुकी अपराध संहिता, २०७४ (तोकिएका भाग)",
+              "keyPoints": [
+                "Part 2, Chapters 2, 3, 4, 5, 6, 12, 18 and 20"
+              ],
+              "keyPointsNp": [
+                "भाग २, परिच्छेद २, ३, ४, ५, ६, १२, १८ र २०"
+              ]
+            },
+            {
+              "id": "p3c5t4",
+              "title": "Muluki Criminal Procedure Code, 2074 (specified chapters)",
+              "titleNp": "मुलुकी फौजदारी कार्यविधि संहिता, २०७४ (तोकिएका परिच्छेद)",
+              "keyPoints": [
+                "Chapters 2 and 6"
+              ],
+              "keyPointsNp": [
+                "परिच्छेद २ र ६"
+              ]
+            },
+            {
+              "id": "p3c5t5",
+              "title": "Crime Investigation Regulations, 2075",
+              "titleNp": "कसुरको अनुसन्धान सम्बन्धी नियमावली, २०७५",
+              "keyPoints": [
+                "Regulations on the investigation of offences, 2075 BS"
+              ],
+              "keyPointsNp": [
+                "कसुरको अनुसन्धान सम्बन्धी नियमावली, २०७५"
+              ]
+            },
+            {
+              "id": "p3c5t6",
+              "title": "Local Administration Act, 2028 (Chapter 3)",
+              "titleNp": "स्थानीय प्रशासन ऐन, २०२८ (परिच्छेद ३)",
+              "keyPoints": [
+                "Chapter 3 of the Local Administration Act, 2028 BS"
+              ],
+              "keyPointsNp": [
+                "स्थानीय प्रशासन ऐन, २०२८ को परिच्छेद ३"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p3c6",
+          "chapterNumber": 6,
+          "title": "Part II: Professional Behavioral Test",
+          "titleNp": "Part II: पेशागत व्यवहारिक परीक्षण",
+          "weightageMarks": 15,
+          "summaryNotesEn": "45 minutes, 3 questions x 5 marks testing practical judgement on everyday police tasks.",
+          "summaryNotesNp": "४५ मिनेट, ३ प्रश्न × ५ अङ्क: दैनिक प्रहरी कार्यमा व्यावहारिक निर्णय क्षमताको परीक्षण।",
+          "topics": [
+            {
+              "id": "p3c6t1",
+              "title": "Situational Travel Time (5 marks)",
+              "titleNp": "Situational Travel Time (५ अङ्क)",
+              "keyPoints": [
+                "A scenario about a place (city, village, neighbourhood) where an event or incident may disturb peace and order",
+                "Analyse the situation and the area's measurements, map and roads (dirt/paved, under construction or obstructed, taking more or less time)",
+                "State the time needed to reach the place and the mode of travel (on foot or by vehicle)"
+              ],
+              "keyPointsNp": [
+                "समाजको कुनै स्थानविशेष (शहर, गाउँ, टोल) को शान्ति सुव्यवस्था खल्बल्याउने विषयवस्तु वा घटना-परिघटना बढ्न सक्ने सम्भावना एवं परिस्थितिको विश्लेषण",
+                "उक्त क्षेत्रको नाप, नक्सा र बाटो (कच्ची, पक्की, निर्माणमा अवरोध भएको आदि, कम वा धेरै समय लाग्ने) को अध्ययन",
+                "उक्त स्थानमा पुग्न लाग्ने समय र जाने तरिका (पैदल वा सवारी साधन) उल्लेख गर्नुपर्ने"
+              ]
+            },
+            {
+              "id": "p3c6t2",
+              "title": "Incident Report Writing (5 marks)",
+              "titleNp": "Incident Report Writing (५ अङ्क)",
+              "keyPoints": [
+                "A factual description of an incident occurring in society is given",
+                "Read it carefully and give short answers to the questions asked"
+              ],
+              "keyPointsNp": [
+                "समाजमा घट्ने कुनै घटनाको यथार्थ वस्तुस्थितिसहितको विवरण दिइने",
+                "विवरण ध्यानपूर्वक अध्ययन गरी सोधिएका प्रश्नको छोटो उत्तर दिनुपर्ने"
+              ]
+            },
+            {
+              "id": "p3c6t3",
+              "title": "Simulation / Work Sample (5 marks)",
+              "titleNp": "Simulation / Work Sample (५ अङ्क)",
+              "keyPoints": [
+                "A set of routine and emergency tasks of Nepal Police units resembling real situations, with the candidate's responsibility and role, is given",
+                "Write, in order, how and why you would prioritise them, on what reasoning",
+                "Number incidents 1, 2, 3, 4, 5... by importance and urgency (seriousness) and write the actions to address each",
+                "State the key actions needed and justify the priority order chosen, only in the space provided"
+              ],
+              "keyPointsNp": [
+                "नेपाल प्रहरीका विभिन्न युनिटमा नियमित र आकस्मिक रूपमा गर्नुपर्ने कार्यहरूको वास्तविक परिस्थितिसँग मेल खाने नमूना, उम्मेदवारको जिम्मेवारी र भूमिकासहित दिइने",
+                "कुन तर्कको आधारमा, किन र कसरी प्राथमिकीकरण गर्ने भन्ने क्रमिक रूपमा लेख्नुपर्ने",
+                "महत्त्व (Importance) र जरुरीपन (Urgency) का आधारमा घटनालाई १, २, ३, ४, ५ गर्दै क्रम दिई सम्बोधन गर्ने काम कारबाही अनिवार्य लेख्नुपर्ने",
+                "मुख्य कार्य (Key Actions) र प्राथमिकता क्रमको पुष्ट्याइँ (Justification) तोकिएको स्थानमा मात्र उल्लेख गर्नुपर्ने"
+              ]
+            },
+            {
+              "id": "p3c6t4",
+              "title": "Guidelines for candidates (Annex A)",
+              "titleNp": "परीक्षार्थीका लागि निर्देशिका (परिशिष्ट-क)",
+              "keyPoints": [
+                "The test measures competencies needed by police officer / assistant officer level personnel",
+                "Held immediately after Part I (2 h 15 min): hand in Part I answer books and stay seated; a separate Part II answer book is issued, with 10 minutes to fill in details and read its instructions",
+                "Questions are based on daily police work: patrol, crime information, FIR, investigation, search, arrest, detention, road accidents, gender-based and domestic violence, crowd control, rescue",
+                "Answer only in the designated space; any identifying mark outside the designated place voids the exam"
+              ],
+              "keyPointsNp": [
+                "प्रहरी अधिकृत/प्रहरी सहायक अधिकृत स्तरका प्रहरी कर्मचारीलाई आवश्यक सक्षमता मापन गर्ने उद्देश्य",
+                "Part I (२ घण्टा १५ मिनेट) सकिएपछि उत्तरपुस्तिका बुझाई यथास्थानमै रहनुपर्ने; Part II का लागि छुट्टै उत्तरपुस्तिका, विवरण भर्न र निर्देशन पढ्न १० मिनेट",
+                "गस्ती, अपराधको सूचना, जाहेरी, अनुसन्धान, खानतलासी, पक्राउ, थुनछेक, सवारी दुर्घटना, लैङ्गिक तथा घरेलु हिंसा, भीड नियन्त्रण, उद्धार कार्यमा आधारित प्रश्न",
+                "तोकिएको स्थानमा मात्र उत्तर लेख्ने; पहिचान खुल्ने चिन्ह लेखेमा परीक्षा रद्द हुने"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "paperNumber": 4,
+      "name": "Competency Test: Presentation (fifth phase)",
+      "nameNp": "सक्षमता परीक्षण: प्रस्तुतीकरण (पाँचौं चरण)",
+      "paperType": "practical",
+      "fullMarks": 10,
+      "timeDurationMinutes": 8,
+      "questionPattern": "Oral, 10 marks. 4 minutes preparation + 4 minutes presentation per candidate. Conducted under the Competency Test (Presentation) Operation and Evaluation Procedure, 2077.",
+      "questionPatternNp": "मौखिक, १० अङ्क। प्रत्येक उम्मेदवारलाई तयारीका लागि ४ मिनेट र प्रस्तुतीकरणका लागि ४ मिनेट। सक्षमता परीक्षण (प्रस्तुतीकरण) परीक्षा सञ्चालन एवं मूल्याङ्कन कार्यविधि, २०७७ बमोजिम।",
+      "chapters": [
+        {
+          "id": "p4c1",
+          "chapterNumber": 1,
+          "title": "Presentation (Annex B and C)",
+          "titleNp": "प्रस्तुतीकरण (परिशिष्ट ख र ग)",
+          "weightageMarks": 10,
+          "summaryNotesEn": "Candidates present on a case study, group exercise or given topic after short preparation; assessors rate communication and presentation competencies.",
+          "summaryNotesNp": "केस स्टडी, समूह अभ्यास वा दिइएको विषयमा छोटो तयारीपछि प्रस्तुतीकरण; मूल्याङ्कनकर्ताले सञ्चार र प्रस्तुतीकरण सक्षमता मूल्याङ्कन गर्ने।",
+          "topics": [
+            {
+              "id": "p4c1t1",
+              "title": "Format",
+              "titleNp": "ढाँचा",
+              "keyPoints": [
+                "Presentation based on a prior case study exercise, a previous group exercise, or information on a topic given with set preparation time",
+                "Organisation-provided presentation tools may be allowed"
+              ],
+              "keyPointsNp": [
+                "पूर्व केस स्टडी अभ्यास, समूह अभ्यास वा दिइएको विषयको जानकारीमा आधारित प्रस्तुतीकरण",
+                "संगठनले उपलब्ध गराएका प्रस्तुति साधन प्रयोग गर्न दिइन सक्ने"
+              ]
+            },
+            {
+              "id": "p4c1t2",
+              "title": "What assessors evaluate",
+              "titleNp": "मूल्याङ्कनका आधार",
+              "keyPoints": [
+                "Communication and interpersonal skills",
+                "Public speaking ability",
+                "Persuasion and influence",
+                "Confidence and calm under pressure",
+                "Clarity of speech and verbal ability",
+                "Ability to interpret and relay information",
+                "Structuring and designing effective presentations",
+                "Time management"
+              ],
+              "keyPointsNp": [
+                "सञ्चार र अन्तरवैयक्तिक सीप",
+                "सार्वजनिक वक्तृत्व क्षमता",
+                "मनाउने र प्रभाव पार्ने क्षमता",
+                "आत्मविश्वास र दबाबमा शान्त रहने क्षमता",
+                "बोलीको स्पष्टता र मौखिक क्षमता",
+                "सूचनाको व्याख्या र सम्प्रेषण क्षमता",
+                "प्रभावकारी प्रस्तुतीकरणको संरचना र डिजाइन",
+                "समय व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p4c1t3",
+              "title": "Competencies tested by presentation (Competency Matrix)",
+              "titleNp": "प्रस्तुतीकरणबाट परीक्षण हुने सक्षमता (Competency Matrix)",
+              "keyPoints": [
+                "Professional policing",
+                "Communication",
+                "Planning and coordinating",
+                "Result orientation"
+              ],
+              "keyPointsNp": [
+                "व्यावसायिक प्रहरी कार्य (Professional Policing)",
+                "सञ्चार (Communication)",
+                "योजना र समन्वय (Planning and Coordinating)",
+                "नतिजामुखी (Result Orientation)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "paperNumber": 5,
+      "name": "Competency Based Interview (fifth phase)",
+      "nameNp": "सक्षमतामा आधारित अन्तर्वार्ता (पाँचौं चरण)",
+      "paperType": "practical",
+      "fullMarks": 40,
+      "questionPattern": "Oral, 40 marks. Scenario-based and experience-based questions. Final merit list = written + presentation + interview marks.",
+      "questionPatternNp": "मौखिक, ४० अङ्क। परिस्थितिमा आधारित र अनुभवमा आधारित प्रश्न। अन्तिम योग्यताक्रम = लिखित + सक्षमता परीक्षण + अन्तर्वार्ताको प्राप्ताङ्क।",
+      "chapters": [
+        {
+          "id": "p5c1",
+          "chapterNumber": 1,
+          "title": "Competency Based Interview (Annex B and C)",
+          "titleNp": "सक्षमतामा आधारित अन्तर्वार्ता (परिशिष्ट ख र ग)",
+          "weightageMarks": 40,
+          "summaryNotesEn": "Scenario questions probe decision-making; experience questions look at how the candidate handled issues in the past.",
+          "summaryNotesNp": "परिस्थितिजन्य प्रश्नले निर्णय प्रक्रिया र अनुभवजन्य प्रश्नले विगतमा समस्या कसरी सम्हालियो भन्ने हेर्छन्।",
+          "topics": [
+            {
+              "id": "p5c1t1",
+              "title": "Interview areas",
+              "titleNp": "अन्तर्वार्ताका क्षेत्र",
+              "keyPoints": [
+                "Educational and extra-curricular history",
+                "Recent illegal substance use",
+                "Interpersonal and familial interactions",
+                "Financial requirements",
+                "Self-perceived strengths and weaknesses",
+                "Reasons to work in the Police Service",
+                "Professional goals"
+              ],
+              "keyPointsNp": [
+                "शैक्षिक तथा अतिरिक्त क्रियाकलापको विवरण",
+                "हालै गैरकानुनी पदार्थ सेवन",
+                "अन्तरवैयक्तिक र पारिवारिक सम्बन्ध",
+                "आर्थिक आवश्यकता",
+                "आफ्नो दृष्टिमा सबल र दुर्बल पक्ष",
+                "प्रहरी सेवामा काम गर्न चाहनुको कारण",
+                "पेशागत लक्ष्य"
+              ]
+            },
+            {
+              "id": "p5c1t2",
+              "title": "Competencies tested by interview (Competency Matrix)",
+              "titleNp": "अन्तर्वार्ताबाट परीक्षण हुने सक्षमता (Competency Matrix)",
+              "keyPoints": [
+                "Integrity",
+                "Public orientation",
+                "Leadership",
+                "Problem solving"
+              ],
+              "keyPointsNp": [
+                "इमानदारिता (Integrity)",
+                "जनमुखी (Public Orientation)",
+                "नेतृत्व (Leadership)",
+                "समस्या समाधान (Problem Solving)"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

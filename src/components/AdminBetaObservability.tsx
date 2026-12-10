@@ -6,7 +6,6 @@ import {
   BookmarkCheck,
   ExternalLink,
   Award,
-  Bot,
   AlertTriangle,
   CheckCircle2,
   Clock,
@@ -34,7 +33,6 @@ import {
   BetaObservabilityMetrics,
   BetaFeedbackItem,
   VacancyReportItem,
-  AiFeedbackItem,
   BetaSurveySubmission,
   ErrorLogItem,
   BetaFeedbackType
@@ -50,14 +48,14 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
   onOpenVacancyEditor
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'feedback' | 'vacancy_reports' | 'ai_feedback' | 'surveys' | 'errors'
+    'overview' | 'feedback' | 'vacancy_reports' | 'surveys' | 'errors'
   >('overview');
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [metrics, setMetrics] = useState<BetaObservabilityMetrics | null>(null);
   const [feedbackList, setFeedbackList] = useState<BetaFeedbackItem[]>([]);
   const [vacancyReports, setVacancyReports] = useState<VacancyReportItem[]>([]);
-  const [aiFeedbackList, setAiFeedbackList] = useState<AiFeedbackItem[]>([]);
   const [surveys, setSurveys] = useState<BetaSurveySubmission[]>([]);
   const [errorLogs, setErrorLogs] = useState<ErrorLogItem[]>([]);
 
@@ -76,21 +74,27 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
   const fetchAllBetaData = async () => {
     setLoading(true);
     try {
-      const [mRes, fRes, vrRes, aiRes, sRes, eRes] = await Promise.all([
-        fetch('/api/admin/beta-observability').then(r => r.json()),
-        fetch('/api/admin/beta/feedback').then(r => r.json()),
-        fetch('/api/admin/vacancy-reports').then(r => r.json()),
-        fetch('/api/admin/ai-feedback').then(r => r.json()),
-        fetch('/api/admin/beta/survey').then(r => r.json()),
-        fetch('/api/admin/errors').then(r => r.json())
+      // Each section loads on its own, so one failing request does not blank the whole page.
+      const get = (url: string) => fetch(url).then(async (r) => {
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+        return j;
+      });
+      const [mRes, fRes, vrRes, sRes, eRes] = await Promise.allSettled([
+        get('/api/admin/beta-observability'),
+        get('/api/admin/beta/feedback'),
+        get('/api/admin/vacancy-reports'),
+        get('/api/admin/beta/survey'),
+        get('/api/admin/errors')
       ]);
-
-      setMetrics(mRes);
-      setFeedbackList(fRes.feedback || []);
-      setVacancyReports(vrRes.reports || []);
-      setAiFeedbackList(aiRes.feedback || []);
-      setSurveys(sRes.submissions || []);
-      setErrorLogs(eRes.errors || []);
+      const val = (r: PromiseSettledResult<any>) => (r.status === 'fulfilled' ? r.value : null);
+      setMetrics(val(mRes));
+      setFeedbackList(val(fRes)?.feedback || []);
+      setVacancyReports(val(vrRes)?.reports || []);
+      setSurveys(val(sRes)?.submissions || []);
+      setErrorLogs(val(eRes)?.errors || []);
+      const failed = [mRes, fRes, vrRes, sRes, eRes].filter((r) => r.status === 'rejected').length;
+      setLoadError(failed ? `${failed} section(s) could not load. Try Refresh.` : null);
     } catch (err) {
       console.error('Error fetching beta observability data:', err);
     } finally {
@@ -190,18 +194,15 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner / Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-rose-900/40 via-purple-900/40 to-blue-900/40 border border-rose-500/30 dark:border-rose-700/40 p-5 sm:p-6 rounded-3xl backdrop-blur-md">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 p-5 rounded-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-500 text-white shadow-xs">
-              PHASE 18
-            </span>
             <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-              Private Beta Launch & Observability Console
+              Health & errors
             </h2>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
-            Real-time candidate telemetry, telemetry error monitoring, candidate surveys, and gazette integrity audits.
+            Feedback, notice reports, app errors and survey responses from users.
           </p>
         </div>
 
@@ -211,9 +212,13 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           className="px-4 py-2 rounded-full text-xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center gap-2 shrink-0 self-start sm:self-auto shadow-xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>{lang === 'np' ? 'डाटा ताजा गर्नुहोस्' : 'Refresh Telemetry'}</span>
+          <span>{lang === 'np' ? 'डाटा ताजा गर्नुहोस्' : 'Refresh'}</span>
         </button>
       </div>
+
+      {loadError && (
+        <div className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-200 text-xs">{loadError}</div>
+      )}
 
       {/* Primary KPI Metrics Deck */}
       {metrics && (
@@ -235,7 +240,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
               <Eye className="w-4 h-4 text-blue-500" />
             </div>
             <p className="text-2xl font-black text-slate-900 dark:text-white">{metrics.vacancyViews}</p>
-            <p className="text-[10px] text-slate-500">{metrics.vacancySaves} saved to tracker</p>
+            <p className="text-[10px] text-slate-500">{metrics.vacancySaves} saves</p>
           </div>
 
           {/* Official Portal Clicks */}
@@ -251,33 +256,23 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           {/* Mock Exam Sets */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl space-y-1 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
             <div className="flex items-center justify-between text-slate-500">
-              <span className="text-[11px] font-bold">Quiz Starts</span>
+              <span className="text-[11px] font-bold">Quiz attempts</span>
               <Award className="w-4 h-4 text-amber-500" />
             </div>
             <p className="text-2xl font-black text-slate-900 dark:text-white">{metrics.quizStarts}</p>
             <p className="text-[10px] text-amber-600 font-bold">{metrics.avgQuizScore}% Avg Accuracy</p>
           </div>
 
-          {/* AI Latency */}
-          <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl space-y-1 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-[11px] font-bold">AI Latency</span>
-              <Bot className="w-4 h-4 text-purple-500" />
-            </div>
-            <p className="text-2xl font-black text-slate-900 dark:text-white">{metrics.aiAvgLatencyMs}ms</p>
-            <p className="text-[10px] text-purple-600 font-bold">{metrics.aiQueriesCount} groundings</p>
-          </div>
-
           {/* System Health / Error Rate */}
           <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl space-y-1 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
             <div className="flex items-center justify-between text-slate-500">
-              <span className="text-[11px] font-bold">Error Rate</span>
+              <span className="text-[11px] font-bold">App errors</span>
               <Activity className="w-4 h-4 text-rose-500" />
             </div>
-            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-              {metrics.errorRatePercent}%
+            <p className={`text-2xl font-black ${errorLogs.some((e) => !e.resolved) ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+              {metrics.totalErrorCount ?? errorLogs.length}
             </p>
-            <p className="text-[10px] text-slate-500">API avg {metrics.apiAvgLatencyMs}ms</p>
+            <p className="text-[10px] text-slate-500">{errorLogs.filter((e) => !e.resolved).length} unresolved</p>
           </div>
         </div>
       )}
@@ -293,7 +288,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <Activity className="w-4 h-4" />
-          <span>Telemetrics & Health</span>
+          <span>Overview</span>
         </button>
 
         <button
@@ -305,7 +300,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <MessageSquare className="w-4 h-4" />
-          <span>Beta User Feedback ({feedbackList.filter(f => f.status === 'new').length} New)</span>
+          <span>Feedback ({feedbackList.filter(f => f.status === 'new').length} new)</span>
         </button>
 
         <button
@@ -317,19 +312,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <FileWarning className="w-4 h-4" />
-          <span>Notice Audit Reports ({vacancyReports.filter(r => r.status === 'pending').length} Pending)</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('ai_feedback')}
-          className={`pb-3 px-3.5 transition border-b-2 flex items-center gap-1.5 whitespace-nowrap ${
-            activeTab === 'ai_feedback'
-              ? 'border-rose-600 text-rose-600 dark:text-rose-400'
-              : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-          }`}
-        >
-          <Bot className="w-4 h-4" />
-          <span>AI Quality & Ratings ({aiFeedbackList.length})</span>
+          <span>Notice reports ({vacancyReports.filter(r => r.status === 'pending').length} pending)</span>
         </button>
 
         <button
@@ -341,7 +324,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <Award className="w-4 h-4" />
-          <span>10-Question Surveys ({surveys.length})</span>
+          <span>Surveys ({surveys.length})</span>
         </button>
 
         <button
@@ -353,7 +336,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
           }`}
         >
           <Terminal className="w-4 h-4" />
-          <span>Error Log Stream ({errorLogs.filter(e => !e.resolved).length} Unresolved)</span>
+          <span>Errors ({errorLogs.filter(e => !e.resolved).length} open)</span>
         </button>
       </div>
 
@@ -362,107 +345,24 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
       {/* ---------------------------------------------------- */}
       {activeTab === 'overview' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Candidate Journey Funnel */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] space-y-4 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-rose-600" />
-                Candidate Conversion & Engagement Funnel
-              </h3>
-
-              <div className="space-y-3 pt-2">
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">1. Total Visitors</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">3,890</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-blue-500 rounded-full w-full"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">2. Profile Setup & Target Goal Selection</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">984 (25.3%)</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-emerald-500 rounded-full w-[25.3%]"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">3. Vacancy Detail & Gazette Verification</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">1,840 (47.3%)</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-indigo-500 rounded-full w-[47.3%]"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">4. Timed Mock Exam Started</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">955 (24.5%)</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-amber-500 rounded-full w-[24.5%]"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold mb-1">
-                    <span className="text-slate-600 dark:text-slate-400">5. AI Assistant Career Grounding Plan</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">1,450 (37.2%)</span>
-                  </div>
-                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-purple-500 rounded-full w-[37.2%]"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Performance, Latency & AI Cost Controls */}
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] space-y-4 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-purple-600" />
-                Backend Health & AI Cost Protections
-              </h3>
-
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="p-3 bg-sky-50/70 dark:bg-white/5 rounded-2xl space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500">API Response Latency</span>
-                  <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">~35 ms</p>
-                  <p className="text-[10px] text-slate-400">Zero bottle-necks</p>
-                </div>
-
-                <div className="p-3 bg-sky-50/70 dark:bg-white/5 rounded-2xl space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500">AI Prompt In-Memory Cache</span>
-                  <p className="text-lg font-black text-blue-600 dark:text-blue-400">92.4% Hit Rate</p>
-                  <p className="text-[10px] text-slate-400">15m sliding TTL</p>
-                </div>
-
-                <div className="p-3 bg-sky-50/70 dark:bg-white/5 rounded-2xl space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500">Gemini Token Consumption</span>
-                  <p className="text-lg font-black text-purple-600 dark:text-purple-400">462k Tokens</p>
-                  <p className="text-[10px] text-slate-400">Under daily free budget</p>
-                </div>
-
-                <div className="p-3 bg-sky-50/70 dark:bg-white/5 rounded-2xl space-y-1">
-                  <span className="text-[11px] font-bold text-slate-500">Android / PWA Parity</span>
-                  <p className="text-lg font-black text-indigo-600 dark:text-indigo-400">100% Verified</p>
-                  <p className="text-[10px] text-slate-400">Safe crash reporting active</p>
-                </div>
-              </div>
-
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>
-                  <strong>Private Beta Status:</strong> All endpoints protected with sliding-window rate limiting and official source citations.
-                </span>
-              </div>
-            </div>
+          {/* Open items: real counts only (the old funnel and latency tiles were placeholder numbers). */}
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+            {[
+              { label: 'New feedback', value: feedbackList.filter(f => f.status === 'new').length, tab: 'feedback' },
+              { label: 'Notice reports to check', value: vacancyReports.filter(r => r.status === 'pending').length, tab: 'vacancy_reports' },
+              { label: 'Unresolved app errors', value: errorLogs.filter(e => !e.resolved).length, tab: 'errors' },
+              { label: 'Survey responses', value: surveys.length, tab: 'surveys' }
+            ].map((row) => (
+              <button
+                key={row.tab}
+                type="button"
+                onClick={() => setActiveTab(row.tab as any)}
+                className="w-full flex items-center justify-between px-5 py-3.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-white/5"
+              >
+                <span className="text-slate-700 dark:text-slate-300">{row.label}</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{row.value}</span>
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -728,82 +628,6 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
       )}
 
       {/* ---------------------------------------------------- */}
-      {/* SUB-VIEW 4: AI QUALITY & FEEDBACK RATINGS */}
-      {/* ---------------------------------------------------- */}
-      {activeTab === 'ai_feedback' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-3">
-            <div className="bg-emerald-50 dark:bg-emerald-950/40 p-4 rounded-2xl flex items-center gap-3">
-              <ThumbsUp className="w-6 h-6 text-emerald-600" />
-              <div>
-                <p className="text-xl font-black text-emerald-900 dark:text-emerald-200">
-                  {aiFeedbackList.filter(f => f.rating === 'helpful').length}
-                </p>
-                <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Helpful / Accurate</p>
-              </div>
-            </div>
-
-            <div className="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-2xl flex items-center gap-3">
-              <ThumbsDown className="w-6 h-6 text-amber-600" />
-              <div>
-                <p className="text-xl font-black text-amber-900 dark:text-amber-200">
-                  {aiFeedbackList.filter(f => f.rating === 'not_helpful').length}
-                </p>
-                <p className="text-xs text-amber-700 dark:text-amber-400 font-semibold">Not Helpful</p>
-              </div>
-            </div>
-
-            <div className="bg-rose-50 dark:bg-rose-950/40 p-4 rounded-2xl flex items-center gap-3">
-              <AlertTriangle className="w-6 h-6 text-rose-600" />
-              <div>
-                <p className="text-xl font-black text-rose-900 dark:text-rose-200">
-                  {aiFeedbackList.filter(f => f.rating === 'incorrect').length}
-                </p>
-                <p className="text-xs text-rose-700 dark:text-rose-400 font-semibold">Flagged Incorrect</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {aiFeedbackList.map(item => (
-              <div
-                key={item.id}
-                className="bg-white dark:bg-slate-900 p-4 rounded-2xl space-y-2 shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200">
-                    Query: "{item.userQuery}"
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                      item.rating === 'helpful'
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : item.rating === 'not_helpful'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-rose-100 text-rose-800'
-                    }`}
-                  >
-                    {item.rating.toUpperCase()}
-                  </span>
-                </div>
-
-                <div className="p-3 bg-sky-50/70 dark:bg-slate-950/60 rounded-xl text-xs text-slate-600 dark:text-slate-400">
-                  <p className="italic">AI Response Snippet:</p>
-                  <p className="mt-1">{item.aiResponseSnippet}</p>
-                </div>
-
-                {item.feedbackText && (
-                  <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">
-                    Candidate remark: {item.feedbackText}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ---------------------------------------------------- */}
       {/* SUB-VIEW 5: 10-QUESTION BETA SURVEYS */}
       {/* ---------------------------------------------------- */}
       {activeTab === 'surveys' && (
@@ -927,7 +751,7 @@ export const AdminBetaObservability: React.FC<AdminBetaObservabilityProps> = ({
               >
                 <option value="ALL">All Sources</option>
                 <option value="frontend">Frontend / React</option>
-                <option value="backend">Backend / Express</option>
+                <option value="backend">Backend / Worker</option>
                 <option value="ai">AI / Gemini</option>
                 <option value="auth">Firebase Auth</option>
                 <option value="android">Android Client</option>

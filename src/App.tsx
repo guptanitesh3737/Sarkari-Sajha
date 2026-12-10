@@ -3,59 +3,24 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { getAdminBase, isAdminPath } from './lib/adminPath';
+import { Character } from './components/characters/Character';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from './lib/firebase';
 import { Header } from './components/Header';
 import { VacancyList } from './components/VacancyList';
-import { VacancyDetailModal } from './components/VacancyDetailModal';
-import { VacancyDetailPage } from './components/VacancyDetailPage';
-import { QuizEngine } from './components/QuizEngine';
-import { NotificationHub } from './components/NotificationHub';
-import { ApplicationTracker } from './components/ApplicationTracker';
-import { SyllabusBrowser } from './components/SyllabusBrowser';
-import { AiCareerAssistant } from './components/AiCareerAssistant';
-import { SubscriptionModal } from './components/SubscriptionModal';
-import { UserNotificationCenterModal } from './components/UserNotificationCenterModal';
-import { AdminLayout } from './components/AdminLayout';
-import { UnauthorizedAccess } from './components/UnauthorizedAccess';
-import { ProfileModal } from './components/ProfileModal';
-import { AuthModal } from './components/AuthModal';
-import { UnverifiedEmailGuard } from './components/UnverifiedEmailGuard';
-import { Dashboard } from './components/Dashboard';
+import { PAYMENTS_ENABLED } from './config/features';
+import { isEmailLinkSignIn } from './lib/emailLink';
 import { OfflineStatusBar } from './components/OfflineStatusBar';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
 import { MobileNavigationBar } from './components/MobileNavigationBar';
-import { MobileMoreDrawer } from './components/MobileMoreDrawer';
-import { TabLoadingFallback, VacancyDetailSkeleton } from './components/Skeletons';
+import { VacancyDetailSkeleton, PageSkeleton } from './components/Skeletons';
 import { setPageSEO } from './utils/seo';
-import { AboutPage } from './components/AboutPage';
-import { PrivacyPage } from './components/PrivacyPage';
-import { TermsPage } from './components/TermsPage';
-import { DisclaimerPage } from './components/DisclaimerPage';
-import { ContactPage } from './components/ContactPage';
-import { NotFoundPage } from './components/NotFoundPage';
 import { Footer } from './components/Footer';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { BetaFeedbackModal } from './components/BetaFeedbackModal';
-import { AdminPortal } from './components/AdminPortal';
-import { AiSubjectiveEvaluator } from './components/AiSubjectiveEvaluator';
-import { AiJobMatcher } from './components/AiJobMatcher';
-import { EnhancedLeaderboard } from './components/EnhancedLeaderboard';
-import { AdministrativeAlertsCenter } from './components/AdministrativeAlertsCenter';
-import { GoogleSheetsSyncModal } from './components/GoogleSheetsSyncModal';
 import { AnnouncementPopupModal } from './components/AnnouncementPopupModal';
-import {
-  syncUserProfileToFirestore,
-  updateUserProfileInFirestore,
-  fetchUserApplicationsFromFirestore,
-  saveApplicationToFirestore,
-  deleteApplicationFromFirestore,
-  getUserRoleFromFirestore,
-  fetchUserQuizAttemptsFromFirestore,
-  saveQuizAttemptToFirestore,
-  AdminRole
-} from './lib/firestoreService';
+import { loadQuizSets } from './lib/quizSets';
+import type { AdminRole } from './lib/firestoreService';
 import {
   Vacancy,
   UserProfile,
@@ -68,13 +33,104 @@ import {
   Theme,
   UserSubscription
 } from './types';
-import { INITIAL_USER_PROFILE, INITIAL_APPLICATIONS, INITIAL_QUIZ_ATTEMPTS } from './data/seedData';
+
+// ---- Code-split pages and modals: only the vacancy list (the landing page) ships in the entry chunk.
+const named = <K extends string, M extends Record<K, React.ComponentType<any>>>(load: () => Promise<M>, key: K) =>
+  lazy(() => load().then((m) => ({ default: m[key] })));
+const loadDashboard = () => import('./components/Dashboard');
+const loadQuizEngine = () => import('./components/QuizEngine');
+const loadSyllabus = () => import('./components/SyllabusBrowser');
+const loadDetailPage = () => import('./components/VacancyDetailPage');
+const Dashboard = named(loadDashboard, 'Dashboard');
+const QuizEngine = named(loadQuizEngine, 'QuizEngine');
+const SyllabusBrowser = named(loadSyllabus, 'SyllabusBrowser');
+const VacancyDetailPage = named(loadDetailPage, 'VacancyDetailPage');
+const VacancyDetailModal = named(() => import('./components/VacancyDetailModal'), 'VacancyDetailModal');
+const ProfileModal = named(() => import('./components/ProfileModal'), 'ProfileModal');
+const AuthModal = named(() => import('./components/AuthModal'), 'AuthModal');
+const SubscriptionModal = named(() => import('./components/SubscriptionModal'), 'SubscriptionModal');
+const UserNotificationCenterModal = named(() => import('./components/UserNotificationCenterModal'), 'UserNotificationCenterModal');
+const MobileMoreDrawer = named(() => import('./components/MobileMoreDrawer'), 'MobileMoreDrawer');
+const BetaFeedbackModal = named(() => import('./components/BetaFeedbackModal'), 'BetaFeedbackModal');
+const UnauthorizedAccess = named(() => import('./components/UnauthorizedAccess'), 'UnauthorizedAccess');
+const AboutPage = named(() => import('./components/AboutPage'), 'AboutPage');
+const PrivacyPage = named(() => import('./components/PrivacyPage'), 'PrivacyPage');
+const TermsPage = named(() => import('./components/TermsPage'), 'TermsPage');
+const DisclaimerPage = named(() => import('./components/DisclaimerPage'), 'DisclaimerPage');
+const ContactPage = named(() => import('./components/ContactPage'), 'ContactPage');
+const NotFoundPage = named(() => import('./components/NotFoundPage'), 'NotFoundPage');
+const AdminLayout = named(() => import('./components/AdminLayout'), 'AdminLayout');
+const AdminMfaGate = named(() => import('./components/AdminMfaGate'), 'AdminMfaGate');
+const AdminPortal = named(() => import('./components/AdminPortal'), 'AdminPortal');
+/** Firestore SDK + user-data helpers, downloaded only once someone is signed in (or an admin view needs it). */
+const firestoreService = () => import('./lib/firestoreService');
+const EmailLinkSignInPrompt = named(() => import('./components/EmailLinkSignInPrompt'), 'EmailLinkSignInPrompt');
+
+/** Warm the chunks a visitor most likely opens next, once the first screen is up and the browser is idle. */
+function prefetchLikelyRoutes() {
+  const run = () => {
+    loadSyllabus().catch(() => {});
+    loadQuizEngine().catch(() => {});
+    loadDetailPage().catch(() => {});
+  };
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
+  else window.setTimeout(run, 2500);
+}
+
+const REMOVED_PATHS = /^\/(ai-assistant|assistant|subjective|written|leaderboard|ranks|matcher|alerts|notifications)(\/|$)/;
+
+/** Slug of a vacancy detail URL (/vacancies/<slug> or /vacancy/<slug>), or '' for the list itself. */
+function vacancySlugFromPath(path: string): string {
+  const m = path.match(/^\/(?:vacancies|vacancy)\/([^/?#]+)/i);
+  return m ? m[1] : '';
+}
+
+/**
+ * Maps a URL path to the top-level tab. Covers every path the sitemap lists
+ * ('/', /vacancies, /vacancies/<slug>, /quiz, /syllabus, /syllabus/<slug>, /about, /disclaimer, /privacy, /terms, /contact).
+ * The secret admin path (src/lib/adminPath.ts) and removed paths are handled by the callers.
+ */
+function tabFromPath(rawPath: string): string {
+  // Ignore trailing slashes and case: '/Vacancies/' === '/vacancies'.
+  const path = rawPath.toLowerCase().replace(/\/+$/, '') || '/';
+  const is = (prefix: string) => path === prefix || path.startsWith(prefix + '/');
+  if (path === '/' || path === '/index.html' || is('/home')) return 'vacancies';
+  if (is('/vacancies') || is('/vacancy') || is('/jobs')) return vacancySlugFromPath(path) ? 'vacancy_detail' : 'vacancies';
+  if (is('/dashboard') || is('/user') || is('/tracker') || is('/saved-jobs')) return 'dashboard';
+  if (is('/syllabus')) return 'syllabus';
+  if (is('/quizzes') || is('/quiz')) return 'quizzes';
+  if (is('/about')) return 'about';
+  if (is('/privacy') || is('/privacy-policy')) return 'privacy';
+  if (is('/terms') || is('/terms-of-service')) return 'terms';
+  if (is('/disclaimer')) return 'disclaimer';
+  if (is('/contact')) return 'contact';
+  return 'not_found';
+}
+
+// Signed-out visitors get an empty profile (same id as the old demo profile so guest checks keep working).
+const GUEST_PROFILE: UserProfile = {
+  id: 'usr_default_01',
+  name: '',
+  email: '',
+  phone: '',
+  qualificationLevel: '' as UserProfile['qualificationLevel'],
+  fieldOfStudy: '',
+  province: '' as UserProfile['province'],
+  age: 0,
+  preferredCategories: [],
+  notificationPrefs: { email: true, sms: true, push: true, frequency: 'instant' },
+  resumeText: '',
+};
 import { recordRecentlyViewed } from './utils/userDashboardUtils';
 
 export default function App() {
   // The site is light-only by design. `theme`/`setTheme` stay so existing props keep compiling.
   const theme: Theme = 'light';
   const setTheme = (_newTheme: Theme) => {};
+
+  // Opened from a passwordless sign-in email: a small dialog finishes it (and asks for the email if needed).
+  const [emailLinkPending] = useState(() => isEmailLinkSignIn());
 
   useEffect(() => {
     document.documentElement.classList.remove('dark');
@@ -87,24 +143,18 @@ export default function App() {
 
   const [activeTab, setActiveTabState] = useState<string>(() => {
     const path = window.location.pathname.toLowerCase();
-    if (path.startsWith('/admin')) return 'admin';
-    if (path.startsWith('/dashboard') || path.startsWith('/user')) return 'dashboard';
-    if (path.startsWith('/vacancies/') || path.startsWith('/vacancy/')) return 'vacancy_detail';
-    if (path.startsWith('/ai-assistant') || path.startsWith('/assistant')) return 'ai_assistant';
-    if (path.startsWith('/syllabus')) return 'syllabus';
-    if (path.startsWith('/subjective') || path.startsWith('/written')) return 'subjective';
-    if (path.startsWith('/leaderboard') || path.startsWith('/ranks')) return 'leaderboard';
-    if (path.startsWith('/matcher')) return 'matcher';
-    if (path.startsWith('/quizzes') || path.startsWith('/quiz')) return 'quizzes';
-    if (path.startsWith('/alerts') || path.startsWith('/notifications')) return 'alerts';
-    if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) return 'tracker';
-    if (path.startsWith('/about')) return 'about';
-    if (path.startsWith('/privacy')) return 'privacy';
-    if (path.startsWith('/terms')) return 'terms';
-    if (path.startsWith('/disclaimer')) return 'disclaimer';
-    if (path.startsWith('/contact')) return 'contact';
-    if (path === '/' || path === '') return 'vacancies';
-    return 'not_found';
+    if (isAdminPath(path)) return 'admin';
+    // Removed features: send old links to the vacancy list.
+    if (REMOVED_PATHS.test(path)) {
+      window.history.replaceState(null, '', '/');
+      return 'vacancies';
+    }
+    const tab = tabFromPath(path);
+    // '/vacancies' (and other list aliases) is the home page: normalise the address so the canonical URL is '/'.
+    if (tab === 'vacancies' && path !== '/') {
+      window.history.replaceState(window.history.state, '', '/' + window.location.search + window.location.hash);
+    }
+    return tab;
   });
   const [adminSubTab, setAdminSubTab] = useState<string>(() => {
     const path = window.location.pathname.toLowerCase();
@@ -127,11 +177,20 @@ export default function App() {
 
   // Firebase Auth & User Role State
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [, setAuthRefreshTick] = useState(0);
   const [userRole, setUserRole] = useState<AdminRole>('candidate');
   const [checkingRole, setCheckingRole] = useState<boolean>(true);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [subscription, setSubscription] = useState<UserSubscription | undefined>(undefined);
+  // Phase 1 is free: with payments off, every feature is unlocked.
+  const effectiveSubscription: UserSubscription | undefined = PAYMENTS_ENABLED
+    ? subscription
+    : {
+        tier: 'pro',
+        status: 'active',
+        features: { unlimitedQuizzes: true, subjectiveAiEvaluator: true, downloadPdfNotes: true, priorityAlerts: true, detailedAnalytics: true }
+      } as UserSubscription;
   const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
   const [showNotificationCenterModal, setShowNotificationCenterModal] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
@@ -142,8 +201,10 @@ export default function App() {
   // Fetch initial unread in-app notification count
   useEffect(() => {
     let isMounted = true;
-    fetch('/api/notifications/in-app')
-      .then(res => (res.ok ? res.json() : null))
+    // Guests have no in-app feed: skip the call instead of collecting a 401.
+    auth.authStateReady()
+      .then(() => (auth.currentUser ? fetch('/api/notifications/in-app') : null))
+      .then(res => (res && res.ok ? res.json() : null))
       .then(data => {
         if (isMounted && data && Array.isArray(data.notifications)) {
           const unread = data.notifications.filter((n: any) => !n.isRead).length;
@@ -164,16 +225,25 @@ export default function App() {
   // Sync activeTab with URL pushState
   const setActiveTab = (tab: string) => {
     setActiveTabState(tab);
-    const newPath = tab === 'vacancies' ? '/' : (tab === 'ai_assistant' ? '/ai-assistant' : `/${tab}`);
+    if (tab === 'admin') {
+      // The admin URL is secret: ask the Worker for it (admins only) instead of using /admin.
+      getAdminBase().then((base) => {
+        if (base && window.location.pathname !== base) window.history.pushState({ tab }, '', base);
+      });
+      return;
+    }
+    const newPath = tab === 'vacancies' ? '/' : `/${tab}`;
     if (window.location.pathname !== newPath) {
       window.history.pushState({ tab }, '', newPath);
+      // Pages with their own sub-routes (e.g. /syllabus/:exam) listen for this.
+      window.dispatchEvent(new Event('ss:navigate'));
     }
   };
 
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname.toLowerCase();
-      if (path.startsWith('/admin')) {
+      if (isAdminPath(path)) {
         setActiveTabState('admin');
         if (path.includes('vacancy-extractor')) setAdminSubTab('ai_vacancy_extractor');
         else if (path.includes('quiz-generator')) setAdminSubTab('ai_quiz_generator');
@@ -186,33 +256,19 @@ export default function App() {
         else if (path.includes('activity')) setAdminSubTab('activity_logs');
         else if (path.includes('settings')) setAdminSubTab('settings');
       }
-      else if (path.startsWith('/dashboard') || path.startsWith('/user')) setActiveTabState('dashboard');
-      else if (path.startsWith('/vacancies/') || path.startsWith('/vacancy/')) {
-        // Back/forward onto a vacancy URL: reload that vacancy instead of falling through to 404.
-        const slug = path.split('/')[2];
-        setActiveTabState('vacancy_detail');
-        if (slug) {
+      else if (REMOVED_PATHS.test(path)) setActiveTabState('vacancies');
+      else {
+        const tab = tabFromPath(path);
+        setActiveTabState(tab);
+        if (tab === 'vacancy_detail') {
+          // Back/forward onto a vacancy URL: reload that vacancy instead of falling through to 404.
+          const slug = vacancySlugFromPath(path);
           fetch(`/api/vacancies/${encodeURIComponent(slug)}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((v) => setActiveDetailVacancy(v || null))
             .catch(() => setActiveDetailVacancy(null));
         }
       }
-      else if (path.startsWith('/ai-assistant') || path.startsWith('/assistant')) setActiveTabState('ai_assistant');
-      else if (path.startsWith('/syllabus')) setActiveTabState('syllabus');
-      else if (path.startsWith('/subjective') || path.startsWith('/written')) setActiveTabState('subjective');
-      else if (path.startsWith('/leaderboard') || path.startsWith('/ranks')) setActiveTabState('leaderboard');
-      else if (path.startsWith('/matcher')) setActiveTabState('matcher');
-      else if (path.startsWith('/quizzes') || path.startsWith('/quiz')) setActiveTabState('quizzes');
-      else if (path.startsWith('/alerts') || path.startsWith('/notifications')) setActiveTabState('alerts');
-      else if (path.startsWith('/tracker') || path.startsWith('/saved-jobs')) setActiveTabState('tracker');
-      else if (path.startsWith('/about')) setActiveTabState('about');
-      else if (path.startsWith('/privacy')) setActiveTabState('privacy');
-      else if (path.startsWith('/terms')) setActiveTabState('terms');
-      else if (path.startsWith('/disclaimer')) setActiveTabState('disclaimer');
-      else if (path.startsWith('/contact')) setActiveTabState('contact');
-      else if (path === '/' || path === '') setActiveTabState('vacancies');
-      else setActiveTabState('not_found');
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -289,48 +345,7 @@ export default function App() {
         canonicalUrl: `${window.location.origin}/quiz`,
         ogType: 'website'
       });
-    } else if (activeTab === 'leaderboard') {
-      setPageSEO({
-        title: 'National Candidate Leaderboard & PSC Performance Ranks – SarkariSajha',
-        description: 'Live performance rankings across Nepal for Lok Sewa mock tests, subject proficiency, and practice test streaks.',
-        canonicalUrl: `${window.location.origin}/leaderboard`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'ai_assistant') {
-      setPageSEO({
-        title: 'AI Career Assistant & PSC Eligibility Counselor – SarkariSajha',
-        description: 'AI-guided Lok Sewa career counselor. Analyze eligibility, generate 30-day study blueprints, and check official recruitment rules.',
-        canonicalUrl: `${window.location.origin}/ai-assistant`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'matcher') {
-      setPageSEO({
-        title: 'AI Job Matcher & Instant Qualification Analyzer – SarkariSajha',
-        description: 'Instant job eligibility matching based on your degree, age, province, and study stream across all active government notices.',
-        canonicalUrl: `${window.location.origin}/matcher`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'subjective') {
-      setPageSEO({
-        title: 'AI Subjective Paper Evaluator & Written Exam Feedback – SarkariSajha',
-        description: 'AI-powered subjective answer paper evaluation based on official Nepal PSC marking schemes and model answers.',
-        canonicalUrl: `${window.location.origin}/subjective`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'tracker') {
-      setPageSEO({
-        title: 'Application Tracker & Deadline Manager – SarkariSajha',
-        description: 'Track government job application milestones, fee payment statuses, and syllabus progress privately and securely.',
-        canonicalUrl: `${window.location.origin}/tracker`,
-        ogType: 'website'
-      });
-    } else if (activeTab === 'alerts') {
-      setPageSEO({
-        title: 'Official PSC Notices & Administrative Alerts – SarkariSajha',
-        description: 'Verified administrative notices, examination center publications, and results from Nepal Public Service Commissions.',
-        canonicalUrl: `${window.location.origin}/alerts`,
-        ogType: 'website'
-      });
+
     } else if (activeTab === 'dashboard') {
       setPageSEO({
         title: 'Candidate Dashboard & Exam Preparation Hub – SarkariSajha',
@@ -342,7 +357,7 @@ export default function App() {
       setPageSEO({
         title: 'Editorial & Administration Portal – SarkariSajha',
         description: 'SarkariSajha editorial team portal for vacancy ingestion, AI question generation, and user management.',
-        canonicalUrl: `${window.location.origin}/admin`,
+        canonicalUrl: `${window.location.origin}${window.location.pathname}`,
         noIndex: true
       });
     }
@@ -350,9 +365,9 @@ export default function App() {
 
   // Data Stores
   const [vacancies, setVacancies] = useState<Vacancy[]>([]);
-  const [userProfile, setUserProfile] = useState<UserProfile>(INITIAL_USER_PROFILE);
+  const [userProfile, setUserProfile] = useState<UserProfile>(GUEST_PROFILE);
   const [quizSets, setQuizSets] = useState<QuizSet[]>([]);
-  const [quizAttempts, setQuizAttempts] = useState<QuizAttempt[]>(INITIAL_QUIZ_ATTEMPTS);
+  const [quizAttempts, setQuizAttempts] = useState<QuizAttempt[]>([]);
   const [notifications, setNotifications] = useState<NotificationLog[]>([]);
   const [applications, setApplications] = useState<ApplicationTrack[]>([]);
 
@@ -413,7 +428,7 @@ export default function App() {
     for (const appData of importedApps) {
       if (appData.vacancyId) {
         try {
-          const saved = await saveApplicationToFirestore(
+          const saved = await (await firestoreService()).saveApplicationToFirestore(
             firebaseUser.uid,
             appData.vacancyId,
             appData.status || 'Bookmarked',
@@ -435,7 +450,14 @@ export default function App() {
     setCheckingRole(true);
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
+      setAuthChecked(true);
       if (user) {
+        const {
+          getUserRoleFromFirestore,
+          syncUserProfileToFirestore,
+          fetchUserApplicationsFromFirestore,
+          fetchUserQuizAttemptsFromFirestore,
+        } = await firestoreService();
         // Fetch role from Firestore
         const role = await getUserRoleFromFirestore(user.uid);
         setUserRole(role);
@@ -456,14 +478,13 @@ export default function App() {
 
         // Fetch user's private quiz attempts from Firestore
         const userAttempts = await fetchUserQuizAttemptsFromFirestore(user.uid);
-        if (userAttempts && userAttempts.length > 0) {
-          setQuizAttempts(userAttempts);
-        }
+        // Signed-in users see only their own attempts (never the demo set).
+        setQuizAttempts(userAttempts || []);
       } else {
         setUserRole('candidate');
-        setUserProfile(INITIAL_USER_PROFILE);
-        setApplications(INITIAL_APPLICATIONS);
-        setQuizAttempts(INITIAL_QUIZ_ATTEMPTS);
+        setUserProfile(GUEST_PROFILE);
+        setApplications([]);
+        setQuizAttempts([]);
       }
       setCheckingRole(false);
     });
@@ -471,13 +492,18 @@ export default function App() {
   }, []);
 
   const handleQuizAttemptComplete = async (attempt: QuizAttempt) => {
+    // The server persists the attempt (POST /api/quizzes/submit); show the returned one right away.
     setQuizAttempts((prev) => [attempt, ...prev.filter((a) => a.id !== attempt.id)]);
     if (firebaseUser) {
-      await saveQuizAttemptToFirestore({
-        ...attempt,
-        userId: firebaseUser.uid,
-        userName: userProfile.name || firebaseUser.displayName || attempt.userName
-      });
+      // Re-read the user's own attempts (server is the only writer).
+      try {
+        const fresh = await (await firestoreService()).fetchUserQuizAttemptsFromFirestore(firebaseUser.uid);
+        if (fresh.length > 0) {
+          setQuizAttempts(fresh.some((a) => a.id === attempt.id) ? fresh : [attempt, ...fresh]);
+        }
+      } catch {
+        // Keep the optimistic copy.
+      }
     }
   };
 
@@ -485,16 +511,18 @@ export default function App() {
   const loadInitialData = async () => {
     try {
       setLoading(true);
-      const [vacRes, quizRes, notifRes, subRes] = await Promise.all([
-        fetch('/api/vacancies').catch(() => null),
-        fetch('/api/quizzes').catch(() => null),
-        fetch('/api/notifications').catch(() => null),
-        fetch('/api/user/subscription').catch(() => null)
+      await auth.authStateReady();
+      const signedIn = !!auth.currentUser; // user-only endpoints are skipped for guests
+      // The quiz catalogue is large and not needed for the first screen: it loads on demand
+      // (quiz page, dashboard, syllabus) through the shared loadQuizSets() cache.
+      const [vacRes, notifRes, subRes] = await Promise.all([
+        fetch('/api/vacancies?flat=true').catch(() => null),
+        signedIn ? fetch('/api/notifications').catch(() => null) : null,
+        signedIn ? fetch('/api/user/subscription').catch(() => null) : null
       ]);
 
-      const [vacData, quizData, notifData] = await Promise.all([
+      const [vacData, notifData] = await Promise.all([
         vacRes && vacRes.ok ? vacRes.json().catch(() => []) : [],
-        quizRes && quizRes.ok ? quizRes.json().catch(() => []) : [],
         notifRes && notifRes.ok ? notifRes.json().catch(() => []) : []
       ]);
 
@@ -510,8 +538,8 @@ export default function App() {
 
       // Check if initial path was a vacancy detail page
       const path = window.location.pathname.toLowerCase();
-      if (path.startsWith('/vacancies/') || path.startsWith('/vacancy/')) {
-        const rawSlug = path.split('/')[2];
+      if (tabFromPath(path) === 'vacancy_detail') {
+        const rawSlug = vacancySlugFromPath(path);
         if (rawSlug) {
           const found = list.find(v => v.slug === rawSlug || v.id === rawSlug);
           if (found) {
@@ -531,7 +559,6 @@ export default function App() {
           }
         }
       }
-      if (Array.isArray(quizData)) setQuizSets(quizData);
       if (Array.isArray(notifData)) setNotifications(notifData);
     } catch (err) {
       console.error('Error fetching initial app data:', err);
@@ -543,6 +570,33 @@ export default function App() {
   useEffect(() => {
     loadInitialData();
   }, []);
+
+  // Quiz catalogue: fetched only for the pages that use it (shared, one download per page load).
+  const needsQuizSets = activeTab === 'quizzes' || activeTab === 'dashboard';
+  const [quizSetsLoaded, setQuizSetsLoaded] = useState(false);
+  useEffect(() => {
+    if (!needsQuizSets || quizSetsLoaded) return;
+    let alive = true;
+    loadQuizSets().then((list) => {
+      if (!alive) return;
+      setQuizSets(list);
+      setQuizSetsLoaded(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [needsQuizSets, quizSetsLoaded]);
+
+  // After the first screen has rendered, prefetch the next likely pages' code on idle.
+  useEffect(() => {
+    if (!loading) prefetchLikelyRoutes();
+  }, [loading]);
+
+  // Modals/drawers are code-split: mount each one the first time it opens.
+  const [moreDrawerMounted, setMoreDrawerMounted] = useState(false);
+  useEffect(() => {
+    if (showMobileMoreDrawer) setMoreDrawerMounted(true);
+  }, [showMobileMoreDrawer]);
 
   const bookmarkedIds = applications.map((a) => a.vacancyId);
 
@@ -557,7 +611,7 @@ export default function App() {
     if (existing) {
       // Delete from Firestore
       try {
-        await deleteApplicationFromFirestore(firebaseUser.uid, existing.id);
+        await (await firestoreService()).deleteApplicationFromFirestore(firebaseUser.uid, existing.id);
         setApplications((prev) => prev.filter((a) => a.id !== existing.id));
       } catch (e) {
         console.error(e);
@@ -565,7 +619,7 @@ export default function App() {
     } else {
       // Save to Firestore
       try {
-        const saved = await saveApplicationToFirestore(
+        const saved = await (await firestoreService()).saveApplicationToFirestore(
           firebaseUser.uid,
           vacancy.id,
           'Bookmarked',
@@ -596,7 +650,7 @@ export default function App() {
     if (!targetApp) return;
 
     try {
-      const saved = await saveApplicationToFirestore(
+      const saved = await (await firestoreService()).saveApplicationToFirestore(
         firebaseUser.uid,
         targetApp.vacancyId,
         status,
@@ -618,7 +672,7 @@ export default function App() {
     }
 
     try {
-      await deleteApplicationFromFirestore(firebaseUser.uid, appId);
+      await (await firestoreService()).deleteApplicationFromFirestore(firebaseUser.uid, appId);
       setApplications((prev) => prev.filter((a) => a.id !== appId));
     } catch (e) {
       console.error(e);
@@ -628,12 +682,13 @@ export default function App() {
   const handleUpdateProfile = async (updated: UserProfile) => {
     setUserProfile(updated);
     if (firebaseUser) {
-      await updateUserProfileInFirestore(firebaseUser.uid, updated);
+      await (await firestoreService()).updateUserProfileInFirestore(firebaseUser.uid, updated);
     }
   };
 
   const handleRefreshVacancies = async () => {
-    const res = await fetch('/api/vacancies');
+    // Called after admin changes: skip the browser's short HTTP cache.
+    const res = await fetch('/api/vacancies?flat=true', { cache: 'no-store' });
     const data = await res.json();
     if (Array.isArray(data)) setVacancies(data);
   };
@@ -659,8 +714,8 @@ export default function App() {
       {/* Dynamic Offline / Connection Status Banner */}
       <OfflineStatusBar lang={lang} />
 
-      {/* Header */}
-      <Header
+      {/* Header (the admin panel has its own) */}
+      {activeTab !== 'admin' && <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         lang={lang}
@@ -674,14 +729,13 @@ export default function App() {
         userRole={userRole}
         isAdmin={['editor', 'admin', 'super_admin'].includes(userRole)}
         onOpenAuth={() => setShowAuthModal(true)}
-        onOpenSheetsModal={() => setShowSheetsModal(true)}
-        onOpenSubscription={() => setShowSubscriptionModal(true)}
+        onOpenSubscription={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
         onOpenNotificationCenter={() => setShowNotificationCenterModal(true)}
         onOpenInstallPrompt={() => setShowInstallModal(true)}
         onOpenBetaFeedback={() => setShowBetaFeedbackModal(true)}
         unreadInAppCount={inAppUnreadCount}
-        subscription={subscription}
-      />
+        subscription={effectiveSubscription}
+      />}
 
       {/* Non-dismissible Global Email Verification Banner */}
       {isUnverifiedEmail && (
@@ -692,7 +746,7 @@ export default function App() {
               <span>
                 {lang === 'np'
                   ? `तपाईंको इमेल (${firebaseUser?.email}) अझै पुष्टी भएको छैन। संवेदनशील क्षेत्रहरू सुरक्षित गर्न कृपया इमेल पुष्टी गर्नुहोस्।`
-                  : `Your email address (${firebaseUser?.email}) is unverified. Verification is required to access sensitive areas like the Application Tracker.`}
+                  : `Your email address (${firebaseUser?.email}) is unverified. Verification is required to access protected account features.`}
               </span>
             </div>
             <button
@@ -705,29 +759,40 @@ export default function App() {
         </div>
       )}
 
+      {/* Published announcement: slim, dismissible strip (not a modal) */}
+      {activeTab !== 'admin' && <AnnouncementPopupModal lang={lang} />}
+
       {/* Main Content Area */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:pb-12">
+      <main
+        className={
+          activeTab === 'admin'
+            ? ''
+            : 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pb-12'
+        }
+      >
         {loading ? (
-          <div className="py-32 text-center space-y-3">
-            <div className="w-7 h-7 border-2 border-ink/80 dark:border-white/80 border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-ink-soft dark:text-slate-400">Loading…</p>
-          </div>
+          activeTab === 'vacancy_detail' ? <VacancyDetailSkeleton /> : <PageSkeleton label={lang === 'np' ? 'लोड हुँदैछ' : 'Loading'} />
         ) : (
-          <>
+          <Suspense
+            fallback={
+              activeTab === 'vacancy_detail' ? <VacancyDetailSkeleton /> : <PageSkeleton label={lang === 'np' ? 'लोड हुँदैछ' : 'Loading'} />
+            }
+          >
             {activeTab === 'vacancy_detail' && (
               activeDetailVacancy ? (
                 <VacancyDetailPage
+                  onOpenAuth={() => setShowAuthModal(true)}
                   vacancy={activeDetailVacancy}
                   userProfile={userProfile}
                   lang={lang}
                   onBack={() => setActiveTab('vacancies')}
                   onBookmark={handleToggleBookmark}
                   isBookmarked={bookmarkedIds.includes(activeDetailVacancy.id)}
-                  onOpenMatchModal={() => setSelectedVacancy(activeDetailVacancy)}
                   onOpenSyllabus={() => setActiveTab('syllabus')}
                 />
               ) : (
                 <div className="py-16 text-center space-y-4">
+                  <Character pose="search" size={140} className="mx-auto ss-ch-pop" />
                   <p className="text-slate-500 text-sm">Notice not found or currently under editorial review.</p>
                   <button
                     onClick={() => setActiveTab('vacancies')}
@@ -780,9 +845,8 @@ export default function App() {
                   setActiveTab('quizzes');
                 }}
                 onNavigateTab={(tab) => setActiveTab(tab)}
-                onOpenSheetsSync={() => setShowSheetsModal(true)}
-                subscription={subscription}
-                onOpenSubscription={() => setShowSubscriptionModal(true)}
+                subscription={effectiveSubscription}
+                onOpenSubscription={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
                 onUpdateProfile={handleUpdateProfile}
                 onUpdateApplicationStatus={handleUpdateApplicationStatus}
                 onRemoveApplication={handleRemoveApplication}
@@ -796,95 +860,26 @@ export default function App() {
                   setActiveQuizSetId(id || undefined);
                   setActiveTab('quizzes');
                 }}
-                subscription={subscription}
-                onOpenUpgrade={() => setShowSubscriptionModal(true)}
+                subscription={effectiveSubscription}
+                onOpenUpgrade={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
+                signedIn={!!firebaseUser}
+                authChecked={authChecked}
+                onOpenAuth={() => setShowAuthModal(true)}
               />
             )}
 
-            {activeTab === 'ai_assistant' && (
-              <AiCareerAssistant
-                userProfile={userProfile}
-                vacancies={vacancies}
-                lang={lang}
-                onSelectVacancy={(v) => handleSelectVacancyWithTracking(v)}
-                onStartQuiz={(qSetId) => {
-                  setActiveQuizSetId(qSetId);
-                  setActiveTab('quizzes');
-                }}
-                onNavigateTab={(tab) => setActiveTab(tab)}
-              />
-            )}
-
-            {activeTab === 'subjective' && (
-              <Suspense fallback={<TabLoadingFallback label="Loading AI Subjective Paper Evaluator..." />}>
-                <AiSubjectiveEvaluator
-                  lang={lang}
-                  userProfile={userProfile}
-                  subscription={subscription}
-                  onOpenUpgrade={() => setShowSubscriptionModal(true)}
-                />
-              </Suspense>
-            )}
-
-            {activeTab === 'matcher' && (
-              <Suspense fallback={<TabLoadingFallback label="Loading AI Job Matcher..." />}>
-                <AiJobMatcher
-                  userProfile={userProfile}
-                  vacancies={vacancies}
-                  lang={lang}
-                  onUpdateProfile={handleUpdateProfile}
-                  onSelectVacancy={(v) => handleSelectVacancyWithTracking(v)}
-                />
-              </Suspense>
-            )}
-
-            {activeTab === 'quizzes' && (
+            {activeTab === 'quizzes' && !quizSetsLoaded && <PageSkeleton label={lang === 'np' ? 'लोड हुँदैछ' : 'Loading'} />}
+            {activeTab === 'quizzes' && quizSetsLoaded && (
               <QuizEngine
                 quizSets={quizSets}
                 lang={lang}
                 userProfile={userProfile}
                 onAttemptComplete={handleQuizAttemptComplete}
+                attempts={quizAttempts}
                 initialQuizSetId={activeQuizSetId}
+                signedIn={!!firebaseUser}
+                onOpenAuth={() => setShowAuthModal(true)}
               />
-            )}
-
-            {activeTab === 'leaderboard' && (
-              <Suspense fallback={<TabLoadingFallback label="Loading National Candidate Leaderboard..." />}>
-                <EnhancedLeaderboard
-                  lang={lang}
-                  userProfile={userProfile}
-                  quizSets={quizSets}
-                />
-              </Suspense>
-            )}
-
-            {activeTab === 'alerts' && (
-              <Suspense fallback={<TabLoadingFallback label="Loading Official Administrative Notices..." />}>
-                <AdministrativeAlertsCenter lang={lang} />
-              </Suspense>
-            )}
-
-            {activeTab === 'tracker' && (
-              isUnverifiedEmail ? (
-                <UnverifiedEmailGuard
-                  firebaseUser={firebaseUser!}
-                  lang={lang}
-                  onReloadUser={handleReloadUser}
-                  onSignOut={() => auth.signOut()}
-                />
-              ) : (
-                <ApplicationTracker
-                  applications={applications}
-                  vacancies={vacancies}
-                  lang={lang}
-                  firebaseUser={firebaseUser}
-                  onOpenAuth={() => setShowAuthModal(true)}
-                  onUpdateStatus={handleUpdateApplicationStatus}
-                  onRemoveApp={handleRemoveApplication}
-                  onSelectVacancy={(v) => setSelectedVacancy(v)}
-                  onOpenGoogleSheetsSync={() => setShowSheetsModal(true)}
-                />
-              )
             )}
 
             {activeTab === 'about' && (
@@ -932,10 +927,10 @@ export default function App() {
             )}
 
             {activeTab === 'admin' && (
-              checkingRole ? (
-                <div className="py-20 text-center space-y-3 bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
-                  <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto" />
-                  <p className="text-xs text-slate-500 font-mono">Verifying Firebase Auth security credentials & role privileges...</p>
+              <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"><PageSkeleton label="Loading admin" /></div>}>
+              {checkingRole ? (
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                  <PageSkeleton label="Checking access" />
                 </div>
               ) : !firebaseUser ? (
                 <AdminLayout
@@ -981,7 +976,8 @@ export default function App() {
                   activeTab={adminSubTab}
                   setActiveTab={setAdminSubTab}
                 >
-                  <Suspense fallback={<TabLoadingFallback label="Loading Editorial Management Console..." />}>
+                  <Suspense fallback={<PageSkeleton label="Loading Editorial Management Console..." />}>
+                    <AdminMfaGate user={firebaseUser} lang={lang} onExit={() => setActiveTab('vacancies')}>
                     <AdminPortal
                       vacancies={vacancies}
                       lang={lang}
@@ -994,16 +990,18 @@ export default function App() {
                       onDeleteVacancy={(id) => setVacancies((prev) => prev.filter((v) => v.id !== id))}
                       onRefreshVacancies={handleRefreshVacancies}
                     />
+                    </AdminMfaGate>
                   </Suspense>
                 </AdminLayout>
-              )
+              )}
+              </Suspense>
             )}
-          </>
+          </Suspense>
         )}
       </main>
 
-      {/* Footer (User facing) */}
-      {activeTab !== 'admin' && (
+      {/* Footer (User facing) — hidden while the page is still in its initial loading state */}
+      {activeTab !== 'admin' && !loading && (
         <Footer
           lang={lang}
           setLang={setLang}
@@ -1015,7 +1013,8 @@ export default function App() {
         />
       )}
 
-      {/* Modals */}
+      {/* Modals (code-split; fallback null so nothing flashes while a chunk loads) */}
+      <Suspense fallback={null}>
       {selectedVacancy && (
         <VacancyDetailModal
           vacancy={selectedVacancy}
@@ -1033,40 +1032,35 @@ export default function App() {
           lang={lang}
           onClose={() => setShowProfileModal(false)}
           onSave={handleUpdateProfile}
+          quizAttempts={firebaseUser ? quizAttempts : undefined}
+          onOpenProgress={() => { setShowProfileModal(false); setActiveTab('dashboard'); }}
         />
       )}
 
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        lang={lang}
-        currentUser={firebaseUser}
-      />
-
-      {showSheetsModal && (
+      {emailLinkPending && (
         <Suspense fallback={null}>
-          <GoogleSheetsSyncModal
-            isOpen={showSheetsModal}
-            onClose={() => setShowSheetsModal(false)}
-            lang={lang}
-            applications={applications}
-            vacancies={vacancies}
-            quizSets={quizSets}
-            currentUser={firebaseUser}
-            onImportApplications={handleImportApplications}
-          />
+          <EmailLinkSignInPrompt lang={lang} />
         </Suspense>
       )}
 
-      <SubscriptionModal
+      {showAuthModal && (
+        <AuthModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          lang={lang}
+          currentUser={firebaseUser}
+        />
+      )}
+
+      {showSubscriptionModal && <SubscriptionModal
         isOpen={showSubscriptionModal}
         onClose={() => setShowSubscriptionModal(false)}
         lang={lang}
         currentSubscription={subscription}
         onSubscriptionUpdated={(sub) => setSubscription(sub)}
-      />
+      />}
 
-      <UserNotificationCenterModal
+      {showNotificationCenterModal && <UserNotificationCenterModal
         isOpen={showNotificationCenterModal}
         onClose={() => setShowNotificationCenterModal(false)}
         lang={lang}
@@ -1078,26 +1072,33 @@ export default function App() {
           }
         }}
         onNavigateTab={(tab) => setActiveTab(tab)}
-      />
+      />}
+      </Suspense>
 
-      {/* PWA Install Prompt Banner & Modal */}
-      <PwaInstallPrompt
-        lang={lang}
-        isOpenModal={showInstallModal}
-        onCloseModal={() => setShowInstallModal(false)}
-      />
+      {/* PWA Install Prompt Banner & Modal (banner suppressed on the AI chat page) */}
+      {activeTab !== 'admin' && (
+        <PwaInstallPrompt
+          lang={lang}
+          showBanner={!loading}
+          isOpenModal={showInstallModal}
+          onCloseModal={() => setShowInstallModal(false)}
+        />
+      )}
 
       {/* Mobile Bottom Navigation Bar */}
-      <MobileNavigationBar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        lang={lang}
-        onOpenMoreDrawer={() => setShowMobileMoreDrawer(true)}
-        unreadCount={inAppUnreadCount}
-      />
+      {activeTab !== 'admin' && (
+        <MobileNavigationBar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          lang={lang}
+          onOpenMoreDrawer={() => setShowMobileMoreDrawer(true)}
+          unreadCount={inAppUnreadCount}
+        />
+      )}
 
-      {/* Mobile More Features Drawer */}
-      <MobileMoreDrawer
+      {/* Mobile More Features Drawer (stays mounted after the first open so it can animate closed) */}
+      <Suspense fallback={null}>
+      {moreDrawerMounted && <MobileMoreDrawer
         isOpen={showMobileMoreDrawer}
         onClose={() => setShowMobileMoreDrawer(false)}
         activeTab={activeTab}
@@ -1112,25 +1113,23 @@ export default function App() {
         isAdmin={['editor', 'admin', 'super_admin'].includes(userRole)}
         userRole={userRole}
         onOpenAuth={() => setShowAuthModal(true)}
-        onOpenSheetsModal={() => setShowSheetsModal(true)}
-        onOpenSubscription={() => setShowSubscriptionModal(true)}
+        onOpenSubscription={PAYMENTS_ENABLED ? () => setShowSubscriptionModal(true) : undefined}
         onOpenInstallPrompt={() => setShowInstallModal(true)}
         onOpenBetaFeedback={() => setShowBetaFeedbackModal(true)}
         unreadInAppCount={inAppUnreadCount}
-        subscription={subscription}
-      />
+        subscription={effectiveSubscription}
+      />}
 
       {/* Beta Feedback & Survey Modal */}
-      <BetaFeedbackModal
+      {showBetaFeedbackModal && <BetaFeedbackModal
         isOpen={showBetaFeedbackModal}
         onClose={() => setShowBetaFeedbackModal(false)}
         lang={lang}
         userEmail={userProfile.email}
         userId={userProfile.id}
-      />
+      />}
+      </Suspense>
 
-      {/* Production Announcement Interactive Popup Modal */}
-      <AnnouncementPopupModal />
     </div>
   );
 }

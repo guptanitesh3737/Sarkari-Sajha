@@ -38,7 +38,7 @@ export const AdminNotificationManagement: React.FC<AdminNotificationManagementPr
   const [selectedVacancyId, setSelectedVacancyId] = useState('');
   const [selectedQuizSetId, setSelectedQuizSetId] = useState('quiz_set_001');
   const [priority, setPriority] = useState<InAppNotificationPriority>('normal');
-  const [selectedChannels, setSelectedChannels] = useState<('in_app' | 'email' | 'push' | 'sms')[]>(['in_app', 'push']);
+  const selectedChannels = ['in_app', 'push'];
   const [targetAudience, setTargetAudience] = useState<{
     all: boolean;
     qualification?: string;
@@ -55,12 +55,12 @@ export const AdminNotificationManagement: React.FC<AdminNotificationManagementPr
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error' | 'warning'; text: string } | null>(null);
   const [broadcastHistory, setBroadcastHistory] = useState<InAppNotification[]>([]);
   const [fetchingHistory, setFetchingHistory] = useState(false);
-  const [duplicatesPreventedCount, setDuplicatesPreventedCount] = useState(182);
+  const [duplicatesPreventedCount, setDuplicatesPreventedCount] = useState(0);
 
   const fetchHistory = async () => {
     try {
       setFetchingHistory(true);
-      const res = await fetch('/api/notifications/in-app');
+      const res = await fetch('/api/admin/notifications/in-app');
       if (res.ok) {
         const data = await res.json();
         setBroadcastHistory(data.notifications || []);
@@ -111,15 +111,6 @@ export const AdminNotificationManagement: React.FC<AdminNotificationManagementPr
       setTitleNp(`अति जरुरी विज्ञापन सूचना: ${vac.title}`);
       setMessage(`Official opening for ${vac.number_of_posts || 1} post(s) at ${vac.organization || 'PSC'}. Single fee deadline: ${vac.application_deadline}.`);
       setMessageNp(`${vac.organization || 'लोक सेवा'}मा ${vac.number_of_posts || 1} पदका लागि आवेदन खुला। अन्तिम म्याद: ${vac.application_deadline}`);
-    }
-  };
-
-  const toggleChannel = (channel: 'in_app' | 'email' | 'push' | 'sms') => {
-    if (selectedChannels.includes(channel)) {
-      if (selectedChannels.length === 1) return; // Must keep at least one
-      setSelectedChannels(selectedChannels.filter(c => c !== channel));
-    } else {
-      setSelectedChannels([...selectedChannels, channel]);
     }
   };
 
@@ -388,34 +379,12 @@ export const AdminNotificationManagement: React.FC<AdminNotificationManagementPr
                 </div>
               </div>
 
-              {/* Delivery Channels */}
+              {/* Delivery: in-app + app push (email / SMS sending is not set up) */}
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1.5">Multi-Channel Targets:</label>
-                <div className="flex items-center gap-2 flex-wrap">
-                  {[
-                    { id: 'in_app', label: 'In-App Hub' },
-                    { id: 'push', label: 'Web Push' },
-                    { id: 'email', label: 'Email Digest' },
-                    { id: 'sms', label: 'SMS' }
-                  ].map((ch) => {
-                    const isChecked = selectedChannels.includes(ch.id as any);
-                    return (
-                      <button
-                        key={ch.id}
-                        type="button"
-                        onClick={() => toggleChannel(ch.id as any)}
-                        className={`px-2.5 py-1.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${
-                          isChecked
-                            ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500'
-                            : 'bg-slate-950 text-slate-500 border border-slate-800'
-                        }`}
-                      >
-                        <Check className={`w-3 h-3 ${isChecked ? 'opacity-100' : 'opacity-20'}`} />
-                        <span>{ch.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">Delivery:</label>
+                <p className="text-[11px] text-slate-400">
+                  Shows in every user's notification bell on the website and app, and is sent as a push notification to the Android app. Email and SMS sending are not set up yet.
+                </p>
               </div>
             </div>
 

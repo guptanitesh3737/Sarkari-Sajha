@@ -6,3 +6,14 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local MCP servers (machine-specific paths)
+.mcp.json
+.dev.vars
+.wrangler/
+
+# emulator logs
+*-debug.log
+
+# Android app build served by the site (built from mobile/, too big for git)
+public/downloads/*.apk

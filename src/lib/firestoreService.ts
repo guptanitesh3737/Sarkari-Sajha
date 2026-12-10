@@ -12,7 +12,8 @@ import {
   limit
 } from 'firebase/firestore';
 import { User as FirebaseUser } from 'firebase/auth';
-import { db, auth } from './firebase';
+import { auth } from './firebase';
+import { db } from './firestoreDb';
 import {
   UserProfile,
   ApplicationTrack,
@@ -43,11 +44,9 @@ import {
 // USER PROFILE FIRESTORE SERVICES
 // ==========================================
 
-export const BOOTSTRAPPED_SUPERADMIN_EMAILS = [
-  'guptanitesh3737@gmail.com',
-  'admin@sarkarisajha.gov.np',
-  'admin@sarkarisajha.com'
-];
+// No admin identity is hard-coded any more: roles come only from the account's `role` claim
+// (`npm run admin:set -- <email> super_admin`). Kept empty so older call sites stay harmless.
+export const BOOTSTRAPPED_SUPERADMIN_EMAILS: string[] = [];
 
 /**
  * Checks if an email belongs to the bootstrapped super admin list
@@ -78,10 +77,7 @@ export async function syncUserProfileToFirestore(
       };
 
       // If user is designated superadmin by email, elevate in Firestore
-      if (isSuperAdmin && data.role !== 'super_admin') {
-        patch.role = 'super_admin';
-        patch.updatedAt = new Date().toISOString();
-      }
+      // NOTE: role elevation is server-controlled; clients can no longer write `role`.
       if ((!data.displayName || data.displayName === 'Candidate User') && authData.displayName) {
         patch.displayName = authData.displayName;
       }
@@ -256,8 +252,12 @@ export async function updateUserProfileInFirestore(
     if (updatedData.age !== undefined) payload.age = updatedData.age;
     if (updatedData.notificationPrefs !== undefined) payload.notificationPrefs = updatedData.notificationPrefs;
     if (updatedData.resumeText !== undefined) payload.resumeText = updatedData.resumeText;
-    if (updatedData.status !== undefined) payload.status = updatedData.status;
-    if (updatedData.suspensionReason !== undefined) payload.suspensionReason = updatedData.suspensionReason;
+    // Protected fields (status/suspensionReason) are only writable by admins on OTHER users' docs.
+    const isSelf = auth.currentUser?.uid === uid;
+    if (!isSelf) {
+      if (updatedData.status !== undefined) payload.status = updatedData.status;
+      if (updatedData.suspensionReason !== undefined) payload.suspensionReason = updatedData.suspensionReason;
+    }
 
     await setDoc(userRef, payload, { merge: true });
     return true;
@@ -403,11 +403,7 @@ export async function getUserRoleFromFirestore(uid: string): Promise<AdminRole> 
       const role = (data.role as AdminRole) || 'candidate';
 
       if (isSuperAdminEmail && role !== 'super_admin') {
-        try {
-          await setDoc(userRef, { role: 'super_admin', updatedAt: new Date().toISOString() }, { merge: true });
-        } catch (e) {
-          console.warn('Could not auto-promote user role in Firestore:', e);
-        }
+        // Role is protected from client writes; reflect it locally only.
         return 'super_admin';
       }
 
@@ -496,17 +492,7 @@ export async function claimAdminPrivileges(
 
   if (isOwnerEmail) {
     try {
-      const userRef = doc(db, 'users', uid);
-      await setDoc(
-        userRef,
-        {
-          role: 'super_admin',
-          updatedAt: new Date().toISOString(),
-          adminClaimMethod: 'OWNER_VERIFIED'
-        },
-        { merge: true }
-      );
-
+      // `role` / `adminClaimMethod` are protected fields; no client write is attempted.
       await logAdminActivity(
         uid,
         currentUser?.displayName || currentUser?.email || 'Super Administrator',
@@ -883,7 +869,7 @@ export async function fetchCompleteUserDetailsFromFirestore(
     const auditHistory: ManagedUserDetails['auditHistory'] = [];
     try {
       const alSnap = await getDocs(
-        query(collection(db, 'admin_activity'), where('targetUserId', '==', targetUid), limit(20))
+        query(collection(db, 'admin_activity'), where('targetId', '==', targetUid), limit(20))
       );
       alSnap.forEach((docS) => {
         const data = docS.data();
@@ -1004,98 +990,57 @@ export async function fetchCompleteUserDetailsFromFirestore(
 }
 
 /**
- * Suspend a user account (Strictly Super Admin operation)
+ * Calls POST /api/admin/users/:uid/{role|status}. The ID token is attached by installAuthFetch.
+ * Returns the server's error message on failure.
  */
-export async function suspendUserAccountInFirestore(
-  targetUid: string,
-  reason: string,
-  adminUid: string,
-  adminName: string,
-  adminRole: AdminRole
-): Promise<{ success: boolean; message: string }> {
-  if (adminRole !== 'super_admin' && !isBootstrappedSuperAdminEmail(auth.currentUser?.email)) {
-    return {
-      success: false,
-      message: '403 Forbidden: Only Super Administrators can suspend accounts.'
-    };
-  }
-
+async function postAdminUserEndpoint(
+  uid: string,
+  kind: 'role' | 'status',
+  payload: Record<string, unknown>
+): Promise<{ ok: boolean; error?: string }> {
   try {
-    const userRef = doc(db, 'users', targetUid);
-    await setDoc(
-      userRef,
-      {
-        status: 'suspended',
-        suspensionReason: reason || 'Violation of platform usage policy or administrative hold.',
-        suspendedAt: new Date().toISOString(),
-        suspendedBy: adminUid,
-        updatedAt: new Date().toISOString()
-      },
-      { merge: true }
-    );
-
-    await logAdminActivity(
-      adminUid,
-      adminName,
-      'USER_SUSPENDED',
-      `Account suspended. Reason: ${reason}`,
-      'USER_SUSPEND',
-      'warning',
-      { targetId: targetUid }
-    );
-
-    return { success: true, message: 'User account successfully suspended.' };
+    const res = await fetch(`/api/admin/users/${encodeURIComponent(uid)}/${kind}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data?.error || data?.message || `Request failed (${res.status}).` };
+    return { ok: true };
   } catch (err: any) {
-    console.error('Error suspending user:', err);
-    return { success: false, message: err.message || 'Failed to suspend account.' };
+    return { ok: false, error: err?.message || 'Network error.' };
   }
 }
 
 /**
- * Reactivate a suspended user account (Strictly Super Admin operation)
+ * Suspend a user account (server-enforced: super_admin / admin only)
+ */
+export async function suspendUserAccountInFirestore(
+  targetUid: string,
+  reason: string,
+  _adminUid: string,
+  _adminName: string,
+  _adminRole: AdminRole
+): Promise<{ success: boolean; message: string }> {
+  const r = await postAdminUserEndpoint(targetUid, 'status', { status: 'suspended', reason });
+  return r.ok
+    ? { success: true, message: 'User account successfully suspended.' }
+    : { success: false, message: r.error || 'Failed to suspend account.' };
+}
+
+/**
+ * Reactivate a suspended user account (server-enforced: super_admin / admin only)
  */
 export async function reactivateUserAccountInFirestore(
   targetUid: string,
-  adminUid: string,
-  adminName: string,
-  adminRole: AdminRole
+  _adminUid: string,
+  _adminName: string,
+  _adminRole: AdminRole
 ): Promise<{ success: boolean; message: string }> {
-  if (adminRole !== 'super_admin' && !isBootstrappedSuperAdminEmail(auth.currentUser?.email)) {
-    return {
-      success: false,
-      message: '403 Forbidden: Only Super Administrators can reactivate accounts.'
-    };
-  }
-
-  try {
-    const userRef = doc(db, 'users', targetUid);
-    await setDoc(
-      userRef,
-      {
-        status: 'active',
-        suspensionReason: null,
-        reactivatedAt: new Date().toISOString(),
-        reactivatedBy: adminUid,
-        updatedAt: new Date().toISOString()
-      },
-      { merge: true }
-    );
-
-    await logAdminActivity(
-      adminUid,
-      adminName,
-      'USER_REACTIVATED',
-      `Suspended account restored to active standing.`,
-      'USER_REACTIVATE',
-      'info',
-      { targetId: targetUid }
-    );
-
-    return { success: true, message: 'User account successfully reactivated.' };
-  } catch (err: any) {
-    console.error('Error reactivating user:', err);
-    return { success: false, message: err.message || 'Failed to reactivate account.' };
-  }
+  const r = await postAdminUserEndpoint(targetUid, 'status', { status: 'active' });
+  return r.ok
+    ? { success: true, message: 'User account successfully reactivated.' }
+    : { success: false, message: r.error || 'Failed to reactivate account.' };
 }
 
 /**
@@ -1181,8 +1126,10 @@ export async function sendAuthorizedUserNotification(
       userId: targetUid,
       title: title.trim(),
       message: message.trim(),
-      type: 'admin_broadcast',
-      read: false,
+      type: 'platform_announcement',
+      priority: 'normal',
+      channelsDispatched: ['in_app'],
+      isRead: false,
       createdAt: new Date().toISOString(),
       sentBy: adminName,
       senderUid: adminUid
@@ -1206,37 +1153,17 @@ export async function sendAuthorizedUserNotification(
 }
 
 /**
- * Updates a user's role in Firestore (Requires admin permissions)
+ * Updates a user's role through the server (super_admin only)
  */
 export async function updateUserRoleInFirestore(
   targetUid: string,
   newRole: AdminRole,
-  executorUid: string,
-  executorName: string
-): Promise<boolean> {
-  try {
-    const userRef = doc(db, 'users', targetUid);
-    await updateDoc(userRef, {
-      role: newRole,
-      updatedAt: new Date().toISOString()
-    });
-
-    // Log this admin action
-    await logAdminActivity(
-      executorUid,
-      executorName,
-      'UPDATE_USER_ROLE',
-      `Promoted/changed user ${targetUid} role to ${newRole}`,
-      'USER_ROLE_CHANGE',
-      'info',
-      { targetId: targetUid }
-    );
-
-    return true;
-  } catch (err) {
-    console.error('Error updating user role in Firestore:', err);
-    return false;
-  }
+  _executorUid: string,
+  _executorName: string
+): Promise<{ success: boolean; message?: string }> {
+  // Server sets the custom claim, users/{uid}.role, revokes tokens and writes the audit log.
+  const r = await postAdminUserEndpoint(targetUid, 'role', { role: newRole });
+  return { success: r.ok, message: r.error };
 }
 
 /**
@@ -1274,17 +1201,13 @@ export async function logAdminActivity(
       timestamp: new Date().toISOString()
     };
 
-    // 1. Record to Firestore
-    await addDoc(collection(db, 'admin_activity'), payload);
-
-    // 2. Also forward to Express server store for unified in-memory analytics & immediate sync
-    try {
-      await fetch('/api/admin/activity-logs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-    } catch (_) {}
+    // Recorded by the server, which stamps the signed-in admin from the auth token.
+    const res = await fetch('/api/admin/activity-logs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
   } catch (err) {
     console.warn('Could not record admin activity log:', err);
   }
@@ -1461,31 +1384,22 @@ export async function toggleSavedVacancyInFirestore(
 }
 
 /**
- * Records a quiz attempt in Firestore (`quiz_attempts`)
- */
-export async function saveQuizAttemptToFirestore(
-  attempt: QuizAttempt
-): Promise<boolean> {
-  if (!attempt.userId) return false;
-  try {
-    await setDoc(doc(db, 'quiz_attempts', attempt.id), {
-      ...attempt,
-      createdAt: new Date().toISOString()
-    });
-    return true;
-  } catch (err) {
-    console.error('Error saving quiz attempt to Firestore:', err);
-    return false;
-  }
-}
-
-/**
- * Fetches user's private quiz attempts from Firestore (`quiz_attempts`)
+ * Fetches the user's own quiz attempts: from the API (same source as the app; the server is the
+ * only writer), falling back to reading Firestore `quiz_attempts` directly.
  */
 export async function fetchUserQuizAttemptsFromFirestore(
   userId: string
 ): Promise<QuizAttempt[]> {
   if (!userId) return [];
+  try {
+    const res = await fetch('/api/user/quiz-attempts');
+    if (res.ok) {
+      const list = (await res.json()) as QuizAttempt[];
+      if (Array.isArray(list)) return list;
+    }
+  } catch {
+    // fall back to Firestore below
+  }
   try {
     const q = query(collection(db, 'quiz_attempts'), where('userId', '==', userId));
     const snap = await getDocs(q);
@@ -1499,140 +1413,7 @@ export async function fetchUserQuizAttemptsFromFirestore(
     return [];
   }
 }
-
-/**
- * Calculates preparation metrics: streak, accuracy, weak topics, and strong topics
- */
-export function calculateUserPreparationSummary(attempts: QuizAttempt[]): UserPreparationSummary {
-  if (!attempts || attempts.length === 0) {
-    return {
-      totalAttempts: 0,
-      totalQuestionsAnswered: 0,
-      totalCorrect: 0,
-      overallAccuracy: 0,
-      streakDays: 0,
-      weakTopics: [],
-      strongTopics: []
-    };
-  }
-
-  let totalQuestions = 0;
-  let totalCorrect = 0;
-  const topicStats: Record<string, { total: number; correct: number; missed: number }> = {};
-
-  // Sort chronological for streak calculation
-  const sorted = [...attempts].sort(
-    (a, b) => new Date(a.attemptedAt).getTime() - new Date(b.attemptedAt).getTime()
-  );
-
-  sorted.forEach((att) => {
-    totalQuestions += att.totalQuestions || 0;
-    totalCorrect += att.correctCount ?? Math.round((att.score || 0));
-
-    if (att.topicBreakdown) {
-      if (Array.isArray(att.topicBreakdown)) {
-        att.topicBreakdown.forEach((stat: any) => {
-          const topic = stat.topic || 'General';
-          if (!topicStats[topic]) {
-            topicStats[topic] = { total: 0, correct: 0, missed: 0 };
-          }
-          const tot = stat.totalQuestions || stat.total || 0;
-          const cor = stat.correct || 0;
-          topicStats[topic].total += tot;
-          topicStats[topic].correct += cor;
-          topicStats[topic].missed += tot - cor;
-        });
-      } else {
-        Object.entries(att.topicBreakdown).forEach(([topic, stat]: [string, any]) => {
-          if (!topicStats[topic]) {
-            topicStats[topic] = { total: 0, correct: 0, missed: 0 };
-          }
-          const tot = stat?.total || stat?.totalQuestions || 0;
-          const cor = stat?.correct || 0;
-          topicStats[topic].total += tot;
-          topicStats[topic].correct += cor;
-          topicStats[topic].missed += tot - cor;
-        });
-      }
-    }
-  });
-
-  const overallAccuracy = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
-
-  // Streak Calculation: unique consecutive days
-  const dateSet = new Set<string>();
-  attempts.forEach((a) => {
-    if (a.attemptedAt) {
-      const dateStr = a.attemptedAt.split('T')[0];
-      dateSet.add(dateStr);
-    }
-  });
-
-  const sortedDates = Array.from(dateSet).sort().reverse();
-  let streak = 0;
-  if (sortedDates.length > 0) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    const latestDate = new Date(sortedDates[0]);
-    latestDate.setHours(0, 0, 0, 0);
-
-    // Active streak if practiced today or yesterday
-    if (latestDate.getTime() === today.getTime() || latestDate.getTime() === yesterday.getTime()) {
-      streak = 1;
-      let checkDate = new Date(latestDate);
-
-      for (let i = 1; i < sortedDates.length; i++) {
-        const prevDayExpected = new Date(checkDate);
-        prevDayExpected.setDate(prevDayExpected.getDate() - 1);
-        const actualPrevDay = new Date(sortedDates[i]);
-        actualPrevDay.setHours(0, 0, 0, 0);
-
-        if (actualPrevDay.getTime() === prevDayExpected.getTime()) {
-          streak++;
-          checkDate = prevDayExpected;
-        } else {
-          break;
-        }
-      }
-    }
-  }
-
-  // Topic classification
-  const topicList: TopicAccuracyStat[] = Object.entries(topicStats).map(([topic, stat]) => {
-    const acc = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
-    return {
-      topic,
-      totalAnswered: stat.total,
-      correct: stat.correct,
-      accuracy: acc,
-      missedCount: stat.missed
-    };
-  });
-
-  const weakTopics = topicList
-    .filter((t) => t.totalAnswered >= 2 && t.accuracy < 70)
-    .sort((a, b) => a.accuracy - b.accuracy);
-
-  const strongTopics = topicList
-    .filter((t) => t.accuracy >= 75)
-    .sort((a, b) => b.accuracy - a.accuracy);
-
-  const lastPracticeDate = sortedDates[0];
-
-  return {
-    totalAttempts: attempts.length,
-    totalQuestionsAnswered: totalQuestions,
-    totalCorrect,
-    overallAccuracy,
-    streakDays: streak,
-    lastPracticeDate,
-    weakTopics,
-    strongTopics
-  };
-}
+export { calculateUserPreparationSummary } from '../utils/prepSummary';
 
 // ==========================================
 // JOB ALERTS & IN-APP NOTIFICATIONS SERVICES
@@ -1845,21 +1626,11 @@ export async function fetchAnnouncementsFromFirestore(): Promise<Announcement[]>
       return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }
 
-    // Try server endpoint fallback
-    const res = await fetch('/api/announcements?includeAll=true');
-    if (res.ok) {
-      const serverData = await res.json();
-      if (Array.isArray(serverData) && serverData.length > 0) return serverData;
-    }
 
-    return INITIAL_ANNOUNCEMENTS;
+    return [];
   } catch (err) {
     console.warn('Error fetching announcements from Firestore, falling back to server:', err);
-    try {
-      const res = await fetch('/api/announcements?includeAll=true');
-      if (res.ok) return await res.json();
-    } catch (_) {}
-    return INITIAL_ANNOUNCEMENTS;
+    return [];
   }
 }
 
@@ -1879,12 +1650,6 @@ export async function saveAnnouncementToFirestore(
     };
     await setDoc(doc(colRef, id), payload);
 
-    // Sync to backend store
-    await fetch('/api/admin/announcements', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
 
     // Record audit log
     await recordDetailedAuditLog({
@@ -1915,7 +1680,6 @@ export async function deleteAnnouncementFromFirestore(
 ): Promise<boolean> {
   try {
     await deleteDoc(doc(db, 'announcements', id));
-    await fetch(`/api/admin/announcements/${id}`, { method: 'DELETE' }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2095,20 +1859,10 @@ export async function fetchSubscriptionPlansFromFirestore(): Promise<Subscriptio
       return plans.sort((a, b) => a.price - b.price);
     }
 
-    // Try server endpoint fallback
-    const res = await fetch('/api/subscriptions/plans');
-    if (res.ok) {
-      const serverPlans = await res.json();
-      if (Array.isArray(serverPlans) && serverPlans.length > 0) return serverPlans;
-    }
 
     return DEFAULT_PRODUCTION_SUBSCRIPTION_PLANS;
   } catch (err) {
     console.warn('Error fetching subscription plans from Firestore, falling back to default:', err);
-    try {
-      const res = await fetch('/api/subscriptions/plans');
-      if (res.ok) return await res.json();
-    } catch (_) {}
     return DEFAULT_PRODUCTION_SUBSCRIPTION_PLANS;
   }
 }
@@ -2128,12 +1882,6 @@ export async function saveSubscriptionPlanToFirestore(
     };
     await setDoc(doc(colRef, id), payload);
 
-    // Sync to backend
-    await fetch('/api/admin/subscription-plans', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2163,13 +1911,7 @@ export async function saveSubscriptionPlanToFirestore(
 export async function verifyUserSubscriptionStatus(userId: string): Promise<UserSubscriptionRecord | null> {
   if (!userId) return null;
   try {
-    const res = await fetch(`/api/subscriptions/current?userId=${encodeURIComponent(userId)}`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.status) return data;
-    }
-
-    // Direct Firestore fallback read
+    // Firestore is the source (owner can read their own record).
     const docSnap = await getDoc(doc(db, 'user_subscriptions', userId));
     if (docSnap.exists()) {
       return docSnap.data() as UserSubscriptionRecord;
@@ -2185,7 +1927,7 @@ export async function verifyUserSubscriptionStatus(userId: string): Promise<User
  * Backend payment verification initiation (eSewa / Khalti / ConnectIPS / Card)
  * Does NOT store payment cards on SarkariSajha servers
  */
-export async function initiateBackendPaymentVerification(params: {
+export async function initiateBackendPaymentVerification(_params: {
   userId: string;
   userEmail: string;
   planCode: string;
@@ -2193,22 +1935,11 @@ export async function initiateBackendPaymentVerification(params: {
   couponCode?: string;
   transactionRef?: string;
 }): Promise<{ success: boolean; message: string; subscription?: UserSubscriptionRecord }> {
-  try {
-    const res = await fetch('/api/subscriptions/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(params)
-    });
-
-    const data = await res.json();
-    return data;
-  } catch (err: any) {
-    console.error('Payment verification failed:', err);
-    return {
-      success: false,
-      message: err?.message || 'Payment provider communication failed. Please try again.'
-    };
-  }
+  // PAYMENTS_ENABLED is false (src/config/features.ts); no payment backend exists yet.
+  return {
+    success: false,
+    message: 'Payments are not enabled yet. All features are free during launch.'
+  };
 }
 
 // =================================================================
@@ -2258,16 +1989,10 @@ export async function fetchCouponsFromFirestore(): Promise<Coupon[]> {
       return list;
     }
 
-    const res = await fetch('/api/admin/coupons');
-    if (res.ok) return await res.json();
-    return INITIAL_COUPONS;
+    return [];
   } catch (err) {
     console.warn('Error fetching coupons:', err);
-    try {
-      const res = await fetch('/api/admin/coupons');
-      if (res.ok) return await res.json();
-    } catch (_) {}
-    return INITIAL_COUPONS;
+    return [];
   }
 }
 
@@ -2286,11 +2011,6 @@ export async function saveCouponToFirestore(
     };
     await setDoc(doc(colRef, id), payload);
 
-    await fetch('/api/admin/coupons', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2320,7 +2040,6 @@ export async function deleteCouponFromFirestore(
 ): Promise<boolean> {
   try {
     await deleteDoc(doc(db, 'coupons', id));
-    await fetch(`/api/admin/coupons/${id}`, { method: 'DELETE' }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2343,25 +2062,17 @@ export async function deleteCouponFromFirestore(
 }
 
 export async function validateCouponCode(
-  code: string,
-  planCode: string,
-  userId: string
+  _code: string,
+  _planCode: string,
+  _userId: string
 ): Promise<{ valid: boolean; discountAmount: number; finalPrice: number; message: string }> {
-  try {
-    const res = await fetch('/api/coupons/validate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code.toUpperCase().trim(), planCode, userId })
-    });
-    return await res.json();
-  } catch (err: any) {
-    return {
-      valid: false,
-      discountAmount: 0,
-      finalPrice: 0,
-      message: err?.message || 'Could not validate coupon.'
-    };
-  }
+  // Coupons are Phase 2 (PAYMENTS_ENABLED=false); no server route exists.
+  return {
+    valid: false,
+    discountAmount: 0,
+    finalPrice: 0,
+    message: 'Payments and coupons are not enabled yet.'
+  };
 }
 
 // =================================================================
@@ -2423,16 +2134,10 @@ export async function fetchAiKnowledgeFromFirestore(): Promise<AiKnowledgeItem[]
       return list;
     }
 
-    const res = await fetch('/api/admin/ai-knowledge');
-    if (res.ok) return await res.json();
-    return INITIAL_AI_KNOWLEDGE_BASE;
+    return [];
   } catch (err) {
     console.warn('Error fetching AI knowledge items:', err);
-    try {
-      const res = await fetch('/api/admin/ai-knowledge');
-      if (res.ok) return await res.json();
-    } catch (_) {}
-    return INITIAL_AI_KNOWLEDGE_BASE;
+    return [];
   }
 }
 
@@ -2451,11 +2156,6 @@ export async function saveAiKnowledgeToFirestore(
     };
     await setDoc(doc(colRef, id), payload);
 
-    await fetch('/api/admin/ai-knowledge', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2485,7 +2185,6 @@ export async function deleteAiKnowledgeFromFirestore(
 ): Promise<boolean> {
   try {
     await deleteDoc(doc(db, 'ai_knowledge', id));
-    await fetch(`/api/admin/ai-knowledge/${id}`, { method: 'DELETE' }).catch(() => {});
 
     await recordDetailedAuditLog({
       id: `audit_${Date.now()}`,
@@ -2519,15 +2218,25 @@ export async function recordDetailedAuditLog(entry: AuditLogRecord): Promise<voi
       timestamp: entry.timestamp || new Date().toISOString()
     };
 
-    // 1. Write to Firestore `audit_logs`
-    await addDoc(collection(db, 'audit_logs'), payload).catch(() => {});
-
-    // 2. Also forward to Express server log store
-    await fetch('/api/admin/audit-logs', {
+    // Same activity log as every other admin action (Audit log tab).
+    const category =
+      payload.resource === 'VACANCY' ? 'VACANCY_CHANGE'
+      : payload.resource === 'USER_ROLE' ? 'USER_ROLE_CHANGE'
+      : payload.resource === 'ANNOUNCEMENT' ? 'PUBLISHING'
+      : 'SETTINGS_CHANGE';
+    await fetch('/api/admin/activity-logs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
+      body: JSON.stringify({
+        category,
+        action: payload.action,
+        details: payload.details,
+        targetId: payload.resourceId,
+        targetName: payload.resource,
+        severity: payload.severity || 'info',
+        diff: payload.previousState || payload.newState ? { before: payload.previousState ?? null, after: payload.newState ?? null } : undefined
+      })
+    });
   } catch (err) {
     console.warn('Could not record detailed audit log:', err);
   }
@@ -2543,15 +2252,9 @@ export async function fetchDetailedAuditLogs(): Promise<AuditLogRecord[]> {
       return logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
     }
 
-    const res = await fetch('/api/admin/audit-logs');
-    if (res.ok) return await res.json();
     return [];
   } catch (err) {
     console.warn('Error fetching detailed audit logs from Firestore:', err);
-    try {
-      const res = await fetch('/api/admin/audit-logs');
-      if (res.ok) return await res.json();
-    } catch (_) {}
     return [];
   }
 }
@@ -2563,66 +2266,6 @@ export async function fetchDetailedAuditLogs(): Promise<AuditLogRecord[]> {
 /**
  * Scans database for demo, prototype, or test content
  * Never executes deletion without explicit user inspection and typed confirmation
- */
-export async function scanProductionDataHygiene(): Promise<DataHygieneReport> {
-  try {
-    const res = await fetch('/api/admin/maintenance/audit-data');
-    if (res.ok) {
-      return await res.json();
-    }
-    throw new Error('Server inspection failed');
-  } catch (err) {
-    console.warn('Direct server hygiene scan fallback:', err);
-    return {
-      totalVacancies: 0,
-      demoVacanciesCount: 0,
-      verifiedVacanciesCount: 0,
-      totalAnnouncements: 0,
-      demoAnnouncementsCount: 0,
-      totalQuestions: 0,
-      demoQuestionsCount: 0,
-      totalNotifications: 0,
-      demoNotificationsCount: 0,
-      demoItems: []
-    };
-  }
-}
-
-/**
- * Executes a controlled production cleanup
- * CRITICAL:
- * 1. Checks confirmation code
- * 2. Never deletes production users or real candidate profiles
- * 3. Records full action in Audit Logs
- */
-export async function executeSafeProductionCleanup(
-  confirmationCode: string,
-  adminUid: string,
-  adminEmail: string
-): Promise<{ success: boolean; message: string; report?: DataHygieneReport }> {
-  try {
-    const res = await fetch('/api/admin/maintenance/clean-demo-data', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        confirmationCode,
-        adminUid,
-        adminEmail
-      })
-    });
-
-    const data = await res.json();
-    return data;
-  } catch (err: any) {
-    return {
-      success: false,
-      message: err?.message || 'Production cleanup failed.'
-    };
-  }
-}
-
-/**
- * Exports complete database JSON backup before any maintenance
  */
 export async function exportDatabaseBackup(): Promise<void> {
   try {

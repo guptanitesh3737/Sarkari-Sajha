@@ -1,0 +1,884 @@
+{
+  "id": "syl_nrb_assistant",
+  "code": "NRB-ASSISTANT-II",
+  "name": "Assistant (Administration), Assistant Second Class",
+  "nameNp": "सहायक (प्रशासन सेवा), सहायक द्वितीय श्रेणी",
+  "service": "Nepal Rastra Bank – Administration Service",
+  "level": "Assistant Second Class (Assistant II; equivalent to Kharidar / 4th level)",
+  "organization": "Nepal Rastra Bank (NRB)",
+  "description": "This is the open competitive exam for NRB's entry-level Assistant (Administration) post. Only candidates who passed the Public Service Commission's pre-qualifying exam for assistant/Kharidar/4th-level posts in organised institutions can sit it. The written stage is worth 200 marks: two subjective papers of 100 marks each (pass mark 40, 2 hours 30 minutes). Candidates who pass the written stage face a 30-mark interview, so the total is 230 marks.",
+  "descriptionNp": "यो नेपाल राष्ट्र बैंकको प्रवेश तहको सहायक (प्रशासन) पदको खुला प्रतियोगितात्मक परीक्षा हो। लोक सेवा आयोगले सङ्गठित संस्थाका सहायकस्तर द्वितीय श्रेणी/खरिदार/चौथो तह पदका लागि लिने पूर्वयोग्यता परीक्षाबाट छनौट भएका उम्मेदवार मात्र यसमा सहभागी हुन पाउँछन्। लिखित चरण २०० पूर्णाङ्कको हुन्छ: १००/१०० पूर्णाङ्कका दुई विषयगत पत्र (उत्तीर्णाङ्क ४०, समय २ घण्टा ३० मिनेट)। लिखितबाट छनौट भएकाहरूको ३० अङ्कको अन्तर्वार्ता हुन्छ, जम्मा २३० अङ्क।",
+  "examStages": [
+    {
+      "name": "Pre-qualifying exam (PSC, for organised institutions; prerequisite)",
+      "nameNp": "पूर्वयोग्यता परीक्षा (लोक सेवा आयोग, सङ्गठित संस्था; पूर्वशर्त)"
+    },
+    {
+      "name": "First phase: written examination (subjective, 2 papers)",
+      "nameNp": "प्रथम चरण: लिखित परीक्षा (विषयगत, २ पत्र)",
+      "fullMarks": 200
+    },
+    {
+      "name": "Second phase: interview (oral)",
+      "nameNp": "द्वितीय चरण: अन्तर्वार्ता (मौखिक)",
+      "fullMarks": 30
+    }
+  ],
+  "officialSourceName": "Nepal Rastra Bank – प्रशासन सेवा, सहायक द्वितीय श्रेणी, सहायक पदको खुला प्रतियोगितात्मक परीक्षाको पाठ्यक्रम (approved 2082-07-24; published 2082-08-01)",
+  "officialSourceUrl": "https://www.nrb.org.np/contents/uploads/2025/11/4th-Assistant-NRB-2082-7-24-2.pdf",
+  "syllabusDate": "2082-07-24 BS (approval date printed in the syllabus); listed on nrb.org.np as 2082-08-01",
+  "verifiedAt": "2026-12-09",
+  "status": "published",
+  "source": "official-syllabus-import",
+  "notes": "Listing page: https://www.nrb.org.np/category/open-competition-syllabus/ (the 2082 version replaces the 2080-05-18 one). The full marks of the PSC pre-qualifying exam are not in this document, so that stage has no marks here. The written exam can be answered in Nepali, English or both, and question papers are in both languages. Papers I and II are held separately. Each section has its own answer booklet. Only candidates who pass the first phase go on to the interview. Laws count as they stand 3 months before the exam date. The document gives no pass mark for the interview and no negative marking (the papers are subjective). Constitution parts 1, 3 and 4 are glossed in brackets (Preliminary; Fundamental Rights and Duties; Directive Principles, Policies and Obligations of the State) from the Constitution itself; the syllabus lists only the part numbers. Separate syllabi exist for Assistant (Law) and Assistant (IT) and are not covered here.",
+  "papers": [
+    {
+      "id": "p1",
+      "paperNumber": 1,
+      "name": "Paper I: Banking, Accounting, Mathematics and Information Technology",
+      "nameNp": "प्रथम पत्र: बैंकिङ्ग, लेखा, गणित र सूचना प्रविधि",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 150,
+      "questionPattern": "Subjective short and long answers: 10 questions x 5 marks + 5 questions x 10 marks. Section A Banking 40 (2x5, 3x10); B Accounting 30 (2x5, 2x10); C Mathematics 20 (4x5); D IT 10 (2x5).",
+      "chapters": [
+        {
+          "id": "p1c1",
+          "chapterNumber": 1,
+          "title": "Banking",
+          "titleNp": "बैंकिङ्ग",
+          "weightageMarks": 40,
+          "summaryNotesEn": "Section A: 40 marks (2 questions x 5 marks, 3 questions x 10 marks). Tests Nepal's banking and financial system, the role of NRB and BFIs, the main banking services, financial literacy and inclusion, and money and capital markets.",
+          "summaryNotesNp": "खण्ड (A): ४० अङ्क (२ प्रश्न × ५ अङ्क, ३ प्रश्न × १० अङ्क)। नेपालको बैंकिङ तथा वित्तीय प्रणाली, नेपाल राष्ट्र बैंक तथा बैंक तथा वित्तीय संस्थाका काम, प्रमुख बैंकिङ सेवा, वित्तीय साक्षरता/समावेशीकरण र मुद्रा तथा पुँजी बजारको परीक्षण।",
+          "topics": [
+            {
+              "id": "p1c1t1",
+              "title": "Nepal's banking and financial system: development and structure",
+              "titleNp": "नेपालको बैंकिङ तथा वित्तीय प्रणाली : विकासक्रम तथा स्वरूप",
+              "keyPoints": [
+                "Historical development of Nepal's banking and financial system",
+                "Present structure of the system"
+              ],
+              "keyPointsNp": [
+                "नेपालको बैंकिङ तथा वित्तीय प्रणालीको विकासक्रम",
+                "वर्तमान स्वरूप"
+              ]
+            },
+            {
+              "id": "p1c1t2",
+              "title": "Nepal Rastra Bank: organisational structure, functions, duties and rights",
+              "titleNp": "नेपाल राष्ट्र बैंक : संगठनात्मक स्वरूप, काम, कर्तव्य र अधिकार",
+              "keyPoints": [
+                "Organisational structure of NRB",
+                "Functions",
+                "Duties",
+                "Rights (powers)"
+              ],
+              "keyPointsNp": [
+                "संगठनात्मक स्वरूप",
+                "काम",
+                "कर्तव्य",
+                "अधिकार"
+              ]
+            },
+            {
+              "id": "p1c1t3",
+              "title": "Functions, duties and rights of banks and financial institutions",
+              "titleNp": "बैंक तथा वित्तीय संस्थाहरुको काम, कर्तव्य र अधिकार",
+              "keyPoints": [
+                "Functions of BFIs",
+                "Duties of BFIs",
+                "Rights of BFIs"
+              ],
+              "keyPointsNp": [
+                "काम",
+                "कर्तव्य",
+                "अधिकार"
+              ]
+            },
+            {
+              "id": "p1c1t4",
+              "title": "Banking services provided by banks and financial institutions",
+              "titleNp": "बैंक तथा वित्तीय संस्थाले प्रदान गर्ने बैंकिङ सेवाहरू",
+              "keyPoints": [
+                "Deposit",
+                "Credit (loans)",
+                "Letter of Credit (LC)",
+                "Bank Guarantee",
+                "SWIFT (Society for Worldwide Interbank Financial Telecommunication)",
+                "Any Branch Banking Service (ABBS)",
+                "Cheque Clearing",
+                "Remittance",
+                "Foreign Exchange"
+              ],
+              "keyPointsNp": [
+                "निक्षेप",
+                "कर्जा",
+                "प्रतितपत्र (LC)",
+                "बैंक जमानत",
+                "SWIFT (Society for Worldwide Interbank Financial Telecommunication)",
+                "Any Branch Banking Service (ABBS)",
+                "चेक क्लियरिङ",
+                "विप्रेषण",
+                "विदेशी विनिमय"
+              ]
+            },
+            {
+              "id": "p1c1t5",
+              "title": "Financial literacy and financial inclusion",
+              "titleNp": "वित्तीय साक्षरता र वित्तीय समावेशीकरण",
+              "keyPoints": [
+                "Financial literacy",
+                "Financial inclusion"
+              ],
+              "keyPointsNp": [
+                "वित्तीय साक्षरता",
+                "वित्तीय समावेशीकरण"
+              ]
+            },
+            {
+              "id": "p1c1t6",
+              "title": "Money market and capital market",
+              "titleNp": "मुद्रा बजार र पुंजी बजार",
+              "keyPoints": [
+                "Money market",
+                "Capital market"
+              ],
+              "keyPointsNp": [
+                "मुद्रा बजार",
+                "पुंजी बजार"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c2",
+          "chapterNumber": 2,
+          "title": "Accounting",
+          "titleNp": "लेखा",
+          "weightageMarks": 30,
+          "summaryNotesEn": "Section B: 30 marks (2 questions x 5 marks, 2 questions x 10 marks). Tests bookkeeping basics up to final accounts, ratios, internal control, depreciation, government accounting, NAS/NFRS and inventory management. Expect practical numerical problems.",
+          "summaryNotesNp": "खण्ड (B): ३० अङ्क (२ प्रश्न × ५ अङ्क, २ प्रश्न × १० अङ्क)। बहिखातादेखि अन्तिम खाता, वित्तीय अनुपात, आन्तरिक नियन्त्रण, ह्रास कट्टी, सरकारी लेखा, लेखामान र मौज्दात व्यवस्थापनको परीक्षण; व्यावहारिक हिसाबसम्बन्धी प्रश्न अपेक्षित।",
+          "topics": [
+            {
+              "id": "p1c2t1",
+              "title": "Book keeping and accounting concepts",
+              "titleNp": "बहिखाता तथा लेखा सम्बन्धी अवधारणा",
+              "keyPoints": [
+                "Book keeping",
+                "Accounting concepts"
+              ],
+              "keyPointsNp": [
+                "बहिखाता",
+                "लेखा सम्बन्धी अवधारणा"
+              ]
+            },
+            {
+              "id": "p1c2t2",
+              "title": "Journal voucher and bank cash book",
+              "titleNp": "गोश्वारा भौचर, बैंक नगदी किताब",
+              "keyPoints": [
+                "Journal voucher",
+                "Bank cash book"
+              ],
+              "keyPointsNp": [
+                "गोश्वारा भौचर",
+                "बैंक नगदी किताब"
+              ]
+            },
+            {
+              "id": "p1c2t3",
+              "title": "Trial balance",
+              "titleNp": "सन्तुलन परीक्षण",
+              "keyPoints": [
+                "Trial balance"
+              ],
+              "keyPointsNp": [
+                "सन्तुलन परीक्षण"
+              ]
+            },
+            {
+              "id": "p1c2t4",
+              "title": "Reconciliation statement",
+              "titleNp": "हिसाब मिलान विवरण",
+              "keyPoints": [
+                "Reconciliation statement"
+              ],
+              "keyPointsNp": [
+                "हिसाब मिलान विवरण"
+              ]
+            },
+            {
+              "id": "p1c2t5",
+              "title": "Profit and loss account and balance sheet",
+              "titleNp": "नाफा नोक्सान हिसाब र वासलात",
+              "keyPoints": [
+                "Profit and loss account",
+                "Balance sheet"
+              ],
+              "keyPointsNp": [
+                "नाफा नोक्सान हिसाब",
+                "वासलात"
+              ]
+            },
+            {
+              "id": "p1c2t6",
+              "title": "Financial ratios",
+              "titleNp": "वित्तीय अनुपात",
+              "keyPoints": [
+                "Financial ratios"
+              ],
+              "keyPointsNp": [
+                "वित्तीय अनुपात"
+              ]
+            },
+            {
+              "id": "p1c2t7",
+              "title": "Internal check, internal control and internal audit",
+              "titleNp": "आन्तरिक जाँच, आन्तरिक नियन्त्रण र आन्तरिक लेखापरीक्षण",
+              "keyPoints": [
+                "Internal check",
+                "Internal control",
+                "Internal audit"
+              ],
+              "keyPointsNp": [
+                "आन्तरिक जाँच",
+                "आन्तरिक नियन्त्रण",
+                "आन्तरिक लेखापरीक्षण"
+              ]
+            },
+            {
+              "id": "p1c2t8",
+              "title": "Depreciation: kinds and methods",
+              "titleNp": "ह्रास कट्टी: प्रकार तथा विधिहरू",
+              "keyPoints": [
+                "Kinds of depreciation",
+                "Methods of depreciation"
+              ],
+              "keyPointsNp": [
+                "ह्रास कट्टीका प्रकार",
+                "ह्रास कट्टीका विधिहरू"
+              ]
+            },
+            {
+              "id": "p1c2t9",
+              "title": "Government accounting system",
+              "titleNp": "सरकारी लेखा प्रणाली",
+              "keyPoints": [
+                "Government accounting system"
+              ],
+              "keyPointsNp": [
+                "सरकारी लेखा प्रणाली"
+              ]
+            },
+            {
+              "id": "p1c2t10",
+              "title": "Accounting standards: NAS and NFRS",
+              "titleNp": "लेखामान: नेपाल लेखामान, नेपाल वित्तीय प्रतिवेदनमान",
+              "keyPoints": [
+                "Nepal Accounting Standards (NAS)",
+                "Nepal Financial Reporting Standards (NFRS)"
+              ],
+              "keyPointsNp": [
+                "नेपाल लेखामान (NAS)",
+                "नेपाल वित्तीय प्रतिवेदनमान (NFRS)"
+              ]
+            },
+            {
+              "id": "p1c2t11",
+              "title": "Inventory management",
+              "titleNp": "मौज्दात व्यवस्थापन",
+              "keyPoints": [
+                "Inventory management"
+              ],
+              "keyPointsNp": [
+                "मौज्दात व्यवस्थापन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c3",
+          "chapterNumber": 3,
+          "title": "Mathematics",
+          "titleNp": "गणित",
+          "weightageMarks": 20,
+          "summaryNotesEn": "Section C: 20 marks (4 questions x 5 marks). Arithmetic and basic statistics: unitary method, interest, profit and loss, discount, area, averages and spread, data handling and price index.",
+          "summaryNotesNp": "खण्ड (C): २० अङ्क (४ प्रश्न × ५ अङ्क)। अङ्कगणित र आधारभूत तथ्याङ्कशास्त्र: ऐकिक नियम, ब्याज, नाफा नोक्सान, छुट, क्षेत्रफल, केन्द्रीय प्रवृत्ति र विचलन, तथ्याङ्क र मूल्य सूचकाङ्क।",
+          "topics": [
+            {
+              "id": "p1c3t1",
+              "title": "Unitary method; time and work",
+              "titleNp": "ऐकिक नियम, समय र काम",
+              "keyPoints": [
+                "Unitary method",
+                "Time and work"
+              ],
+              "keyPointsNp": [
+                "ऐकिक नियम",
+                "समय र काम"
+              ]
+            },
+            {
+              "id": "p1c3t2",
+              "title": "Interest calculations: simple and compound",
+              "titleNp": "ब्याज गणना - साधारण र चक्रीय",
+              "keyPoints": [
+                "Simple interest",
+                "Compound interest"
+              ],
+              "keyPointsNp": [
+                "साधारण ब्याज",
+                "चक्रीय ब्याज"
+              ]
+            },
+            {
+              "id": "p1c3t3",
+              "title": "Profit and loss",
+              "titleNp": "नाफा र नोक्सान",
+              "keyPoints": [
+                "Profit and loss"
+              ],
+              "keyPointsNp": [
+                "नाफा र नोक्सान"
+              ]
+            },
+            {
+              "id": "p1c3t4",
+              "title": "Discount and commission",
+              "titleNp": "छुट र कमिशन",
+              "keyPoints": [
+                "Discount",
+                "Commission"
+              ],
+              "keyPointsNp": [
+                "छुट",
+                "कमिशन"
+              ]
+            },
+            {
+              "id": "p1c3t5",
+              "title": "Area and measurement",
+              "titleNp": "क्षेत्रफल र मापन",
+              "keyPoints": [
+                "Area",
+                "Measurement"
+              ],
+              "keyPointsNp": [
+                "क्षेत्रफल",
+                "मापन"
+              ]
+            },
+            {
+              "id": "p1c3t6",
+              "title": "Mean, median, mode and standard deviation",
+              "titleNp": "मध्यक, मध्यिका, बहुलक र मानक विचलन",
+              "keyPoints": [
+                "Mean",
+                "Median",
+                "Mode",
+                "Standard deviation"
+              ],
+              "keyPointsNp": [
+                "मध्यक",
+                "मध्यिका",
+                "बहुलक",
+                "मानक विचलन"
+              ]
+            },
+            {
+              "id": "p1c3t7",
+              "title": "Data collection, analysis and recording",
+              "titleNp": "तथ्याङ्क सङ्कलन, विश्लेषण र अभिलेख",
+              "keyPoints": [
+                "Data collection",
+                "Data analysis",
+                "Data recording"
+              ],
+              "keyPointsNp": [
+                "तथ्याङ्क सङ्कलन",
+                "विश्लेषण",
+                "अभिलेख"
+              ]
+            },
+            {
+              "id": "p1c3t8",
+              "title": "Price index",
+              "titleNp": "मूल्य सूचकांक",
+              "keyPoints": [
+                "Price index"
+              ],
+              "keyPointsNp": [
+                "मूल्य सूचकांक"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p1c4",
+          "chapterNumber": 4,
+          "title": "Information Technology",
+          "titleNp": "सूचना प्रविधि",
+          "weightageMarks": 10,
+          "summaryNotesEn": "Section D: 10 marks (2 questions x 5 marks). Basic IT for bank office work: NRB IT guidelines and code of conduct, office systems, operating systems, databases and security, and network/e-mail concepts.",
+          "summaryNotesNp": "खण्ड (D): १० अङ्क (२ प्रश्न × ५ अङ्क)। बैंकको कार्यालय कामका लागि आधारभूत सूचना प्रविधि: नेपाल राष्ट्र बैंकको IT निर्देशिका तथा आचारसंहिता, अफिस प्रणाली, अपरेटिङ सिस्टम, डाटाबेस र सुरक्षा, इन्टरनेट/इमेल।",
+          "topics": [
+            {
+              "id": "p1c4t1",
+              "title": "Nepal Rastra Bank IT Guidelines and IT Code of Conduct",
+              "titleNp": "नेपाल राष्ट्र बैंक – IT Guidelines तथा IT Code of Conduct",
+              "keyPoints": [
+                "NRB IT Guidelines",
+                "NRB IT code of conduct"
+              ],
+              "keyPointsNp": [
+                "नेपाल राष्ट्र बैंकको IT निर्देशिका (IT Guidelines)",
+                "IT आचारसंहिता (IT code of conduct)"
+              ]
+            },
+            {
+              "id": "p1c4t2",
+              "title": "Office system",
+              "titleNp": "Office System (अफिस प्रणाली)",
+              "keyPoints": [
+                "Office System"
+              ],
+              "keyPointsNp": [
+                "अफिस प्रणाली (Office System)"
+              ]
+            },
+            {
+              "id": "p1c4t3",
+              "title": "Computer operating systems (Windows, LINUX, UNIX)",
+              "titleNp": "कम्प्युटर अपरेटिङ सिस्टम (Windows, LINUX, UNIX)",
+              "keyPoints": [
+                "Windows",
+                "LINUX",
+                "UNIX"
+              ],
+              "keyPointsNp": [
+                "Windows",
+                "LINUX",
+                "UNIX"
+              ]
+            },
+            {
+              "id": "p1c4t4",
+              "title": "General information on databases and IT security",
+              "titleNp": "डाटाबेस र IT सुरक्षासम्बन्धी सामान्य जानकारी",
+              "keyPoints": [
+                "General information on databases",
+                "IT security"
+              ],
+              "keyPointsNp": [
+                "डाटाबेसको सामान्य जानकारी",
+                "IT सुरक्षा"
+              ]
+            },
+            {
+              "id": "p1c4t5",
+              "title": "Concept of internet, intranet, extranet and e-mail",
+              "titleNp": "इन्टरनेट, इन्ट्रानेट, एक्स्ट्रानेट र इमेलको अवधारणा",
+              "keyPoints": [
+                "Internet",
+                "Intranet",
+                "Extranet",
+                "E-mail"
+              ],
+              "keyPointsNp": [
+                "इन्टरनेट",
+                "इन्ट्रानेट",
+                "एक्स्ट्रानेट",
+                "इमेल"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "paperNumber": 2,
+      "name": "Paper II: Economics, Management and Laws",
+      "nameNp": "द्वितीय पत्र: अर्थशास्त्र, व्यवस्थापन तथा कानून",
+      "paperType": "subjective_written",
+      "fullMarks": 100,
+      "passMarks": 40,
+      "timeDurationMinutes": 150,
+      "questionPattern": "Subjective short and long answers: 8 questions x 5 marks + 6 questions x 10 marks. Section A Economics 40 (2x5, 3x10); B Management 30 (2x5, 2x10); C Constitution and Banking Laws 30 (4x5, 1x10).",
+      "chapters": [
+        {
+          "id": "p2c1",
+          "chapterNumber": 1,
+          "title": "Economics",
+          "titleNp": "अर्थशास्त्र",
+          "weightageMarks": 40,
+          "summaryNotesEn": "Section A: 40 marks (2 questions x 5 marks, 3 questions x 10 marks). Micro and macro concepts, Nepal's economy and macroeconomic indicators, monetary and fiscal policy, planning, budget, financial sector reform and the role of multilateral institutions.",
+          "summaryNotesNp": "खण्ड (A): ४० अङ्क (२ प्रश्न × ५ अङ्क, ३ प्रश्न × १० अङ्क)। सूक्ष्म तथा समष्टिगत अर्थशास्त्र, नेपाली अर्थतन्त्र र समष्टिगत आर्थिक सूचक, मौद्रिक तथा वित्त नीति, योजना, बजेट, वित्तीय क्षेत्र सुधार र बहुपक्षीय संस्थाको भूमिका।",
+          "topics": [
+            {
+              "id": "p2c1t1",
+              "title": "Concept of economics: microeconomics and macroeconomics",
+              "titleNp": "अर्थशास्त्रको अवधारणा : सूक्ष्मअर्थशास्त्र र समष्टिअर्थशास्त्र",
+              "keyPoints": [
+                "Concept of economics",
+                "Microeconomics",
+                "Macroeconomics"
+              ],
+              "keyPointsNp": [
+                "अर्थशास्त्रको अवधारणा",
+                "सूक्ष्मअर्थशास्त्र",
+                "समष्टिअर्थशास्त्र"
+              ]
+            },
+            {
+              "id": "p2c1t2",
+              "title": "Facets of the Nepali economy",
+              "titleNp": "नेपाली अर्थतन्त्रका आयामहरू",
+              "keyPoints": [
+                "Facets of the Nepali economy"
+              ],
+              "keyPointsNp": [
+                "नेपाली अर्थतन्त्रका आयामहरू"
+              ]
+            },
+            {
+              "id": "p2c1t3",
+              "title": "Macroeconomic indicators",
+              "titleNp": "समष्टिगत आर्थिक सूचकहरू",
+              "keyPoints": [
+                "Gross Domestic Product (GDP)",
+                "Gross National Product (GNP)",
+                "Human Development Index (HDI)",
+                "Per capita income",
+                "Investment",
+                "Consumption",
+                "Saving",
+                "Inflation",
+                "Public debt",
+                "Foreign trade",
+                "Remittance",
+                "Balance of payments",
+                "Price index",
+                "Foreign exchange"
+              ],
+              "keyPointsNp": [
+                "कुल गार्हस्थ्य उत्पादन",
+                "कुल राष्ट्रिय उत्पादन",
+                "मानव विकास सूचकांक",
+                "प्रतिव्यक्ति आय",
+                "लगानी",
+                "खपत",
+                "बचत",
+                "मुद्रास्फीति",
+                "सार्वजनिक ऋण",
+                "वैदेशिक व्यापार",
+                "विप्रेषण",
+                "भुक्तानी सन्तुलन",
+                "मूल्य सूचकांक",
+                "विदेशी विनिमय"
+              ]
+            },
+            {
+              "id": "p2c1t4",
+              "title": "Monetary and fiscal policies",
+              "titleNp": "मौद्रिक र वित्त नीति",
+              "keyPoints": [
+                "Monetary policy",
+                "Fiscal policy"
+              ],
+              "keyPointsNp": [
+                "मौद्रिक नीति",
+                "वित्त नीति"
+              ]
+            },
+            {
+              "id": "p2c1t5",
+              "title": "Challenges of economic development in Nepal",
+              "titleNp": "नेपालमा आर्थिक विकासका चुनौती",
+              "keyPoints": [
+                "Challenges of economic development in Nepal"
+              ],
+              "keyPointsNp": [
+                "नेपालमा आर्थिक विकासका चुनौती"
+              ]
+            },
+            {
+              "id": "p2c1t6",
+              "title": "Planning and economic development",
+              "titleNp": "योजना र आर्थिक विकास",
+              "keyPoints": [
+                "Development planning",
+                "Economic development"
+              ],
+              "keyPointsNp": [
+                "योजना",
+                "आर्थिक विकास"
+              ]
+            },
+            {
+              "id": "p2c1t7",
+              "title": "Government budget: types and importance",
+              "titleNp": "सरकारी बजेट : प्रकार र महत्व",
+              "keyPoints": [
+                "Types of budget",
+                "Importance of budget"
+              ],
+              "keyPointsNp": [
+                "बजेटका प्रकार",
+                "बजेटको महत्व"
+              ]
+            },
+            {
+              "id": "p2c1t8",
+              "title": "Financial sector reform",
+              "titleNp": "वित्तीय क्षेत्र सुधार",
+              "keyPoints": [
+                "Financial sector reform"
+              ],
+              "keyPointsNp": [
+                "वित्तीय क्षेत्र सुधार"
+              ]
+            },
+            {
+              "id": "p2c1t9",
+              "title": "Role of World Bank, ADB, AIIB and IMF in Nepal's economic development",
+              "titleNp": "नेपालको आर्थिक विकासमा विश्व बैंक, एसियाली विकास बैंक, एसियन इन्फ्रास्ट्रक्चर इन्भेस्टमेन्ट बैंक र अन्तर्राष्ट्रिय मुद्रा कोषको भूमिका",
+              "keyPoints": [
+                "World Bank",
+                "Asian Development Bank (ADB)",
+                "Asian Infrastructure Investment Bank (AIIB)",
+                "International Monetary Fund (IMF)"
+              ],
+              "keyPointsNp": [
+                "विश्व बैंक",
+                "एसियाली विकास बैंक (ADB)",
+                "एसियन इन्फ्रास्ट्रक्चर इन्भेस्टमेन्ट बैंक (AIIB)",
+                "अन्तर्राष्ट्रिय मुद्रा कोष (IMF)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c2",
+          "chapterNumber": 2,
+          "title": "Management",
+          "titleNp": "व्यवस्थापन",
+          "weightageMarks": 30,
+          "summaryNotesEn": "Section B: 30 marks (2 questions x 5 marks, 2 questions x 10 marks). Management principles and functions, HRM including the NRB Employee Service Bylaws, industrial relations, office and record management, filing, and letter/tippani writing.",
+          "summaryNotesNp": "खण्ड (B): ३० अङ्क (२ प्रश्न × ५ अङ्क, २ प्रश्न × १० अङ्क)। व्यवस्थापनका सिद्धान्त र कार्य, नेपाल राष्ट्र बैंक कर्मचारी सेवा विनियमावलीसहित मानव स्रोत व्यवस्थापन, औद्योगिक सम्बन्ध, कार्यालय तथा अभिलेख व्यवस्थापन, फाइलिङ र पत्र/टिप्पणी लेखन।",
+          "topics": [
+            {
+              "id": "p2c2t1",
+              "title": "Management: concept, principles and functions",
+              "titleNp": "व्यवस्थापन: अवधारणा, सिद्धान्त र कार्य",
+              "keyPoints": [
+                "Leadership",
+                "Communication",
+                "Supervision, monitoring and control",
+                "Management ethics"
+              ],
+              "keyPointsNp": [
+                "नेतृत्व",
+                "सञ्चार",
+                "सुपरिवेक्षण, अनुगमन र नियन्त्रण",
+                "व्यवस्थापन नैतिकता"
+              ]
+            },
+            {
+              "id": "p2c2t2",
+              "title": "Human resource management: concept and functions",
+              "titleNp": "मानव स्रोत व्यवस्थापन: अवधारणा र कार्य",
+              "keyPoints": [
+                "Performance appraisal and reward system",
+                "Motivation",
+                "Nepal Rastra Bank Employee Service Bylaws"
+              ],
+              "keyPointsNp": [
+                "कार्यसम्पादन मूल्याङ्कन र पुरस्कार प्रणाली",
+                "उत्प्रेरणा",
+                "नेपाल राष्ट्र बैंक कर्मचारी सेवा विनियमावली"
+              ]
+            },
+            {
+              "id": "p2c2t3",
+              "title": "Concept of industrial relations",
+              "titleNp": "औद्योगिक सम्बन्धको अवधारणा",
+              "keyPoints": [
+                "Causes and settlement of disputes",
+                "Trade unions and collective bargaining"
+              ],
+              "keyPointsNp": [
+                "विवादका कारण र समाधान",
+                "ट्रेड यूनियन र सामूहिक सौदाबाजी"
+              ]
+            },
+            {
+              "id": "p2c2t4",
+              "title": "Office and record management",
+              "titleNp": "कार्यालय तथा अभिलेख व्यवस्थापन",
+              "keyPoints": [
+                "Office management",
+                "Record management"
+              ],
+              "keyPointsNp": [
+                "कार्यालय व्यवस्थापन",
+                "अभिलेख व्यवस्थापन"
+              ]
+            },
+            {
+              "id": "p2c2t5",
+              "title": "Filing and indexing",
+              "titleNp": "फाइलिङ र अनुक्रमणिका",
+              "keyPoints": [
+                "Filing",
+                "Indexing"
+              ],
+              "keyPointsNp": [
+                "फाइलिङ",
+                "अनुक्रमणिका"
+              ]
+            },
+            {
+              "id": "p2c2t6",
+              "title": "Letters and tippani/memo writing",
+              "titleNp": "पत्र र टिप्पणी लेखन",
+              "keyPoints": [
+                "Official letter writing",
+                "Tippani (memo) writing"
+              ],
+              "keyPointsNp": [
+                "पत्र लेखन",
+                "टिप्पणी लेखन"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "p2c3",
+          "chapterNumber": 3,
+          "title": "Constitution and Banking Laws",
+          "titleNp": "संविधान र बैंकिङ्ग कानून",
+          "weightageMarks": 30,
+          "summaryNotesEn": "Section C: 30 marks (4 questions x 5 marks, 1 question x 10 marks). Selected parts of the Constitution plus the main laws governing NRB, BFIs, banking offences, AML, companies, foreign exchange, and mergers and acquisitions.",
+          "summaryNotesNp": "खण्ड (C): ३० अङ्क (४ प्रश्न × ५ अङ्क, १ प्रश्न × १० अङ्क)। संविधानका तोकिएका भाग तथा नेपाल राष्ट्र बैंक, बैंक तथा वित्तीय संस्था, बैंकिङ कसूर, सम्पत्ति शुद्धीकरण, कम्पनी, विदेशी विनिमय र गाभ्ने/गाभिने सम्बन्धी कानून।",
+          "topics": [
+            {
+              "id": "p2c3t1",
+              "title": "Constitution of Nepal, 2072: Parts 1, 3, 4 and Schedules",
+              "titleNp": "नेपालको संविधान, २०७२ : भाग १, ३, ४ र अनुसूची",
+              "keyPoints": [
+                "Part 1 (Preliminary)",
+                "Part 3 (Fundamental Rights and Duties)",
+                "Part 4 (Directive Principles, Policies and Obligations of the State)",
+                "Schedules"
+              ],
+              "keyPointsNp": [
+                "भाग १ (प्रारम्भिक)",
+                "भाग ३ (मौलिक हक र कर्तव्य)",
+                "भाग ४ (राज्यका निर्देशक सिद्धान्त, नीति तथा दायित्व)",
+                "अनुसूचीहरू"
+              ]
+            },
+            {
+              "id": "p2c3t2",
+              "title": "Nepal Rastra Bank Act, 2058 (2002)",
+              "titleNp": "नेपाल राष्ट्र बैंक ऐन, २०५८",
+              "keyPoints": [
+                "Nepal Rastra Bank Act, 2058 (2002)"
+              ],
+              "keyPointsNp": [
+                "नेपाल राष्ट्र बैंक ऐन, २०५८"
+              ]
+            },
+            {
+              "id": "p2c3t3",
+              "title": "Bank and Financial Institutions Act, 2073 (2017)",
+              "titleNp": "बैंक तथा वित्तीय संस्था सम्बन्धी ऐन, २०७३",
+              "keyPoints": [
+                "Bank and Financial Institutions Act, 2073 (2017)"
+              ],
+              "keyPointsNp": [
+                "बैंक तथा वित्तीय संस्था सम्बन्धी ऐन, २०७३"
+              ]
+            },
+            {
+              "id": "p2c3t4",
+              "title": "Banking Offence and Punishment Act, 2064 (2008)",
+              "titleNp": "बैंकिङ कसूर तथा सजाय ऐन, २०६४",
+              "keyPoints": [
+                "Banking Offence and Punishment Act, 2064 (2008)"
+              ],
+              "keyPointsNp": [
+                "बैंकिङ कसूर तथा सजाय ऐन, २०६४"
+              ]
+            },
+            {
+              "id": "p2c3t5",
+              "title": "Asset (Money) Laundering Prevention Act, 2064 (2008)",
+              "titleNp": "सम्पत्ति शुद्धीकरण (मनी लाउन्डरिङ्ग) निवारण ऐन, २०६४",
+              "keyPoints": [
+                "Asset (Money) Laundering Prevention Act, 2064 (2008)"
+              ],
+              "keyPointsNp": [
+                "सम्पत्ति शुद्धीकरण (मनी लाउन्डरिङ्ग) निवारण ऐन, २०६४"
+              ]
+            },
+            {
+              "id": "p2c3t6",
+              "title": "Companies Act, 2063: Chapters 2, 3, 7 and 8",
+              "titleNp": "कम्पनी ऐन, २०६३ - परिच्छेद २, ३, ७ र ८",
+              "keyPoints": [
+                "Chapter 2",
+                "Chapter 3",
+                "Chapter 7",
+                "Chapter 8"
+              ],
+              "keyPointsNp": [
+                "परिच्छेद २",
+                "परिच्छेद ३",
+                "परिच्छेद ७",
+                "परिच्छेद ८"
+              ]
+            },
+            {
+              "id": "p2c3t7",
+              "title": "Foreign Exchange (Regulation) Act, 2019 (1962)",
+              "titleNp": "विदेशी विनिमय (नियमित गर्ने) ऐन, २०१९",
+              "keyPoints": [
+                "Foreign Exchange (Regulation) Act, 2019 (1962)"
+              ],
+              "keyPointsNp": [
+                "विदेशी विनिमय (नियमित गर्ने) ऐन, २०१९"
+              ]
+            },
+            {
+              "id": "p2c3t8",
+              "title": "Merger and Acquisition Bylaws, 2073 (BFIs)",
+              "titleNp": "बैंक तथा वित्तीय संस्था एक आपसमा गाभ्ने / गाभिने (मर्जर) तथा प्राप्ति (एक्विजिशन) सम्बन्धी विनियमावली, २०७३",
+              "keyPoints": [
+                "Merger of BFIs",
+                "Acquisition of BFIs"
+              ],
+              "keyPointsNp": [
+                "गाभ्ने / गाभिने (मर्जर)",
+                "प्राप्ति (एक्विजिशन)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "paperNumber": 3,
+      "name": "Interview",
+      "nameNp": "अन्तर्वार्ता",
+      "paperType": "practical",
+      "fullMarks": 30,
+      "questionPattern": "Oral interview (second phase), only for candidates who pass the written exam.",
+      "chapters": []
+    }
+  ]
+}

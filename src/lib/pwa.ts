@@ -76,3 +76,8 @@ export function isIosDevice(): boolean {
   const userAgent = window.navigator.userAgent.toLowerCase();
   return /iphone|ipad|ipod/.test(userAgent) && !(window as any).MSStream;
 }
+
+export function isAndroidDevice(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /android/i.test(window.navigator.userAgent);
+}

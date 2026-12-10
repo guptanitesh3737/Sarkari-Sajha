@@ -129,7 +129,7 @@ export const AdminActivityLogsView: React.FC<AdminActivityLogsViewProps> = ({ la
               {lang === 'np' ? 'प्रशासनिक कार्य अडिट लग' : 'Admin Activity Audit Trail & Change Logs'}
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Comprehensive tamper-evident logging of vacancy changes, question edits, AI generations, publishing, roles, and settings.
+              Every admin action: vacancy changes, question edits, broadcasts, role changes and settings (latest 300).
             </p>
           </div>
         </div>
@@ -165,7 +165,6 @@ export const AdminActivityLogsView: React.FC<AdminActivityLogsViewProps> = ({ la
             { id: 'ALL', label: 'All Categories' },
             { id: 'VACANCY_CHANGE', label: 'Vacancy Changes' },
             { id: 'QUESTION_CHANGE', label: 'Question Changes' },
-            { id: 'AI_GENERATION', label: 'AI Generation' },
             { id: 'PUBLISHING', label: 'Publishing' },
             { id: 'USER_ROLE_CHANGE', label: 'User-Role Changes' },
             { id: 'SETTINGS_CHANGE', label: 'Settings Changes' }

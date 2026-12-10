@@ -70,10 +70,7 @@ export const AdminUsersManagement: React.FC<AdminUsersManagementProps> = ({
   currentAdminName,
   lang
 }) => {
-  const isSuperAdmin =
-    userRole === 'super_admin' ||
-    currentAdminEmail.toLowerCase().trim() === 'guptanitesh3737@gmail.com' ||
-    currentAdminEmail.toLowerCase().trim() === 'admin@sarkarisajha.gov.np';
+  const isSuperAdmin = userRole === 'super_admin';
 
   const isNormalAdmin = userRole === 'admin';
   const isEditor = userRole === 'editor';
@@ -287,13 +284,13 @@ export const AdminUsersManagement: React.FC<AdminUsersManagementProps> = ({
       showBanner('error', 'Only Super Administrators have authority to modify roles.');
       return;
     }
-    const success = await updateUserRoleInFirestore(
+    const result = await updateUserRoleInFirestore(
       targetUid,
       newRole,
       currentAdminUid,
       currentAdminName
     );
-    if (success) {
+    if (result.success) {
       setUsers((prev) =>
         prev.map((u) => (u.uid === targetUid ? { ...u, role: newRole } : u))
       );
@@ -305,7 +302,7 @@ export const AdminUsersManagement: React.FC<AdminUsersManagementProps> = ({
       }
       showBanner('success', `User role successfully updated to ${newRole}.`);
     } else {
-      showBanner('error', 'Failed to update user role in Firestore.');
+      showBanner('error', result.message || 'Failed to update user role.');
     }
   };
 

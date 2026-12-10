@@ -1,0 +1,102 @@
+/* SarkariSajha characters — idle animations + "alive" helpers for static art. */
+
+.ss-ch { display: block; pointer-events: none; overflow: visible; user-select: none; }
+.ss-ch * { transform-box: view-box; }
+
+/* Backdrop + ground shadow follow the theme */
+.dark .ss-ch-bg { fill: #5ea9e2; fill-opacity: .12; }
+.dark .ss-ch-shadow { fill: #000; opacity: .35; }
+.dark .ss-ch-lens { stroke: #94a3b8; }
+
+/* --- body motion --- */
+.ss-ch-bob { animation: ss-ch-bob 4.2s ease-in-out infinite; }
+.ss-ch-breathe { animation: ss-ch-breathe 5s ease-in-out infinite; transform-origin: 100px 186px; }
+.ss-ch-jump { animation: ss-ch-jump 1.5s cubic-bezier(.3,.7,.4,1) infinite; }
+.ss-ch-shadow { transform-origin: 100px 189px; animation: ss-ch-shadow 4.2s ease-in-out infinite; }
+.ss-ch--cheer .ss-ch-shadow { animation: ss-ch-shadow-jump 1.5s cubic-bezier(.3,.7,.4,1) infinite; }
+.ss-ch--sleep .ss-ch-shadow { animation: none; }
+
+@keyframes ss-ch-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes ss-ch-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, .988); } }
+@keyframes ss-ch-jump {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-9px); }
+  70% { transform: translateY(0); }
+}
+@keyframes ss-ch-shadow { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.9); } }
+@keyframes ss-ch-shadow-jump { 0%, 100%, 70% { transform: scaleX(1); } 40% { transform: scaleX(.78); } }
+
+/* --- face --- */
+.ss-ch-eyes { transform-box: fill-box; transform-origin: center; animation: ss-ch-blink 5.5s infinite; }
+@keyframes ss-ch-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.1); } }
+
+/* --- limbs & props --- */
+.ss-ch-wave { transform-origin: 124px 114px; animation: ss-ch-wave 1.8s ease-in-out infinite; }
+@keyframes ss-ch-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 50% { transform: rotate(4deg); } 75% { transform: rotate(-10deg); } }
+.ss-ch-fade { animation: ss-ch-fade 1.8s ease-in-out infinite; }
+@keyframes ss-ch-fade { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+.ss-ch-search { transform-origin: 124px 114px; animation: ss-ch-search 3.6s ease-in-out infinite; }
+@keyframes ss-ch-search { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-9deg) translateY(-2px); } 60% { transform: rotate(5deg); } }
+
+.ss-ch-armL { transform-origin: 77px 113px; animation: ss-ch-armL 1.5s ease-in-out infinite; }
+.ss-ch-armR { transform-origin: 123px 113px; animation: ss-ch-armR 1.5s ease-in-out infinite; }
+@keyframes ss-ch-armL { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-8deg); } }
+@keyframes ss-ch-armR { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(8deg); } }
+
+.ss-ch-confetti > * { transform-box: fill-box; transform-origin: center; animation: ss-ch-confetti 2.6s ease-in-out infinite; }
+.ss-ch-confetti > :nth-child(2n) { animation-duration: 3.1s; animation-delay: -.8s; }
+.ss-ch-confetti > :nth-child(3n) { animation-duration: 2.3s; animation-delay: -1.5s; }
+.ss-ch-confetti > :nth-child(5n) { animation-delay: -2s; }
+@keyframes ss-ch-confetti {
+  0% { transform: translateY(-6px) rotate(0); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(12px) rotate(200deg); opacity: 0; }
+}
+
+.ss-ch-bubble { transform-box: fill-box; transform-origin: 20% 90%; animation: ss-ch-pulse 3s ease-in-out infinite; }
+@keyframes ss-ch-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07) translateY(-1px); } }
+.ss-ch-dot1, .ss-ch-dot2 { animation: ss-ch-dot 3s ease-in-out infinite; }
+.ss-ch-dot2 { animation-delay: .35s; }
+@keyframes ss-ch-dot { 0%, 100% { opacity: .5; } 40% { opacity: 1; } }
+
+.ss-ch-page { transform-origin: 100px 138px; animation: ss-ch-page 5s ease-in-out infinite; }
+@keyframes ss-ch-page { 0%, 55% { transform: scaleX(1); } 75% { transform: scaleX(-1); } 76%, 100% { transform: scaleX(-1); opacity: 0; } }
+
+.ss-ch-twinkle > * { transform-box: fill-box; transform-origin: center; animation: ss-ch-twinkle 2.4s ease-in-out infinite; }
+.ss-ch-twinkle > :nth-child(2) { animation-delay: -.9s; }
+.ss-ch-twinkle > :nth-child(3) { animation-delay: -1.6s; }
+@keyframes ss-ch-twinkle { 0%, 100% { transform: scale(.6) rotate(0); opacity: .5; } 50% { transform: scale(1.1) rotate(20deg); opacity: 1; } }
+
+.ss-ch-steam { animation: ss-ch-steam 2.6s ease-in-out infinite; opacity: 0; }
+@keyframes ss-ch-steam { 0% { transform: translateY(4px); opacity: 0; } 40% { opacity: .9; } 100% { transform: translateY(-8px); opacity: 0; } }
+
+.ss-ch-z { transform-box: fill-box; transform-origin: center; animation: ss-ch-z 3s ease-in-out infinite; opacity: 0; }
+@keyframes ss-ch-z { 0% { transform: translate(-6px, 8px) scale(.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(4px, -8px) scale(1); opacity: 0; } }
+
+.ss-ch-d2 { animation-delay: 1s; }
+.ss-ch-d3 { animation-delay: 2s; }
+
+/* Static render: freeze everything at its resting frame */
+.ss-ch-still *, .ss-ch-still { animation: none !important; }
+.ss-ch-still .ss-ch-z, .ss-ch-still .ss-ch-steam { opacity: 1; }
+
+/* --- life for the existing static illustrations --- */
+.ss-float { animation: ss-float 5.5s ease-in-out infinite; will-change: transform; }
+.ss-float-slow { animation: ss-float 7s ease-in-out infinite; }
+@keyframes ss-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* Cards: role character only perks up while the card is hovered */
+.ss-hover-bob { transition: transform .35s cubic-bezier(.3,.7,.4,1); }
+.group:hover .ss-hover-bob { animation: ss-hover-bob 1.1s ease-in-out infinite; }
+@keyframes ss-hover-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }
+
+/* Entrance used when a character first appears */
+.ss-ch-pop { animation: ss-ch-pop .55s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes ss-ch-pop { from { transform: scale(.85) translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-ch, .ss-ch *, .ss-float, .ss-float-slow, .ss-hover-bob, .group:hover .ss-hover-bob, .ss-ch-pop { animation: none !important; }
+  .ss-ch .ss-ch-z, .ss-ch .ss-ch-steam { opacity: 1; }
+}

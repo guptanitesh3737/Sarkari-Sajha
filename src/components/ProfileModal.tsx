@@ -1,26 +1,25 @@
 import React, { useState, useMemo } from 'react';
 import {
-  X,
-  User,
-  MapPin,
-  Award,
-  BookOpen,
-  Briefcase,
-  Calendar,
-  Building,
-  Check,
-  AlertCircle,
-  Shield,
-  Sparkles
+  X, Check, Camera, User, Mail, Phone, Cake, MapPin, Map as MapIcon, Home, GraduationCap, BookOpen, Calendar,
+  School, Target, Building2, Briefcase, PenLine, Crown, Plus,
 } from 'lucide-react';
-import { UserProfile, QualificationLevel, Province, VacancyCategory, Language } from '../types';
+import { UserProfile, QualificationLevel, Province, VacancyCategory, Language, QuizAttempt } from '../types';
 import { NEPAL_DISTRICTS, NEPAL_PROVINCES } from '../data/nepalLocations';
+import { compressAvatar } from '../lib/compressAvatar';
+import { num } from '../utils/ui';
+import { SketchRing, Coach } from './dashboard/ReportCard';
+import { EXAM_CHOICES, examChoice, guessExamArt, ExamArt, PictureCard, FieldRow, ProgressStrip } from './profile/ProfileParts';
+import '../styles/profile.css';
 
 interface ProfileModalProps {
   userProfile: UserProfile;
   lang: Language;
   onClose: () => void;
   onSave: (updated: UserProfile) => void;
+  /** Optional: attempts the app already loaded. When given, a small "My progress" strip is shown. */
+  quizAttempts?: QuizAttempt[];
+  /** Optional: opens Dashboard → Preparation. */
+  onOpenProgress?: () => void;
 }
 
 const AVAILABLE_CATEGORIES: VacancyCategory[] = [
@@ -33,26 +32,40 @@ const AVAILABLE_CATEGORIES: VacancyCategory[] = [
   'IT & Engineering'
 ];
 
-const EXAM_PREFERENCE_OPTIONS = [
-  'Lok Sewa (PSC) - Gazetted Section Officer (Adhikrit)',
-  'Lok Sewa (PSC) - Nayab Subba (Non-Gazetted 1st)',
-  'Lok Sewa (PSC) - Kharidar (Non-Gazetted 2nd)',
-  'Banking - Officer / Assistant Level (NRB, RBB, NBL, ADBL)',
-  'Teacher Service Commission (TSC) - Secondary / Lower Secondary',
-  'Nepal Police / Armed Police Force (APF) - Inspector / Sub-Inspector',
-  'Public Corporation / NEA / NTC / Civil Aviation (CAAN)',
-  'Health Services / Staff Nurse / Medical Officer',
-  'Other Federal / Provincial Public Service Exams'
+const CATEGORY_NP: Record<string, string> = {
+  'Lok Sewa (PSC)': 'लोक सेवा',
+  'Banking & Finance': 'बैंक तथा वित्त',
+  'Teacher Service (TSC)': 'शिक्षक सेवा',
+  'Security Forces': 'सुरक्षा निकाय',
+  'Health Services': 'स्वास्थ्य सेवा',
+  'Public Corporation': 'सार्वजनिक संस्थान',
+  'IT & Engineering': 'आईटी तथा इन्जिनियरिङ'
+};
+
+const EXAM_PREFERENCE_OPTIONS = EXAM_CHOICES.map((e) => e.value);
+
+const QUAL_CHOICES: { value: QualificationLevel; en: string; np: string; sub: string; subNp: string }[] = [
+  { value: 'SEE/SLC', en: 'SEE / SLC', np: 'एसईई / एसएलसी', sub: 'Class 10', subNp: 'कक्षा १०' },
+  { value: '+2 High School', en: '+2', np: '+२', sub: 'Class 12', subNp: 'कक्षा १२' },
+  { value: 'Bachelor Degree', en: "Bachelor's", np: 'स्नातक', sub: 'BA, BBS, BSc…', subNp: 'बीए, बीबीएस…' },
+  { value: 'Master Degree', en: "Master's", np: 'स्नातकोत्तर', sub: 'MA, MBS, MSc…', subNp: 'एमए, एमबीएस…' },
+  { value: 'MPhil/PhD', en: 'MPhil / PhD', np: 'एमफिल / पीएचडी', sub: 'Research', subNp: 'अनुसन्धान' }
+];
+
+const FIELD_SUGGESTIONS: [string, string][] = [
+  ['Management', 'व्यवस्थापन'], ['Education', 'शिक्षा'], ['Humanities', 'मानविकी'], ['Law', 'कानून'],
+  ['Statistics', 'तथ्याङ्क'], ['Civil Engineering', 'सिभिल इन्जिनियरिङ'], ['Computer Science', 'कम्प्युटर'],
+  ['Nursing', 'नर्सिङ'], ['Agriculture', 'कृषि'], ['Science', 'विज्ञान']
 ];
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
   userProfile,
   lang,
   onClose,
-  onSave
+  onSave,
+  quizAttempts,
+  onOpenProgress
 }) => {
-  const [activeSection, setActiveSection] = useState<'personal' | 'location' | 'education' | 'career'>('personal');
-
   // Personal
   const [name, setName] = useState(userProfile.name || '');
   const [email, setEmail] = useState(userProfile.email || '');
@@ -96,545 +109,600 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     return NEPAL_DISTRICTS.filter((d) => d.province === preferredProvince);
   }, [preferredProvince]);
 
-  const handleCategoryToggle = (cat: VacancyCategory) => {
-    if (preferredCategories.includes(cat)) {
-      if (preferredCategories.length > 1) {
-        setPreferredCategories(preferredCategories.filter((c) => c !== cat));
+  const np = lang === 'np';
+  const [saved, setSaved] = useState<UserProfile>(userProfile);
+  const [editing, setEditing] = useState<FieldKey | null>(null);
+  const [sheetError, setSheetError] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState<null | 'compressing' | 'uploading' | 'removing'>(null);
+  const [photoNote, setPhotoNote] = useState<string | null>(null);
+
+  const buildUpdated = (overrides: Partial<UserProfile> = {}): UserProfile => ({
+    ...saved,
+    name: name.trim(),
+    email: email.trim(),
+    phone: phone.trim(),
+    dateOfBirth: dateOfBirth || undefined,
+    photoUrl: photoUrl.trim() || undefined,
+    age: Number(age) || 25,
+    province,
+    district: district || undefined,
+    municipality: municipality.trim() || undefined,
+    ward: ward ? String(ward).trim() : undefined,
+    qualificationLevel,
+    fieldOfStudy: fieldOfStudy.trim(),
+    institution: institution.trim() || undefined,
+    graduationYear: graduationYear ? String(graduationYear).trim() : undefined,
+    preferredExam: preferredExam || undefined,
+    preferredCategories,
+    preferredOrganization: preferredOrganization.trim() || undefined,
+    preferredProvince,
+    preferredDistrict: preferredDistrict || undefined,
+    resumeText: resumeText.trim() || undefined,
+    updatedAt: new Date().toISOString(),
+    ...overrides
+  });
+
+  const commit = (overrides: Partial<UserProfile> = {}) => {
+    const updated = buildUpdated(overrides);
+    setSaved(updated);
+    onSave(updated);
+  };
+
+  /** Puts every field back to the last saved profile (used by Cancel). */
+  const resetFields = () => {
+    const p = saved;
+    setName(p.name || '');
+    setEmail(p.email || '');
+    setPhone(p.phone || '');
+    setDateOfBirth(p.dateOfBirth || '');
+    setPhotoUrl(p.photoUrl || '');
+    setAge(p.age || 25);
+    setProvince(p.province || 'Bagmati');
+    setDistrict(p.district || '');
+    setMunicipality(p.municipality || '');
+    setWard(p.ward || '');
+    setQualificationLevel(p.qualificationLevel || 'Bachelor Degree');
+    setFieldOfStudy(p.fieldOfStudy || '');
+    setInstitution(p.institution || '');
+    setGraduationYear(p.graduationYear || '');
+    setPreferredExam(p.preferredExam || EXAM_PREFERENCE_OPTIONS[0]);
+    setPreferredOrganization(p.preferredOrganization || '');
+    setPreferredProvince(p.preferredProvince || p.province || 'Bagmati');
+    setPreferredDistrict(p.preferredDistrict || '');
+    setResumeText(p.resumeText || '');
+  };
+
+  const openSheet = (k: FieldKey) => {
+    setSheetError(null);
+    setEditing(k);
+  };
+  const closeSheet = () => {
+    resetFields();
+    setSheetError(null);
+    setEditing(null);
+  };
+  const saveSheet = (e: React.FormEvent) => {
+    e.preventDefault();
+    const required: Partial<Record<FieldKey, [string, string, string]>> = {
+      name: [name, 'Enter your full name.', 'पूरा नाम लेख्नुहोस्।'],
+      email: [email, 'Enter your email address.', 'इमेल ठेगाना लेख्नुहोस्।'],
+      phone: [phone, 'Enter your phone number.', 'फोन नम्बर लेख्नुहोस्।'],
+      field: [fieldOfStudy, 'Enter your field of study.', 'अध्ययनको विषय लेख्नुहोस्।']
+    };
+    const req = editing ? required[editing] : undefined;
+    if (req && !String(req[0]).trim()) {
+      setSheetError(np ? req[2] : req[1]);
+      return;
+    }
+    commit();
+    setEditing(null);
+  };
+
+  /** Compresses the picked photo to a small WebP in the browser, then uploads it. */
+  const handlePhotoPick = async (file: File | undefined) => {
+    if (!file) return;
+    setSheetError(null);
+    setPhotoNote(null);
+    try {
+      setPhotoBusy('compressing');
+      const webp = await compressAvatar(file);
+      setPhotoBusy('uploading');
+      const res = await fetch('/api/profile/photo', { method: 'POST', headers: { 'Content-Type': 'image/webp' }, body: webp });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.photoUrl) {
+        const msg =
+          res.status === 401
+            ? np ? 'फोटो राख्न पहिले साइन इन गर्नुहोस्।' : 'Sign in to add a photo.'
+            : data.error || (np ? 'फोटो अपलोड भएन। फेरि प्रयास गर्नुहोस्।' : 'Could not upload the photo. Please try again.');
+        throw new Error(msg);
       }
-    } else {
-      setPreferredCategories([...preferredCategories, cat]);
+      setPhotoUrl(data.photoUrl);
+      commit({ photoUrl: data.photoUrl });
+      const kb = Math.max(1, Math.round(webp.size / 1024));
+      setPhotoNote(np ? `सेभ भयो (${kb} KB)` : `Saved (${kb} KB)`);
+    } catch (err) {
+      const m = (err as Error).message;
+      setSheetError(
+        m === 'not-image' || m === 'bad-image'
+          ? np ? 'यो फोटो खोल्न सकिएन। अर्को फोटो छान्नुहोस्।' : 'That file could not be read as a photo. Try another one.'
+          : m
+      );
+    } finally {
+      setPhotoBusy(null);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const updated: UserProfile = {
-      ...userProfile,
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      dateOfBirth: dateOfBirth || undefined,
-      photoUrl: photoUrl.trim() || undefined,
-      age: Number(age) || 25,
-      province,
-      district: district || undefined,
-      municipality: municipality.trim() || undefined,
-      ward: ward ? String(ward).trim() : undefined,
-      qualificationLevel,
-      fieldOfStudy: fieldOfStudy.trim(),
-      institution: institution.trim() || undefined,
-      graduationYear: graduationYear ? String(graduationYear).trim() : undefined,
-      preferredExam: preferredExam || undefined,
-      preferredCategories,
-      preferredOrganization: preferredOrganization.trim() || undefined,
-      preferredProvince,
-      preferredDistrict: preferredDistrict || undefined,
-      resumeText: resumeText.trim() || undefined,
-      updatedAt: new Date().toISOString()
-    };
-
-    onSave(updated);
-    onClose();
+  const handlePhotoRemove = async () => {
+    setSheetError(null);
+    setPhotoNote(null);
+    setPhotoBusy('removing');
+    try {
+      const res = await fetch('/api/profile/photo', { method: 'DELETE' });
+      if (!res.ok) throw new Error();
+      setPhotoUrl('');
+      commit({ photoUrl: undefined });
+    } catch {
+      setSheetError(np ? 'फोटो हटाउन सकिएन।' : 'Could not remove the photo.');
+    } finally {
+      setPhotoBusy(null);
+    }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto bg-ink/30 backdrop-blur-sm">
-      <div className="bg-white rounded-[2rem] w-full max-w-2xl text-slate-900 overflow-hidden flex flex-col max-h-[90vh] shadow-soft ring-1 ring-black/[0.03] dark:ring-white/10">
-        {/* Modal Header */}
-        <div className="px-6 py-4 border-b flex items-center justify-between bg-slate-50/50">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
-              {photoUrl ? (
-                <img
-                  src={photoUrl}
-                  alt={name}
-                  className="w-full h-full object-cover rounded-2xl"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <User className="w-5 h-5" />
-              )}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-slate-900 font-sans">
-                  {lang === 'np' ? 'उम्मेदवार प्रोफाइल तथा विवरण' : 'Candidate Profile & Preferences'}
-                </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold flex items-center gap-1">
-                  <Shield className="w-2.5 h-2.5" />
-                  Firebase Sync
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">
-                {lang === 'np'
-                  ? 'सरकारी तथा बैंकिङ परीक्षा तयारी, योग्यता मिलान र सूचनाका लागि'
-                  : 'Voluntary profile information stored in Firebase for exam matching and updates'}
-              </p>
-            </div>
-          </div>
+  const handleCategoryToggle = (cat: VacancyCategory) => {
+    let next = preferredCategories;
+    if (preferredCategories.includes(cat)) {
+      if (preferredCategories.length <= 1) return;
+      next = preferredCategories.filter((c) => c !== cat);
+    } else {
+      next = [...preferredCategories, cat];
+    }
+    setPreferredCategories(next);
+    commit({ preferredCategories: next });
+  };
 
-          <button
-            onClick={onClose}
-            className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
 
-        {/* Section Navigation Tabs */}
-        <div className="px-6 pt-3 bg-white border-b border-slate-100 flex gap-2 overflow-x-auto text-xs font-semibold text-slate-500">
-          <button
-            type="button"
-            onClick={() => setActiveSection('personal')}
-            className={`pb-2.5 px-3 border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
-              activeSection === 'personal'
-                ? 'border-rose-600 text-rose-600 font-bold'
-                : 'border-transparent hover:text-slate-900'
-            }`}
-          >
-            <User className="w-3.5 h-3.5" />
-            <span>{lang === 'np' ? 'व्यक्तिगत विवरण' : '1. Personal'}</span>
-          </button>
+  // ---- derived view data ----
+  const tr = (en: string, npText: string) => (np ? npText : en);
+  const provinceName = (id: string) => {
+    const p = NEPAL_PROVINCES.find((x) => x.id === id);
+    if (!p) return id;
+    return np ? p.nameNp : p.nameEn.replace(/\s*\(.*\)\s*$/, '').replace(/\s+Province$/, '');
+  };
+  const districtName = (n: string) => {
+    if (!np || !n) return n;
+    return NEPAL_DISTRICTS.find((d) => d.name === n)?.nameNp || n;
+  };
+  const qual = QUAL_CHOICES.find((q) => q.value === qualificationLevel);
+  const qualLabel = qual ? (np ? qual.np : qual.en) : qualificationLevel;
+  const has = (v: unknown) => String(v ?? '').trim() !== '';
 
-          <button
-            type="button"
-            onClick={() => setActiveSection('location')}
-            className={`pb-2.5 px-3 border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
-              activeSection === 'location'
-                ? 'border-rose-600 text-rose-600 font-bold'
-                : 'border-transparent hover:text-slate-900'
-            }`}
-          >
-            <MapPin className="w-3.5 h-3.5" />
-            <span>{lang === 'np' ? 'ठेगाना तथा स्थान' : '2. Location'}</span>
-          </button>
+  const completionFields = [name, email, phone, dateOfBirth, district, municipality, fieldOfStudy, graduationYear, institution, preferredExam, resumeText];
+  const pct = Math.round((completionFields.filter(has).length / completionFields.length) * 100);
+  const nudges: [unknown, FieldKey, string, string, string, string][] = [
+    [name, 'name', 'Tell me your name first.', 'पहिले आफ्नो नाम लेख्नुहोस्।', 'Add name', 'नाम थप्नुहोस्'],
+    [district, 'district', 'Add your district to see jobs near you.', 'नजिकका जागिर हेर्न आफ्नो जिल्ला थप्नुहोस्।', 'Add district', 'जिल्ला थप्नुहोस्'],
+    [fieldOfStudy, 'field', 'Add what you studied to see jobs that fit your degree.', 'डिग्री मिल्ने जागिर हेर्न पढेको विषय थप्नुहोस्।', 'Add subject', 'विषय थप्नुहोस्'],
+    [dateOfBirth, 'dob', 'Add your birthday so I can check age limits for you.', 'उमेर हद जाँच्न जन्म मिति थप्नुहोस्।', 'Add birthday', 'जन्म मिति थप्नुहोस्'],
+    [phone, 'phone', 'Add your phone so we can remind you before deadlines.', 'म्याद अघि सम्झाउन फोन नम्बर थप्नुहोस्।', 'Add phone', 'फोन थप्नुहोस्'],
+    [preferredExam, 'exam', 'Pick the exam you want to pass.', 'तपाईं कुन परीक्षा पास गर्न चाहनुहुन्छ? छान्नुहोस्।', 'Pick exam', 'परीक्षा छान्नुहोस्'],
+    [municipality, 'municipality', 'Add your municipality for local-level jobs.', 'स्थानीय तहका जागिरका लागि नगरपालिका थप्नुहोस्।', 'Add municipality', 'नगरपालिका थप्नुहोस्'],
+    [institution, 'institution', 'Add your college to finish your study details.', 'पढाइ विवरण पूरा गर्न कलेज थप्नुहोस्।', 'Add college', 'कलेज थप्नुहोस्'],
+    [graduationYear, 'gradYear', 'Add the year you passed.', 'उत्तीर्ण वर्ष थप्नुहोस्।', 'Add year', 'वर्ष थप्नुहोस्'],
+    [email, 'email', 'Add your email for reminders.', 'सूचनाका लागि इमेल थप्नुहोस्।', 'Add email', 'इमेल थप्नुहोस्'],
+    [resumeText, 'bio', 'Almost done! Write one line about yourself.', 'झन्डै पूरा! आफ्नो बारेमा एक लाइन लेख्नुहोस्।', 'Write it', 'लेख्नुहोस्']
+  ];
+  const nudge = nudges.find(([v]) => !has(v));
+  const initials = (name || email || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?';
+  const facts = [qualLabel, district ? districtName(district) : provinceName(province)].filter(Boolean) as string[];
+  const addLabel = tr('Add', 'थप्नुहोस्');
+  const exam = examChoice(preferredExam);
+  const examArt = exam?.art || guessExamArt(preferredExam);
 
-          <button
-            type="button"
-            onClick={() => setActiveSection('education')}
-            className={`pb-2.5 px-3 border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
-              activeSection === 'education'
-                ? 'border-rose-600 text-rose-600 font-bold'
-                : 'border-transparent hover:text-slate-900'
-            }`}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>{lang === 'np' ? 'शैक्षिक योग्यता' : '3. Education'}</span>
-          </button>
+  const meta: Record<FieldKey, { title: string; why: string }> = {
+    name: { title: np ? 'पूरा नाम' : 'Full name', why: np ? 'प्रमाणपत्रमा जस्तै लेख्नुहोस्।' : 'As it appears on your certificates.' },
+    email: { title: np ? 'इमेल' : 'Email', why: np ? 'म्याद र सूचनाका लागि।' : 'For deadline reminders and notices.' },
+    phone: { title: np ? 'फोन नम्बर' : 'Phone number', why: np ? 'तपाईं र हाम्रो टोलीले मात्र देख्छ।' : 'Only you and our team can see it.' },
+    dob: { title: np ? 'जन्म मिति' : 'Date of birth', why: np ? 'उमेर हद जाँच गर्न प्रयोग हुन्छ।' : 'Used to check age limits on vacancies.' },
+    photo: { title: np ? 'प्रोफाइल फोटो' : 'Profile photo', why: np ? 'फोटो छान्नुहोस्। हामी यसलाई सानो बनाएर सेभ गर्छौं।' : 'Pick a photo. We shrink it to a small file before saving.' },
+    province: { title: np ? 'प्रदेश' : 'Province', why: np ? 'प्रदेश लोक सेवाले स्थायी बासिन्दालाई प्राथमिकता दिन्छ।' : 'Pradesh Lok Sewa vacancies favour permanent residents.' },
+    district: { title: np ? 'जिल्ला' : 'District', why: np ? 'नजिकका भर्ना देखाउन।' : 'We use this to show vacancies posted near you.' },
+    municipality: { title: np ? 'नगरपालिका र वडा' : 'Municipality and ward', why: np ? 'स्थानीय तहका भर्नाका लागि।' : 'For local-level vacancies.' },
+    qualification: { title: np ? 'उच्चतम योग्यता' : 'Highest qualification', why: np ? 'तपाईं योग्य हुने भर्ना देखाउन।' : 'Decides which vacancies you are eligible for.' },
+    field: { title: np ? 'पढेको विषय' : 'What you studied', why: np ? 'एउटा छान्नुहोस् वा आफैं लेख्नुहोस्।' : 'Tap one, or type your own.' },
+    gradYear: { title: np ? 'उत्तीर्ण वर्ष' : 'Year you passed', why: np ? 'वि.सं. वा ई.सं.' : 'B.S. or A.D. is fine.' },
+    institution: { title: np ? 'कलेज / विश्वविद्यालय' : 'College / university', why: np ? 'जस्तै: त्रिभुवन विश्वविद्यालय।' : 'For example Tribhuvan University.' },
+    exam: { title: np ? 'मेरो लक्षित परीक्षा' : 'My target exam', why: np ? 'तपाईंले पास गर्न चाहेको परीक्षा छान्नुहोस्।' : 'Tap the exam you want to pass.' },
+    org: { title: np ? 'मनपर्ने संस्था' : 'Preferred organisation', why: np ? 'ऐच्छिक।' : 'Optional.' },
+    posting: { title: np ? 'काम गर्न चाहेको ठाउँ' : 'Where I want to work', why: np ? 'कहाँ काम गर्न चाहनुहुन्छ?' : 'Where would you like to work?' },
+    bio: { title: np ? 'मेरो बारेमा' : 'About me', why: np ? 'छोटो परिचय, ऐच्छिक।' : 'A short summary. Optional.' }
+  };
 
-          <button
-            type="button"
-            onClick={() => setActiveSection('career')}
-            className={`pb-2.5 px-3 border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
-              activeSection === 'career'
-                ? 'border-rose-600 text-rose-600 font-bold'
-                : 'border-transparent hover:text-slate-900'
-            }`}
-          >
-            <Briefcase className="w-3.5 h-3.5" />
-            <span>{lang === 'np' ? 'परीक्षा प्राथमिकता' : '4. Exam & Career'}</span>
-          </button>
-        </div>
-
-        {/* Modal Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto flex-1 space-y-4 text-xs">
-          {/* 1. PERSONAL INFORMATION */}
-          {activeSection === 'personal' && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="p-3 bg-sky-50/70 rounded-2xl flex items-center justify-between">
-                <div>
-                  <div className="text-slate-800 font-bold text-xs">Firebase Account Identification</div>
-                  <div className="text-[11px] text-slate-500 font-mono">UID: {userProfile.id}</div>
-                </div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">
-                  {userProfile.status === 'suspended' ? 'SUSPENDED' : 'ACTIVE CANDIDATE'}
-                </span>
-              </div>
-
-              <div>
-                <label className="block text-slate-700 mb-1 font-semibold">
-                  {lang === 'np' ? 'पूरा नाम *' : 'Full Name *'}
-                </label>
+  const renderEditor = (k: FieldKey) => {
+    const f = (id: string, label: string, el: React.ReactNode) => (
+      <div className="ss-field">
+        <label htmlFor={id}>{label}</label>
+        {el}
+      </div>
+    );
+    switch (k) {
+      case 'name':
+        return f('pf-name', meta.name.title, <input id="pf-name" autoFocus className="ss-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Nitesh Gupta" />);
+      case 'email':
+        return f('pf-email', meta.email.title, <input id="pf-email" autoFocus type="email" className="ss-input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />);
+      case 'phone':
+        return f('pf-phone', meta.phone.title, <input id="pf-phone" autoFocus type="tel" inputMode="tel" className="ss-input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98XXXXXXXX" />);
+      case 'dob':
+        return (
+          <>
+            {f('pf-dob', meta.dob.title, (
+              <input
+                id="pf-dob"
+                type="date"
+                className="ss-input"
+                value={dateOfBirth}
+                onChange={(e) => {
+                  setDateOfBirth(e.target.value);
+                  if (e.target.value) {
+                    const birthYear = new Date(e.target.value).getFullYear();
+                    const currentYear = new Date().getFullYear();
+                    if (birthYear > 1940 && birthYear < currentYear) setAge(currentYear - birthYear);
+                  }
+                }}
+              />
+            ))}
+            {f('pf-age', np ? 'उमेर' : 'Age', <input id="pf-age" type="number" min={16} max={65} className="ss-input" value={age} onChange={(e) => setAge(Number(e.target.value))} />)}
+          </>
+        );
+      case 'photo':
+        return (
+          <div className="flex items-center gap-4">
+            <span className="pf-avatar flex-none">
+              {photoUrl ? <img src={photoUrl} alt="" referrerPolicy="no-referrer" /> : initials}
+            </span>
+            <div className="flex flex-col items-start gap-2 min-w-0">
+              <label className={`ss-btn inline-flex items-center gap-2 ${photoBusy ? 'opacity-60 pointer-events-none' : ''}`} style={{ cursor: 'pointer' }}>
+                <Camera className="w-4 h-4" />
+                {photoBusy === 'compressing'
+                  ? np ? 'सानो बनाउँदै…' : 'Compressing…'
+                  : photoBusy === 'uploading'
+                    ? np ? 'अपलोड हुँदै…' : 'Uploading…'
+                    : photoUrl ? np ? 'अर्को फोटो छान्नुहोस्' : 'Choose another photo' : np ? 'फोटो छान्नुहोस्' : 'Choose a photo'}
                 <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Nitesh Gupta"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-medium"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'इमेल ठेगाना *' : 'Email Address *'}
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@example.com"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'सम्पर्क फोन नम्बर *' : 'Phone Number (+977) *'}
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+977-98XXXXXXXX"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-mono"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'जन्म मिति (Date of Birth)' : 'Date of Birth (Optional)'}
-                  </label>
-                  <input
-                    type="date"
-                    value={dateOfBirth}
-                    onChange={(e) => {
-                      setDateOfBirth(e.target.value);
-                      if (e.target.value) {
-                        const birthYear = new Date(e.target.value).getFullYear();
-                        const currentYear = new Date().getFullYear();
-                        if (birthYear > 1940 && birthYear < currentYear) {
-                          setAge(currentYear - birthYear);
-                        }
-                      }
-                    }}
-                    className="w-full bg-sky-50/70 rounded-xl p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-rose-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'उमेर (वर्षमा)' : 'Age (Years)'}
-                  </label>
-                  <input
-                    type="number"
-                    min={16}
-                    max={65}
-                    value={age}
-                    onChange={(e) => setAge(Number(e.target.value))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-mono"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-slate-700 mb-1 font-semibold">
-                  {lang === 'np' ? 'प्रोफाइल फोटो लिङ्क (Photo URL)' : 'Profile Photo URL (Optional)'}
-                </label>
-                <input
-                  type="url"
-                  value={photoUrl}
-                  onChange={(e) => setPhotoUrl(e.target.value)}
-                  placeholder="https://example.com/photo.jpg"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-mono text-[11px]"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* 2. LOCATION */}
-          {activeSection === 'location' && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'प्रदेश (Province) *' : 'Province Residence *'}
-                  </label>
-                  <select
-                    value={province}
-                    onChange={(e) => {
-                      const newProv = e.target.value as Province;
-                      setProvince(newProv);
-                      // Clear district if not belonging to new province
-                      const inNew = NEPAL_DISTRICTS.some((d) => d.province === newProv && d.name === district);
-                      if (!inNew) setDistrict('');
-                    }}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-medium"
-                  >
-                    {NEPAL_PROVINCES.filter((p) => p.id !== 'All Nepal').map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nameEn} ({p.nameNp})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'जिल्ला (District)' : 'District (77 Nepal Districts)'}
-                  </label>
-                  <select
-                    value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-medium"
-                  >
-                    <option value="">-- Select District --</option>
-                    {availableDistricts.map((d) => (
-                      <option key={d.name} value={d.name}>
-                        {d.name} ({d.nameNp}) - HQ: {d.headquarters}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="sm:col-span-2">
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'नगरपालिका / गाउँपालिका' : 'Municipality / Rural Municipality'}
-                  </label>
-                  <input
-                    type="text"
-                    value={municipality}
-                    onChange={(e) => setMunicipality(e.target.value)}
-                    placeholder="e.g. Kathmandu Metropolitan City / Pokhara Lekhnath"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'वडा नम्बर' : 'Ward No.'}
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={35}
-                    value={ward}
-                    onChange={(e) => setWard(e.target.value)}
-                    placeholder="e.g. 10"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-mono"
-                  />
-                </div>
-              </div>
-
-              <div className="p-3 bg-blue-50/70 rounded-2xl flex items-start gap-2.5 text-blue-900">
-                <MapPin className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                <p className="text-[11px] leading-relaxed">
-                  Provincial vacancies published by Pradesh Lok Sewa Aayog (Pradesh 1 to Sudurpashchim) prioritize
-                  permanent residents of the respective province.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* 3. EDUCATION */}
-          {activeSection === 'education' && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'उच्चतम शैक्षिक योग्यता *' : 'Highest Qualification Level *'}
-                  </label>
-                  <select
-                    value={qualificationLevel}
-                    onChange={(e) => setQualificationLevel(e.target.value as QualificationLevel)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-medium"
-                  >
-                    <option value="SEE/SLC">SEE/SLC (Class 10)</option>
-                    <option value="+2 High School">+2 / Intermediate (Class 12)</option>
-                    <option value="Bachelor Degree">Bachelor Degree (Graduate)</option>
-                    <option value="Master Degree">Master Degree (Postgraduate)</option>
-                    <option value="MPhil/PhD">MPhil / PhD (Doctorate)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'उत्तीर्ण वर्ष (Graduation Year)' : 'Graduation Year'}
-                  </label>
-                  <input
-                    type="text"
-                    value={graduationYear}
-                    onChange={(e) => setGraduationYear(e.target.value)}
-                    placeholder="e.g. 2024 A.D. / 2080 B.S."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-mono"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-slate-700 mb-1 font-semibold">
-                  {lang === 'np' ? 'अध्ययनको विषय / संकाय (Field of Study) *' : 'Field / Stream of Study *'}
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={fieldOfStudy}
-                  onChange={(e) => setFieldOfStudy(e.target.value)}
-                  placeholder="e.g. Computer Science, Public Administration, Civil Engineering, Management, Law, General Science"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300"
-                />
-              </div>
-
-              <div>
-                <label className="block text-slate-700 mb-1 font-semibold">
-                  {lang === 'np' ? 'शिक्षण संस्था / विश्वविद्यालय' : 'Institution / University / Board'}
-                </label>
-                <input
-                  type="text"
-                  value={institution}
-                  onChange={(e) => setInstitution(e.target.value)}
-                  placeholder="e.g. Tribhuvan University / Kathmandu University / NEB"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* 4. CAREER & EXAM PREFERENCES */}
-          {activeSection === 'career' && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div>
-                <label className="block text-slate-700 mb-1 font-semibold">
-                  {lang === 'np' ? 'लक्षित परीक्षा (Target Exam Profile)' : 'Target Examination Focus'}
-                </label>
-                <select
-                  value={preferredExam}
-                  onChange={(e) => setPreferredExam(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-medium"
-                >
-                  {EXAM_PREFERENCE_OPTIONS.map((exam) => (
-                    <option key={exam} value={exam}>
-                      {exam}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-slate-700 mb-1 font-semibold">
-                  {lang === 'np' ? 'प्राथमिकता श्रेणीहरू (Preferred Sectors)' : 'Preferred Government Sectors'}
-                </label>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {AVAILABLE_CATEGORIES.map((cat) => {
-                    const selected = preferredCategories.includes(cat);
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => handleCategoryToggle(cat)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${
-                          selected
-                            ? 'bg-rose-600 text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
-                        }`}
-                      >
-                        {selected && <Check className="w-3.5 h-3.5" />}
-                        <span>{cat}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'प्राथमिकता संस्था (Target Organization)' : 'Preferred Organization (Optional)'}
-                  </label>
-                  <input
-                    type="text"
-                    value={preferredOrganization}
-                    onChange={(e) => setPreferredOrganization(e.target.value)}
-                    placeholder="e.g. Nepal Bank Limited / NEA / Ministry of Finance"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 mb-1 font-semibold">
-                    {lang === 'np' ? 'कार्यक्षेत्र प्रदेश' : 'Preferred Posting Province'}
-                  </label>
-                  <select
-                    value={preferredProvince}
-                    onChange={(e) => {
-                      const newP = e.target.value as Province;
-                      setPreferredProvince(newP);
-                      setPreferredDistrict('');
-                    }}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-full p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 font-medium"
-                  >
-                    {NEPAL_PROVINCES.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nameEn}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-slate-700 mb-1 font-semibold">
-                  {lang === 'np' ? 'बायोडाटा / संक्षिप्त परिचय (Short Resume / Bio)' : 'Voluntary Candidate Bio / Summary'}
-                </label>
-                <textarea
-                  rows={3}
-                  value={resumeText}
-                  onChange={(e) => setResumeText(e.target.value)}
-                  placeholder="Summary of qualifications, public service aspirations, or exam history..."
-                  className="w-full bg-sky-50/70 rounded-2xl p-2.5 text-slate-900 focus:bg-white focus:ring-2 focus:ring-sky-300 text-xs"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Modal Footer */}
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-            <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Real-time sync to Firebase Firestore collection</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-full transition"
-              >
-                {lang === 'np' ? 'रद्द गर्नुहोस्' : 'Cancel'}
-              </button>
-
-              {activeSection !== 'career' ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeSection === 'personal') setActiveSection('location');
-                    else if (activeSection === 'location') setActiveSection('education');
-                    else if (activeSection === 'education') setActiveSection('career');
+                  id="pf-photo"
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  disabled={!!photoBusy}
+                  onChange={(e) => {
+                    void handlePhotoPick(e.target.files?.[0]);
+                    e.target.value = '';
                   }}
-                  className="px-5 py-2 bg-slate-900 hover:bg-black text-white font-bold rounded-full transition"
-                >
-                  {lang === 'np' ? 'अर्को खण्ड →' : 'Next Step →'}
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-full transition flex items-center gap-2"
-                >
-                  <Check className="w-4 h-4" />
-                  <span>{lang === 'np' ? 'प्रोफाइल सेभ गर्नुहोस्' : 'Save Profile'}</span>
+                />
+              </label>
+              {photoUrl && (
+                <button type="button" className="text-sm text-ink-soft underline disabled:opacity-60 min-h-[36px]" disabled={!!photoBusy} onClick={() => void handlePhotoRemove()}>
+                  {photoBusy === 'removing' ? (np ? 'हटाउँदै…' : 'Removing…') : np ? 'फोटो हटाउनुहोस्' : 'Remove photo'}
                 </button>
               )}
+              {photoNote && <span className="text-xs text-ink-soft" role="status">{photoNote}</span>}
             </div>
           </div>
-        </form>
+        );
+      case 'province':
+        return (
+          <div className="pf-pick-grid" role="group" aria-label={meta.province.title}>
+            {NEPAL_PROVINCES.filter((p) => p.id !== 'All Nepal').map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                className="pf-pick"
+                aria-pressed={province === p.id}
+                onClick={() => {
+                  setProvince(p.id);
+                  if (!NEPAL_DISTRICTS.some((d) => d.province === p.id && d.name === district)) setDistrict('');
+                }}
+              >
+                <span className="pf-num">{num(i + 1, lang)}</span>
+                {provinceName(p.id)}
+              </button>
+            ))}
+          </div>
+        );
+      case 'district':
+        return (
+          <>
+            <p className="pf-mini-label" style={{ paddingLeft: 0 }}>
+              {tr('Districts in', 'प्रदेश:')} {provinceName(province)} ·{' '}
+              <button type="button" className="underline" onClick={() => setEditing('province')}>{tr('change province', 'प्रदेश बदल्नुहोस्')}</button>
+            </p>
+            <div className="pf-pick-grid three" role="group" aria-label={meta.district.title}>
+              {availableDistricts.map((d) => (
+                <button key={d.name} type="button" className="pf-pick" aria-pressed={district === d.name} onClick={() => setDistrict(d.name)}>
+                  {np ? d.nameNp : d.name}
+                </button>
+              ))}
+            </div>
+          </>
+        );
+      case 'municipality':
+        return (
+          <>
+            {f('pf-mun', np ? 'नगरपालिका / गाउँपालिका' : 'Municipality', <input id="pf-mun" autoFocus className="ss-input" value={municipality} onChange={(e) => setMunicipality(e.target.value)} placeholder="e.g. Lalitpur Metropolitan City" />)}
+            {f('pf-ward', np ? 'वडा नम्बर' : 'Ward no.', <input id="pf-ward" type="number" min={1} max={35} className="ss-input" value={ward} onChange={(e) => setWard(e.target.value)} placeholder="e.g. 10" />)}
+          </>
+        );
+      case 'qualification':
+        return (
+          <div className="pf-pick-grid" role="group" aria-label={meta.qualification.title}>
+            {QUAL_CHOICES.map((q) => (
+              <button key={q.value} type="button" className="pf-pick" aria-pressed={qualificationLevel === q.value} onClick={() => setQualificationLevel(q.value)}>
+                {np ? q.np : q.en}
+                <small>{np ? q.subNp : q.sub}</small>
+              </button>
+            ))}
+          </div>
+        );
+      case 'field':
+        return (
+          <>
+            <div className="pf-chips" style={{ paddingLeft: 0 }}>
+              {FIELD_SUGGESTIONS.map(([en, npl]) => (
+                <button key={en} type="button" className="pf-chip" aria-pressed={fieldOfStudy.trim().toLowerCase() === en.toLowerCase()} onClick={() => setFieldOfStudy(en)}>
+                  {np ? npl : en}
+                </button>
+              ))}
+            </div>
+            {f('pf-field', tr('Or type it', 'वा आफैं लेख्नुहोस्'), <input id="pf-field" className="ss-input" value={fieldOfStudy} onChange={(e) => setFieldOfStudy(e.target.value)} placeholder="e.g. Statistics" />)}
+          </>
+        );
+      case 'gradYear':
+        return f('pf-grad', meta.gradYear.title, <input id="pf-grad" autoFocus className="ss-input" value={graduationYear} onChange={(e) => setGraduationYear(e.target.value)} placeholder="e.g. 2080 B.S." />);
+      case 'institution':
+        return f('pf-inst', meta.institution.title, <input id="pf-inst" autoFocus className="ss-input" value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="e.g. Tribhuvan University" />);
+      case 'exam':
+        return (
+          <div className="pf-pick-grid three" role="group" aria-label={meta.exam.title}>
+            {EXAM_CHOICES.map((x) => (
+              <button key={x.value} type="button" className="pf-pick" aria-pressed={preferredExam === x.value} onClick={() => setPreferredExam(x.value)} title={x.value}>
+                <ExamArt art={x.art} />
+                <span className="leading-tight">{np ? x.np : x.en}</span>
+              </button>
+            ))}
+          </div>
+        );
+      case 'org':
+        return f('pf-org', meta.org.title, <input id="pf-org" autoFocus className="ss-input" value={preferredOrganization} onChange={(e) => setPreferredOrganization(e.target.value)} placeholder="e.g. Nepal Rastra Bank" />);
+      case 'posting':
+        return (
+          <>
+            {f('pf-pprov', np ? 'प्रदेश' : 'Province', (
+              <select
+                id="pf-pprov"
+                className="ss-input"
+                value={preferredProvince}
+                onChange={(e) => {
+                  setPreferredProvince(e.target.value as Province);
+                  setPreferredDistrict('');
+                }}
+              >
+                {NEPAL_PROVINCES.map((p) => <option key={p.id} value={p.id}>{np ? p.nameNp : p.nameEn}</option>)}
+              </select>
+            ))}
+            {preferredProvince !== 'All Nepal' && f('pf-pdist', np ? 'जिल्ला (ऐच्छिक)' : 'District (optional)', (
+              <select id="pf-pdist" className="ss-input" value={preferredDistrict} onChange={(e) => setPreferredDistrict(e.target.value)}>
+                <option value="">{np ? 'कुनै पनि' : 'Any district'}</option>
+                {preferredAvailableDistricts.map((d) => <option key={d.name} value={d.name}>{np ? d.nameNp : d.name}</option>)}
+              </select>
+            ))}
+          </>
+        );
+      case 'bio':
+        return f('pf-bio', meta.bio.title, <textarea id="pf-bio" autoFocus rows={4} className="ss-input" value={resumeText} onChange={(e) => setResumeText(e.target.value)} placeholder={np ? 'योग्यता, अनुभव वा लक्ष्य…' : 'Qualifications, experience or goals…'} />);
+    }
+  };
+
+  const wideSheet = editing === 'exam' || editing === 'district' || editing === 'province' || editing === 'qualification' || editing === 'field';
+  const sub = !!userProfile.isSubscriber;
+  const planName = userProfile.subscriptionPlan || (sub ? tr('Premium', 'प्रिमियम') : tr('Free plan', 'निःशुल्क योजना'));
+  const showPlan = sub || has(userProfile.subscriptionPlan);
+  const expiry = userProfile.subscriptionExpiry ? new Date(userProfile.subscriptionExpiry) : null;
+  const ring = pct >= 100 ? '#12a150' : pct >= 60 ? '#e8920c' : '#f97316';
+
+  return (
+    <div
+      className="ss fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-ink/30 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={np ? 'प्रोफाइल' : 'Profile'}
+        className="pf-shell relative w-full sm:max-w-2xl max-h-[94vh] flex flex-col overflow-hidden rounded-t-[28px] sm:rounded-[28px]"
+        style={{ boxShadow: 'var(--ss-shadow-soft)' }}
+      >
+        <div className="flex items-center justify-between px-4 pt-3">
+          <h2 className="font-display text-[15px] font-semibold text-slate-600 dark:text-slate-300 pl-1">{tr('My profile', 'मेरो प्रोफाइल')}</h2>
+          <button type="button" className="ss-icon-btn" style={{ width: 44, height: 44 }} onClick={onClose} aria-label={np ? 'बन्द गर्नुहोस्' : 'Close'}>
+            <X />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto px-3 sm:px-5 pb-6">
+          {/* Header card */}
+          <section className="rc-paper pf-hero">
+            <span className="rc-tape" style={{ ['--tape' as string]: '#bfe0f7' } as React.CSSProperties} />
+            <div className="pf-hero-top">
+              <div className="flex flex-col items-center flex-none">
+                <SketchRing value={pct} size={112} color={ring} label={tr(`Profile ${pct}% complete`, `प्रोफाइल ${num(pct, lang)}% पूरा`)}>
+                  <button type="button" className="pf-avatar-btn" onClick={() => openSheet('photo')} aria-label={np ? 'फोटो बदल्नुहोस्' : 'Change photo'}>
+                    <span className="pf-avatar">{photoUrl ? <img src={photoUrl} alt="" referrerPolicy="no-referrer" /> : initials}</span>
+                    <span className="pf-cam" style={{ right: -2, bottom: -2 }}><Camera /></span>
+                  </button>
+                </SketchRing>
+                <span className="pf-pct">{num(pct, lang)}% {tr('done', 'पूरा')}</span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="pf-name">{name || (np ? 'तपाईंको नाम' : 'Your name')}</h2>
+                {email && <p className="pf-sub">{email}</p>}
+                {facts.length > 0 && (
+                  <div className="pf-facts">
+                    {facts.map((x) => <span key={x} className="pf-fact">{x}</span>)}
+                    {sub && (
+                      <span className="pf-fact inline-flex items-center gap-1" style={{ background: '#fef3c7', borderColor: '#f59e0b', color: '#92400e' }}>
+                        <Crown className="w-3.5 h-3.5" /> {planName}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {userProfile.status === 'suspended' && (
+              <div className="ss-error mt-4">
+                {np ? 'तपाईंको खाता निलम्बित छ।' : 'Your account is suspended. Contact support to restore it.'}
+              </div>
+            )}
+
+            <div className="pf-coach">
+              {nudge ? (
+                <Coach
+                  pose="search"
+                  text={np ? nudge[3] : nudge[2]}
+                  action={
+                    <button type="button" className="pf-cta" onClick={() => openSheet(nudge[1])}>
+                      <Plus strokeWidth={3} /> {np ? nudge[5] : nudge[4]}
+                    </button>
+                  }
+                />
+              ) : (
+                <Coach pose="cheer" text={tr('Your profile is complete! I will show jobs that fit you.', 'प्रोफाइल पूरा भयो! अब म तपाईंलाई मिल्ने जागिर देखाउँछु।')} />
+              )}
+            </div>
+          </section>
+
+          {quizAttempts && <ProgressStrip attempts={quizAttempts} lang={lang} onOpen={onOpenProgress} />}
+
+          <div className="pf-grid">
+            <PictureCard tone="lav" icon={<User />} title={tr('About me', 'मेरो बारेमा')} done={[name, email, phone, dateOfBirth].filter(has).length} total={4} lang={lang}>
+              <FieldRow icon={<User />} label={meta.name.title} value={name} addLabel={addLabel} onClick={() => openSheet('name')} />
+              <FieldRow icon={<Mail />} label={meta.email.title} value={email} addLabel={addLabel} onClick={() => openSheet('email')} />
+              <FieldRow icon={<Phone />} label={meta.phone.title} value={phone} addLabel={addLabel} onClick={() => openSheet('phone')} />
+              <FieldRow icon={<Cake />} label={meta.dob.title} value={dateOfBirth ? `${dateOfBirth}${age ? ` · ${tr(`${age} yrs`, `${num(age, lang)} वर्ष`)}` : ''}` : ''} addLabel={addLabel} onClick={() => openSheet('dob')} />
+            </PictureCard>
+
+            <PictureCard tone="blue" icon={<MapPin />} title={tr('Where I live', 'म बस्ने ठाउँ')} done={[province, district, municipality].filter(has).length} total={3} lang={lang} delay={60}>
+              <FieldRow icon={<MapIcon />} label={meta.province.title} value={provinceName(province)} addLabel={addLabel} onClick={() => openSheet('province')} />
+              <FieldRow icon={<MapPin />} label={meta.district.title} value={districtName(district)} addLabel={addLabel} onClick={() => openSheet('district')} />
+              <FieldRow icon={<Home />} label={np ? 'नगरपालिका / वडा' : 'Municipality / ward'} value={municipality ? `${municipality}${ward ? `-${ward}` : ''}` : ''} addLabel={addLabel} onClick={() => openSheet('municipality')} />
+            </PictureCard>
+
+            <PictureCard tone="peach" icon={<GraduationCap />} title={tr('My study', 'मेरो पढाइ')} done={[qualificationLevel, fieldOfStudy, graduationYear, institution].filter(has).length} total={4} lang={lang} delay={120}>
+              <div className="pf-mini-label">{tr('Highest pass', 'सबैभन्दा माथिल्लो पढाइ')}</div>
+              <div className="pf-chips" role="group" aria-label={meta.qualification.title}>
+                {QUAL_CHOICES.map((q) => (
+                  <button
+                    key={q.value}
+                    type="button"
+                    className="pf-chip"
+                    aria-pressed={qualificationLevel === q.value}
+                    onClick={() => {
+                      if (qualificationLevel === q.value) return;
+                      setQualificationLevel(q.value);
+                      commit({ qualificationLevel: q.value });
+                    }}
+                  >
+                    {qualificationLevel === q.value && <Check strokeWidth={3} />}
+                    {np ? q.np : q.en}
+                  </button>
+                ))}
+              </div>
+              <FieldRow icon={<BookOpen />} label={meta.field.title} value={fieldOfStudy} addLabel={addLabel} onClick={() => openSheet('field')} />
+              <FieldRow icon={<Calendar />} label={meta.gradYear.title} value={graduationYear} addLabel={addLabel} onClick={() => openSheet('gradYear')} />
+              <FieldRow icon={<School />} label={meta.institution.title} value={institution} addLabel={addLabel} onClick={() => openSheet('institution')} />
+            </PictureCard>
+
+            <PictureCard tone="mint" icon={<Target />} title={tr('My exam goal', 'मेरो परीक्षा लक्ष्य')} done={[preferredExam, preferredOrganization, resumeText].filter(has).length} total={3} lang={lang} delay={180}>
+              <button type="button" className="pf-goal" onClick={() => openSheet('exam')}>
+                <ExamArt art={examArt} />
+                <span className="min-w-0 flex-1">
+                  <span className="pf-goal-sub">{tr('I want to pass', 'म पास गर्न चाहन्छु')}</span>
+                  <span className="pf-goal-name">{exam ? (np ? exam.np : exam.en) : preferredExam || tr('Pick an exam', 'परीक्षा छान्नुहोस्')}</span>
+                </span>
+                <PenLine className="w-5 h-5 text-slate-500 flex-none" />
+              </button>
+              <div className="pf-mini-label" style={{ marginTop: 6 }}>{tr('Show me jobs in', 'मलाई यी जागिर देखाउनुहोस्')}</div>
+              <div className="pf-chips" role="group">
+                {AVAILABLE_CATEGORIES.map((cat) => {
+                  const on = preferredCategories.includes(cat);
+                  return (
+                    <button key={cat} type="button" className="pf-chip" aria-pressed={on} onClick={() => handleCategoryToggle(cat)}>
+                      {on && <Check strokeWidth={3} />}
+                      {np ? CATEGORY_NP[cat] || cat : cat}
+                    </button>
+                  );
+                })}
+              </div>
+              <FieldRow icon={<Building2 />} label={np ? 'मनपर्ने संस्था' : 'Favourite office'} value={preferredOrganization} addLabel={addLabel} onClick={() => openSheet('org')} />
+              <FieldRow icon={<Briefcase />} label={meta.posting.title} value={preferredDistrict ? districtName(preferredDistrict) : provinceName(preferredProvince)} addLabel={addLabel} onClick={() => openSheet('posting')} />
+              <FieldRow icon={<PenLine />} label={meta.bio.title} value={resumeText} addLabel={addLabel} onClick={() => openSheet('bio')} />
+            </PictureCard>
+          </div>
+
+          {showPlan && (
+            <section className="pf-card sky mt-4 flex items-center gap-3">
+              <span className="pf-card-icon" style={sub ? { background: '#fef3c7', color: '#92400e' } : undefined}><Crown /></span>
+              <div className="min-w-0">
+                <div className="text-[12.5px] text-slate-600 dark:text-slate-300">{tr('My plan', 'मेरो योजना')}</div>
+                <div className="font-semibold text-[15px] text-slate-900 dark:text-white">
+                  {planName}
+                  {sub && expiry && !Number.isNaN(expiry.getTime()) && (
+                    <span className="font-normal text-[13px] text-slate-600 dark:text-slate-300">
+                      {' · '}{tr('until', 'सम्म')} {expiry.toLocaleDateString(np ? 'ne-NP' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+
+          <p className="ss-fine" style={{ marginTop: 18, fontSize: 12 }}>
+            {np ? 'तपाईं र हाम्रो टोलीले मात्र यो देख्न सक्छ।' : 'Only you and our team can see your profile.'}
+          </p>
+        </div>
+
+        {editing && (
+          <div
+            className="absolute inset-0 flex items-end sm:items-center justify-center bg-ink/30"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeSheet();
+            }}
+          >
+            <form className={`ss-sheet pf-sheet ${wideSheet ? 'wide' : ''}`} onSubmit={saveSheet}>
+              <div className="ss-grabber sm:hidden" />
+              <h3>{meta[editing].title}</h3>
+              <p className="why">{meta[editing].why}</p>
+              {renderEditor(editing)}
+              {sheetError && <div className="ss-error">{sheetError}</div>}
+              <div className="ss-btns">
+                <button type="button" className="ss-btn quiet" onClick={closeSheet}>{np ? 'रद्द' : 'Cancel'}</button>
+                {editing === 'photo' ? (
+                  <button type="button" className="ss-btn" disabled={!!photoBusy} onClick={() => { setPhotoNote(null); setEditing(null); }}>{np ? 'भयो' : 'Done'}</button>
+                ) : (
+                  <button type="submit" className="ss-btn">{np ? 'सेभ' : 'Save'}</button>
+                )}
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );
 };
+
+type FieldKey =
+  | 'name' | 'email' | 'phone' | 'dob' | 'photo'
+  | 'province' | 'district' | 'municipality'
+  | 'qualification' | 'field' | 'gradYear' | 'institution'
+  | 'exam' | 'org' | 'posting' | 'bio';

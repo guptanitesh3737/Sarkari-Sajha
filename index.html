@@ -6,16 +6,17 @@
     <title>SarkariSajha – Official Nepal Government Vacancies, Lok Sewa & Exam Preparation</title>
     
     <!-- PWA & Mobile Web App Meta -->
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icon-192.svg" />
+    <link rel="manifest" href="/manifest.webmanifest?v=4" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=4" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
     <meta name="theme-color" content="#bfe3fb" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="SarkariSajha" />
     <meta name="application-name" content="SarkariSajha" />
-    <meta name="msapplication-TileColor" content="#2563eb" />
+    <meta name="msapplication-TileColor" content="#bfe3fb" />
     <meta name="format-detection" content="telephone=no" />
     <meta
       name="description"
@@ -24,7 +25,8 @@
     <meta name="keywords" content="Lok Sewa Aayog, Nepal Government Vacancies, PSC Nepal, TSC Vacancy 2026, Sarkari Jagir, Loksewa GK, Nepal Job Portal" />
     <meta name="author" content="SarkariSajha Editorial Board" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://sarkarisajha.com/" />
+    <link rel="canonical" href="https://sarkari-sajha.com/" />
+    <script src="/redirect.js"></script>
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -34,7 +36,7 @@
       property="og:description"
       content="Find verified Nepal Government job notices, syllabus outlines, past questions, and daily Lok Sewa practice tests."
     />
-    <meta property="og:url" content="https://sarkarisajha.com/" />
+    <meta property="og:url" content="https://sarkari-sajha.com/" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -44,13 +46,28 @@
       content="Find verified Nepal Government job notices, syllabus outlines, past questions, and daily Lok Sewa practice tests."
     />
 
-    <!-- Preconnect Fonts -->
+    <!-- Fonts. Inter + Bricolage Grotesque (Latin UI text) block render as before so the first paint
+         is already in the final typeface. Mukta (Devanagari fallback) and Kalam (handwritten notes) load
+         without blocking render: print-media stylesheet switched to all once loaded. Each @font-face
+         has a unicode-range, so browsers only download the files a page actually uses. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600;700&family=Mukta:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      data-async-css
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body class="antialiased selection:bg-sky-200 selection:text-ink">
     <div id="root"></div>
