@@ -14,7 +14,10 @@ interface PwaInstallPromptProps {
 
 /** The Android app (Flutter build) served from /public/downloads. */
 const ANDROID_APK_FILE = 'SarkariSajha.apk';
-const ANDROID_APK_URL = `/downloads/${ANDROID_APK_FILE}`;
+/** Main download: GitHub Releases ("latest" always points at the newest release asset). */
+const ANDROID_APK_URL = `https://github.com/guptanitesh3737/Sarkari-Sajha/releases/latest/download/${ANDROID_APK_FILE}`;
+/** Second server (Cloudflare R2 via the Worker, resumable) if GitHub is slow or blocked. */
+const ANDROID_APK_MIRROR = `/downloads/${ANDROID_APK_FILE}`;
 const ANDROID_APK_SIZE = '10 MB';
 
 const DISMISS_KEY = 'sarkarisajha_pwa_banner_dismissed_at';
@@ -231,14 +234,17 @@ export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
             <div className="space-y-4">
               <a
                 href={ANDROID_APK_URL}
-                download={ANDROID_APK_FILE}
+                rel="noopener"
                 className="w-full py-3.5 font-bold text-sm rounded-full transition flex items-center justify-center gap-2 bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
               >
                 <Download className="w-4 h-4" />
                 <span>{lang === 'np' ? 'एन्ड्रोइड एप डाउनलोड गर्नुहोस्' : 'Download the Android app'}</span>
               </a>
               <p className="-mt-2 text-[11px] text-center text-slate-500 dark:text-slate-400">
-                APK · {ANDROID_APK_SIZE} · {lang === 'np' ? 'निःशुल्क' : 'Free'}
+                APK · {ANDROID_APK_SIZE} · {lang === 'np' ? 'निःशुल्क' : 'Free'} ·{' '}
+                <a href={ANDROID_APK_MIRROR} download={ANDROID_APK_FILE} className="underline hover:text-sky-700 dark:hover:text-sky-300">
+                  {lang === 'np' ? 'ढिलो भयो? अर्को सर्भरबाट' : 'Slow? Try the other server'}
+                </a>
               </p>
 
               <ol className="space-y-2 bg-sky-50/70 dark:bg-white/5 p-4 rounded-2xl text-xs text-slate-700 dark:text-slate-300 list-decimal pl-8 marker:font-bold marker:text-sky-600">
