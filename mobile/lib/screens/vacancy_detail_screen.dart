@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -12,7 +13,7 @@ import '../widgets/common.dart';
 import '../widgets/report_card.dart';
 import '../widgets/vacancies_detail_parts.dart';
 import '../widgets/vacancies_parts.dart';
-import '../widgets/app_icons.dart';
+import '../widgets/sky.dart';
 
 class VacancyDetailScreen extends StatefulWidget {
   const VacancyDetailScreen({super.key, required this.idOrSlug, this.initial});
@@ -66,255 +67,301 @@ class _VacancyDetailScreenState extends State<VacancyDetailScreen> {
   Widget build(BuildContext context) {
     final v = _v;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Job details'),
-        actions: [
-          if (v != null) SaveVacancyButton(v, compact: true),
-          if (v != null) IconButton(tooltip: 'Share', onPressed: _share, icon: const AppIcon(Glyph.share)),
-          const SizedBox(width: 4),
-        ],
+      backgroundColor: Brand.canvas,
+      body: SkyBackground(
+        child: SafeArea(
+          bottom: false,
+          child: v == null
+              ? Column(children: [
+                  _topRow(null),
+                  Expanded(child: _error != null ? ErrorView(error: _error!, onRetry: _load) : const SkeletonList(count: 3)),
+                ])
+              : RefreshIndicator(onRefresh: _load, child: _content(v)),
+        ),
       ),
-      body: v == null
-          ? (_error != null ? ErrorView(error: _error!, onRetry: _load) : const SkeletonList(count: 3))
-          : RefreshIndicator(onRefresh: _load, child: _content(v)),
-      bottomNavigationBar: v == null ? null : _bottomBar(v),
     );
   }
 
-  Widget _bottomBar(Vacancy v) {
-    final closed = v.statusOn() == DeadlineStatus.closed;
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Brand.border)),
-        ),
+  Widget _topRow(Vacancy? v) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
         child: Row(children: [
-          Expanded(
-            child: SizedBox(
-              height: 48,
-              child: OutlinedButton.icon(
-                onPressed: v.noticeUrl == null ? null : () => openUrl(context, v.noticeUrl),
-                icon: const AppIcon(Glyph.doc, size: 18),
-                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Notice')),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 2,
-            child: SizedBox(
-              height: 48,
-              child: FilledButton.icon(
-                style: closed || v.applyUrl == null ? null : FilledButton.styleFrom(backgroundColor: rcOrange),
-                onPressed: closed || v.applyUrl == null ? null : _apply,
-                icon: const AppIcon(Glyph.external, size: 18),
-                label: FittedBox(fit: BoxFit.scaleDown, child: Text(closed ? 'Applications closed' : 'Apply now')),
-              ),
-            ),
-          ),
+          const BackPill(label: 'All jobs', outlined: false),
+          const Spacer(),
+          if (v != null) RoundIconButton(icon: LucideIcons.share2, tooltip: 'Share', onTap: _share),
         ]),
-      ),
-    );
-  }
+      );
 
   Widget _content(Vacancy v) {
-    final status = v.statusOn();
-    final closed = status == DeadlineStatus.closed;
+    final closed = v.statusOn() == DeadlineStatus.closed;
+    final tone = DeadlineTone.of(v);
     bool has(String? s) => s != null && !isPlaceholder(s);
+    final applyHref = v.applyUrl;
+    final host = Uri.tryParse(applyHref ?? v.noticeUrl ?? '')?.host.replaceFirst('www.', '');
 
-    // Short, big facts for the picture tiles.
-    final levelNo = v.level == null ? null : RegExp(r'Level\s*(\d+)', caseSensitive: false).firstMatch(v.level!)?.group(1);
+    // Key facts as picture tiles, like the website.
     final ageRange = v.ageText == null ? null : RegExp(r'(\d+)\s*[–-]\s*(\d+)').firstMatch(v.ageText!);
+    final place = v.province == 'All Nepal' ? 'All Nepal' : (v.district ?? v.province);
+    final pay = salaryShort(v.salary);
     final exam = parseDay(v.examDate);
     final tiles = <KeyFact>[
-      if (v.posts != null) KeyFact(Glyph.seats, '${v.posts}', v.posts == 1 ? 'Seat' : 'Seats'),
-      if (levelNo != null) KeyFact(Glyph.level, levelNo, 'Level'),
-      if (v.fee != null) KeyFact(Glyph.money, '${v.fee}', 'Fee (rupees)'),
-      if (ageRange != null) KeyFact(Glyph.cake, '${ageRange.group(1)}–${ageRange.group(2)}', 'Age (years)'),
-      if (exam != null) KeyFact(Glyph.calendar, formatDay(exam), 'Exam day'),
+      KeyFact(LucideIcons.users, '${v.posts ?? 1}', (v.posts ?? 1) == 1 ? 'Seat' : 'Seats'),
+      if (v.level != null) KeyFact(LucideIcons.layers, shortLevel(v.level!), 'Job level', hint: v.level!.length > 12 ? v.level : null),
+      if (v.fee != null) KeyFact(LucideIcons.receipt, 'Rs ${v.fee}', 'Form fee'),
+      if (ageRange != null) KeyFact(LucideIcons.cake, '${ageRange.group(1)}–${ageRange.group(2)}', 'Age (years)'),
+      if (pay != null) KeyFact(LucideIcons.banknote, pay, 'Monthly pay'),
+      if (place != null) KeyFact(LucideIcons.mapPin, place, 'Where'),
+      if (exam != null) KeyFact(LucideIcons.calendarDays, formatDay(exam), 'Exam day'),
     ];
 
-    final more = <(Glyph, String, String)>[
-      if (has(v.salary)) (Glyph.money, 'Salary', v.salary!),
-      if (v.level != null && levelNo == null) (Glyph.level, 'Level', v.level!),
-      if (v.level != null && levelNo != null && v.level!.trim().length > 10) (Glyph.level, 'Level', v.level!),
-      if (v.province != null || v.district != null)
-        (Glyph.location, 'Place', [v.district, v.province].whereType<String>().join(', ')),
-      if (v.employmentType != null) (Glyph.idCard, 'Job type', v.employmentType!),
-      if (v.noticeNumber != null) (Glyph.hash, 'Notice number', v.noticeNumber!),
+    final rules = <CheckRule>[
+      if (has(v.qualification)) CheckRule(LucideIcons.graduationCap, 'Study', 'At least ${qualShort(v.qualification)}', detail: v.qualification),
+      if (has(v.requiredField)) CheckRule(LucideIcons.bookOpen, 'Subject', v.requiredField!),
+      if (v.ageText != null)
+        CheckRule(LucideIcons.cake, 'Age',
+            ageRange == null ? v.ageText! : '${ageRange.group(1)} to ${ageRange.group(2)} years old', detail: v.ageText),
+      if (has(v.experience)) CheckRule(LucideIcons.briefcase, 'Experience', v.experience!),
+      const CheckRule(LucideIcons.flag, 'Citizenship', 'Nepali citizen'),
     ];
 
-    final canApply = <TickItem>[
-      if (has(v.qualification)) TickItem('I have studied ${v.qualification}', icon: Glyph.cap, detail: 'or higher'),
-      if (has(v.requiredField)) TickItem('My subject fits', icon: Glyph.book, detail: v.requiredField),
-      if (v.ageText != null) TickItem('My age is right', icon: Glyph.cake, detail: v.ageText),
-      if (has(v.experience)) TickItem('I have the experience', icon: Glyph.briefcase, detail: v.experience),
-      const TickItem('I am a Nepali citizen', icon: Glyph.flag),
+    final steps = <StepItem>[
+      StepItem(LucideIcons.globe, 'Open the official website',
+          text: (host == null || host.isEmpty) ? null : host, tint: const Color(0xFFE3EEF9), color: const Color(0xFF2563A8)),
+      const StepItem(LucideIcons.userPlus, 'Make an account or log in', tint: Color(0xFFFFE9F0), color: Color(0xFFBE185D)),
+      StepItem(LucideIcons.penLine, 'Fill in the form',
+          text: has(v.instructions) ? splitSteps(v.instructions!).join(' ') : null, tint: const Color(0xFFFBE5D8), color: const Color(0xFFC2410C)),
+      StepItem(LucideIcons.upload, 'Upload your documents',
+          text: v.documents.isNotEmpty ? 'See the list below' : null, tint: const Color(0xFFDFF1E1), color: const Color(0xFF12803F)),
+      if ((v.fee ?? 0) > 0) StepItem(LucideIcons.wallet, 'Pay the fee: Rs ${v.fee}', tint: const Color(0xFFE3EEF9), color: const Color(0xFF2563A8)),
+      const StepItem(LucideIcons.printer, 'Save the receipt, print the admit card later', tint: Color(0xFFFFE9F0), color: Color(0xFFBE185D)),
     ];
 
-    final timeline = <(String, String?)>[
-      ('Notice published', v.publishedAt),
-      ('Applications open', v.startDate),
-      ('Last date (normal fee)', v.deadlineRaw),
-      ('Last date (double fee)', v.doubleFeeDeadline),
-      ('Written exam', v.examDate),
-    ].where((e) => parseDay(e.$2) != null).toList();
+    final dates = <(String, DateTime?, bool)>[
+      ('Notice published', parseDay(v.publishedAt), false),
+      if (parseDay(v.startDate) != null) ('Applications open', parseDay(v.startDate), false),
+      ('Last date to apply', v.deadline, true),
+      if (parseDay(v.doubleFeeDeadline) != null) ('Last date (double fee)', parseDay(v.doubleFeeDeadline), false),
+      ('Written exam', exam, false),
+    ];
 
-    final deadlineText = v.deadline == null ? 'Not announced' : formatDay(v.deadline, withYear: true);
-    final steps = v.instructions != null && v.instructions!.trim().isNotEmpty
-        ? splitSteps(v.instructions!)
-        : <String>[
-            'Read the official notice carefully.',
-            'Check you meet every rule in "Can I apply?" above.',
-            'Fill the form on the official website before $deadlineText${v.fee != null ? ' and pay the fee (Rs ${v.fee})' : ''}.',
-          ];
+    final hand = closed
+        ? 'This one is over. Save it to know about the next round.'
+        : identical(tone, DeadlineTone.good)
+            ? "You have time, but don't wait for the last day!"
+            : 'Hurry — apply today!';
 
-    final (pose, line) = closed
-        ? ('read', 'This one has closed. Save it and get ready for the next notice.')
-        : switch (daysLeftOf(v)) {
-            null => ('think', 'The last date is not out yet. Save it and check again.'),
-            0 => ('cheer', 'Today is the last day! Apply now.'),
-            final d when d <= 3 => ('cheer', 'Only $d ${d == 1 ? 'day' : 'days'} left. Apply soon!'),
-            final d when d <= 7 => ('think', '$d days left. Get your documents ready.'),
-            final d => ('wave', 'You have $d days. Check "Can I apply?" first.'),
-          };
-
+    final title = Fonts.display(25, weight: FontWeight.w700, height: 1.1, spacing: -0.6);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+      padding: const EdgeInsets.fromLTRB(0, 0, 0, 40),
       children: [
-        // Hero: what job, from whom, and how long is left.
-        RcPaper(
-          padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              RoleAvatar(vacancyRole(v), size: 84, dim: closed, animate: true),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    StatusChip(status),
-                    if (v.category != null) Pill(v.category!, fg: Brand.inkSoft, bg: Brand.sky100),
+        _topRow(v),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // HERO: what the job is, how long is left, and the official link.
+            RcPaper(
+              tape: const Color(0xFFFFD6A8),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Wrap(spacing: 6, runSpacing: 6, children: [
+                        if (v.category != null) _tag(v.category!),
+                        _tag('Verified notice', icon: LucideIcons.shieldCheck, fg: const Color(0xFF047857), bg: const Color(0xFFECFDF5), border: null),
+                        if (has(v.noticeNumber)) _tag('Notice No. ${v.noticeNumber}', fg: const Color(0xFF64748B), dashed: true),
+                      ]),
+                      const SizedBox(height: 10),
+                      Text(v.title, style: title),
+                      if (v.titleNp != null) ...[
+                        const SizedBox(height: 4),
+                        Text(v.titleNp!, style: const TextStyle(fontSize: 15, color: Color(0xFF475569))),
+                      ],
+                      const SizedBox(height: 6),
+                      Text([v.organization, if (has(v.department)) v.department].join(', '),
+                          style: const TextStyle(fontSize: 14.5, height: 1.4, color: Color(0xFF475569))),
+                    ]),
+                  ),
+                  const SizedBox(width: 10),
+                  Container(
+                    width: 84,
+                    height: 84,
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 4)),
+                    child: ClipOval(child: RoleAvatar(vacancyRole(v), size: 76, dim: closed, animate: true)),
+                  ),
+                ]),
+                const SizedBox(height: 18),
+                // Countdown + apply.
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: tone.soft.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(22)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(children: [
+                      DaysLeftBadge(v, large: true),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(deadlineLine(v), style: Fonts.display(19, color: closed ? Brand.ink : tone.strong, height: 1.15)),
+                          const SizedBox(height: 4),
+                          Text(hand, style: rcHand(size: 16, color: const Color(0xFF334155))),
+                        ]),
+                      ),
+                    ]),
+                    const SizedBox(height: 16),
+                    if (closed)
+                      Container(
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: Brand.slate200, borderRadius: BorderRadius.circular(99)),
+                        child: const Text('Applications closed',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                      )
+                    else if (applyHref != null)
+                      PopButton(
+                        label: 'Apply on official site',
+                        icon: LucideIcons.externalLink,
+                        color: const Color(0xFF12A150),
+                        height: 56,
+                        expand: true,
+                        onTap: _apply,
+                      ),
+                    if (v.noticeUrl != null) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => openUrl(context, v.noticeUrl),
+                        style: OutlinedButton.styleFrom(side: const BorderSide(color: Brand.slate200, width: 2)),
+                        icon: const Icon(LucideIcons.fileText, size: 17),
+                        label: const Text('Read the official notice'),
+                      ),
+                    ],
                   ]),
-                  const SizedBox(height: 8),
-                  Text(v.title,
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.22, letterSpacing: -0.3)),
-                  if (v.titleNp != null) ...[
-                    const SizedBox(height: 3),
-                    Text(v.titleNp!, style: const TextStyle(fontSize: 15, color: Brand.inkSoft)),
-                  ],
-                ]),
-              ),
-            ]),
-            const SizedBox(height: 10),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 2),
-                child: AppIcon(Glyph.building, size: 16, color: Brand.inkSoft),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  [v.organization, if (v.department != null) v.department].join('\n'),
-                  style: const TextStyle(color: Brand.inkSoft, height: 1.4),
                 ),
-              ),
-            ]),
-            const SizedBox(height: 16),
-            Row(children: [
-              DeadlineRing(v),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Last date', style: TextStyle(fontSize: 12.5, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(deadlineText, style: rcBig(22)),
-                  const SizedBox(height: 6),
-                  Text(closesInWords(v),
-                      style: TextStyle(fontWeight: FontWeight.w700, color: DeadlineTone.of(v).strong, fontSize: 13.5)),
-                  if (parseDay(v.doubleFeeDeadline) != null && !closed) ...[
-                    const SizedBox(height: 6),
-                    Text('With double fee: ${formatRaw(v.doubleFeeDeadline)}',
-                        style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft, height: 1.3)),
-                  ],
+                const SizedBox(height: 14),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  SaveVacancyButton(v, round: false),
+                  OutlinedButton.icon(
+                    onPressed: _share,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      side: const BorderSide(color: Brand.slate200, width: 2),
+                    ),
+                    icon: const Icon(LucideIcons.share2, size: 17),
+                    label: const Text('Share'),
+                  ),
+                ]),
+              ]),
+            ),
+            const SizedBox(height: 20),
+            KeyFactTiles(tiles),
+            const SizedBox(height: 20),
+            PaperSection(
+              title: 'Can I apply?',
+              icon: LucideIcons.circleHelp,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Coach(pose: closed ? 'read' : 'think', text: 'Check these things. If all are true for you, you can apply!', size: 76),
+                const SizedBox(height: 16),
+                CheckRules(rules),
+                if (v.eligibleFields.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  const Text('Subjects that are accepted',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final f in v.eligibleFields) FactChip(LucideIcons.bookOpen, f, bg: const Color(0xFFDFF1E1), iconColor: const Color(0xFF12803F)),
+                  ]),
+                ],
+              ]),
+            ),
+            const SizedBox(height: 20),
+            PaperSection(
+              title: 'How to apply',
+              icon: LucideIcons.penLine,
+              iconColor: const Color(0xFF2563A8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                NumberedSteps(steps),
+                if (!closed && applyHref != null) ...[
+                  const SizedBox(height: 16),
+                  InkPill(label: 'Start on the official site', trailing: LucideIcons.externalLink, onTap: _apply),
+                ],
+              ]),
+            ),
+            if (v.documents.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              PaperSection(child: DocChecklist(v.documents)),
+            ],
+            if (v.syllabusPoints.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              PaperSection(
+                title: 'What the exam asks',
+                icon: LucideIcons.bookOpen,
+                iconColor: const Color(0xFFBE185D),
+                child: Column(children: [
+                  for (final (i, pt) in v.syllabusPoints.indexed)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Container(
+                          width: 28,
+                          height: 28,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(color: Color(0xFFFFE9F0), shape: BoxShape.circle),
+                          child: Text('${i + 1}',
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFBE185D))),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(pt, style: const TextStyle(fontSize: 14.5, height: 1.45, color: Color(0xFF1E293B)))),
+                      ]),
+                    ),
                 ]),
               ),
-            ]),
-            const SizedBox(height: 16),
-            Coach(pose: pose, text: line),
+            ],
+            const SizedBox(height: 20),
+            PaperSection(
+              title: 'Important dates',
+              icon: LucideIcons.calendarPlus,
+              child: DateRows(dates, keyColor: tone.bright, closed: closed),
+            ),
+            if (v.quota.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              PaperSection(
+                title: 'Who gets the seats',
+                icon: LucideIcons.users,
+                iconColor: const Color(0xFF12803F),
+                child: SeatSplit(v.quota),
+              ),
+            ],
+            if (v.description != null) ...[
+              const SizedBox(height: 20),
+              PaperSection(
+                title: 'About this job',
+                icon: LucideIcons.info,
+                iconColor: const Color(0xFF2563A8),
+                child: ReadMoreText(v.description!),
+              ),
+            ],
+            const SizedBox(height: 18),
+            _SourceNote(v: v),
           ]),
         ),
-        if (tiles.isNotEmpty) ...[
-          const SizedBox(height: 22),
-          const RcHeading('Key facts'),
-          KeyFactTiles(tiles),
-        ],
-        if (more.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          DetailRows(more),
-        ],
-        const SizedBox(height: 22),
-        const RcHeading('Can I apply?'),
-        TickList(
-          items: canApply,
-          hint: 'Tick each one that is true for you',
-          allDone: 'Yes! You can apply for this job.',
-          footer: v.eligibleFields.isEmpty
-              ? null
-              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Subjects that are accepted',
-                      style: TextStyle(fontSize: 12.5, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 6),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (final f in v.eligibleFields) Pill(f, fg: Brand.ink, bg: Brand.greyBg),
-                  ]),
-                ]),
-        ),
-        if (v.quota.isNotEmpty) ...[
-          const SizedBox(height: 22),
-          const RcHeading('Seats for each group'),
-          QuotaBars(v.quota),
-        ],
-        if (timeline.isNotEmpty) ...[
-          const SizedBox(height: 22),
-          const RcHeading('Important dates'),
-          DateTrail(timeline),
-        ],
-        const SizedBox(height: 22),
-        const RcHeading('How to apply'),
-        NumberedSteps(steps),
-        if (v.documents.isNotEmpty) ...[
-          const SizedBox(height: 22),
-          const RcHeading('Documents to keep ready'),
-          TickList(
-            items: [for (final d in v.documents) TickItem(d)],
-            hint: 'Tick what you have',
-            allDone: 'All documents ready!',
-          ),
-        ],
-        const SizedBox(height: 22),
-        OfficialLinkCard(
-          v: v,
-          onApply: v.applyUrl == null ? null : _apply,
-          onNotice: v.noticeUrl == null ? null : () => openUrl(context, v.noticeUrl),
-        ),
-        if (v.description != null) ...[
-          const SizedBox(height: 22),
-          const RcHeading('About this job'),
-          ReadMoreText(v.description!),
-        ],
-        if (v.syllabusPoints.isNotEmpty) ...[
-          const SizedBox(height: 22),
-          const RcHeading('Syllabus & papers'),
-          SectionCard(child: BulletList(v.syllabusPoints)),
-        ],
-        const SizedBox(height: 18),
-        _SourceNote(v: v),
       ],
     );
   }
+
+  Widget _tag(String text, {IconData? icon, Color fg = const Color(0xFF334155), Color bg = Colors.white, Color? border = Brand.slate200, bool dashed = false}) =>
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: dashed ? Colors.transparent : bg,
+          borderRadius: BorderRadius.circular(99),
+          border: border == null ? null : Border.all(color: dashed ? Brand.slate300 : border, width: 1),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
+          Flexible(
+            child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: fg)),
+          ),
+        ]),
+      );
 }
 
 class _SourceNote extends StatelessWidget {
@@ -323,23 +370,17 @@ class _SourceNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parts = <String>[
-      if (v.sourceName != null) 'Source: ${v.sourceName}',
-      if (v.verifiedAt != null) 'Verified ${formatRaw(v.verifiedAt)}${v.verifiedBy != null ? ' by ${v.verifiedBy}' : ''}',
-    ];
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(18)),
+    final src = v.sourceName ?? v.shortOrg ?? v.organization;
+    final verified = v.verifiedAt == null ? '' : ' Verified ${formatRaw(v.verifiedAt)}${v.verifiedBy != null ? ' by ${v.verifiedBy}' : ''}.';
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const AppIcon(Glyph.shield, size: 18, color: Brand.inkSoft),
-        const SizedBox(width: 10),
+        const Icon(LucideIcons.shieldCheck, size: 16, color: Color(0xFF059669)),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
-            [
-              ...parts,
-              'Always confirm details on the official notice before applying.',
-            ].join('\n'),
-            style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft, height: 1.45),
+            'Source: $src.$verified SarkariSajha is not a government office. Always apply on the official website.',
+            style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B), height: 1.5),
           ),
         ),
       ]),

@@ -1,11 +1,13 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/api.dart';
 import '../services/auth.dart';
 import '../theme.dart';
+import '../widgets/report_card.dart';
+import '../widgets/sky.dart';
 import '../widgets/common.dart';
 import '../widgets/floating_art.dart';
-import '../widgets/app_icons.dart';
 
 /// Full-screen sign in, pushed when an action needs an account.
 /// Pops `true` after a successful sign in / sign up.
@@ -19,12 +21,21 @@ class AuthScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: AuthForm(
-          reason: reason,
-          startWithSignUp: startWithSignUp,
-          onSuccess: () => Navigator.of(context).pop(true),
+      backgroundColor: Brand.canvas,
+      body: SkyBackground(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: BackPill(label: 'Back'),
+              ),
+              Expanded(
+                child: AuthForm(reason: reason, startWithSignUp: startWithSignUp, onSuccess: () => Navigator.of(context).pop(true)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -64,10 +75,10 @@ class _AuthFormState extends State<AuthForm> {
   }
 
   void _switch(_Mode m) => setState(() {
-        _mode = m;
-        _error = null;
-        _info = null;
-      });
+    _mode = m;
+    _error = null;
+    _info = null;
+  });
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
@@ -119,98 +130,121 @@ class _AuthFormState extends State<AuthForm> {
     };
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      child: Form(
-        key: _form,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Image.asset('assets/logo.png', width: 56, height: 56),
-            const CharacterArt(pose: 'wave', size: 96),
-          ]),
-          const SizedBox(height: 16),
-          Text(title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.4)),
-          const SizedBox(height: 6),
-          Text(widget.reason ?? subtitle,
-              textAlign: TextAlign.center, style: const TextStyle(color: Brand.inkSoft, height: 1.4)),
-          const SizedBox(height: 24),
-          if (_info != null) _Banner(text: _info!, ok: true),
-          if (_error != null) _Banner(text: _error!, ok: false),
-          if (_mode == _Mode.signUp) ...[
-            TextFormField(
-              controller: _name,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.name],
-              decoration: const InputDecoration(labelText: 'Full name', prefixIcon: AppIcon(Glyph.person)),
-            ),
-            const SizedBox(height: 12),
-          ],
-          TextFormField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: _mode == _Mode.reset ? TextInputAction.done : TextInputAction.next,
-            autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(labelText: 'Email', prefixIcon: AppIcon(Glyph.mail)),
-            validator: (v) {
-              final s = (v ?? '').trim();
-              if (s.isEmpty) return 'Enter your email';
-              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) return 'Enter a valid email';
-              return null;
-            },
-            onFieldSubmitted: _mode == _Mode.reset ? (_) => _submit() : null,
-          ),
-          if (_mode != _Mode.reset) ...[
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _password,
-              obscureText: _obscure,
-              textInputAction: TextInputAction.done,
-              autofillHints: [_mode == _Mode.signUp ? AutofillHints.newPassword : AutofillHints.password],
-              decoration: InputDecoration(
-                labelText: 'Password',
-                prefixIcon: const AppIcon(Glyph.lock),
-                suffixIcon: IconButton(
-                  tooltip: _obscure ? 'Show password' : 'Hide password',
-                  icon: AppIcon(_obscure ? Glyph.eye : Glyph.eyeOff),
-                  onPressed: () => setState(() => _obscure = !_obscure),
-                ),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+        decoration: softCard(),
+        child: Form(
+          key: _form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  const CharacterArt(pose: 'wave', size: 84),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: RcSay(
+                        child: Text(
+                          _mode == _Mode.signUp
+                              ? 'Namaste! It is free.'
+                              : (_mode == _Mode.reset ? 'No worries!' : 'Namaste! Welcome back.'),
+                          style: rcHand(size: 16.5),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              validator: (v) {
-                final s = v ?? '';
-                if (s.isEmpty) return 'Enter your password';
-                if (_mode == _Mode.signUp && s.length < 6) return 'Use at least 6 characters';
-                return null;
-              },
-              onFieldSubmitted: (_) => _submit(),
-            ),
-          ],
-          if (_mode == _Mode.signIn)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(onPressed: () => _switch(_Mode.reset), child: const Text('Forgot password?')),
-            )
-          else
-            const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy ? null : _submit,
-            child: _busy
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-                : Text(cta),
+              const SizedBox(height: 16),
+              Text(title, style: Fonts.display(26, weight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Text(widget.reason ?? subtitle, style: const TextStyle(color: Brand.inkSoft, height: 1.5, fontSize: 15)),
+              const SizedBox(height: 22),
+              if (_info != null) _Banner(text: _info!, ok: true),
+              if (_error != null) _Banner(text: _error!, ok: false),
+              if (_mode == _Mode.signUp) ...[
+                TextFormField(
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.name],
+                  decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(LucideIcons.user)),
+                ),
+                const SizedBox(height: 12),
+              ],
+              TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: _mode == _Mode.reset ? TextInputAction.done : TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+                decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(LucideIcons.mail)),
+                validator: (v) {
+                  final s = (v ?? '').trim();
+                  if (s.isEmpty) return 'Enter your email';
+                  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) return 'Enter a valid email';
+                  return null;
+                },
+                onFieldSubmitted: _mode == _Mode.reset ? (_) => _submit() : null,
+              ),
+              if (_mode != _Mode.reset) ...[
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _password,
+                  obscureText: _obscure,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: [_mode == _Mode.signUp ? AutofillHints.newPassword : AutofillHints.password],
+                  decoration: InputDecoration(
+                    labelText: 'Password',
+                    prefixIcon: const Icon(LucideIcons.lock),
+                    suffixIcon: IconButton(
+                      tooltip: _obscure ? 'Show password' : 'Hide password',
+                      icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                  validator: (v) {
+                    final s = v ?? '';
+                    if (s.isEmpty) return 'Enter your password';
+                    if (_mode == _Mode.signUp && s.length < 6) return 'Use at least 6 characters';
+                    return null;
+                  },
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+              ],
+              if (_mode == _Mode.signIn)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(onPressed: () => _switch(_Mode.reset), child: const Text('Forgot password?')),
+                )
+              else
+                const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _busy ? null : _submit,
+                child: _busy
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                    : Text(cta),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _mode == _Mode.signUp ? 'Already have an account?' : (_mode == _Mode.reset ? 'Remembered it?' : 'New here?'),
+                    style: const TextStyle(color: Brand.inkSoft),
+                  ),
+                  TextButton(
+                    onPressed: () => _switch(_mode == _Mode.signIn ? _Mode.signUp : _Mode.signIn),
+                    child: Text(_mode == _Mode.signIn ? 'Create account' : 'Sign in'),
+                  ),
+                ],
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(
-              _mode == _Mode.signUp ? 'Already have an account?' : (_mode == _Mode.reset ? 'Remembered it?' : 'New here?'),
-              style: const TextStyle(color: Brand.inkSoft),
-            ),
-            TextButton(
-              onPressed: () => _switch(_mode == _Mode.signIn ? _Mode.signUp : _Mode.signIn),
-              child: Text(_mode == _Mode.signIn ? 'Create account' : 'Sign in'),
-            ),
-          ]),
-        ]),
+        ),
       ),
     );
   }
@@ -226,19 +260,17 @@ class _Banner extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: ok ? Brand.greenBg : Brand.redBg,
-        borderRadius: BorderRadius.circular(16),
+      decoration: BoxDecoration(color: ok ? Brand.greenBg : Brand.redBg, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(ok ? LucideIcons.circleCheck : LucideIcons.circleAlert, size: 18, color: ok ? const Color(0xFF027A48) : Brand.red),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text, style: TextStyle(color: ok ? const Color(0xFF027A48) : Brand.red, height: 1.4)),
+          ),
+        ],
       ),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        AppIcon(ok ? Glyph.checkCircle : Glyph.alert,
-            size: 18, color: ok ? const Color(0xFF027A48) : Brand.red),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(text,
-              style: TextStyle(color: ok ? const Color(0xFF027A48) : Brand.red, height: 1.4)),
-        ),
-      ]),
     );
   }
 }

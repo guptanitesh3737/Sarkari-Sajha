@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/vacancy.dart';
@@ -8,7 +9,6 @@ import '../utils/dates.dart';
 import 'common.dart';
 import 'report_card.dart';
 import 'sign_in_gate.dart';
-import 'app_icons.dart';
 
 /// Shared pieces for the redesigned Vacancies list and detail screens:
 /// the calendar-page "days left" badge, traffic-light tones, fact chips and
@@ -20,30 +20,31 @@ int? daysLeftOf(Vacancy v) {
   return d == null ? null : daysUntil(d);
 }
 
-/// Traffic-light colours for a deadline: (strong for text/bands, soft for fills, bright for rings).
+/// Traffic-light colours for a deadline, from the website's TONE_COLOR:
+/// (strong for text, soft for fills, bright for bars and rings).
 class DeadlineTone {
   const DeadlineTone(this.strong, this.soft, this.bright);
   final Color strong;
   final Color soft;
   final Color bright;
 
-  static const good = DeadlineTone(Color(0xFF027A48), Color(0xFFECFDF3), rcGood);
-  static const ok = DeadlineTone(Brand.amber, Color(0xFFFFF4DE), rcOk);
-  static const low = DeadlineTone(Brand.red, Color(0xFFFEF0EE), rcLow);
-  static const none = DeadlineTone(Brand.grey, Brand.greyBg, rcLeft);
+  static const good = DeadlineTone(Color(0xFF0A7A3B), Color(0xFFDFF1E1), Color(0xFF12A150));
+  static const ok = DeadlineTone(Color(0xFFB45309), Color(0xFFFDF0D5), Color(0xFFE8920C));
+  static const low = DeadlineTone(Color(0xFFC0262D), Color(0xFFFDE3E1), Color(0xFFE0453A));
+  static const none = DeadlineTone(Color(0xFF667085), Color(0xFFEEF2F6), Color(0xFF98A2B3));
 
-  /// Green: plenty of time. Amber: this week. Red: 3 days or less. Grey: closed / no date.
+  /// Green: plenty of time. Amber: this week. Red: 3 days or less. Grey: closed.
   static DeadlineTone of(Vacancy v) {
     if (v.statusOn() == DeadlineStatus.closed) return none;
     final left = daysLeftOf(v);
-    if (left == null) return none;
+    if (left == null) return good;
     if (left <= 3) return low;
     if (left <= closingSoonDays) return ok;
     return good;
   }
 }
 
-/// Plain words for the deadline, e.g. "Closes in 3 days", "Last day today".
+/// Plain words for the deadline, e.g. "Closes in 3 days", "Last day is today".
 String closesInWords(Vacancy v) {
   final left = daysLeftOf(v);
   if (v.statusOn() == DeadlineStatus.closed) {
@@ -55,86 +56,163 @@ String closesInWords(Vacancy v) {
   return 'Closes in $left days';
 }
 
-/// "Non-Gazetted First Class (Level 5)" -> "Level 5" when a level number exists.
+/// The website card's one handwritten line: "Last date 4 Sep", "Closed on 15 Sep".
+String deadlineLine(Vacancy v) {
+  final left = daysLeftOf(v);
+  if (v.statusOn() == DeadlineStatus.closed) return v.deadline == null ? 'Closed' : 'Closed on ${formatDay(v.deadline)}';
+  if (left == null) return 'Open until seats are filled';
+  if (left == 0) return 'Today is the last day!';
+  if (left == 1) return 'Closes tomorrow';
+  return 'Last date ${formatDay(v.deadline)}';
+}
+
+/// "Non-Gazetted First Class (Level 5)" -> "Level 5"; officer / assistant otherwise.
 String shortLevel(String level, {int max = 22}) {
-  final m = RegExp(r'Level\s*\d+', caseSensitive: false).firstMatch(level);
-  if (m != null) return m.group(0)!;
+  final m = RegExp(r'Level\s*(\d+)', caseSensitive: false).firstMatch(level);
+  if (m != null) return 'Level ${m.group(1)}';
+  final l = level.toLowerCase();
+  if (RegExp(r'officer|gazetted class iii|adhikrit').hasMatch(l) && !RegExp(r'non-?gazetted').hasMatch(l)) return 'Officer';
+  if (RegExp(r'non-?gazetted').hasMatch(l)) return 'Assistant';
+  if (l.contains('teacher')) return 'Teacher';
   return level.length > max ? '${level.substring(0, max - 1).trim()}…' : level;
 }
 
-/// A small, quiet status pill: "5 days left", "Last day", "Closed · 15 Sep".
+/// Plain names for qualification levels ("+2 pass", "Bachelor's degree").
+String qualShort(String? q) {
+  if (q == null || q.trim().isEmpty) return 'See notice';
+  final l = q.toLowerCase();
+  if (l.contains('see') || l.contains('slc')) return 'SEE pass';
+  if (l.contains('+2') || l.contains('high school') || l.contains('intermediate')) return '+2 pass';
+  if (l.contains('master')) return "Master's degree";
+  if (l.contains('bachelor')) return "Bachelor's degree";
+  if (l.contains('phil') || l.contains('phd')) return 'MPhil / PhD';
+  return q.length > 22 ? '${q.substring(0, 21).trim()}…' : q;
+}
+
+/// "... (NPR 32,902 + allowances)" -> "Rs 32,902"; null when no amount is found.
+String? salaryShort(String? salary) {
+  if (salary == null) return null;
+  final m = RegExp(r'(?:NPR|Rs\.?|रु)\s*([\d,]{4,})', caseSensitive: false).firstMatch(salary);
+  return m == null ? null : 'Rs ${m.group(1)}';
+}
+
+/// The website's tear-off calendar page (`.vc-cal`): white page with an ink outline and
+/// hard shadow, a coloured top band with two binder holes, and a big day count.
 class DaysLeftBadge extends StatelessWidget {
-  const DaysLeftBadge(this.v, {super.key});
+  const DaysLeftBadge(this.v, {super.key, this.large = false});
   final Vacancy v;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
     final tone = DeadlineTone.of(v);
     final closed = v.statusOn() == DeadlineStatus.closed;
     final left = daysLeftOf(v);
-    final d = v.deadline;
-    final String text;
+    final String big;
+    final String small;
     if (closed) {
-      text = d == null ? 'Closed' : 'Closed · ${formatDay(d)}';
+      big = '✕';
+      small = 'Closed';
     } else if (left == null) {
-      text = 'No last date yet';
+      big = '∞';
+      small = 'No deadline';
     } else if (left == 0) {
-      text = 'Last day today';
+      big = '!';
+      small = 'Last day';
     } else {
-      text = left == 1 ? '1 day left' : '$left days left';
+      big = left > 999 ? '999+' : '$left';
+      small = left == 1 ? 'day left' : 'days left';
     }
+    final w = large ? 112.0 : 74.0;
+    final band = large ? 28.0 : 20.0;
+    final hole = large ? 10.0 : 7.0;
+    final inset = large ? 22.0 : 14.0;
+
     return Semantics(
       label: closesInWords(v),
       excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(color: tone.soft, borderRadius: BorderRadius.circular(99)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 6, height: 6, decoration: BoxDecoration(color: tone.bright, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
-          Text(text, maxLines: 1, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: tone.strong)),
-        ]),
+      child: Transform.rotate(
+        angle: closed ? -0.035 : 0.035,
+        child: Container(
+          width: w,
+          margin: EdgeInsets.only(right: large ? 4 : 3, bottom: large ? 4 : 3),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(large ? 18 : 14),
+            border: Border.all(color: Brand.ink, width: 2),
+            boxShadow: [BoxShadow(color: Brand.ink, offset: Offset(large ? 4 : 3, large ? 4 : 3))],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(large ? 16 : 12),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                height: band,
+                color: tone.bright,
+                child: Stack(children: [
+                  for (final left in [true, false])
+                    Positioned(
+                      top: large ? 8 : 5,
+                      left: left ? inset : null,
+                      right: left ? null : inset,
+                      child: Container(
+                        width: hole,
+                        height: hole,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Brand.ink, width: 1.5),
+                        ),
+                      ),
+                    ),
+                ]),
+              ),
+              Padding(
+                padding: EdgeInsets.only(top: large ? 8 : 6, left: 4, right: 4),
+                child: SizedBox(
+                  height: large ? 50 : 30,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(big, style: rcBig(large ? 50 : 30, color: closed ? Brand.ink : tone.strong)),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(4, 3, 4, large ? 10 : 7),
+                child: Text(small,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: large ? 13 : 11, height: 1.15, fontWeight: FontWeight.w600, color: Brand.inkSoft)),
+              ),
+            ]),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Plain grey icon + text, for one line of facts under a title.
-class MetaText extends StatelessWidget {
-  const MetaText(this.icon, this.text, {super.key});
-  final Glyph icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        AppIcon(icon, size: 14, color: Brand.inkSoft),
-        const SizedBox(width: 5),
-        Flexible(
-          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
-        ),
-      ]);
-}
-
-/// Small neutral pill with an icon: "5 seats", "Level 5", "Bachelor's".
+/// Pastel icon chip (`.vc-chip`): coloured Lucide icon + short words.
 class FactChip extends StatelessWidget {
-  const FactChip(this.icon, this.text, {super.key, this.bg = Brand.greyBg, this.fg = Brand.ink});
-  final Glyph icon;
+  const FactChip(this.icon, this.text, {super.key, this.bg = const Color(0xFFEEF2F6), this.iconColor = const Color(0xFF475467)});
+  final IconData icon;
   final String text;
   final Color bg;
-  final Color fg;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
+        constraints: const BoxConstraints(minHeight: 32),
+        padding: const EdgeInsets.fromLTRB(8, 4, 11, 4),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          AppIcon(icon, size: 15, color: fg),
-          const SizedBox(width: 5),
+          Icon(icon, size: 16, color: iconColor),
+          const SizedBox(width: 6),
           Flexible(
             child: Text(text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: fg)),
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1D2939))),
           ),
         ]),
       );
@@ -212,13 +290,17 @@ class SavedVacancies extends ChangeNotifier {
   }
 }
 
-/// Bookmark button that follows [SavedVacancies]. 44px touch target.
+/// Bookmark button that follows [SavedVacancies]: a 44px round outline button
+/// (orange when saved), or icon + word when [compact] is false and [round] is false.
 class SaveVacancyButton extends StatelessWidget {
-  const SaveVacancyButton(this.v, {super.key, this.compact = false});
+  const SaveVacancyButton(this.v, {super.key, this.compact = false, this.round = true});
   final Vacancy v;
 
   /// Icon-only (app bar) instead of icon + word.
   final bool compact;
+
+  /// Website card style: round outlined button.
+  final bool round;
 
   @override
   Widget build(BuildContext context) {
@@ -228,24 +310,40 @@ class SaveVacancyButton extends StatelessWidget {
       builder: (context, _) {
         final saved = store.isSaved(v.id);
         final busy = store.isBusy(v.id);
-        final icon = AppIcon(saved ? Glyph.bookmarked : Glyph.bookmark,
-            color: saved ? rcOrange : Brand.ink, size: compact ? 24 : 20);
-        if (compact) {
-          return IconButton(
-            tooltip: saved ? 'Remove from saved' : 'Save vacancy',
-            onPressed: busy ? null : () => store.toggle(context, v),
-            icon: icon,
+        final onTap = busy ? null : () => store.toggle(context, v);
+        if (compact || round) {
+          return Semantics(
+            selected: saved,
+            child: Tooltip(
+              message: saved ? 'Remove from saved' : 'Save vacancy',
+              child: Material(
+                color: saved ? const Color(0xFFFFF1E6) : Colors.white,
+                shape: CircleBorder(side: BorderSide(color: saved ? rcOrange : Brand.slate200, width: 2)),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onTap,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Icon(saved ? LucideIcons.bookmarkCheck : LucideIcons.bookmark,
+                        size: 18, color: saved ? const Color(0xFFEA580C) : const Color(0xFF475467)),
+                  ),
+                ),
+              ),
+            ),
           );
         }
-        return TextButton.icon(
-          onPressed: busy ? null : () => store.toggle(context, v),
-          style: TextButton.styleFrom(
+        return OutlinedButton.icon(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size(44, 44),
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             foregroundColor: saved ? const Color(0xFFC2410C) : Brand.ink,
+            backgroundColor: saved ? const Color(0xFFFFF1E6) : Colors.white,
+            side: BorderSide(color: saved ? rcOrange : Brand.slate200, width: 2),
           ),
-          icon: icon,
-          label: Text(saved ? 'Saved' : 'Save', style: const TextStyle(fontWeight: FontWeight.w700)),
+          icon: Icon(saved ? LucideIcons.bookmarkCheck : LucideIcons.bookmark, size: 18),
+          label: Text(saved ? 'Saved' : 'Save', style: const TextStyle(fontWeight: FontWeight.w600)),
         );
       },
     );

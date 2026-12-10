@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
@@ -12,9 +13,10 @@ import '../widgets/report_card.dart';
 import '../widgets/sign_in_gate.dart';
 import '../widgets/syllabus_parts.dart';
 import '../widgets/syllabus_progress.dart';
+import '../widgets/sky.dart';
+import 'home_shell.dart';
 import 'quiz_exam_screen.dart';
 import 'quiz_take_screen.dart';
-import '../widgets/app_icons.dart';
 
 class SyllabusScreen extends StatefulWidget {
   const SyllabusScreen({super.key});
@@ -56,101 +58,115 @@ class _SyllabusScreenState extends State<SyllabusScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
-        child: FutureBuilder<List<SyllabusPost>>(
-          future: _future,
-          builder: (context, snap) {
-            final loading = snap.connectionState != ConnectionState.done;
-            final all = snap.data ?? const <SyllabusPost>[];
-            // Keep each exam's tint stable while searching.
-            final entries = [
-              for (var i = 0; i < all.length; i++)
-                if (_matches(all[i])) (all[i], examTint(i)),
-            ];
-            return RefreshIndicator(
-              onRefresh: _refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                children: [
-                  const Text(
-                    'Syllabus',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.5),
+        child: Column(children: [
+          TopBar(trailing: AccountButton(onTap: () => HomeShell.goTo(context, HomeShell.profile))),
+          Expanded(
+            child: FutureBuilder<List<SyllabusPost>>(
+              future: _future,
+              builder: (context, snap) {
+                final loading = snap.connectionState != ConnectionState.done;
+                final all = snap.data ?? const <SyllabusPost>[];
+                // Keep each exam's tint and rank stable while searching.
+                final entries = [
+                  for (var i = 0; i < all.length; i++)
+                    if (_matches(all[i])) (all[i], examTint(i), i + 1),
+                ];
+                final header = <Widget>[
+                  const SizedBox(height: 12),
+                  const PageTitle(
+                    lead: 'Syllabus for the',
+                    mark: 'top 10 exams',
+                    sub: 'Official syllabi from PSC, TSC, Nepal Police and Nepal Rastra Bank — every paper, unit and topic, in English and Nepali.',
                   ),
-                  const SizedBox(height: 10),
-                  const Coach(pose: 'read', text: 'Pick your exam. I will show you what to study.'),
-                  const SizedBox(height: 16),
-                  TextField(
-                    onChanged: (s) => setState(() => _query = s.trim()),
-                    decoration: const InputDecoration(
-                      hintText: 'Search exams, e.g. Kharidar',
-                      prefixIcon: AppIcon(Glyph.search),
+                  const SizedBox(height: 18),
+                  _SearchPill(hint: 'Search an exam…', onChanged: (s) => setState(() => _query = s.trim())),
+                  const SizedBox(height: 18),
+                  RcSay(child: Text('Pick your exam. I will show you what to study, paper by paper.', style: rcHand(size: 18))),
+                  const SizedBox(height: 22),
+                ];
+                Widget? state;
+                if (loading) {
+                  state = Column(children: [
+                    for (var i = 0; i < 2; i++)
+                      const Padding(padding: EdgeInsets.only(bottom: 20), child: SkeletonBox(height: 330, radius: 26)),
+                  ]);
+                } else if (snap.hasError) {
+                  state = ErrorView(error: snap.error!, onRetry: _refresh);
+                } else if (entries.isEmpty) {
+                  state = Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Column(children: [
+                      Image.asset('assets/characters/search.png', width: 110, height: 110),
+                      const SizedBox(height: 6),
+                      Text(_query.isEmpty ? 'Syllabus coming soon' : 'No exam matches that search.',
+                          textAlign: TextAlign.center, style: rcHand(size: 19)),
+                    ]),
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: ListenableBuilder(
+                    listenable: SyllabusProgress.instance,
+                    builder: (context, _) => ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+                      itemCount: header.length + (state != null ? 1 : entries.length),
+                      itemBuilder: (context, i) {
+                        if (i < header.length) return header[i];
+                        if (state != null) return state;
+                        final e = entries[i - header.length];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 22),
+                          child: SyllabusExamCard(post: e.$1, tint: e.$2, rank: e.$3, onTap: () => _open(e.$1, e.$2)),
+                        );
+                      },
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  if (loading)
-                    for (var i = 0; i < 3; i++)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 14),
-                        child: SkeletonBox(height: 196, radius: Radii.card),
-                      )
-                  else if (snap.hasError)
-                    ErrorView(error: snap.error!, onRetry: _refresh)
-                  else if (entries.isEmpty)
-                    MessageView(
-                      icon: Glyph.book,
-                      character: _query.isEmpty ? 'read' : 'search',
-                      title: _query.isEmpty ? 'Syllabus coming soon' : 'No syllabus found',
-                      message: _query.isEmpty
-                          ? 'Verified syllabi are being added. Check back soon.'
-                          : 'Try another exam name.',
-                    )
-                  else
-                    ListenableBuilder(
-                      listenable: SyllabusProgress.instance,
-                      builder: (context, _) => _ExamList(entries: entries, onOpen: _open),
-                    ),
-                ],
-              ),
-            );
-          },
-        ),
+                );
+              },
+            ),
+          ),
+        ]),
       ),
     );
   }
 }
 
-/// One big card per row on phones; two per row on wide screens.
-class _ExamList extends StatelessWidget {
-  const _ExamList({required this.entries, required this.onOpen});
-  final List<(SyllabusPost, Color)> entries;
-  final void Function(SyllabusPost, Color) onOpen;
+/// White rounded search pill (`searchBox` on the website).
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({required this.hint, required this.onChanged});
+  final String hint;
+  final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth >= 640 ? 2 : 1;
-      const gap = 14.0;
-      Widget card((SyllabusPost, Color) e) => SyllabusExamCard(post: e.$1, tint: e.$2, onTap: () => onOpen(e.$1, e.$2));
-      if (cols == 1) {
-        return Column(children: [
-          for (final e in entries) Padding(padding: const EdgeInsets.only(bottom: gap), child: card(e)),
-        ]);
-      }
-      return Column(children: [
-        for (var r = 0; r < entries.length; r += cols)
-          Padding(
-            padding: const EdgeInsets.only(bottom: gap),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: card(entries[r])),
-              const SizedBox(width: gap),
-              Expanded(child: r + 1 < entries.length ? card(entries[r + 1]) : const SizedBox.shrink()),
-            ]),
+  Widget build(BuildContext context) => Container(
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99), boxShadow: floatShadow),
+        child: Row(children: [
+          const Icon(LucideIcons.search, size: 18, color: Color(0xFF94A3B8)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              onChanged: onChanged,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(fontSize: 15.5, color: Brand.ink),
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+                filled: false,
+                isCollapsed: true,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+              ),
+            ),
           ),
-      ]);
-    });
-  }
+        ]),
+      );
 }
 
 class SyllabusDetailScreen extends StatelessWidget {
@@ -162,7 +178,7 @@ class SyllabusDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return MembersOnly(
       artAsset: post.imageAsset,
-      title: post.title,
+      title: 'the full ${post.title} syllabus',
       child: _SyllabusDetail(post: post, tint: tint),
     );
   }
@@ -246,7 +262,7 @@ class _SyllabusDetailState extends State<_SyllabusDetail> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.ink)),
+            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Brand.ink)),
             const SizedBox(height: 4),
             const Text('Pick a practice set', style: TextStyle(color: Brand.inkSoft)),
             const SizedBox(height: 12),
@@ -265,10 +281,10 @@ class _SyllabusDetailState extends State<_SyllabusDetail> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       child: Row(children: [
-                        AppIcon(
+                        Icon(
                           AttemptStore.instance.progressOf(s.id) != null
-                              ? Glyph.checkCircle
-                              : Glyph.question,
+                              ? LucideIcons.circleCheck
+                              : LucideIcons.fileQuestion,
                           color: AttemptStore.instance.progressOf(s.id) != null ? rcGood : Brand.ink,
                         ),
                         const SizedBox(width: 12),
@@ -283,7 +299,7 @@ class _SyllabusDetailState extends State<_SyllabusDetail> {
                                   style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
                           ]),
                         ),
-                        const AppIcon(Glyph.chevronRight, color: Brand.inkSoft),
+                        const Icon(LucideIcons.chevronRight, color: Brand.inkSoft),
                       ]),
                     ),
                   ),
@@ -300,58 +316,66 @@ class _SyllabusDetailState extends State<_SyllabusDetail> {
     final p = widget.post;
     final tint = widget.tint;
     return Scaffold(
-      appBar: AppBar(title: Text(p.title)),
-      body: ListenableBuilder(
-        listenable: SyllabusProgress.instance,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-          children: [
-            SyllabusHero(post: p, tint: tint, onPractise: _exam == null ? null : _openExam),
-            if (p.stages.isNotEmpty) ...[
-              const SizedBox(height: 18),
-              const RcHeading('Steps to the job'),
-              SyllabusStagePath(stages: p.stages),
-            ],
-            if (p.description != null || p.sourceUrl != null) ...[
-              const SizedBox(height: 18),
-              const RcHeading('About this exam'),
-              SyllabusAboutCard(post: p),
-            ],
-            const SizedBox(height: 18),
-            if (p.papers.isEmpty)
-              const MessageView(
-                icon: Glyph.doc,
-                illustration: 'book',
-                character: 'read',
-                title: 'Papers not published yet',
-              )
-            else ...[
-              RcHeading('Papers · ${p.papers.length}'),
-              for (var i = 0; i < p.papers.length; i++) ...[
-                SyllabusPaperCard(
-                  post: p,
-                  paperIndex: i,
-                  tint: tint,
-                  practiceFor: (ch) => _practiceFor(p.papers[i], ch),
-                ),
-                const SizedBox(height: 14),
-              ],
-            ],
-            if (p.verifiedAt != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const AppIcon(Glyph.shield, size: 16, color: Brand.inkFaint),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      'Checked against the official syllabus on ${p.verifiedAt}. Always confirm with the commission before the exam.',
-                      style: const TextStyle(color: Brand.inkFaint, fontSize: 12, height: 1.4),
-                    ),
+      backgroundColor: Brand.canvas,
+      body: SkyBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ListenableBuilder(
+            listenable: SyllabusProgress.instance,
+            builder: (context, _) {
+              final (done, total) = SyllabusProgress.instance.countFor(p);
+              final (pose, line) = done == 0
+                  ? ('read', 'Open a paper, pick a subject, then tick it when you have studied it.')
+                  : done == total
+                      ? ('cheer', 'You studied all $total subjects. Well done!')
+                      : ('cheer', 'You have studied $done of $total subjects. Keep going!');
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
+                children: [
+                  const Align(alignment: Alignment.centerLeft, child: BackPill(label: 'All exams')),
+                  const SizedBox(height: 22),
+                  SyllabusHero(post: p, tint: tint, onPractise: _exam == null ? null : _openExam),
+                  const SizedBox(height: 20),
+                  Coach(pose: pose, text: line, size: 80),
+                  if (p.stages.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    SyllabusStagePath(stages: p.stages),
+                  ],
+                  const SizedBox(height: 24),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 14),
+                    child: Text('Papers and what to study', style: Fonts.display(22, weight: FontWeight.w600)),
                   ),
-                ]),
-              ),
-          ],
+                  if (p.papers.isEmpty)
+                    const MessageView(
+                      icon: LucideIcons.newspaper,
+                      illustration: 'book',
+                      character: 'read',
+                      title: 'Papers not published yet',
+                    )
+                  else
+                    for (var i = 0; i < p.papers.length; i++) ...[
+                      SyllabusPaperCard(
+                        post: p,
+                        paperIndex: i,
+                        tint: tint,
+                        initiallyOpen: i == 0,
+                        practiceFor: (ch) => _practiceFor(p.papers[i], ch),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  if (p.verifiedAt != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                      child: Text(
+                        'Checked against the official syllabus on ${p.verifiedAt}. Always confirm with the commission before the exam.',
+                        style: const TextStyle(color: Brand.slate400, fontSize: 12, height: 1.45),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

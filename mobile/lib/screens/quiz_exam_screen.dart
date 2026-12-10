@@ -1,15 +1,17 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
 import '../models/quiz_exam.dart';
 import '../services/attempts.dart';
 import '../theme.dart';
-import '../widgets/common.dart';
+import '../widgets/exam_art.dart';
+import '../widgets/floating_art.dart';
 import '../widgets/quiz_bits.dart';
 import '../widgets/report_card.dart';
 import '../widgets/sign_in_gate.dart';
+import '../widgets/sky.dart';
 import 'quiz_take_screen.dart';
-import '../widgets/app_icons.dart';
 
 String _plural(int n, String word) => '$n ${n == 1 ? word : '${word}s'}';
 
@@ -24,7 +26,8 @@ List<QuizSet> _allSets(QuizExam e) => [
       for (final p in e.papers) ...[...p.pastPapers, ...p.pyqs, ...p.mocks, ...p.subjects, ...p.topics],
     ];
 
-/// Card for one exam on the Quiz tab grid: exam picture on a pastel band, a pencil ring of sets done.
+/// `.qz-exam`: white card with the exam picture on a pastel band, the org label,
+/// PYQ count, and a pencil ring of sets done hanging off the band's bottom edge.
 class QuizExamCard extends StatelessWidget {
   const QuizExamCard({super.key, required this.exam, required this.tint});
   final QuizExam exam;
@@ -36,70 +39,115 @@ class QuizExamCard extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final e = exam;
-    final radius = BorderRadius.circular(Radii.card);
     final all = _allSets(e);
     final done = AttemptStore.instance.doneIn(all);
     final pct = all.isEmpty ? 0 : (done * 100 / all.length).round();
-    return DecoratedBox(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: radius, border: Border.all(color: Brand.border)),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: radius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => QuizExamScreen(exam: e, tint: tint)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Flexible(
-                      child: Text(e.shortName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Brand.ink, height: 1.2)),
+    void open() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizExamScreen(exam: e, tint: tint)));
+    Widget label(String t, Color fg) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(99)),
+          child: Text(t, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: fg)),
+        );
+    return Semantics(
+      button: true,
+      label: 'Open ${e.shortName} practice',
+      child: GestureDetector(
+        onTap: open,
+        child: Container(
+          decoration: softCard(),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SizedBox(
+              height: 168,
+              child: Stack(clipBehavior: Clip.none, children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+                    child: ColoredBox(
+                      color: tint,
+                      child: Stack(children: [
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: -16,
+                          child: Center(child: ExamArt(asset: e.imageAsset, size: 180)),
+                        ),
+                      ]),
                     ),
-                    if (e.orgShort != null) ...[
-                      const SizedBox(width: 8),
-                      Text(e.orgShort!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.accentInk)),
-                    ],
-                  ]),
-                  if (e.shortNameNp != null)
-                    Text(e.shortNameNp!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
-                  const SizedBox(height: 6),
-                  Text(
-                    [
-                      done > 0 ? '$done/${all.length} done' : '${all.length} sets',
-                      if (e.pyqQuestionCount > 0) '${e.pyqQuestionCount} PYQ',
-                      if (e.subjectCount > 0) _plural(e.subjectCount, 'subject'),
-                    ].join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: Brand.inkSoft),
                   ),
+                ),
+                if (e.orgShort != null) Positioned(left: 12, top: 12, child: label(e.orgShort!, Brand.ink)),
+                if (e.pyqQuestionCount > 0)
+                  Positioned(right: 12, top: 12, child: label('${e.pyqQuestionCount} PYQ', const Color(0xFF065F46))),
+                Positioned(
+                  right: 12,
+                  bottom: -30,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [BoxShadow(color: Color(0x400B1220), blurRadius: 16, offset: Offset(0, 6), spreadRadius: -8)],
+                    ),
+                    child: SketchRing(
+                      value: pct,
+                      size: 64,
+                      stroke: 6,
+                      color: rcGood,
+                      child: done > 0
+                          ? Text('$pct%', style: Fonts.display(15, color: const Color(0xFF047857), spacing: 0))
+                          : const Text('New', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 64),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(e.shortName, style: Fonts.display(19, weight: FontWeight.w600, height: 1.25, spacing: -0.2)),
+                    if (e.shortNameNp != null)
+                      Text(e.shortNameNp!, style: const TextStyle(fontSize: 13.5, color: Color(0xFF64748B))),
+                  ]),
+                ),
+                const SizedBox(height: 8),
+                done > 0
+                    ? Row(children: [
+                        const Icon(LucideIcons.circleCheck, size: 16, color: Color(0xFF047857)),
+                        const SizedBox(width: 5),
+                        Text('$done of ${all.length} sets done',
+                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF047857))),
+                      ])
+                    : Text('${all.length} sets to practise',
+                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(
+                    child: Text(
+                      [
+                        if (e.pastPaperCount > 0) _plural(e.pastPaperCount, 'paper'),
+                        if (e.subjectCount > 0) _plural(e.subjectCount, 'subject'),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                    ),
+                  ),
+                  InkPill(label: 'Open', trailing: LucideIcons.arrowRight, height: 44, fontSize: 14, onTap: open),
                 ]),
-              ),
-              const SizedBox(width: 12),
-              SketchRing(
-                value: pct,
-                size: 44,
-                stroke: 4,
-                color: rcGood,
-                child: Text('$pct%', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: done > 0 ? quizGreen : Brand.inkSoft)),
-              ),
-            ]),
-          ),
+              ]),
+            ),
+          ]),
         ),
       ),
     );
   }
 }
 
-/// One exam's question bank: a report-card hero, then each paper as a numbered path:
-/// past papers → old questions by subject → mock tests → subject practice → topic practice.
+/// One exam's question bank: a taped report-card hero, then each paper as a numbered
+/// path: past papers → old questions by subject → mock tests → subject → topic practice.
 class QuizExamScreen extends StatelessWidget {
   const QuizExamScreen({super.key, required this.exam, this.tint = Brand.sky100});
   final QuizExam exam;
@@ -110,23 +158,30 @@ class QuizExamScreen extends StatelessWidget {
     final e = exam;
     AttemptStore.instance.ensureLoaded();
     return Scaffold(
-      appBar: AppBar(title: Text(e.shortName)),
-      body: ListenableBuilder(
-        listenable: AttemptStore.instance,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-          children: [
-            _Hero(exam: e, tint: tint),
-            for (final p in e.papers) ...[const SizedBox(height: 26), _PaperSection(paper: p, tint: tint)],
-            const SizedBox(height: 10),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                'Questions marked "Asked in" are real past-paper questions with the exam and year; any others are model questions written to the official syllabus.',
-                style: TextStyle(color: Brand.inkFaint, fontSize: 12, height: 1.4),
-              ),
+      backgroundColor: Brand.canvas,
+      body: SkyBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ListenableBuilder(
+            listenable: AttemptStore.instance,
+            builder: (context, _) => ListView(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
+              children: [
+                const Align(alignment: Alignment.centerLeft, child: BackPill(label: 'All exams')),
+                const SizedBox(height: 22),
+                _Hero(exam: e, tint: tint),
+                for (final p in e.papers) ...[const SizedBox(height: 24), _PaperSection(paper: p, tint: tint)],
+                const SizedBox(height: 14),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    'Questions marked "Asked in" are real past-paper questions with the exam and year; any others are model questions written to the official syllabus.',
+                    style: TextStyle(color: Brand.inkFaint, fontSize: 12, height: 1.45),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -144,90 +199,78 @@ class _Hero extends StatelessWidget {
     final all = _allSets(e);
     final done = AttemptStore.instance.doneIn(all);
     final pct = all.isEmpty ? 0 : (done * 100 / all.length).round();
-    final stats = [
-      if (e.pyqQuestionCount > 0) (Glyph.scroll, '${e.pyqQuestionCount} PYQs'),
-      if (e.pastPaperCount > 0) (Glyph.calendar, _plural(e.pastPaperCount, 'past paper')),
-      if (e.mockCount > 0) (Glyph.timer, _plural(e.mockCount, 'mock test')),
-      if (e.subjectCount > 0) (Glyph.book, _plural(e.subjectCount, 'subject')),
-      if (e.questionCount > 0) (Glyph.question, _plural(e.questionCount, 'question')),
+    const green = (Color(0xFFECFDF5), Color(0xFF065F46));
+    const sky = (Color(0xFFF0F9FF), Color(0xFF0C4A6E));
+    const peach = (Color(0xFFFBE5D8), Color(0xFF9A3412));
+    const grey = (Color(0xFFF1F5F9), Color(0xFF334155));
+    final chips = [
+      if (e.pastPaperCount > 0) (_plural(e.pastPaperCount, 'past paper'), green),
+      if (e.pyqQuestionCount > 0) ('${e.pyqQuestionCount} PYQs', green),
+      if (e.mockCount > 0) (_plural(e.mockCount, 'mock test'), sky),
+      if (e.practiceSetCount > 0) (_plural(e.practiceSetCount, 'practice set'), peach),
+      if (e.subjectCount > 0) (_plural(e.subjectCount, 'subject'), grey),
+      if (e.questionCount > 0) (_plural(e.questionCount, 'question'), grey),
     ];
     return RcPaper(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (e.orgShort != null) ...[
-                      Text(e.orgShort!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.accentInk, letterSpacing: 0.4)),
-                      const SizedBox(height: 4),
-                    ],
-                    Text(e.name,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.2)),
-                    if (e.nameNp != null) ...[
-                      const SizedBox(height: 2),
-                      Text(e.nameNp!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13.5, color: Brand.inkSoft)),
-                    ],
-                    if (e.level != null) ...[
-                      const SizedBox(height: 6),
-                      Text(e.level!, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+      tape: examInkFor(tint).withValues(alpha: 0.35),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Center(
+          child: Container(
+            width: 150,
+            height: 150,
+            decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+            alignment: Alignment.center,
+            child: FloatingArt(distance: 6, child: ExamArt(asset: e.imageAsset, size: 130)),
           ),
-          const SizedBox(height: 14),
+        ),
+        const SizedBox(height: 16),
+        if (e.orgShort != null) ...[
           Container(
-            padding: const EdgeInsets.only(top: 14),
-            decoration: const BoxDecoration(border: Border(top: BorderSide(color: Brand.border))),
-            child: Row(
-              children: [
-                SketchRing(
-                  value: pct,
-                  size: 56,
-                  stroke: 5,
-                  color: rcGood,
-                  child: Text('$pct%', style: rcBig(16, color: done > 0 ? quizGreen : Brand.inkSoft)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('$done of ${all.length} sets done', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Brand.ink)),
-                      const SizedBox(height: 4),
-                      Text(
-                        done == 0 ? 'Start with step 1 below.' : 'Keep going, one set at a time!',
-                        style: rcHand(size: 15, color: Brand.inkSoft),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: Brand.slate200),
             ),
+            child: Text(e.orgShort!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Brand.ink)),
           ),
-          if (stats.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final (icon, label) in stats) Pill(label, icon: icon, fg: Brand.inkSoft, bg: Brand.greyBg),
-              ],
-            ),
-          ],
+          const SizedBox(height: 8),
         ],
-      ),
+        Text(e.name, style: Fonts.display(26, weight: FontWeight.w600, height: 1.15)),
+        const SizedBox(height: 4),
+        Text([?e.nameNp, ?e.level].join(' · '), style: const TextStyle(fontSize: 15, color: Color(0xFF64748B), height: 1.4)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final (t, (bg, fg)) in chips)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+              child: Text(t, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg)),
+            ),
+        ]),
+        const SizedBox(height: 18),
+        Center(
+          child: Column(children: [
+            SketchRing(
+              value: pct,
+              size: 120,
+              stroke: 10,
+              color: rcGood,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text.rich(TextSpan(children: [
+                  TextSpan(text: '$done', style: rcBig(28)),
+                  TextSpan(text: '/${all.length}', style: rcBig(16, color: Brand.slate400)),
+                ])),
+                const SizedBox(height: 2),
+                const Text('sets done', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+              ]),
+            ),
+            const SizedBox(height: 4),
+            Text(done > 0 ? 'Keep going!' : 'Start with step 1', style: rcHand(size: 16, color: const Color(0xFFC2410C))),
+          ]),
+        ),
+      ]),
     );
   }
 }
@@ -241,211 +284,99 @@ class _PaperSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = paper;
     final store = AttemptStore.instance;
-    final (typeFg, typeBg, typeIcon) = switch (p.type) {
-      'objective_mcq' => (Brand.accentInk, Brand.sky100, Glyph.checklist),
-      'subjective_written' => (Brand.amber, Brand.amberBg, Glyph.edit),
-      'practical' => (quizGreen, Brand.greenBg, Glyph.laptop),
-      _ => (Brand.inkSoft, Brand.greyBg, Glyph.doc),
-    };
+    Widget cards(List<QuizSet> list, {bool topics = false}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, s) in list.indexed) ...[
+            if (i > 0) const SizedBox(height: 14),
+            _SetCard(set: s, showTopics: topics),
+          ],
+        ]);
 
     // Each non-empty group becomes one numbered step on the path.
-    final steps = <(String, String, Color, List<QuizSet>, Widget)>[
+    final steps = <(String, String, Color, IconData, Color, List<QuizSet>, Widget)>[
       if (p.pastPapers.isNotEmpty)
-        ('Past papers', 'Real old exam papers, with the year', Brand.tileMint, p.pastPapers,
-            _CardRow(sets: p.pastPapers, color: Brand.tileMint, icon: Glyph.scroll, iconColor: quizGreen)),
+        ('Past papers', 'The real papers from earlier years. Start here.', const Color(0xFFC9F3E1), LucideIcons.calendarDays,
+            const Color(0xFF059669), p.pastPapers, cards(p.pastPapers)),
       if (p.pyqs.isNotEmpty)
-        ('Old questions by subject', 'Past exam questions, sorted by subject', Brand.tileBlue, p.pyqs,
-            _CardRow(sets: p.pyqs, color: Brand.tileBlue, icon: Glyph.layers, iconColor: Brand.accentInk)),
+        ('Past questions by subject', 'Old exam questions, grouped by subject.', const Color(0xFFDFF1E1), LucideIcons.history,
+            const Color(0xFF059669), p.pyqs, cards(p.pyqs)),
       if (p.mocks.isNotEmpty)
-        ('Mock tests', 'A full practice exam with a timer', Brand.tilePeach, p.mocks,
-            _CardRow(sets: p.mocks, color: Brand.tilePeach, icon: Glyph.timer, iconColor: const Color(0xFFC2410C))),
+        ('Mock tests', 'A full paper with a timer, just like exam day.', const Color(0xFFCFE4FF), LucideIcons.timer,
+            const Color(0xFF0284C7), p.mocks, cards(p.mocks)),
       if (p.subjects.isNotEmpty)
-        ('Practice by subject', 'One subject at a time', Brand.tileLav, p.subjects,
-            Column(children: [
-              for (final s in p.subjects) ...[_SetTile(set: s, icon: Glyph.book, showTopics: true), const SizedBox(height: 8)],
-            ])),
+        ('Practise by subject', 'One subject at a time.', const Color(0xFFFBE5D8), LucideIcons.layers, const Color(0xFFD97706),
+            p.subjects, cards(p.subjects, topics: true)),
       if (p.topics.isNotEmpty)
-        ('Practice by topic', 'Small sets on one topic', const Color(0xFFFFF4C2), p.topics,
+        ('Practise by topic', 'Small sets on one topic. Good for weak spots.', const Color(0xFFFFE9F0), LucideIcons.listChecks,
+            const Color(0xFFF43F5E), p.topics,
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final entry in _bySubject(p.topics).entries) ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 2, 2, 8),
+                  padding: const EdgeInsets.fromLTRB(0, 2, 0, 10),
                   child: Row(children: [
-                    Container(width: 4, height: 16, decoration: BoxDecoration(color: rcOrange, borderRadius: BorderRadius.circular(2))),
+                    Container(width: 8, height: 20, decoration: BoxDecoration(color: const Color(0xFFFDA4AF), borderRadius: BorderRadius.circular(99))),
                     const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(entry.key,
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.25)),
+                    Flexible(
+                      child: Text(entry.key, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Brand.ink, height: 1.25)),
                     ),
+                    const SizedBox(width: 8),
                     Text('${store.doneIn(entry.value)}/${entry.value.length}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.inkSoft)),
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF64748B))),
                   ]),
                 ),
-                for (final s in entry.value) ...[_SetTile(set: s, icon: Glyph.tag), const SizedBox(height: 8)],
-                const SizedBox(height: 4),
+                cards(entry.value),
+                const SizedBox(height: 20),
               ],
             ])),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Paper title
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: Brand.border)),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: Brand.slate200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Transform.rotate(
+              angle: -0.07,
+              child: Container(
+                width: 48,
+                height: 48,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(12)),
-                child: p.badge != null
-                    ? Text(p.badge!, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink))
-                    : const AppIcon(Glyph.book, size: 20, color: Brand.ink),
+                decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(16)),
+                child: const Icon(LucideIcons.fileText, size: 24, color: Brand.ink),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(p.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.3)),
-                    if (p.nameNp != null && p.nameNp != p.name)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(p.nameNp!, style: const TextStyle(color: Brand.inkSoft, fontSize: 13, height: 1.3)),
-                      ),
-                    if (p.typeLabel.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Pill(p.typeLabel, icon: typeIcon, fg: typeFg, bg: typeBg),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        for (final (i, st) in steps.indexed) ...[
-          QuizStepHeader(
-            step: i + 1,
-            title: st.$1,
-            hint: st.$2,
-            color: st.$3,
-            done: store.doneIn(st.$4),
-            total: st.$4.length,
-          ),
-          QuizPathRail(last: i == steps.length - 1, child: st.$5),
-        ],
-      ],
-    );
-  }
-}
-
-String _meta(QuizSet s) => [
-      if (s.totalQuestions > 0) '${s.totalQuestions} Qs',
-      if (s.timeLimitMinutes != null && s.timeLimitMinutes! > 0) '${s.timeLimitMinutes} min',
-    ].join(' · ');
-
-/// Horizontal row of pastel set cards (past papers, PYQs by subject, mocks).
-class _CardRow extends StatelessWidget {
-  const _CardRow({required this.sets, required this.color, required this.icon, required this.iconColor});
-  final List<QuizSet> sets;
-  final Color color;
-  final Glyph icon;
-  final Color iconColor;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        height: 190,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.only(right: 4, bottom: 4),
-          itemCount: sets.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 10),
-          itemBuilder: (context, i) => _SetCard(set: sets[i], color: color, icon: icon, iconColor: iconColor),
-        ),
-      );
-}
-
-class _SetCard extends StatelessWidget {
-  const _SetCard({required this.set, required this.color, required this.icon, required this.iconColor});
-  final QuizSet set;
-  final Color color;
-  final Glyph icon;
-  final Color iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = set;
-    final prog = AttemptStore.instance.progressOf(s.id);
-    final radius = BorderRadius.circular(16);
-    final sub = s.paperLabel ?? (s.titleNp == null ? null : shortSetTitle(s.titleNp!, s, np: true));
-    return SizedBox(
-      width: 172,
-      child: Material(
-        color: Colors.white,
-        borderRadius: radius,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _start(context, s),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(color: prog != null ? quizGreen.withValues(alpha: 0.45) : Brand.border),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: 46,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.1), shape: BoxShape.circle),
-                        child: AppIcon(icon, size: 18, color: iconColor),
-                      ),
-                      const Spacer(),
-                      if (prog != null) ScoreStamp(pct: prog.best, size: 46),
-                    ],
-                  ),
-                ),
-                const Spacer(),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.name, style: Fonts.display(20, weight: FontWeight.w600, height: 1.25, spacing: -0.2)),
+                const SizedBox(height: 2),
                 Text(
-                  shortSetTitle(s.title, s),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Brand.ink, fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.25),
+                  [if (p.nameNp != null && p.nameNp != p.name) p.nameNp!, if (p.typeLabel.isNotEmpty) p.typeLabel].join(' · '),
+                  style: const TextStyle(color: Color(0xFF64748B), fontSize: 13.5, height: 1.35),
                 ),
-                if (sub != null)
-                  Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Brand.inkSoft, fontSize: 12, height: 1.3)),
-                Text(_meta(s),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Brand.inkSoft, fontSize: 12, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                if (prog != null)
-                  Row(children: [
-                    const AppIcon(Glyph.checkCircle, size: 18, color: quizGreen),
-                    if (prog.count > 1) ...[
-                      const SizedBox(width: 2),
-                      Text('${prog.count}×', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: quizGreen)),
-                    ],
-                    const Spacer(),
-                    const QuizReattemptPill(),
-                  ])
-                else
-                  const Align(alignment: Alignment.centerRight, child: QuizStartPill()),
-              ],
+              ]),
             ),
-          ),
-        ),
+          ]),
+          const SizedBox(height: 22),
+          for (final (i, st) in steps.indexed) ...[
+            QuizStepHeader(
+              step: i + 1,
+              title: st.$1,
+              hint: st.$2,
+              color: st.$3,
+              icon: st.$4,
+              iconColor: st.$5,
+              done: store.doneIn(st.$6),
+              total: st.$6.length,
+            ),
+            QuizPathRail(last: i == steps.length - 1, child: st.$7),
+          ],
+        ],
       ),
     );
   }
@@ -459,11 +390,11 @@ Map<String, List<QuizSet>> _bySubject(List<QuizSet> sets) {
   return out;
 }
 
-/// A subject or topic set as a white row: score stamp (or icon) on the left, Reattempt / chevron on the right.
-class _SetTile extends StatelessWidget {
-  const _SetTile({required this.set, required this.icon, this.showTopics = false});
+/// `.qz-set`: white card with a grey outline (pale green once done, with a tick
+/// sticker), title, sub-line, size and time, then best score + Reattempt or Start.
+class _SetCard extends StatelessWidget {
+  const _SetCard({required this.set, this.showTopics = false});
   final QuizSet set;
-  final Glyph icon;
   final bool showTopics;
 
   @override
@@ -471,82 +402,81 @@ class _SetTile extends StatelessWidget {
     final s = set;
     final prog = AttemptStore.instance.progressOf(s.id);
     final title = shortSetTitle(s.title, s);
-    final np = showTopics
+    final sub = showTopics
         ? s.subjectNameNp
-        : (s.titleNp == null ? null : shortSetTitle(s.titleNp!, s, np: true));
-    final radius = BorderRadius.circular(18);
-    return Material(
-      color: prog != null ? const Color(0xFFF6FEF9) : Colors.white,
-      borderRadius: radius,
-      child: InkWell(
-        borderRadius: radius,
-        onTap: () => _start(context, s),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 64),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border: Border.all(color: prog != null ? quizGreen.withValues(alpha: 0.4) : Brand.border),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 44,
-                height: 44,
-                child: prog != null
-                    ? Center(child: ScoreStamp(pct: prog.best, size: 42))
-                    : Container(
-                        decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(14)),
-                        child: AppIcon(icon, size: 20, color: Brand.accentInk),
-                      ),
+        : (s.paperLabel ?? (s.titleNp == null ? null : shortSetTitle(s.titleNp!, s, np: true)));
+    final done = prog != null;
+    const meta = TextStyle(fontSize: 13, color: Color(0xFF475569));
+    return Stack(clipBehavior: Clip.none, children: [
+      Material(
+        color: done ? const Color(0xFFF1FAF3) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => _start(context, s),
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 96),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: done ? const Color(0xFF9FD8B0) : const Color(0xFFE8EDF3), width: 2),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Text(title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: Brand.ink, height: 1.3)),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.25)),
-                    if (np != null && np != title && np != s.subjectName)
-                      Text(np, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft, height: 1.3)),
-                    if (showTopics && s.topics.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        s.topics.join(' · '),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: Brand.inkSoft, height: 1.35),
-                      ),
-                    ],
-                    const SizedBox(height: 3),
-                    Text(_meta(s), style: const TextStyle(fontSize: 12, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
-                    if (prog != null) ...[
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [QuizDoneLine(prog), const QuizReattemptPill()],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (prog == null) ...[
-                const SizedBox(width: 8),
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: const BoxDecoration(color: Brand.ink, shape: BoxShape.circle),
-                  child: const AppIcon(Glyph.play, size: 20, color: Colors.white),
+              if (sub != null && sub != title) ...[
+                const SizedBox(height: 2),
+                Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
+              ],
+              const SizedBox(height: 6),
+              Wrap(spacing: 12, runSpacing: 2, children: [
+                if (s.totalQuestions > 0)
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(LucideIcons.listChecks, size: 14, color: Color(0xFF475569)),
+                    const SizedBox(width: 4),
+                    Text(_plural(s.totalQuestions, 'question'), style: meta),
+                  ]),
+                if (s.timeLimitMinutes != null && s.timeLimitMinutes! > 0)
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(LucideIcons.clock, size: 14, color: Color(0xFF475569)),
+                    const SizedBox(width: 4),
+                    Text('${s.timeLimitMinutes} min', style: meta),
+                  ]),
+                if (s.negativeMarkRate > 0 && s.kind == 'mock')
+                  Text('−${(s.negativeMarkRate * 100).round()}% per wrong', style: const TextStyle(fontSize: 13, color: Color(0xFFE11D48))),
+              ]),
+              if (showTopics && s.topics.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text.rich(
+                  TextSpan(children: [
+                    const WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(padding: EdgeInsets.only(right: 4), child: Icon(LucideIcons.bookOpen, size: 14, color: Color(0xFFD97706))),
+                    ),
+                    TextSpan(text: s.topics.join(' · ')),
+                  ]),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5, height: 1.5, color: Color(0xFF475569)),
                 ),
               ],
-            ],
+              const SizedBox(height: 10),
+              Row(children: [
+                if (done) Expanded(child: QuizDoneLine(prog)) else const Spacer(),
+                const SizedBox(width: 8),
+                done ? const QuizReattemptPill() : const QuizStartPill(),
+              ]),
+            ]),
           ),
         ),
       ),
-    );
+      if (done) const Positioned(top: -10, right: -8, child: QuizTickSticker()),
+    ]);
   }
 }

@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
@@ -9,9 +10,11 @@ import '../widgets/common.dart';
 import '../widgets/exam_art.dart';
 import '../widgets/report_card.dart';
 import '../widgets/sign_in_gate.dart';
+import '../widgets/sky.dart';
+import '../widgets/vacancies_parts.dart';
+import 'home_shell.dart';
 import 'quiz_exam_screen.dart';
 import 'quiz_take_screen.dart';
-import '../widgets/app_icons.dart';
 
 
 class QuizScreen extends StatefulWidget {
@@ -57,87 +60,88 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         bottom: false,
-        child: FutureBuilder<_QuizData>(
-          future: _future,
-          builder: (context, snap) {
-            final loading = snap.connectionState != ConnectionState.done;
-            final data = snap.data;
-            final exams = QuizExam.group(data?.sets ?? const []);
-            // Admin-made sets (and every set on API builds without the bank) keep the flat list.
-            final others = (data?.sets ?? const <QuizSet>[]).where((s) => !s.isBank).toList();
-            final categories = <String>{for (final s in others) if (s.category != null) s.category!}.toList()..sort();
-            final sets = others.where((s) => _category == null || s.category == _category).toList();
-            final daily = data?.daily;
+        child: Column(children: [
+          TopBar(trailing: AccountButton(onTap: () => HomeShell.goTo(context, HomeShell.profile))),
+          Expanded(
+            child: FutureBuilder<_QuizData>(
+              future: _future,
+              builder: (context, snap) {
+                final loading = snap.connectionState != ConnectionState.done;
+                final data = snap.data;
+                final exams = QuizExam.group(data?.sets ?? const []);
+                // Admin-made sets (and every set on API builds without the bank) keep the flat list.
+                final others = (data?.sets ?? const <QuizSet>[]).where((s) => !s.isBank).toList();
+                final categories = <String>{for (final s in others) if (s.category != null) s.category!}.toList()..sort();
+                final sets = others.where((s) => _category == null || s.category == _category).toList();
+                final daily = data?.daily;
 
-            return RefreshIndicator(
-              onRefresh: _refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                children: [
-                  const Text(
-                    'Quiz',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.5),
+                final items = <Widget>[
+                  const SizedBox(height: 12),
+                  const PageTitle(
+                    lead: 'Practice for',
+                    mark: 'Lok Sewa',
+                    sub: 'Timed, PSC-format mock papers with negative marking and explanations for every answer.',
                   ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Old papers, mock tests and practice for each exam.',
-                    style: TextStyle(fontSize: 13, color: Brand.inkSoft, height: 1.35),
-                  ),
-                  const SizedBox(height: 16),
-                  if (loading)
-                    for (var r = 0; r < 2; r++)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 12),
-                        child: SkeletonBox(height: 84, radius: Radii.card),
-                      )
-                  else if (snap.hasError)
+                  const SizedBox(height: 24),
+                  if (loading) ...[
+                    const SkeletonBox(height: 300, radius: 26),
+                    const SizedBox(height: 20),
+                    const SkeletonBox(height: 320, radius: 26),
+                  ] else if (snap.hasError)
                     ErrorView(error: snap.error!, onRetry: _refresh)
                   else ...[
+                    if (exams.isNotEmpty) ...[
+                      ListenableBuilder(
+                        listenable: AttemptStore.instance,
+                        builder: (context, _) => _BankBanner(exams: exams),
+                      ),
+                      const SizedBox(height: 22),
+                    ],
                     if (daily != null && daily.questions.isNotEmpty) ...[
                       _DailyCard(bundle: daily, onStart: () => _open(daily.set, bundle: daily)),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 26),
                     ],
                     if (exams.isNotEmpty) ...[
-                      _BankBanner(exams: exams),
-                      const SizedBox(height: 20),
-                      const RcHeading('Pick your exam'),
-                      _ExamGrid(exams: exams),
-                      if (others.isNotEmpty) const SizedBox(height: 12),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 16),
+                        child: Text('Choose your exam', style: Fonts.display(20, weight: FontWeight.w600)),
+                      ),
+                      for (final (i, e) in exams.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 20),
+                          child: QuizExamCard(exam: e, tint: examTint(i)),
+                        ),
                     ],
                     if (others.isNotEmpty || exams.isEmpty) ...[
-                      Text(exams.isEmpty ? 'Practice sets' : 'Other quizzes',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.ink)),
-                      const SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, top: 6, bottom: 12),
+                        child: Text(exams.isEmpty ? 'Practice sets' : 'Other quizzes', style: Fonts.display(20, weight: FontWeight.w600)),
+                      ),
                       if (categories.length > 1)
                         SizedBox(
-                          height: 40,
+                          height: 44,
                           child: ListView(scrollDirection: Axis.horizontal, children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: const Text('All'),
-                                selected: _category == null,
-                                onSelected: (_) => setState(() => _category = null),
-                              ),
-                            ),
-                            for (final c in categories)
+                            for (final c in [null, ...categories])
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),
-                                child: ChoiceChip(
-                                  label: Text(c),
-                                  selected: _category == c,
-                                  onSelected: (_) => setState(() => _category = c),
+                                child: InkPill(
+                                  label: c ?? 'All',
+                                  height: 40,
+                                  fontSize: 13.5,
+                                  color: _category == c ? Brand.ink : Colors.white,
+                                  fg: _category == c ? Colors.white : Brand.ink,
+                                  onTap: () => setState(() => _category = c),
                                 ),
                               ),
                           ]),
                         ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       if (sets.isEmpty)
                         const MessageView(
-                            icon: Glyph.question,
+                            icon: LucideIcons.fileQuestion,
                             illustration: 'book',
                             character: 'think',
                             title: 'No practice sets yet',
@@ -148,26 +152,23 @@ class _QuizScreenState extends State<QuizScreen> {
                       ],
                     ],
                   ],
-                ],
-              ),
-            );
-          },
-        ),
+                ];
+                return RefreshIndicator(
+                  onRefresh: _refresh,
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+                    itemCount: items.length,
+                    itemBuilder: (context, i) => items[i],
+                  ),
+                );
+              },
+            ),
+          ),
+        ]),
       ),
     );
   }
-}
-
-/// One plain card per exam.
-class _ExamGrid extends StatelessWidget {
-  const _ExamGrid({required this.exams});
-  final List<QuizExam> exams;
-
-  @override
-  Widget build(BuildContext context) => Column(children: [
-        for (final (i, e) in exams.indexed)
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: QuizExamCard(exam: e, tint: examTint(i))),
-      ]);
 }
 
 class _DailyCard extends StatelessWidget {
@@ -179,40 +180,36 @@ class _DailyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = bundle.set;
     final chips = [
-      (Glyph.question, '${bundle.questions.length} questions'),
-      if (s.timeLimitMinutes != null) (Glyph.timer, '${s.timeLimitMinutes} min'),
-      if (s.negativeMarkRate > 0) (Glyph.minusCircle, '−${s.negativeMarkRate} per wrong'),
+      (LucideIcons.circleHelp, '${bundle.questions.length} questions'),
+      if (s.timeLimitMinutes != null) (LucideIcons.timer, '${s.timeLimitMinutes} min'),
+      if (s.negativeMarkRate > 0) (LucideIcons.circleMinus, '−${s.negativeMarkRate} per wrong'),
     ];
     return RcPaper(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      tape: const Color(0xFFBFE0F7),
+      padding: const EdgeInsets.fromLTRB(20, 24, 18, 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Pill("Today's quiz", fg: Brand.accentInk, bg: Brand.sky50, icon: Glyph.bolt),
-              const SizedBox(height: 10),
+              Text("Today's quiz", style: rcHand(size: 17, color: const Color(0xFFC2410C))),
+              const SizedBox(height: 4),
               Text(s.title,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Brand.ink, fontSize: 17, fontWeight: FontWeight.w600, height: 1.25)),
+                  style: Fonts.display(21, weight: FontWeight.w600, height: 1.25)),
             ]),
           ),
+          const SizedBox(width: 8),
+          Image.asset('assets/illustrations/trophy.png', width: 76, height: 76, errorBuilder: (_, _, _) => const SizedBox.shrink()),
         ]),
-        const SizedBox(height: 10),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final (icon, t) in chips) Pill(t, icon: icon, fg: Brand.inkSoft, bg: Brand.greyBg),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final (icon, t) in chips) FactChip(icon, t),
         ]),
-        const SizedBox(height: 14),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(
-            backgroundColor: Brand.ink,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(48),
-            textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-          onPressed: onStart,
-          icon: const AppIcon(Glyph.play),
-          label: const Text('Start daily quiz'),
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PopButton(label: 'Start daily quiz', icon: LucideIcons.play, onTap: onStart),
         ),
       ]),
     );
@@ -227,18 +224,24 @@ class _SetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = set;
-    return Card(
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
+        child: Container(
           padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFE8EDF3), width: 2),
+          ),
           child: Row(children: [
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(16)),
-              child: const AppIcon(Glyph.question, color: Brand.ink),
+              decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(14)),
+              child: const Icon(LucideIcons.fileQuestion, color: Brand.ink),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -260,7 +263,7 @@ class _SetCard extends StatelessWidget {
                 ),
               ]),
             ),
-            const AppIcon(Glyph.chevronRight, color: Brand.inkSoft),
+            const Icon(LucideIcons.chevronRight, color: Brand.inkSoft),
           ]),
         ),
       ),
@@ -280,23 +283,68 @@ class _BankBanner extends StatelessWidget {
     final totalPyq = exams.fold<int>(0, (n, e) => n + e.pyqQuestionCount);
     int floor(int n) => n >= 100 ? (n ~/ 100) * 100 : n;
     final pyqLed = totalPyq >= 100;
-    final big = pyqLed ? '$totalPyq past-paper questions' : '${floor(totalQ)}+ practice questions';
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Brand.border)),
-      child: Row(children: [
-        const IconBadge(Glyph.scroll, tone: IconTone.mint, size: 36),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(big, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Brand.ink)),
-            const SizedBox(height: 2),
-            Text('${exams.length} exams · with the year they were asked',
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
+    final years = [for (final e in exams) ...e.pyqYears]..sort();
+    final range = years.isEmpty ? '2072–2082' : '${years.first}–${years.last}';
+    final title = pyqLed
+        ? '${floor(totalPyq)}+ real PYQs from past exams, with the year they were asked'
+        : '${floor(totalQ)}+ questions built on 10 years of Lok Sewa papers';
+    final titleNp = pyqLed
+        ? 'वर्षसहित विगतका परीक्षामा सोधिएका ${floor(totalPyq)}+ वास्तविक प्रश्न'
+        : '१० वर्षका लोक सेवा प्रश्नपत्रमा आधारित ${floor(totalQ)}+ प्रश्न';
+    final sub = pyqLed
+        ? 'Plus ${floor(totalQ - totalPyq)}+ practice questions in the same pattern, mock tests, and subject-wise and topic-wise sets.'
+        : 'Real past-paper questions (PYQ) are marked with the exam and year they were asked.';
+    final allDone = exams.fold<int>(0, (n, e) => n + AttemptStore.instance.doneIn(_setsOf(e)));
+    Widget tile(String big, String label, Color bg) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(18)),
+            child: Column(children: [
+              FittedBox(child: Text(big, style: rcBig(30))),
+              const SizedBox(height: 2),
+              Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF344054))),
+            ]),
+          ),
+        );
+    return RcPaper(
+      tape: const Color(0xFFFFD6A8),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(99)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(LucideIcons.history, size: 14, color: Color(0xFF065F46)),
+              const SizedBox(width: 6),
+              Text('Past papers $range', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF065F46))),
+            ]),
+          ),
+          const SizedBox(height: 10),
+          Text(title, style: Fonts.display(21, weight: FontWeight.w600, height: 1.3)),
+          const SizedBox(height: 4),
+          Text(titleNp, style: const TextStyle(fontSize: 13.5, height: 1.4, color: Color(0xFF64748B))),
+          const SizedBox(height: 8),
+          Text(sub, style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF475569))),
+          const SizedBox(height: 10),
+          Text(
+            allDone > 0
+                ? 'You have finished $allDone ${allDone == 1 ? 'set' : 'sets'}. Pick an exam to keep going.'
+                : 'Pick your exam below. I will tick every set you finish.',
+            style: rcHand(size: 17, color: const Color(0xFFC2410C)),
+          ),
+          const SizedBox(height: 16),
+          Row(children: [
+            tile('${exams.length}', 'exams', Brand.tileBlue),
+            if (totalPyq > 0) ...[const SizedBox(width: 10), tile('$totalPyq', 'PYQs so far', Brand.tileMint)],
           ]),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
+
+List<QuizSet> _setsOf(QuizExam e) => [
+      for (final p in e.papers) ...[...p.pastPapers, ...p.pyqs, ...p.mocks, ...p.subjects, ...p.topics],
+    ];

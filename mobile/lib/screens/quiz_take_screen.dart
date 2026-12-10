@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
@@ -10,8 +11,9 @@ import '../widgets/question_origin.dart';
 import '../widgets/quiz_bits.dart';
 import '../widgets/report_card.dart';
 import '../widgets/sign_in_gate.dart';
+import '../widgets/sky.dart';
+import '../widgets/syllabus_parts.dart' show SylBar;
 import 'quiz_result_screen.dart';
-import '../widgets/app_icons.dart';
 
 /// One question at a time, with progress and an optional countdown.
 /// Members only: signed-out users see the sign-in card and nothing loads.
@@ -28,7 +30,7 @@ class QuizTakeScreen extends StatelessWidget {
     final exam = b?.set.examProfile;
     return MembersOnly(
       artAsset: exam == null ? null : 'assets/exams/$exam.png',
-      title: 'Quiz',
+      title: 'this quiz',
       child: _QuizTake(bundle: b, quizId: quizId),
     );
   }
@@ -160,7 +162,7 @@ class _QuizTakeScreenState extends State<_QuizTake> {
       return Scaffold(
         appBar: AppBar(title: Text(b.set.title)),
         body: const MessageView(
-          icon: Glyph.question,
+          icon: LucideIcons.fileQuestion,
           character: 'sleep',
           title: 'No questions yet',
           message: 'This set has no published questions. Try another set.',
@@ -181,122 +183,156 @@ class _QuizTakeScreenState extends State<_QuizTake> {
         if (await _confirmExit()) nav.pop();
       },
       child: Scaffold(
-        appBar: AppBar(
-          titleSpacing: 4,
-          title: Text.rich(
-            TextSpan(children: [
-              TextSpan(text: 'Question ${_index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              TextSpan(text: ' of $total', style: const TextStyle(color: Brand.inkSoft, fontWeight: FontWeight.w600)),
-            ]),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          actions: [
-            if (_secondsLeft != null)
+        backgroundColor: Brand.canvas,
+        body: SkyBackground(
+          child: SafeArea(
+            child: Column(children: [
+              // Floating bar: exit, timer ring, title, Submit, time bar.
               Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Center(child: QuizTimer(secondsLeft: _secondsLeft!, totalSeconds: _totalSeconds)),
-              ),
-          ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(52),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: QuizPalette(
-                count: total,
-                current: _index,
-                isAnswered: (i) => _answers.containsKey(b.questions[i].id),
-                onTap: (i) => setState(() => _index = i),
-              ),
-            ),
-          ),
-        ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
-            RcPaper(
-              tape: null,
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: Brand.ink, borderRadius: BorderRadius.circular(99)),
-                    child: Text('Q${_index + 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-                  ),
-                  if (q.topic != null) Pill(q.topic!, fg: Brand.inkSoft, bg: Brand.sky50),
-                ]),
-                const SizedBox(height: 12),
-                Text(q.text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.45)),
-                if (q.textNp != null && q.textNp != q.text) ...[
-                  const SizedBox(height: 8),
-                  Text(q.textNp!, style: const TextStyle(fontSize: 16, color: Brand.inkSoft, height: 1.45)),
-                ],
-                if (q.hasOrigin) ...[
-                  const SizedBox(height: 12),
-                  Align(alignment: Alignment.centerLeft, child: QuestionOriginTag(question: q)),
-                ],
-              ]),
-            ),
-            const SizedBox(height: 18),
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 10),
-              child: Text(selected == null ? 'Tap your answer' : 'Tap again to clear', style: rcHand(size: 15, color: Brand.inkSoft)),
-            ),
-            for (var i = 0; i < q.options.length; i++) ...[
-              _OptionTile(
-                letter: String.fromCharCode(65 + i),
-                text: q.options[i],
-                subText: i < q.optionsNp.length && q.optionsNp[i] != q.options[i] ? q.optionsNp[i] : null,
-                selected: selected == i,
-                onTap: () => setState(() {
-                  if (_answers[q.id] == i) {
-                    _answers.remove(q.id);
-                  } else {
-                    _answers[q.id] = i;
-                  }
-                }),
-              ),
-              const SizedBox(height: 12),
-            ],
-          ],
-        ),
-        bottomNavigationBar: SafeArea(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Brand.border))),
-            child: Row(children: [
-              SizedBox(
-                height: 52,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 14)),
-                  onPressed: _index == 0 ? null : () => setState(() => _index--),
-                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    AppIcon(Glyph.chevronLeft, size: 20),
-                    Text('Back'),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(8, 10, 12, 12),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.96), borderRadius: BorderRadius.circular(24), boxShadow: floatShadow),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Row(children: [
+                      IconButton(
+                        tooltip: 'Leave test',
+                        onPressed: () async {
+                          final nav = Navigator.of(context);
+                          if (await _confirmExit()) nav.pop();
+                        },
+                        icon: const Icon(LucideIcons.x, size: 22),
+                      ),
+                      if (_secondsLeft != null) ...[
+                        QuizTimer(secondsLeft: _secondsLeft!, totalSeconds: _totalSeconds, size: 52),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          if (_secondsLeft != null && _secondsLeft! <= 60)
+                            const Text('Hurry, time is almost up!',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFE11D48))),
+                          Text(b.set.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Fonts.display(15, weight: FontWeight.w600, height: 1.25, spacing: -0.1)),
+                        ]),
+                      ),
+                      const SizedBox(width: 8),
+                      InkPill(label: 'Submit', height: 44, fontSize: 14, onTap: _confirmSubmit),
+                    ]),
+                    if (_secondsLeft != null) ...[
+                      const SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: QuizTimerBar(secondsLeft: _secondsLeft!, totalSeconds: _totalSeconds),
+                      ),
+                    ],
                   ]),
                 ),
               ),
               Expanded(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${_answers.length}/$total', style: rcBig(18)),
-                  const Text('answered', style: TextStyle(color: Brand.inkSoft, fontSize: 11.5)),
-                ]),
-              ),
-              SizedBox(
-                height: 52,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: last ? rcGood : Brand.ink,
-                    padding: const EdgeInsets.symmetric(horizontal: 22),
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                  onPressed: last ? _confirmSubmit : () => setState(() => _index++),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(last ? 'Submit' : 'Next'),
-                    const SizedBox(width: 2),
-                    AppIcon(last ? Glyph.check : Glyph.chevronRight, size: 20),
-                  ]),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
+                  children: [
+                    RcPaper(
+                      tape: null,
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                          Text('Question', style: rcHand(size: 15, color: const Color(0xFFC2410C))),
+                          const SizedBox(width: 6),
+                          Text('${_index + 1}', style: Fonts.display(26, height: 1, spacing: 0)),
+                          const SizedBox(width: 5),
+                          Text('/ $total', style: const TextStyle(fontSize: 15, color: Brand.slate400)),
+                        ]),
+                        const SizedBox(height: 10),
+                        Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          if (q.topic != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                              decoration: BoxDecoration(color: const Color(0xFFF0F9FF), borderRadius: BorderRadius.circular(99)),
+                              child: Text(q.topic!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF0C4A6E))),
+                            ),
+                          if (q.hasOrigin) QuestionOriginTag(question: q),
+                        ]),
+                        const SizedBox(height: 16),
+                        Text(q.text, style: Fonts.display(21, weight: FontWeight.w600, height: 1.35, spacing: -0.2)),
+                        if (q.textNp != null && q.textNp != q.text) ...[
+                          const SizedBox(height: 8),
+                          Text(q.textNp!, style: const TextStyle(fontSize: 18, color: Color(0xFF475569), height: 1.45)),
+                        ],
+                        const SizedBox(height: 18),
+                        for (var i = 0; i < q.options.length; i++) ...[
+                          _OptionTile(
+                            letter: String.fromCharCode(65 + i),
+                            text: q.options[i],
+                            subText: i < q.optionsNp.length && q.optionsNp[i] != q.options[i] ? q.optionsNp[i] : null,
+                            selected: selected == i,
+                            onTap: () => setState(() {
+                              if (_answers[q.id] == i) {
+                                _answers.remove(q.id);
+                              } else {
+                                _answers[q.id] = i;
+                              }
+                            }),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        Padding(
+                          padding: const EdgeInsets.only(left: 2, bottom: 12),
+                          child: Text(selected == null ? 'Tap your answer' : 'Tap it again to clear', style: rcHand(size: 15, color: Brand.inkSoft)),
+                        ),
+                        Row(children: [
+                          OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              side: const BorderSide(color: Color(0xFFCBD5E1), width: 2),
+                            ),
+                            onPressed: _index == 0 ? null : () => setState(() => _index--),
+                            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                              Icon(LucideIcons.chevronLeft, size: 18),
+                              SizedBox(width: 2),
+                              Text('Previous'),
+                            ]),
+                          ),
+                          const Spacer(),
+                          last
+                              ? InkPill(label: 'Submit', icon: LucideIcons.check, color: const Color(0xFF059669), onTap: _confirmSubmit)
+                              : InkPill(label: 'Next', trailing: LucideIcons.chevronRight, onTap: () => setState(() => _index++)),
+                        ]),
+                      ]),
+                    ),
+                    const SizedBox(height: 18),
+                    // All questions: answered count, bar and the dot palette.
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: softCard(radius: 24),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Row(children: [
+                          Expanded(child: Text('All questions', style: Fonts.display(16, weight: FontWeight.w600))),
+                          Text('${_answers.length} of $total answered',
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF475569))),
+                        ]),
+                        const SizedBox(height: 10),
+                        SylBar(value: total == 0 ? 0 : _answers.length / total, color: Brand.ink, height: 8, track: const Color(0xFFF1F5F9)),
+                        const SizedBox(height: 14),
+                        Wrap(spacing: 2, runSpacing: 2, children: [
+                          for (var i = 0; i < total; i++)
+                            QuizDot(
+                              number: i + 1,
+                              answered: _answers.containsKey(b.questions[i].id),
+                              current: i == _index,
+                              onTap: () => setState(() => _index = i),
+                            ),
+                        ]),
+                      ]),
+                    ),
+                  ],
                 ),
               ),
             ]),
@@ -323,49 +359,50 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(14);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      decoration: BoxDecoration(borderRadius: radius),
-      child: Material(
-        color: selected ? Brand.sky50 : Colors.white,
-        borderRadius: radius,
-        child: InkWell(
+    final radius = BorderRadius.circular(20);
+    return Semantics(
+      selected: selected,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        margin: const EdgeInsets.only(right: 3, bottom: 3),
+        decoration: BoxDecoration(
           borderRadius: radius,
-          onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 62),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(color: selected ? Brand.accentInk : Brand.border, width: selected ? 1.6 : 1),
-            ),
-            child: Row(children: [
-              Container(
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: selected ? rcOrange : Brand.sky50,
+          boxShadow: selected ? const [BoxShadow(color: Brand.ink, offset: Offset(3, 3))] : null,
+        ),
+        child: Material(
+          color: selected ? const Color(0xFFE4F2FC) : Colors.white,
+          borderRadius: radius,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 62),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                border: Border.all(color: selected ? Brand.ink : const Color(0xFFE4E9F0), width: 2),
+              ),
+              child: Row(children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? Brand.ink : const Color(0xFFF1F5F9)),
+                  child: Text(letter, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: selected ? Colors.white : Brand.ink)),
                 ),
-                child: selected
-                    ? const AppIcon(Glyph.check, color: Colors.white, size: 22)
-                    : Text(letter, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Brand.ink)),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(text,
-                      style: TextStyle(
-                          fontSize: 16.5, color: Brand.ink, height: 1.35, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
-                  if (subText != null) ...[
-                    const SizedBox(height: 2),
-                    Text(subText!, style: const TextStyle(fontSize: 14, color: Brand.inkSoft, height: 1.3)),
-                  ],
-                ]),
-              ),
-            ]),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(text, style: const TextStyle(fontSize: 17, color: Brand.ink, height: 1.4)),
+                    if (subText != null) ...[
+                      const SizedBox(height: 2),
+                      Text(subText!, style: const TextStyle(fontSize: 14.5, color: Color(0xFF475569), height: 1.35)),
+                    ],
+                  ]),
+                ),
+              ]),
+            ),
           ),
         ),
       ),

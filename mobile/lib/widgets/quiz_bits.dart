@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
 import '../theme.dart';
 import 'report_card.dart';
-import 'app_icons.dart';
 
 /// Small pieces shared by the redesigned Quiz screens (app).
 
@@ -20,63 +20,86 @@ class QuizDoneLine extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AppIcon(Glyph.checkCircle, size: 15, color: quizGreen),
+          const Icon(LucideIcons.circleCheck, size: 14, color: Color(0xFF047857)),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
               'Attempted · best ${p.best}%${p.count > 1 ? ' · ${p.count}×' : ''}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: quizGreen),
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF047857)),
             ),
           ),
         ],
       );
 }
 
-/// Small "Reattempt" pill.
+/// Small "Reattempt" pill (white, ink outline).
 class QuizReattemptPill extends StatelessWidget {
   const QuizReattemptPill({super.key});
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: Brand.border),
+          border: Border.all(color: Brand.ink, width: 2),
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppIcon(Glyph.retry, size: 14, color: Brand.ink),
-            SizedBox(width: 4),
-            Text('Reattempt', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.ink)),
+            Icon(LucideIcons.rotateCcw, size: 14, color: Brand.ink),
+            SizedBox(width: 5),
+            Text('Reattempt', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.ink)),
           ],
         ),
       );
 }
 
-/// Black "Start ›" pill for a set not taken yet.
+/// Black "Start →" pill for a set not taken yet.
 class QuizStartPill extends StatelessWidget {
   const QuizStartPill({super.key});
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(color: Brand.ink, borderRadius: BorderRadius.circular(99)),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Start', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
-            SizedBox(width: 2),
-            AppIcon(Glyph.chevronRight, size: 16, color: Colors.white),
+            Text('Start', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+            SizedBox(width: 5),
+            Icon(LucideIcons.arrowRight, size: 14, color: Colors.white),
           ],
         ),
       );
 }
 
-/// Numbered step on the exam page's path (1 Past papers → 2 Mocks → ...).
+/// `.qz-tick`: green tick sticker pinned to the corner of a finished set.
+class QuizTickSticker extends StatelessWidget {
+  const QuizTickSticker({super.key});
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: -0.14,
+        child: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: rcGood,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 3),
+          ),
+          child: const Icon(LucideIcons.check, size: 17, color: Colors.white),
+        ),
+      );
+}
+
+/// Numbered step on the exam page's path (`.qz-step`): ink-outlined dot (green tick
+/// when all done), icon + title, a "2 of 5 done" pill and a one-line hint.
 class QuizStepHeader extends StatelessWidget {
   const QuizStepHeader({
     super.key,
@@ -86,6 +109,8 @@ class QuizStepHeader extends StatelessWidget {
     required this.color,
     required this.done,
     required this.total,
+    this.icon,
+    this.iconColor = Brand.ink,
   });
   final int step;
   final String title;
@@ -93,134 +118,176 @@ class QuizStepHeader extends StatelessWidget {
   final Color color;
   final int done;
   final int total;
+  final IconData? icon;
+  final Color iconColor;
 
   @override
   Widget build(BuildContext context) {
     final all = total > 0 && done >= total;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: all ? rcGood : color,
-              shape: BoxShape.circle,
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Wrap(
+          spacing: 10,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              margin: const EdgeInsets.only(right: 3, bottom: 3),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: all ? rcGood : color,
+                shape: BoxShape.circle,
+                border: Border.all(color: Brand.ink, width: 2.5),
+                boxShadow: const [BoxShadow(color: Brand.ink, offset: Offset(3, 3))],
+              ),
+              child: all
+                  ? const Icon(LucideIcons.circleCheck, size: 20, color: Colors.white)
+                  : Text('$step', style: Fonts.display(16, spacing: 0, height: 1)),
             ),
-            child: all
-                ? const AppIcon(Glyph.check, size: 18, color: Colors.white)
-                : Text('$step', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Brand.ink)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.2)),
-                Text(hint,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft, height: 1.3)),
-              ],
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              if (icon != null) ...[Icon(icon, size: 20, color: iconColor), const SizedBox(width: 8)],
+              Text(title, style: Fonts.display(19, weight: FontWeight.w600)),
+            ]),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: done > 0 ? const Color(0xFFECFDF5) : const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: Text(done > 0 ? '$done of $total done' : '$total ${total == 1 ? 'set' : 'sets'}',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: done > 0 ? const Color(0xFF047857) : const Color(0xFF475569))),
             ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: done > 0 ? Brand.greenBg : Colors.white,
-              borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: done > 0 ? quizGreen.withValues(alpha: 0.3) : Brand.border),
-            ),
-            child: Text('$done/$total',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: done > 0 ? quizGreen : Brand.inkSoft)),
-          ),
-        ],
-      ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(hint, style: const TextStyle(fontSize: 13.5, color: Color(0xFF64748B), height: 1.35)),
+      ]),
     );
   }
 }
 
-/// Dotted vertical rail on the left of a step's content, so the steps read as one path.
+/// Space under a step's cards (the website drops the side rail on phones).
 class QuizPathRail extends StatelessWidget {
   const QuizPathRail({super.key, required this.child, this.last = false});
   final Widget child;
   final bool last;
 
   @override
-  Widget build(BuildContext context) => Stack(
-        children: [
-          if (!last)
-            Positioned(
-              left: 16,
-              top: 0,
-              bottom: 0,
-              child: CustomPaint(size: const Size(2, double.infinity), painter: _DashPainter()),
-            ),
-          Padding(padding: const EdgeInsets.only(left: 40, bottom: 18), child: child),
-        ],
-      );
+  Widget build(BuildContext context) => Padding(padding: EdgeInsets.only(bottom: last ? 0 : 28), child: child);
 }
 
-class _DashPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = const Color(0xFFB8C0CC)
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    for (double y = 2; y < size.height; y += 9) {
-      canvas.drawLine(Offset(1, y), Offset(1, math.min(y + 4, size.height)), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+/// Tone of the countdown: calm blue, amber at the last quarter (or 5 min), red in the last minute.
+Color quizTimerColor(int secondsLeft, int totalSeconds) {
+  final left = secondsLeft < 0 ? 0 : secondsLeft;
+  final frac = totalSeconds <= 0 ? 0.0 : left / totalSeconds;
+  if (left <= 60) return rcLow;
+  if (frac <= 0.25 || left <= 300) return rcOk;
+  return const Color(0xFF3B8FD6);
 }
 
-/// Countdown as a small ring + clock. Calm blue, amber at the last quarter (or 5 min), red in the last minute.
+/// Countdown ring (`TimerRing` on the website): arc of time left with mm:ss inside.
 class QuizTimer extends StatelessWidget {
-  const QuizTimer({super.key, required this.secondsLeft, required this.totalSeconds});
+  const QuizTimer({super.key, required this.secondsLeft, required this.totalSeconds, this.size = 56});
   final int secondsLeft;
   final int totalSeconds;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final left = secondsLeft < 0 ? 0 : secondsLeft;
     final frac = totalSeconds <= 0 ? 0.0 : (left / totalSeconds).clamp(0.0, 1.0);
-    final (fg, bg) = left <= 60
-        ? (rcLow, Brand.redBg)
-        : (frac <= 0.25 || left <= 300)
-            ? (rcOk, Brand.amberBg)
-            : (Brand.sky500, Brand.sky50);
+    final fg = quizTimerColor(left, totalSeconds);
     final clock = '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}';
-    return Container(
-      padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99), border: Border.all(color: fg.withValues(alpha: 0.4))),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(
-          width: 26,
-          height: 26,
-          child: CircularProgressIndicator(
-            value: frac,
-            strokeWidth: 4,
-            strokeCap: StrokeCap.round,
-            color: fg,
-            backgroundColor: Colors.white,
+    return Semantics(
+      label: 'Time remaining $clock',
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(alignment: Alignment.center, children: [
+          SizedBox.expand(
+            child: CircularProgressIndicator(
+              value: frac,
+              strokeWidth: 5,
+              strokeCap: StrokeCap.round,
+              color: fg,
+              backgroundColor: const Color(0xFFE2E8F0),
+            ),
           ),
-        ),
-        const SizedBox(width: 7),
-        Text(clock,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: fg, fontFeatures: const [FontFeature.tabularFigures()])),
-      ]),
+          Text(clock,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: fg == rcLow ? rcLow : Brand.ink, fontFeatures: const [FontFeature.tabularFigures()])),
+        ]),
+      ),
     );
   }
+}
+
+/// `.qz-timer-bar`: thin bar of time left in the timer's colour.
+class QuizTimerBar extends StatelessWidget {
+  const QuizTimerBar({super.key, required this.secondsLeft, required this.totalSeconds});
+  final int secondsLeft;
+  final int totalSeconds;
+
+  @override
+  Widget build(BuildContext context) {
+    final frac = totalSeconds <= 0 ? 0.0 : (secondsLeft / totalSeconds).clamp(0.0, 1.0);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(99),
+      child: Container(
+        height: 8,
+        color: const Color(0xFFE2E8F0),
+        alignment: Alignment.centerLeft,
+        child: AnimatedFractionallySizedBox(
+          duration: const Duration(seconds: 1),
+          widthFactor: frac,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 400),
+            decoration: BoxDecoration(color: quizTimerColor(secondsLeft, totalSeconds), borderRadius: BorderRadius.circular(99)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One `.qz-dot`: dashed ring when open, solid ink when answered, blue ring on the current one.
+class QuizDot extends StatelessWidget {
+  const QuizDot({super.key, required this.number, required this.answered, required this.current, required this.onTap});
+  final int number;
+  final bool answered;
+  final bool current;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'Question $number${answered ? ', answered' : ''}',
+        child: InkResponse(
+          onTap: onTap,
+          radius: 24,
+          child: Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: current
+                ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFF3B8FD6), width: 3))
+                : null,
+            child: CustomPaint(
+              painter: answered ? null : _DashedCircle(),
+              child: Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: answered ? const BoxDecoration(shape: BoxShape.circle, color: Brand.ink) : null,
+                child: Text('$number',
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: answered ? Colors.white : Brand.ink)),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// Row of numbered dots: filled = answered, ringed = this question. Tap a dot to jump.
@@ -236,7 +303,7 @@ class QuizPalette extends StatefulWidget {
 }
 
 class _QuizPaletteState extends State<QuizPalette> {
-  static const _w = 42.0;
+  static const _w = 50.0;
   final _ctrl = ScrollController();
 
   @override
@@ -260,7 +327,7 @@ class _QuizPaletteState extends State<QuizPalette> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 48,
+        height: 56,
         child: ListView.builder(
           controller: _ctrl,
           scrollDirection: Axis.horizontal,
@@ -270,32 +337,31 @@ class _QuizPaletteState extends State<QuizPalette> {
           itemBuilder: (context, i) {
             final on = widget.isAnswered(i);
             final cur = i == widget.current;
-            return Semantics(
-              button: true,
-              label: 'Question ${i + 1}${on ? ', answered' : ''}',
-              child: InkResponse(
-                onTap: () => widget.onTap(i),
-                radius: 22,
-                child: Center(
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: cur ? 34 : 30,
-                    height: cur ? 34 : 30,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: on ? Brand.ink : Colors.white,
-                      border: Border.all(color: cur ? rcOrange : (on ? Brand.ink : const Color(0xFFCBD5E1)), width: cur ? 3 : 1.5),
-                    ),
-                    child: Text('${i + 1}',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: on ? Colors.white : Brand.inkSoft)),
-                  ),
-                ),
-              ),
-            );
+            return QuizDot(number: i + 1, answered: on, current: cur, onTap: () => widget.onTap(i));
           },
         ),
       );
+}
+
+/// `.qz-dot` border: 2px dashed grey ring.
+class _DashedCircle extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.shortestSide / 2 - 1;
+    final c = size.center(Offset.zero);
+    final p = Paint()
+      ..color = const Color(0xFFCBD5E1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    const n = 14;
+    for (var k = 0; k < n; k++) {
+      final a0 = k * 2 * math.pi / n;
+      canvas.drawArc(Rect.fromCircle(center: c, radius: r), a0, math.pi / n, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// One traffic-light bar: label, "3/5", and a filled bar in green / amber / red.
@@ -320,7 +386,7 @@ class QuizScoreBar extends StatelessWidget {
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink)),
           ),
           const SizedBox(width: 8),
-          Text('$right/$total', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c)),
+          Text('$right/$total', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: c)),
         ]),
         const SizedBox(height: 6),
         ClipRRect(

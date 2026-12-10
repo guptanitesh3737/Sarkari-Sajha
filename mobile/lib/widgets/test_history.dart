@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
@@ -5,7 +6,6 @@ import '../screens/quiz_take_screen.dart';
 import '../services/attempts.dart';
 import '../theme.dart';
 import 'report_card.dart';
-import 'app_icons.dart';
 
 String _duration(int s) => s >= 60 ? '${s ~/ 60}m ${s % 60}s' : '${s}s';
 
@@ -128,7 +128,7 @@ class AttemptCard extends StatelessWidget {
                           a.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.25),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.25),
                         ),
                         const SizedBox(height: 3),
                         Text(
@@ -149,11 +149,11 @@ class AttemptCard extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  _Chip(Glyph.check, '${a.correct}', rcGood, Brand.greenBg),
-                  _Chip(Glyph.cross, '${a.wrong}', rcLow, Brand.redBg),
-                  _Chip(Glyph.minus, '${a.skipped}', Brand.grey, Brand.greyBg),
-                  _Chip(Glyph.clock, _duration(a.timeTakenSeconds), Brand.ink, Brand.sky50),
-                  if (a.passed) const _Chip(Glyph.trophy, 'Passed', rcGood, Brand.greenBg),
+                  _Chip(LucideIcons.check, '${a.correct}', rcGood, Brand.greenBg),
+                  _Chip(LucideIcons.x, '${a.wrong}', rcLow, Brand.redBg),
+                  _Chip(LucideIcons.minus, '${a.skipped}', Brand.grey, Brand.greyBg),
+                  _Chip(LucideIcons.clock, _duration(a.timeTakenSeconds), Brand.ink, Brand.sky50),
+                  if (a.passed) const _Chip(LucideIcons.trophy, 'Passed', rcGood, Brand.greenBg),
                 ],
               ),
               const SizedBox(height: 10),
@@ -170,7 +170,7 @@ class AttemptCard extends StatelessWidget {
                   FilledButton.icon(
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 16)),
                     onPressed: () => _reattempt(context, a.quizSetId),
-                    icon: const AppIcon(Glyph.retry, size: 18),
+                    icon: const Icon(LucideIcons.rotateCcw, size: 18),
                     label: const Text('Try again'),
                   ),
                 ],
@@ -185,7 +185,7 @@ class AttemptCard extends StatelessWidget {
 
 class _Chip extends StatelessWidget {
   const _Chip(this.icon, this.text, this.fg, this.bg);
-  final Glyph icon;
+  final IconData icon;
   final String text;
   final Color fg;
   final Color bg;
@@ -195,9 +195,9 @@ class _Chip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Radii.pill)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          AppIcon(icon, size: 15, color: fg),
+          Icon(icon, size: 15, color: fg),
           const SizedBox(width: 4),
-          Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: fg)),
+          Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: fg)),
         ]),
       );
 }
@@ -237,7 +237,7 @@ Future<void> showAttemptDetails(BuildContext context, QuizAttemptSummary a, {int
                     ),
                     const SizedBox(height: 4),
                     Text(a.title,
-                        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Brand.ink, height: 1.2)),
+                        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Brand.ink, height: 1.2)),
                     const SizedBox(height: 4),
                     Text(_date(a.attemptedAt), style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
                   ]),
@@ -267,7 +267,7 @@ Future<void> showAttemptDetails(BuildContext context, QuizAttemptSummary a, {int
                         Text(value,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: color)),
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: color)),
                       ]),
                     ),
                 ]);
@@ -279,7 +279,7 @@ Future<void> showAttemptDetails(BuildContext context, QuizAttemptSummary a, {int
                   Navigator.pop(ctx);
                   _reattempt(context, a.quizSetId);
                 },
-                icon: const AppIcon(Glyph.retry, size: 18),
+                icon: const Icon(LucideIcons.rotateCcw, size: 18),
                 label: const Text('Try again'),
               ),
             ],

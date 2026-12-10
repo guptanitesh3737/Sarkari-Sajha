@@ -1,15 +1,18 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/json.dart';
 import '../models/vacancy.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import '../utils/vacancy_role.dart';
+import 'report_card.dart';
+import 'sky.dart';
 import 'vacancies_parts.dart';
-import 'app_icons.dart';
 
-/// One job at a glance: role picture, what job and where, a calendar-page
-/// "days left" badge, then seats / level / who can apply / salary as chips.
+/// Picture-first vacancy card, same as the website's VacancyCard: role drawing,
+/// title + verified organisation, a calendar-page "days left" badge, four icon chips
+/// (who can apply, seats, pay or level, place), then a handwritten deadline line
+/// with a round Save button and an ink "Details" pill.
 class VacancyCard extends StatelessWidget {
   const VacancyCard({
     super.key,
@@ -27,97 +30,92 @@ class VacancyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = vacancy;
     final closed = v.statusOn() == DeadlineStatus.closed;
-    final who = v.qualification != null && !isPlaceholder(v.qualification) ? v.qualification! : null;
+    final tone = DeadlineTone.of(v);
+    final pay = salaryShort(v.salary);
+    final level = v.level == null ? null : shortLevel(v.level!);
+    final place = v.province == 'All Nepal' ? 'All Nepal' : (v.province ?? v.district);
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(Radii.card),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Brand.border),
-          ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                RoleAvatar(vacancyRole(v), size: 48, dim: closed),
+    return Container(
+      decoration: softCard(color: closed ? const Color(0xFFFBFAF7) : Colors.white),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(26),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 14, 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                RoleAvatar(vacancyRole(v), size: 60, dim: closed),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(
-                      v.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: closed ? Brand.inkSoft : Brand.ink,
-                        height: 1.25,
-                        letterSpacing: -0.2,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(
+                        v.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Fonts.display(16.5,
+                            weight: FontWeight.w600, height: 1.25, spacing: -0.2, color: closed ? const Color(0xFF475569) : Brand.ink),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      const AppIcon(Glyph.building, size: 14, color: Brand.inkSoft),
-                      const SizedBox(width: 5),
-                      Expanded(
-                        child: Text(
-                          v.displayOrg,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Brand.inkSoft, fontSize: 13),
-                        ),
-                      ),
-                    ]),
-                    if (v.district != null || v.province != null) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Row(children: [
-                        const AppIcon(Glyph.location, size: 14, color: Brand.inkSoft),
-                        const SizedBox(width: 5),
+                        const Icon(LucideIcons.shieldCheck, size: 15, color: Color(0xFF059669)),
+                        const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            v.district ?? v.province!,
+                            v.displayOrg,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Brand.inkSoft, fontSize: 13),
+                            style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
                           ),
                         ),
                       ]),
-                    ],
+                    ]),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                DaysLeftBadge(v),
+              ]),
+              const SizedBox(height: 12),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                FactChip(LucideIcons.graduationCap, qualShort(v.qualification), bg: const Color(0xFFE3EEF9), iconColor: const Color(0xFF2563A8)),
+                FactChip(LucideIcons.users, '${v.posts ?? 1} ${(v.posts ?? 1) == 1 ? 'seat' : 'seats'}',
+                    bg: const Color(0xFFDFF1E1), iconColor: const Color(0xFF12803F)),
+                if (pay != null)
+                  FactChip(LucideIcons.banknote, pay, bg: const Color(0xFFFBE5D8), iconColor: const Color(0xFFC2410C))
+                else if (level != null)
+                  FactChip(LucideIcons.layers, level, bg: const Color(0xFFFFE9F0), iconColor: const Color(0xFFBE185D)),
+                if (place != null) FactChip(LucideIcons.mapPin, place),
+              ]),
+              const SizedBox(height: 12),
+              const DashedLine(),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(
+                      deadlineLine(v),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: rcHand(size: 15.5, color: closed ? const Color(0xFF64748B) : tone.strong),
+                    ),
+                    if (v.category != null)
+                      Text(v.category!,
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
                   ]),
                 ),
-              ]),
-            ),
-            if (v.posts != null || who != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
-                child: Row(children: [
-                  if (v.posts != null) MetaText(Glyph.seats, '${v.posts} ${v.posts == 1 ? 'seat' : 'seats'}'),
-                  if (v.posts != null && who != null) const SizedBox(width: 14),
-                  if (who != null) Flexible(child: MetaText(Glyph.cap, who)),
-                ]),
-              ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
-              decoration: const BoxDecoration(border: Border(top: BorderSide(color: Brand.border))),
-              child: Row(children: [
-                DaysLeftBadge(v),
-                const Spacer(),
+                const SizedBox(width: 8),
                 trailing ?? SaveVacancyButton(v),
-                const Padding(
-                  padding: EdgeInsets.only(left: 2, right: 6),
-                  child: AppIcon(Glyph.chevronRight, color: Brand.inkSoft, size: 20),
-                ),
+                const SizedBox(width: 6),
+                InkPill(label: 'Details', trailing: LucideIcons.arrowRight, height: 44, fontSize: 14, onTap: onTap),
               ]),
-            ),
-          ]),
+            ]),
+          ),
         ),
       ),
     );
   }
 }
+

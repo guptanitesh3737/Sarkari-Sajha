@@ -1,7 +1,7 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
-import 'app_icons.dart';
 
 /// A chat bubble. The person's bubbles sit right in ink; the assistant's sit
 /// left in white. Only the last bubble of a run gets the sharp [Radii.tail]
@@ -132,7 +132,7 @@ class BubbleChip extends StatelessWidget {
   final VoidCallback? onTap;
   final bool selected;
   final bool soft;
-  final Glyph? icon;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +149,7 @@ class BubbleChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[AppIcon(icon!, size: 15, color: fg), const SizedBox(width: 6)],
+              if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 6)],
               Flexible(
                 child: Text(
                   label,
@@ -189,8 +189,8 @@ class RowGroup extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(Radii.card - 4),
-            border: Border.all(color: Brand.border),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Brand.slate200, width: 1.5),
           ),
           child: Column(
             children: [
@@ -219,39 +219,38 @@ class ValueRow extends StatelessWidget {
     final has = value != null && value!.trim().isNotEmpty;
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 54),
+        constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+          padding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: danger ? Brand.red : Brand.inkSoft,
-                    fontWeight: danger ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
+                child: danger
+                    ? Text(label, style: const TextStyle(fontSize: 15, color: Brand.red, fontWeight: FontWeight.w600))
+                    : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text(label, style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
+                        if (has)
+                          Text(value!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Brand.ink)),
+                      ]),
               ),
-              if (!danger)
-                Flexible(
-                  child: Text(
-                    has ? value! : 'Add',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: has ? FontWeight.w500 : FontWeight.w700,
-                      color: has ? Brand.ink : Brand.accentInk,
-                    ),
-                  ),
+              if (!danger && !has)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: const Color(0xFFF97316), borderRadius: BorderRadius.circular(99)),
+                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(LucideIcons.plus, size: 13, color: Colors.white),
+                    SizedBox(width: 4),
+                    Text('Add', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ]),
                 ),
               if (!danger) ...[
                 const SizedBox(width: 6),
-                const AppIcon(Glyph.chevronRight, size: 20, color: Brand.inkFaint),
+                const Icon(LucideIcons.chevronRight, size: 18, color: Brand.inkFaint),
               ],
             ],
           ),

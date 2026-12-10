@@ -1,90 +1,41 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/vacancy.dart';
 import '../theme.dart';
 import '../utils/dates.dart';
 import 'report_card.dart';
-import 'vacancies_parts.dart';
-import 'app_icons.dart';
+import 'sky.dart';
 
-/// Pieces of the redesigned vacancy detail screen.
-
-/// Pencil ring that empties as the deadline gets closer, with the days left in the middle.
-class DeadlineRing extends StatelessWidget {
-  const DeadlineRing(this.v, {super.key, this.size = 118});
-  final Vacancy v;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final tone = DeadlineTone.of(v);
-    final closed = v.statusOn() == DeadlineStatus.closed;
-    final left = daysLeftOf(v);
-    int pct;
-    if (closed || left == null || left < 0) {
-      pct = 0;
-    } else {
-      final start = parseDay(v.startDate) ?? parseDay(v.publishedAt);
-      final total = start == null ? 0 : daysUntil(v.deadline!, today: start);
-      pct = total > 0 ? (left * 100 / total).round() : (left.clamp(0, 30) * 100 / 30).round();
-      pct = pct.clamp(left == 0 ? 3 : 6, 100);
-    }
-    final String big;
-    final String small;
-    if (closed) {
-      big = 'Closed';
-      small = '';
-    } else if (left == null) {
-      big = '?';
-      small = 'no date yet';
-    } else if (left == 0) {
-      big = 'Today';
-      small = 'last day';
-    } else {
-      big = '$left';
-      small = left == 1 ? 'day left' : 'days left';
-    }
-    return SketchRing(
-      value: pct,
-      size: size,
-      color: tone.bright,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          FittedBox(fit: BoxFit.scaleDown, child: Text(big, style: rcBig(34, color: tone.strong))),
-          if (small.isNotEmpty)
-            Text(small, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tone.strong)),
-        ]),
-      ),
-    );
-  }
-}
+/// Pieces of the vacancy detail screen, copied from the website's VacancyDetailPage:
+/// pastel fact tiles, "Can I apply?" rows, numbered steps, a document checklist,
+/// mini calendar dates and the seat split bar.
 
 /// One key fact for the picture tiles.
 class KeyFact {
-  const KeyFact(this.icon, this.value, this.label);
-  final Glyph icon;
+  const KeyFact(this.icon, this.value, this.label, {this.hint});
+  final IconData icon;
   final String value;
   final String label;
+  final String? hint;
 }
 
-/// Key facts as pastel picture tiles, two per row.
+/// Key facts as `.rc-tile` pastel tiles, two per row.
 class KeyFactTiles extends StatelessWidget {
   const KeyFactTiles(this.facts, {super.key});
   final List<KeyFact> facts;
 
-  static const _colors = [Brand.tileBlue, Brand.tileLav, Brand.tilePeach, Brand.tileMint];
-  static const _ink = [Color(0xFF3E7CC4), Color(0xFFC2416B), Color(0xFFC2410C), Color(0xFF2F8A4C)];
+  static const colors = [Color(0xFFDFF1E1), Color(0xFFFFE9F0), Color(0xFFE3EEF9), Color(0xFFDFF1E1), Color(0xFFE3EEF9), Color(0xFFFBE5D8)];
+  static const ink = [Color(0xFF12803F), Color(0xFFBE185D), Color(0xFF2563A8), Color(0xFF12803F), Color(0xFF2563A8), Color(0xFFC2410C)];
 
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[];
     for (var i = 0; i < facts.length; i += 2) {
-      if (i > 0) rows.add(const SizedBox(height: 10));
+      if (i > 0) rows.add(const SizedBox(height: 12));
       rows.add(IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: _tile(i)),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(child: i + 1 < facts.length ? _tile(i + 1) : const SizedBox.shrink()),
         ]),
       ));
@@ -94,226 +45,146 @@ class KeyFactTiles extends StatelessWidget {
 
   Widget _tile(int i) {
     final f = facts[i];
-    return RcTile(
-      color: _colors[i % _colors.length],
-      top: Container(
-        width: 48,
-        height: 48,
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: AppIcon(f.icon, size: 26, color: _ink[i % _ink.length]),
-      ),
-      value: f.value,
-      label: f.label,
-    );
-  }
-}
-
-/// A row of "more details": small icon, label, then the value.
-class DetailRows extends StatelessWidget {
-  const DetailRows(this.rows, {super.key});
-  final List<(Glyph, String, String)> rows;
-
-  @override
-  Widget build(BuildContext context) => _WhiteCard(
-        child: Column(children: [
-          for (final (i, r) in rows.indexed) ...[
-            if (i > 0) const Divider(height: 18, color: Brand.border),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(11)),
-                child: AppIcon(r.$1, size: 18, color: Brand.ink),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(r.$2, style: const TextStyle(fontSize: 12, color: Brand.inkSoft, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(r.$3, style: const TextStyle(fontWeight: FontWeight.w700, color: Brand.ink, height: 1.35)),
-                ]),
-              ),
-            ]),
-          ],
-        ]),
-      );
-}
-
-/// One line of a tick list.
-class TickItem {
-  const TickItem(this.title, {this.icon, this.detail});
-  final String title;
-  final String? detail;
-  final Glyph? icon;
-}
-
-/// A checklist the reader ticks themselves ("Can I apply?", "Documents").
-/// Ticks are only kept on screen; nothing is sent anywhere.
-class TickList extends StatefulWidget {
-  const TickList({super.key, required this.items, required this.hint, required this.allDone, this.footer});
-  final List<TickItem> items;
-
-  /// Short handwritten instruction at the top.
-  final String hint;
-
-  /// Shown once every line is ticked.
-  final String allDone;
-  final Widget? footer;
-
-  @override
-  State<TickList> createState() => _TickListState();
-}
-
-class _TickListState extends State<TickList> {
-  final Set<int> _done = {};
-
-  @override
-  Widget build(BuildContext context) {
-    final n = widget.items.length;
-    final all = n > 0 && _done.length == n;
-    return _WhiteCard(
-      padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
-          child: Row(children: [
-            Expanded(child: Text(widget.hint, style: rcHand(size: 16, color: Brand.inkSoft))),
-            Text('${_done.length}/$n',
-                style: TextStyle(fontWeight: FontWeight.w700, color: all ? rcGood : Brand.inkSoft)),
-          ]),
-        ),
-        for (final (i, it) in widget.items.indexed)
-          InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => setState(() => _done.contains(i) ? _done.remove(i) : _done.add(i)),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _done.contains(i) ? rcGood : Colors.white,
-                      border: Border.all(color: _done.contains(i) ? rcGood : const Color(0xFFB8C0CC), width: 2),
-                    ),
-                    child: _done.contains(i) ? const AppIcon(Glyph.check, size: 18, color: Colors.white) : null,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          if (it.icon != null) ...[
-                            AppIcon(it.icon!, size: 17, color: Brand.inkSoft),
-                            const SizedBox(width: 6),
-                          ],
-                          Expanded(
-                            child: Text(it.title,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.3,
-                                  color: Brand.ink,
-                                  decoration: _done.contains(i) && it.detail == null ? TextDecoration.lineThrough : null,
-                                  decorationColor: Brand.inkSoft,
-                                )),
-                          ),
-                        ]),
-                        if (it.detail != null) ...[
-                          const SizedBox(height: 2),
-                          Text(it.detail!, style: const TextStyle(color: Brand.inkSoft, height: 1.4, fontSize: 13.5)),
-                        ],
-                      ]),
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-          ),
-        if (widget.footer != null) Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 4), child: widget.footer),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 220),
-          child: all
-              ? Container(
-                  margin: const EdgeInsets.fromLTRB(4, 8, 4, 2),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(color: const Color(0xFFECFDF3), borderRadius: BorderRadius.circular(16)),
-                  child: Row(children: [
-                    const AppIcon(Glyph.party, color: rcGood),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(widget.allDone,
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF027A48))),
-                    ),
-                  ]),
-                )
-              : const SizedBox(width: double.infinity),
-        ),
+    final size = f.value.length > 9 ? 20.0 : (f.value.length > 6 ? 24.0 : 32.0);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+      decoration: BoxDecoration(color: colors[i % colors.length], borderRadius: BorderRadius.circular(24)),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(f.icon, size: 28, color: ink[i % ink.length]),
+        const SizedBox(height: 8),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(f.value, maxLines: 1, style: rcBig(size))),
+        const SizedBox(height: 6),
+        Text(f.label,
+            textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+        if (f.hint != null) ...[
+          const SizedBox(height: 2),
+          Text(f.hint!,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11.5, height: 1.3, color: Color(0xFF64748B))),
+        ],
       ]),
     );
   }
 }
 
-/// Numbered steps in big circles joined by a dotted line.
-class NumberedSteps extends StatelessWidget {
-  const NumberedSteps(this.steps, {super.key});
-  final List<String> steps;
+/// A "Can I apply?" rule.
+class CheckRule {
+  const CheckRule(this.icon, this.label, this.value, {this.detail});
+  final IconData icon;
+  final String label;
+  final String value;
+  final String? detail;
+}
+
+/// "Can I apply?" rows: icon square, label + rule, and a dashed "?" circle the
+/// reader taps to tick (kept on screen only).
+class CheckRules extends StatefulWidget {
+  const CheckRules(this.rules, {super.key});
+  final List<CheckRule> rules;
 
   @override
-  Widget build(BuildContext context) => _WhiteCard(
-        child: Column(children: [
-          for (final (i, s) in steps.indexed)
-            IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SizedBox(
-                  width: 36,
-                  child: Column(children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: i == steps.length - 1 ? rcOrange : Brand.ink,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text('${i + 1}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
-                    ),
-                    if (i < steps.length - 1)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: CustomPaint(painter: _DashPainter(), child: const SizedBox(width: 2)),
-                        ),
-                      ),
-                  ]),
+  State<CheckRules> createState() => _CheckRulesState();
+}
+
+class _CheckRulesState extends State<CheckRules> {
+  final Set<int> _ok = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final all = widget.rules.isNotEmpty && _ok.length == widget.rules.length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final (i, c) in widget.rules.indexed) ...[
+        if (i > 0) const SizedBox(height: 8),
+        Material(
+          color: _ok.contains(i) ? const Color(0xFFECFDF5) : Colors.white.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => setState(() => _ok.contains(i) ? _ok.remove(i) : _ok.add(i)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(color: Brand.sky50, borderRadius: BorderRadius.circular(12)),
+                  child: Icon(c.icon, size: 20, color: Brand.ink),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 6, bottom: i < steps.length - 1 ? 16 : 2),
-                    child: Text(s, style: const TextStyle(height: 1.45, color: Brand.ink, fontSize: 15)),
-                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(c.label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+                    Text(c.value, style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, color: Brand.ink)),
+                    if (c.detail != null && c.detail != c.value) ...[
+                      const SizedBox(height: 2),
+                      Text(c.detail!, style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF475569))),
+                    ],
+                  ]),
                 ),
+                const SizedBox(width: 10),
+                _QMark(on: _ok.contains(i)),
               ]),
             ),
-        ]),
+          ),
+        ),
+      ],
+      AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        child: all
+            ? Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Row(children: [
+                  const Icon(LucideIcons.partyPopper, color: rcGood),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text('Yes! You can apply for this job.', style: rcHand(size: 18, color: const Color(0xFF12803F)))),
+                ]),
+              )
+            : const SizedBox(width: double.infinity),
+      ),
+    ]);
+  }
+}
+
+class _QMark extends StatelessWidget {
+  const _QMark({required this.on});
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 32,
+        height: 32,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: on ? const Color(0xFF12A150) : Colors.transparent,
+        ),
+        child: on
+            ? const Icon(LucideIcons.check, size: 17, color: Colors.white)
+            : CustomPaint(
+                painter: _DashedCircle(),
+                child: const SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: Center(child: Text('?', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF94A3B8)))),
+                ),
+              ),
       );
 }
 
-class _DashPainter extends CustomPainter {
+class _DashedCircle extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = const Color(0xFFB8C0CC)
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    for (double y = 0; y < size.height; y += 7) {
-      canvas.drawLine(Offset(size.width / 2, y), Offset(size.width / 2, (y + 3).clamp(0, size.height)), p);
+      ..color = const Color(0xFFCBD5E1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final r = Rect.fromLTWH(1, 1, size.width - 2, size.height - 2);
+    const n = 14;
+    for (var i = 0; i < n; i++) {
+      canvas.drawArc(r, i * 2 * 3.14159 / n, 3.14159 / n, false, p);
     }
   }
 
@@ -321,122 +192,311 @@ class _DashPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Splits application instructions into short steps (by line, else by sentence)
-/// and removes any "1." / "-" prefixes.
-List<String> splitSteps(String text) {
-  List<String> clean(Iterable<String> parts) => parts
-      .map((s) => s.trim().replaceFirst(RegExp(r'^(\(?\d+[.)]|[-•*])\s*'), '').trim())
-      .where((s) => s.isNotEmpty)
-      .toList();
-  var steps = clean(text.split(RegExp(r'\n+')));
-  if (steps.length < 2) steps = clean(text.split(RegExp(r'(?<=[.!?।])\s+')));
-  return steps;
+/// One "How to apply" step.
+class StepItem {
+  const StepItem(this.icon, this.title, {this.text, required this.tint, required this.color});
+  final IconData icon;
+  final String title;
+  final String? text;
+  final Color tint;
+  final Color color;
 }
 
-/// Seats per group as simple bars.
-class QuotaBars extends StatelessWidget {
-  const QuotaBars(this.quota, {super.key});
-  final Map<String, int> quota;
+/// Numbered steps (`.vc-step-num` outlined circles) joined by a dashed line,
+/// each with a pastel icon square.
+class NumberedSteps extends StatelessWidget {
+  const NumberedSteps(this.steps, {super.key});
+  final List<StepItem> steps;
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        for (final (i, s) in steps.indexed)
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SizedBox(
+                width: 42,
+                child: Column(children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: popBox(radius: 99, shadow: 2),
+                    child: Text('${i + 1}', style: Fonts.display(18, height: 1)),
+                  ),
+                  if (i < steps.length - 1)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: CustomPaint(painter: _VDash(), child: const SizedBox(width: 2, height: 16)),
+                      ),
+                    ),
+                ]),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: i < steps.length - 1 ? 16 : 0),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(color: s.tint, borderRadius: BorderRadius.circular(16)),
+                      child: Icon(s.icon, size: 22, color: s.color),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(s.title, style: const TextStyle(fontSize: 15.5, height: 1.3, fontWeight: FontWeight.w600, color: Brand.ink)),
+                          if (s.text != null) ...[
+                            const SizedBox(height: 2),
+                            Text(s.text!, style: const TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF475569))),
+                          ],
+                        ]),
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+      ]);
+}
+
+class _VDash extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = const Color(0xFFCBD5E1)
+      ..strokeWidth = 2;
+    for (double y = 0; y < size.height; y += 7) {
+      canvas.drawLine(Offset(size.width / 2, y), Offset(size.width / 2, (y + 4).clamp(0, size.height)), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// "Papers you need": a green progress bar and tickable rows (`.vc-check`).
+class DocChecklist extends StatefulWidget {
+  const DocChecklist(this.docs, {super.key});
+  final List<String> docs;
+
+  @override
+  State<DocChecklist> createState() => _DocChecklistState();
+}
+
+class _DocChecklistState extends State<DocChecklist> {
+  final Set<int> _ready = {};
 
   @override
   Widget build(BuildContext context) {
-    final entries = quota.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-    final max = entries.fold<int>(1, (m, e) => e.value > m ? e.value : m);
-    return _WhiteCard(
-      child: Column(children: [
-        for (final (i, e) in entries.indexed) ...[
-          if (i > 0) const SizedBox(height: 10),
-          Row(children: [
-            SizedBox(
-              width: 104,
-              child: Text(_titleCase(e.key),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, color: Brand.ink, fontSize: 13.5)),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, c) => Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    height: 14,
-                    width: (c.maxWidth * e.value / max).clamp(14.0, c.maxWidth),
-                    decoration: BoxDecoration(
-                      color: KeyFactTiles._ink[i % KeyFactTiles._ink.length].withValues(alpha: 0.75),
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(
-              width: 32,
-              child: Text('${e.value}', textAlign: TextAlign.right, style: rcBig(18)),
+    final n = widget.docs.length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        const Icon(LucideIcons.fileText, size: 24, color: Color(0xFF12803F)),
+        const SizedBox(width: 8),
+        Expanded(child: Text('Papers you need', style: Fonts.display(20))),
+        Text('${_ready.length} of $n ready', style: rcHand(size: 16, color: const Color(0xFF12803F))),
+      ]),
+      const SizedBox(height: 14),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(99),
+        child: SizedBox(
+          height: 12,
+          child: Stack(children: [
+            Container(color: Brand.slate100),
+            AnimatedFractionallySizedBox(
+              duration: const Duration(milliseconds: 400),
+              widthFactor: n == 0 ? 0 : _ready.length / n,
+              child: Container(color: const Color(0xFF12A150)),
             ),
           ]),
-        ],
-      ]),
-    );
+        ),
+      ),
+      const SizedBox(height: 8),
+      const Text('Tap each one when you have it ready.', style: TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+      const SizedBox(height: 10),
+      for (final (i, d) in widget.docs.indexed) ...[
+        if (i > 0) const SizedBox(height: 8),
+        Material(
+          color: _ready.contains(i) ? const Color(0xFFE9F7EC) : Brand.slate50,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => setState(() => _ready.contains(i) ? _ready.remove(i) : _ready.add(i)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 160),
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: _ready.contains(i) ? const Color(0xFF12A150) : Colors.white,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: _ready.contains(i) ? const Color(0xFF12A150) : Brand.slate400, width: 2),
+                    ),
+                    child: _ready.contains(i) ? const Icon(LucideIcons.check, size: 16, color: Colors.white) : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(d,
+                        style: TextStyle(
+                            fontSize: 14.5,
+                            height: 1.35,
+                            fontWeight: FontWeight.w500,
+                            color: _ready.contains(i) ? const Color(0xFF065F46) : Brand.ink)),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ]);
   }
-
-  static String _titleCase(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }
 
-/// Dates from notice to exam, with passed ones filled in.
-class DateTrail extends StatelessWidget {
-  const DateTrail(this.items, {super.key});
-  final List<(String, String?)> items;
+/// A tiny calendar page for a date row.
+class MiniDate extends StatelessWidget {
+  const MiniDate({super.key, required this.date, required this.color, this.done = false});
+  final DateTime? date;
+  final Color color;
+  final bool done;
+
+  static const _m = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+  @override
+  Widget build(BuildContext context) {
+    final d = date;
+    return Opacity(
+      opacity: done ? 0.55 : 1,
+      child: Container(
+        width: 46,
+        height: 50,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(color: Brand.ink, width: 1.5),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(9.5),
+          child: Column(children: [
+            Container(
+              height: 15,
+              width: double.infinity,
+              color: color,
+              alignment: Alignment.center,
+              child: Text(d == null ? '' : _m[d.month - 1],
+                  style: const TextStyle(fontSize: 9, height: 1, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: 0.5)),
+            ),
+            Expanded(
+              child: Center(child: Text(d == null ? '?' : '${d.day}', style: Fonts.display(19, height: 1))),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Important dates" rows with mini calendars; the last date is ringed in the deadline colour.
+class DateRows extends StatelessWidget {
+  const DateRows(this.items, {super.key, required this.keyColor, this.closed = false});
+
+  /// (label, date, is the deadline row)
+  final List<(String, DateTime?, bool)> items;
+  final Color keyColor;
+  final bool closed;
 
   @override
   Widget build(BuildContext context) {
     final today = DateTime.now();
-    return _WhiteCard(
-      child: Column(children: [
-        for (var i = 0; i < items.length; i++)
-          Builder(builder: (context) {
-            final d = parseDay(items[i].$2)!;
-            final past = daysUntil(d, today: today) < 0;
-            return IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SizedBox(
-                  width: 22,
-                  child: Column(children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: 3),
-                      width: 16,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: past ? Brand.ink : Colors.white,
-                        border: Border.all(color: past ? Brand.ink : Brand.sky300, width: 2),
-                      ),
-                      child: past ? const AppIcon(Glyph.check, size: 11, color: Colors.white) : null,
+    return Column(children: [
+      for (final (i, (label, d, isKey)) in items.indexed) ...[
+        if (i > 0) const SizedBox(height: 10),
+        Builder(builder: (context) {
+          final done = d != null && daysUntil(d, today: today) < 0;
+          final ring = isKey && !closed;
+          return Container(
+            padding: const EdgeInsets.all(8),
+            decoration: ring
+                ? BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: keyColor, width: 2))
+                : null,
+            child: Row(children: [
+              MiniDate(date: d, done: done, color: isKey ? keyColor : const Color(0xFF3E7CC4)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label, style: const TextStyle(fontSize: 14.5, height: 1.3, fontWeight: FontWeight.w600, color: Brand.ink)),
+                  Text(d == null ? 'Will be told later' : (done ? 'Done' : formatDay(d, withYear: true)),
+                      style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
+                ]),
+              ),
+              if (done) const Icon(LucideIcons.check, size: 20, color: Color(0xFF12A150)),
+            ]),
+          );
+        }),
+      ],
+    ]);
+  }
+}
+
+/// "Who gets the seats": one stacked bar and a two-column legend.
+class SeatSplit extends StatelessWidget {
+  const SeatSplit(this.quota, {super.key});
+  final Map<String, int> quota;
+
+  static const _colors = [Color(0xFF3E7CC4), Color(0xFFE06B8B), Color(0xFFE8920C), Color(0xFF12A150), Color(0xFF8B5CF6), Color(0xFF0EA5A4), Color(0xFF94A3B8)];
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = quota.entries.where((e) => e.value > 0).toList()..sort((a, b) => b.value.compareTo(a.value));
+    String name(String k) => k.isEmpty ? k : k[0].toUpperCase() + k.substring(1);
+    return Column(children: [
+      Container(
+        height: 20,
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: Colors.white, width: 2)),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: Row(children: [
+            for (final (i, e) in entries.indexed) Expanded(flex: e.value, child: Container(color: _colors[i % _colors.length])),
+          ]),
+        ),
+      ),
+      const SizedBox(height: 12),
+      for (var r = 0; r < entries.length; r += 2) ...[
+        if (r > 0) const SizedBox(height: 8),
+        Row(children: [
+          for (var k = r; k < r + 2; k++) ...[
+            if (k > r) const SizedBox(width: 8),
+            Expanded(
+              child: k >= entries.length
+                  ? const SizedBox.shrink()
+                  : Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(12)),
+                      child: Row(children: [
+                        Container(width: 12, height: 12, decoration: BoxDecoration(color: _colors[k % _colors.length], shape: BoxShape.circle)),
+                        const SizedBox(width: 8),
+                        Text('${entries[k].value}', style: Fonts.display(17, height: 1)),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(name(entries[k].key),
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Color(0xFF475569))),
+                        ),
+                      ]),
                     ),
-                    if (i < items.length - 1) Expanded(child: Container(width: 2, color: Brand.border)),
-                  ]),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: i < items.length - 1 ? 14 : 0),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(
-                        child: Text(items[i].$1,
-                            style: TextStyle(color: past ? Brand.inkSoft : Brand.ink, height: 1.3)),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(formatDay(d, withYear: true),
-                          style: TextStyle(fontWeight: FontWeight.w700, color: past ? Brand.inkSoft : Brand.ink)),
-                    ]),
-                  ),
-                ),
-              ]),
-            );
-          }),
-      ]),
-    );
+            ),
+          ],
+        ]),
+      ],
+    ]);
   }
 }
 
@@ -455,121 +515,64 @@ class _ReadMoreTextState extends State<ReadMoreText> {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(height: 1.5, color: Brand.ink, fontSize: 15);
-    return _WhiteCard(
-      child: LayoutBuilder(builder: (context, c) {
-        final tp = TextPainter(
-          text: TextSpan(text: widget.text, style: style),
-          maxLines: widget.lines,
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout(maxWidth: c.maxWidth);
-        final long = tp.didExceedMaxLines;
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.text,
-              style: style,
-              maxLines: _open ? null : widget.lines,
-              overflow: _open ? TextOverflow.visible : TextOverflow.ellipsis),
-          if (long)
-            TextButton(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(44, 40)),
-              onPressed: () => setState(() => _open = !_open),
-              child: Text(_open ? 'Show less' : 'Read more', style: const TextStyle(fontWeight: FontWeight.w700)),
-            ),
-        ]);
-      }),
-    );
+    const style = TextStyle(height: 1.55, color: Color(0xFF1E293B), fontSize: 15);
+    return LayoutBuilder(builder: (context, c) {
+      final tp = TextPainter(
+        text: TextSpan(text: widget.text, style: style),
+        maxLines: widget.lines,
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout(maxWidth: c.maxWidth);
+      final long = tp.didExceedMaxLines;
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(widget.text,
+            style: style, maxLines: _open ? null : widget.lines, overflow: _open ? TextOverflow.visible : TextOverflow.ellipsis),
+        if (long)
+          TextButton(
+            style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(44, 44)),
+            onPressed: () => setState(() => _open = !_open),
+            child: Text(_open ? 'Show less' : 'Read more'),
+          ),
+      ]);
+    });
   }
 }
 
-/// The big "go to the official website" card.
-class OfficialLinkCard extends StatelessWidget {
-  const OfficialLinkCard({super.key, required this.v, required this.onApply, required this.onNotice});
-  final Vacancy v;
-  final VoidCallback? onApply;
-  final VoidCallback? onNotice;
-
-  @override
-  Widget build(BuildContext context) {
-    final closed = v.statusOn() == DeadlineStatus.closed;
-    final host = Uri.tryParse(v.applyUrl ?? v.noticeUrl ?? '')?.host.replaceFirst('www.', '');
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-      decoration: BoxDecoration(
-        color: Brand.ink,
-        borderRadius: BorderRadius.circular(Radii.card),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(closed ? 'Applications have closed' : 'Apply on the official website',
-                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, height: 1.2)),
-              const SizedBox(height: 4),
-              Text(
-                closed
-                    ? 'You can still read the official notice.'
-                    : (host == null || host.isEmpty ? closesInWords(v) : '${closesInWords(v)} · $host'),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 13, height: 1.35),
-              ),
-            ]),
-          ),
-          const SizedBox(width: 8),
-          Image.asset('assets/illustrations/laptop.png', width: 64, height: 64),
-        ]),
-        const SizedBox(height: 14),
-        if (!closed && onApply != null)
-          SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: rcOrange,
-                foregroundColor: Colors.white,
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-              onPressed: onApply,
-              icon: const AppIcon(Glyph.external),
-              label: const Text('Open official website'),
-            ),
-          ),
-        if (onNotice != null) ...[
-          if (!closed && onApply != null) const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Color(0x80FFFFFF), width: 1.4),
-              ),
-              onPressed: onNotice,
-              icon: const AppIcon(Glyph.doc, size: 20),
-              label: const Text('Read the official notice'),
-            ),
-          ),
-        ],
-      ]),
-    );
-  }
+/// Splits application instructions into short steps (by line, else by sentence)
+/// and removes any "1." / "-" prefixes.
+List<String> splitSteps(String text) {
+  List<String> clean(Iterable<String> parts) => parts
+      .map((s) => s.trim().replaceFirst(RegExp(r'^(\(?\d+[.)]|[-•*])\s*'), '').trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
+  var steps = clean(text.split(RegExp(r'\n+')));
+  if (steps.length < 2) steps = clean(text.split(RegExp(r'(?<=[.!?।])\s+')));
+  return steps;
 }
 
-class _WhiteCard extends StatelessWidget {
-  const _WhiteCard({required this.child, this.padding = const EdgeInsets.all(16)});
+/// `.rc-paper` section with a display-face heading and a coloured Lucide icon.
+class PaperSection extends StatelessWidget {
+  const PaperSection({super.key, this.title, this.icon, this.iconColor = const Color(0xFFEA580C), required this.child, this.trailing});
+  final String? title;
+  final IconData? icon;
+  final Color iconColor;
   final Widget child;
-  final EdgeInsets padding;
+  final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: padding,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: Brand.border),
-        ),
-        child: child,
+  Widget build(BuildContext context) => RcPaper(
+        tape: null,
+        padding: const EdgeInsets.all(20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (title != null) ...[
+            Row(children: [
+              if (icon != null) ...[Icon(icon, size: 24, color: iconColor), const SizedBox(width: 8)],
+              Expanded(child: Text(title!, style: Fonts.display(20))),
+              ?trailing,
+            ]),
+            const SizedBox(height: 16),
+          ],
+          child,
+        ]),
       );
 }

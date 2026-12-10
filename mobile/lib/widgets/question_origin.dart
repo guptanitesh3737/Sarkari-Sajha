@@ -1,8 +1,8 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
 import '../theme.dart';
-import 'app_icons.dart';
 
 /// Small pill saying where a question comes from: a previous-year / past-paper
 /// question ("Asked in: PSC Kharidar 2079") in green, otherwise "Model question"
@@ -27,7 +27,7 @@ class QuestionOriginTag extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 1),
-            child: AppIcon(past ? Glyph.scroll : Glyph.bulb, size: 13, color: fg),
+            child: Icon(past ? LucideIcons.scrollText : LucideIcons.lightbulb, size: 13, color: fg),
           ),
           const SizedBox(width: 5),
           Flexible(

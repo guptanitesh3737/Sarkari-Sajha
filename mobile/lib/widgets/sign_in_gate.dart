@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz.dart';
@@ -6,7 +7,7 @@ import '../services/auth.dart';
 import '../theme.dart';
 import 'exam_art.dart';
 import 'floating_art.dart';
-import 'app_icons.dart';
+import 'sky.dart';
 
 /// The exam character for a quiz set, when it belongs to an exam.
 String? examArtFor(QuizSet s) => s.examProfile == null ? null : 'assets/exams/${s.examProfile}.png';
@@ -48,23 +49,23 @@ class MembersOnly extends StatelessWidget {
       builder: (context, _) {
         if (AuthService.instance.isSignedIn) return child;
         return Scaffold(
-          appBar: AppBar(title: title == null ? null : Text(title!)),
-          body: SafeArea(
-            child: Center(
+          backgroundColor: Brand.canvas,
+          body: SkyBackground(
+            child: SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(Radii.card),
-                    border: Border.all(color: Brand.border),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const BackPill(label: 'Back'),
+                  const SizedBox(height: 22),
+                  DecoratedBox(
+                    decoration: softCard(),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 26, 22, 26),
+                      // Signing in rebuilds this widget into [child].
+                      child: SignInGateCard(artAsset: artAsset, title: title),
+                    ),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-                    // Signing in rebuilds this widget into [child].
-                    child: SignInGateCard(artAsset: artAsset),
-                  ),
-                ),
+                ]),
               ),
             ),
           ),
@@ -77,9 +78,12 @@ class MembersOnly extends StatelessWidget {
 /// The "Sign in to continue" content: character, members chip, title, one
 /// line, and Sign up / Sign in buttons that open the app's auth screen.
 class SignInGateCard extends StatelessWidget {
-  const SignInGateCard({super.key, this.artAsset, this.onSignedIn});
+  const SignInGateCard({super.key, this.artAsset, this.onSignedIn, this.title});
 
   final String? artAsset;
+
+  /// What is behind the gate, e.g. "the full Kharidar syllabus".
+  final String? title;
   final VoidCallback? onSignedIn;
 
   Future<void> _open(BuildContext context, {required bool signUp}) async {
@@ -93,70 +97,48 @@ class SignInGateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Center(
-          child: Container(
-            width: 128,
-            height: 128,
-            decoration: const BoxDecoration(color: Brand.sky100, shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: artAsset != null
-                ? ExamArt(asset: artAsset!, size: 112)
-                : const CharacterArt(pose: 'wave', size: 112),
-          ),
+        artAsset != null ? ExamArt(asset: artAsset!, size: 132) : const CharacterArt(pose: 'wave', size: 132),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(color: Brand.sky100, borderRadius: BorderRadius.circular(Radii.pill)),
+          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(LucideIcons.lock, size: 14, color: Brand.ink),
+            SizedBox(width: 6),
+            Flexible(
+              child: Text('Members only · free', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.ink)),
+            ),
+          ]),
         ),
         const SizedBox(height: 14),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(color: Brand.greenBg, borderRadius: BorderRadius.circular(Radii.pill)),
-            child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              AppIcon(Glyph.unlock, size: 14, color: Color(0xFF027A48)),
-              SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  'Members only · free / सदस्यका लागि · निःशुल्क',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF027A48)),
-                ),
-              ),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Text(
-          'Sign in to continue',
+        Text(
+          title == null ? 'Sign in to continue' : 'Sign in to see $title',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.4),
-        ),
-        const Text(
-          'जारी राख्न लगइन गर्नुहोस्',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Brand.inkSoft),
-        ),
-        const SizedBox(height: 10),
-        const Text(
-          'Create a free account or sign in to open the full syllabus, attempt mock tests and past questions, and track your progress.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Brand.inkSoft, height: 1.4, fontSize: 14),
+          style: Fonts.display(24, weight: FontWeight.w600, height: 1.2),
         ),
         const SizedBox(height: 4),
         const Text(
-          'पूरा पाठ्यक्रम हेर्न, नमुना परीक्षा र विगतका प्रश्न अभ्यास गर्न तथा आफ्नो प्रगति हेर्न निःशुल्क खाता बनाउनुहोस् वा लगइन गर्नुहोस्।',
+          'जारी राख्न लगइन गर्नुहोस्',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Brand.inkFaint, height: 1.4, fontSize: 13),
+          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: Brand.inkSoft),
         ),
-        const SizedBox(height: 20),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: Brand.ink, foregroundColor: Colors.white),
-          onPressed: () => _open(context, signUp: true),
-          child: const Text('Sign up free'),
+        const SizedBox(height: 12),
+        const Text(
+          'Create a free account or sign in to open the full syllabus, attempt mock tests and past questions, and track your progress.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Brand.inkSoft, height: 1.55, fontSize: 15),
         ),
-        const SizedBox(height: 10),
-        OutlinedButton(
-          onPressed: () => _open(context, signUp: false),
-          child: const Text('Sign in'),
-        ),
+        const SizedBox(height: 22),
+        Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10, children: [
+          InkPill(label: 'Sign up free', onTap: () => _open(context, signUp: true)),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: const Size(96, 48), padding: const EdgeInsets.symmetric(horizontal: 24)),
+            onPressed: () => _open(context, signUp: false),
+            child: const Text('Sign in'),
+          ),
+        ]),
       ],
     );
   }

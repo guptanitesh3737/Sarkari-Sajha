@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, X, Share, PlusSquare, Smartphone, CheckCircle } from 'lucide-react';
+import { Download, X, Share, PlusSquare } from 'lucide-react';
 import { BrandMark } from './Header';
 import { Language } from '../types';
 import { isPwaInstalled, isIosDevice } from '../lib/pwa';
@@ -11,6 +11,11 @@ interface PwaInstallPromptProps {
   /** Parent can suppress the floating banner (e.g. on the AI chat page). The modal still works. */
   showBanner?: boolean;
 }
+
+/** The Android app (Flutter build) served from /public/downloads. */
+const ANDROID_APK_FILE = 'SarkariSajha.apk';
+const ANDROID_APK_URL = `/downloads/${ANDROID_APK_FILE}`;
+const ANDROID_APK_SIZE = '21 MB';
 
 const DISMISS_KEY = 'sarkarisajha_pwa_banner_dismissed_at';
 const VISITS_KEY = 'sarkarisajha_visit_count';
@@ -164,91 +169,69 @@ export const PwaInstallPrompt: React.FC<PwaInstallPromptProps> = ({
 
           {/* App Header Emblem */}
           <div className="flex items-center gap-3.5 pt-1">
-            <div className="w-12 h-12 rounded-full bg-sky-100 dark:bg-white/10 flex items-center justify-center shrink-0"><BrandMark className="w-3/5 h-3/5" /></div>
+            <div className="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-white/10 flex items-center justify-center shrink-0"><BrandMark className="w-3/5 h-3/5" /></div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black tracking-tight">SarkariSajha App</h3>
-                <span className="bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300 text-[10px] px-2 py-0.5 rounded font-mono font-bold">
-                  PWA
-                </span>
-              </div>
+              <h3 className="text-lg font-bold tracking-tight">SarkariSajha App</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {lang === 'np' ? 'अफिसियल मोबाइल तथा डेस्कटप एप' : 'Official Progressive Web Application'}
+                {lang === 'np' ? 'जागिर, पाठ्यक्रम र क्विज — एउटै एपमा' : 'Jobs, syllabus and quizzes in one app'}
               </p>
             </div>
           </div>
 
-          {/* Features Checklist */}
-          <div className="bg-sky-50/70 dark:bg-white/5 p-4 rounded-2xl space-y-2.5 text-xs">
-            <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-              <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>{lang === 'np' ? 'तत्काल १-क्लिक होमस्क्रिन पहुँच' : 'Instant 1-tap Home Screen access'}</span>
-            </div>
-            <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-              <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>{lang === 'np' ? 'अफलाइन पाठ्यक्रम तथा मोडल प्रश्न अभ्यास' : 'Offline syllabus & quiz practice'}</span>
-            </div>
-            <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-              <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>{lang === 'np' ? 'छिटो र डेटा बचत हुने अनुभव' : 'Ultra fast, data-saving caching engine'}</span>
-            </div>
-            <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-              <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>{lang === 'np' ? 'नयाँ विज्ञापनहरूको तुरुन्त अलर्ट' : 'Instant vacancy & exam deadline alerts'}</span>
-            </div>
-          </div>
-
-          {/* Guide for iOS Safari vs Android Chrome */}
           {isIos ? (
             <div className="space-y-3 bg-blue-50/70 dark:bg-blue-950/40 p-4 rounded-2xl text-xs text-blue-950 dark:text-blue-200">
-              <h4 className="font-bold flex items-center gap-1.5 text-blue-900 dark:text-blue-300">
-                <Smartphone className="w-4 h-4" />
-                <span>{lang === 'np' ? 'iPhone / Safari मा कसरी इन्स्टल गर्ने:' : 'How to install on iPhone & iPad (Safari):'}</span>
-              </h4>
+              <p className="text-[12px] text-blue-900/80 dark:text-blue-200/80">
+                {lang === 'np'
+                  ? 'iPhone एप चाँडै आउँदैछ। अहिलेका लागि वेबसाइटलाई होम स्क्रिनमा राख्नुहोस्:'
+                  : 'The iPhone app is coming soon. For now, add the website to your Home Screen:'}
+              </p>
               <ol className="space-y-2 pl-4 list-decimal marker:font-bold marker:text-blue-600">
                 <li>
-                  {lang === 'np'
-                    ? 'Safari को तल रहेको शेयर बटन (Share Icon '
-                    : 'Tap the Safari Share button ('}
+                  {lang === 'np' ? 'Safari को शेयर बटन (' : 'Tap the Safari Share button ('}
                   <Share className="w-3.5 h-3.5 inline mx-1 text-blue-600" />
-                  {lang === 'np' ? ') मा थिच्नुहोस्।' : ') at the bottom toolbar.'}
+                  {lang === 'np' ? ') थिच्नुहोस्।' : ').'}
                 </li>
                 <li>
-                  {lang === 'np'
-                    ? 'तल स्क्रोल गरी "Add to Home Screen" ('
-                    : 'Scroll down and select "Add to Home Screen" ('}
+                  {lang === 'np' ? '"Add to Home Screen" (' : 'Choose "Add to Home Screen" ('}
                   <PlusSquare className="w-3.5 h-3.5 inline mx-1 text-blue-600" />
-                  {lang === 'np' ? ') मा ट्याप गर्नुहोस्।' : ').'}
+                  {lang === 'np' ? ') छान्नुहोस्।' : ').'}
                 </li>
-                <li>
-                  {lang === 'np'
-                    ? 'माथि दायाँको "Add" मा थिच्नुहोस्।'
-                    : 'Tap "Add" in the top-right corner to finish.'}
-                </li>
+                <li>{lang === 'np' ? 'माथि दायाँको "Add" थिच्नुहोस्।' : 'Tap "Add" in the top-right corner.'}</li>
               </ol>
             </div>
           ) : (
-            <div className="space-y-3">
-              <button
-                onClick={handleInstallClick}
-                disabled={isInstalling || isInstalled}
-                className="w-full py-3.5 disabled:opacity-50 font-bold text-sm rounded-full transition flex items-center justify-center gap-2 cursor-pointer bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
+            <div className="space-y-4">
+              <a
+                href={ANDROID_APK_URL}
+                download={ANDROID_APK_FILE}
+                className="w-full py-3.5 font-bold text-sm rounded-full transition flex items-center justify-center gap-2 bg-ink hover:bg-black text-white dark:bg-white dark:text-ink"
               >
                 <Download className="w-4 h-4" />
-                <span>
-                  {isInstalled
-                    ? (lang === 'np' ? 'एप पहिले नै इन्स्टल भइसकेको छ' : 'App is already installed')
-                    : isInstalling
-                    ? (lang === 'np' ? 'इन्स्टल हुँदैछ...' : 'Installing...')
-                    : (lang === 'np' ? 'मोबाइल / कम्प्युटरमा इन्स्टल गर्नुहोस्' : 'Install SarkariSajha Now')}
-                </span>
-              </button>
-
-              <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
-                {lang === 'np'
-                  ? 'कुनै प्ले स्टोर डाउनलोड आवश्यक पर्दैन • सुरक्षित सिधा इन्स्टलेसन'
-                  : 'Zero Play Store storage waste • Official Google Chrome / PWA verified'}
+                <span>{lang === 'np' ? 'एन्ड्रोइड एप डाउनलोड गर्नुहोस्' : 'Download the Android app'}</span>
+              </a>
+              <p className="-mt-2 text-[11px] text-center text-slate-500 dark:text-slate-400">
+                APK · {ANDROID_APK_SIZE} · {lang === 'np' ? 'निःशुल्क' : 'Free'}
               </p>
+
+              <ol className="space-y-2 bg-sky-50/70 dark:bg-white/5 p-4 rounded-2xl text-xs text-slate-700 dark:text-slate-300 list-decimal pl-8 marker:font-bold marker:text-sky-600">
+                <li>{lang === 'np' ? 'माथिको बटन थिचेर फाइल डाउनलोड गर्नुहोस्।' : 'Tap the button above to download the file.'}</li>
+                <li>{lang === 'np' ? 'डाउनलोड भएको फाइल खोल्नुहोस्।' : 'Open the downloaded file.'}</li>
+                <li>
+                  {lang === 'np'
+                    ? 'फोनले सोधेमा "यो स्रोतबाट इन्स्टल गर्न दिनुहोस्" खोल्नुहोस्, अनि Install थिच्नुहोस्।'
+                    : 'If your phone asks, allow "Install unknown apps" for this browser, then tap Install.'}
+                </li>
+              </ol>
+
+              {!isInstalled && deferredPrompt && (
+                <button
+                  onClick={handleInstallClick}
+                  disabled={isInstalling}
+                  className="w-full text-center text-xs font-semibold text-sky-700 dark:text-sky-300 hover:underline disabled:opacity-50"
+                >
+                  {lang === 'np' ? 'वा वेबसाइटलाई होम स्क्रिनमा राख्नुहोस्' : 'Or add the website to your home screen'}
+                </button>
+              )}
             </div>
           )}
 

@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
-import 'app_icons.dart';
 
 /// Hand-made "report card" pieces shared by the redesigned screens (same look as the
 /// website Dashboard): dotted paper, washi tape, pencil ring, score stamp, a coach who
@@ -18,17 +18,19 @@ const rcOrange = Color(0xFFF97316);
 
 Color rcTone(int pct) => pct >= 70 ? rcGood : (pct >= 40 ? rcOk : rcLow);
 
-/// Formerly handwriting; in the app it maps onto the plain type scale (20 / 15 / 13).
-TextStyle rcHand({double size = 18, Color color = Brand.ink, FontWeight weight = FontWeight.w600}) =>
-    TextStyle(
-        fontSize: size >= 20 ? 20 : (size <= 16 ? 13 : 15),
-        height: 1.35,
-        color: color,
-        fontWeight: size >= 20 ? weight : FontWeight.w500);
+/// Handwriting (Kalam, like the website's `.rc-hand`); keep it to one short line.
+TextStyle rcHand({double size = 18, Color color = Brand.ink, FontWeight weight = FontWeight.w700}) =>
+    Fonts.hand(size, color: color);
 
-/// Big display number.
+/// Big display number (`.rc-big`: Bricolage 700, tight).
 TextStyle rcBig(double size, {Color color = Brand.ink}) =>
-    TextStyle(fontSize: size, fontWeight: FontWeight.w800, height: 1, letterSpacing: -1, color: color);
+    Fonts.display(size, weight: FontWeight.w700, color: color, height: 1, spacing: -0.03 * size);
+
+/// `.rc-paper` shadow: hairline plus a soft drop.
+const rcPaperShadow = [
+  BoxShadow(color: Color(0x0A0B1220), offset: Offset(0, 1)),
+  BoxShadow(color: Color(0x400B1220), blurRadius: 30, spreadRadius: -18, offset: Offset(0, 10)),
+];
 
 /// Dotted "notebook paper" card with an optional strip of washi tape on top.
 class RcPaper extends StatelessWidget {
@@ -37,18 +39,81 @@ class RcPaper extends StatelessWidget {
   final Color? tape;
   final EdgeInsets padding;
 
-  // Calm app card: white surface, hairline border, no texture. [tape] is kept for API
-  // compatibility but no longer drawn (the app is deliberately plainer than the website).
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Brand.border),
-        ),
-        padding: padding,
-        child: child,
+  Widget build(BuildContext context) => Stack(
+        clipBehavior: Clip.none,
+        fit: StackFit.passthrough,
+        children: [
+          Container(
+            decoration: BoxDecoration(color: rcPaper, borderRadius: BorderRadius.circular(26), boxShadow: rcPaperShadow),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: CustomPaint(painter: _DotsPainter(), child: Padding(padding: padding, child: child)),
+            ),
+          ),
+          if (tape != null)
+            Positioned(
+              top: -9,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: RcTape(color: tape!),
+              ),
+            ),
+        ],
       );
+}
+
+/// Strip of washi tape (`.rc-tape`): tinted, with faint diagonal stripes, tilted -3deg.
+class RcTape extends StatelessWidget {
+  const RcTape({super.key, this.color = const Color(0xFFFFD6A8), this.width = 84});
+  final Color color;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: -0.052,
+        child: Container(
+          width: width,
+          height: 22,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(3),
+            boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 2, offset: Offset(0, 1))],
+          ),
+          child: ClipRRect(borderRadius: BorderRadius.circular(3), child: CustomPaint(painter: _StripesPainter())),
+        ),
+      );
+}
+
+class _StripesPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = const Color(0x59FFFFFF)
+      ..strokeWidth = 6 / 1.414;
+    for (double x = -size.height; x < size.width + size.height; x += 12 / 1.414 * 1.414) {
+      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _DotsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = const Color(0x140B1220);
+    for (double y = 9; y < size.height; y += 18) {
+      for (double x = 9; x < size.width; x += 18) {
+        canvas.drawCircle(Offset(x, y), 1.1, p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Pastel tile: icon/art on top, big number, one short label.
@@ -61,21 +126,20 @@ class RcTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  // [color] is kept for API compatibility; tiles are plain white in the app.
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Brand.border)),
+        color: color,
+        borderRadius: BorderRadius.circular(24),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+            padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              SizedBox(height: 28, child: Center(child: top)),
+              SizedBox(height: 52, child: Center(child: top)),
               const SizedBox(height: 6),
-              Text(value, style: rcBig(24)),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(value, maxLines: 1, style: rcBig(30))),
               const SizedBox(height: 4),
-              Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Brand.inkSoft)),
+              Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Brand.inkSoft)),
             ]),
           ),
         ),
@@ -118,13 +182,12 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final r = size.width / 2 - stroke;
     final center = size.center(Offset.zero);
-    canvas.drawCircle(
-        center,
-        r,
-        Paint()
-          ..color = const Color(0xFFEEF1F5)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke);
+    final dot = Paint()..color = const Color(0xFFCBD5E1);
+    const n = 48;
+    for (var i = 0; i < n; i++) {
+      final a = 2 * math.pi * i / n;
+      canvas.drawCircle(center + Offset(math.cos(a) * r, math.sin(a) * r), 1.2, dot);
+    }
     if (t <= 0) return;
     final sweep = 2 * math.pi * t;
     final arc = Paint()
@@ -133,6 +196,12 @@ class _RingPainter extends CustomPainter {
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(Rect.fromCircle(center: center, radius: r), -math.pi / 2, sweep, false, arc);
+    final pencil = Paint()
+      ..color = color.withValues(alpha: 0.35)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(Rect.fromCircle(center: center + const Offset(1, -1), radius: r + stroke / 2 + 1.5), -math.pi / 2, sweep, false, pencil);
   }
 
   @override
@@ -148,42 +217,98 @@ class ScoreStamp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = rcTone(pct);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: c.withValues(alpha: 0.1)),
-      alignment: Alignment.center,
-      child: Text('$pct%', style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: size * 0.27, letterSpacing: -0.5)),
-    );
+    return RcStamp(color: c, size: size, child: Text('$pct%', style: Fonts.display(size * 0.27, color: c, height: 1)));
   }
 }
 
-/// One plain sentence about the result, as a quiet info row. The character
-/// ([pose], `assets/characters/<pose>.png`) is only drawn when [character] is true
-/// (the app keeps characters for empty states, sign-in and the quiz result).
+/// `.rc-stamp`: tilted double ring in one colour.
+class RcStamp extends StatelessWidget {
+  const RcStamp({super.key, required this.color, required this.child, this.size = 62});
+  final Color color;
+  final Widget child;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: -0.14,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white, border: Border.all(color: color, width: 2.5)),
+          padding: const EdgeInsets.all(3),
+          child: Container(
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color, width: 1.5)),
+            alignment: Alignment.center,
+            child: FittedBox(fit: BoxFit.scaleDown, child: Padding(padding: const EdgeInsets.all(4), child: child)),
+          ),
+        ),
+      );
+}
+
+/// `.rc-say`: white speech bubble with a thick ink outline and a hard 4px offset shadow.
+class RcSay extends StatelessWidget {
+  const RcSay({super.key, required this.child, this.padding = const EdgeInsets.fromLTRB(16, 12, 16, 13), this.tailLeft = true});
+  final Widget child;
+  final EdgeInsets padding;
+  final bool tailLeft;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(right: 4, bottom: 4),
+        padding: padding,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Brand.ink, width: 2),
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(22),
+            topRight: const Radius.circular(22),
+            bottomRight: Radius.circular(tailLeft ? 22 : 6),
+            bottomLeft: Radius.circular(tailLeft ? 6 : 22),
+          ),
+          boxShadow: const [BoxShadow(color: Brand.ink, offset: Offset(4, 4))],
+        ),
+        child: child,
+      );
+}
+
+/// A character image with a bold outlined speech bubble (one plain sentence).
 class Coach extends StatelessWidget {
-  const Coach({super.key, required this.pose, required this.text, this.action, this.character = false});
-  /// One of: wave, search, think, cheer, read, sleep.
+  const Coach({super.key, required this.pose, required this.text, this.action, this.size = 84, this.disc = true});
+  /// One of: wave, search, think, cheer, read, sleep (`assets/characters/<pose>.png`).
   final String pose;
   final String text;
   final Widget? action;
-  final bool character;
+  final double size;
+
+  /// Pale sky disc behind the character, as on the website.
+  final bool disc;
 
   @override
-  Widget build(BuildContext context) {
-    final line = Text(text, style: const TextStyle(fontSize: 15, height: 1.4, color: Brand.inkSoft));
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (character)
-        Row(children: [
-          Image.asset('assets/characters/$pose.png', width: 56, height: 56),
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: size,
+            height: size,
+            child: Stack(alignment: Alignment.center, children: [
+              if (disc)
+                Container(
+                  width: size * 0.86,
+                  height: size * 0.86,
+                  decoration: const BoxDecoration(color: Color(0xFFE4F2FC), shape: BoxShape.circle),
+                ),
+              Image.asset('assets/characters/$pose.png', width: size, height: size),
+            ]),
+          ),
           const SizedBox(width: 12),
-          Expanded(child: line),
-        ])
-      else
-        line,
-      if (action != null) ...[const SizedBox(height: 12), action!],
-    ]);
-  }
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              RcSay(child: Text(text, style: rcHand(size: 16.5))),
+              if (action != null) ...[const SizedBox(height: 12), action!],
+            ]),
+          ),
+        ],
+      );
 }
 
 /// Pose + sentence for an accuracy, in plain words.
@@ -206,15 +331,15 @@ class AnswerStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parts = [
-      (correct, rcGood, 'Right'),
-      (wrong, rcLow, 'Wrong'),
-      (skipped, rcLeft, 'Left'),
+      (correct, rcGood, const Color(0xFFECFDF3), LucideIcons.check, 'Right'),
+      (wrong, rcLow, const Color(0xFFFEF3F2), LucideIcons.x, 'Wrong'),
+      (skipped, rcLeft, Brand.greyBg, LucideIcons.minus, 'Left'),
     ];
     return Column(children: [
       ClipRRect(
         borderRadius: BorderRadius.circular(99),
         child: SizedBox(
-          height: 8,
+          height: 14,
           child: Row(children: [
             for (final p in parts)
               if (p.$1 > 0) Expanded(flex: p.$1, child: Container(color: p.$2)),
@@ -227,14 +352,17 @@ class AnswerStrip extends StatelessWidget {
         for (final (i, p) in parts.indexed) ...[
           if (i > 0) const SizedBox(width: 8),
           Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: compact ? 4 : 6),
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: compact ? 8 : 12),
+              decoration: BoxDecoration(color: p.$3, borderRadius: BorderRadius.circular(16)),
               child: Column(children: [
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text('${p.$1}', style: rcBig(compact ? 18 : 22, color: p.$2 == rcLeft ? Brand.grey : p.$2)),
+                  Icon(p.$4, size: compact ? 16 : 20, color: p.$2 == rcLeft ? Brand.grey : p.$2),
+                  const SizedBox(width: 4),
+                  Text('${p.$1}', style: rcBig(compact ? 18 : 24, color: p.$2 == rcLeft ? Brand.grey : p.$2)),
                 ]),
                 const SizedBox(height: 3),
-                Text(p.$3, style: const TextStyle(fontSize: 13, color: Brand.inkSoft)),
+                Text(p.$5, style: const TextStyle(fontSize: 12, color: Brand.inkSoft)),
               ]),
             ),
           ),
@@ -266,18 +394,19 @@ class WeekDots extends StatelessWidget {
             final today = i == 0;
             return Column(children: [
               Container(
-                width: 28,
-                height: 28,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: on ? Brand.accentInk : Brand.greyBg,
-                  border: today && !on ? Border.all(color: Brand.accentInk, width: 1.5) : null,
+                  color: on ? rcOrange : Colors.white.withValues(alpha: 0.7),
+                  border: today && !on ? Border.all(color: const Color(0xFFFB923C), width: 2) : null,
+                  boxShadow: on ? const [BoxShadow(color: Color(0xFFC2410C), offset: Offset(0, 2))] : null,
                 ),
-                child: on ? const AppIcon(Glyph.check, size: 15, color: Colors.white) : null,
+                child: on ? const Icon(LucideIcons.check, size: 18, color: Colors.white) : null,
               ),
               const SizedBox(height: 4),
               Text(letters[d.weekday - 1],
-                  style: TextStyle(fontSize: 11, fontWeight: today ? FontWeight.w800 : FontWeight.w500, color: today ? Brand.accentInk : Brand.inkSoft)),
+                  style: TextStyle(fontSize: 11, fontWeight: today ? FontWeight.w800 : FontWeight.w500, color: today ? const Color(0xFFC2410C) : Brand.inkSoft)),
             ]);
           }),
       ],
@@ -295,7 +424,7 @@ class RcHeading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
         child: Row(children: [
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, letterSpacing: -0.2, color: Brand.ink))),
+          Expanded(child: Text(text, style: Fonts.display(19))),
           ?trailing,
         ]),
       );

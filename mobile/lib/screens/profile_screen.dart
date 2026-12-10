@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../config.dart';
@@ -11,9 +12,9 @@ import '../widgets/common.dart';
 import '../widgets/profile_hero.dart';
 import '../widgets/profile_progress.dart';
 import '../widgets/report_card.dart';
+import '../widgets/sky.dart';
 import '../widgets/test_history.dart';
 import 'auth_screen.dart';
-import '../widgets/app_icons.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -25,13 +26,18 @@ class ProfileScreen extends StatelessWidget {
       builder: (context, _) {
         final user = AuthService.instance.user;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(user == null ? 'Account' : 'Profile'),
-            titleTextStyle: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Brand.ink, letterSpacing: -0.5),
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            bottom: false,
+            child: Column(children: [
+              const TopBar(),
+              Expanded(
+                child: user == null
+                    ? ListView(padding: const EdgeInsets.only(bottom: 120), children: const [AuthForm(), _Links()])
+                    : _SignedInProfile(key: ValueKey(user.uid)),
+              ),
+            ]),
           ),
-          body: user == null
-              ? ListView(children: const [AuthForm(), _Links()])
-              : _SignedInProfile(key: ValueKey(user.uid)),
         );
       },
     );
@@ -144,8 +150,10 @@ class _SignedInProfileState extends State<_SignedInProfile> {
       onRefresh: () => Future.wait([_load(), AttemptStore.instance.refresh()]),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
         children: [
+          const PageTitle(lead: 'My', mark: 'profile'),
+          const SizedBox(height: 6),
           ProfileHero(
             initials: initials,
             name: name ?? 'Your name',
@@ -171,7 +179,7 @@ class _SignedInProfileState extends State<_SignedInProfile> {
             RowGroup(
               children: [
                 ListTile(
-                  leading: const AppIcon(Glyph.cloudOff),
+                  leading: const Icon(LucideIcons.cloudOff),
                   title: const Text('Could not load profile'),
                   subtitle: Text(_error.toString(), maxLines: 3, overflow: TextOverflow.ellipsis),
                   trailing: TextButton(onPressed: _load, child: const Text('Retry')),
@@ -295,10 +303,10 @@ class _Field {
 
   static final all = [district, field, phone, exam, name, province, qualification];
   static final groups = <_Group>[
-    _Group('About me', [name, phone], Brand.tileLav, icon: Glyph.person),
-    _Group('Where I live', [province, district], Brand.tileMint, icon: Glyph.home),
-    _Group('My study', [qualification, field], Brand.tileBlue, icon: Glyph.cap),
-    _Group('My exam goal', [exam], Brand.tilePeach, icon: Glyph.flag),
+    _Group('About me', [name, phone], const Color(0xFFFFEEF3), icon: LucideIcons.user),
+    _Group('Where I live', [province, district], const Color(0xFFE4F3E6), icon: LucideIcons.house),
+    _Group('My study', [qualification, field], const Color(0xFFE8F1FA), icon: LucideIcons.graduationCap),
+    _Group('My exam goal', [exam], const Color(0xFFFCEBE0), icon: LucideIcons.target),
   ];
 }
 
@@ -307,7 +315,7 @@ class _Group {
   final String title;
   final List<_Field> fields;
   final Color tint;
-  final Glyph? icon;
+  final IconData? icon;
 }
 
 class _FieldSheet extends StatefulWidget {
@@ -367,7 +375,7 @@ class _FieldSheetState extends State<_FieldSheet> {
                   BubbleChip(
                     _SignedInProfileState._shortQual(o) ?? o,
                     selected: _choice == o,
-                    icon: _choice == o ? Glyph.check : null,
+                    icon: _choice == o ? LucideIcons.check : null,
                     onTap: () => setState(() => _choice = o),
                   ),
               ],
@@ -428,21 +436,21 @@ class _Links extends StatelessWidget {
     final group = RowGroup(
       label: 'About',
       children: [
-        _link(context, Glyph.globe, 'Open the website', AppConfig.siteUrl),
-        _link(context, Glyph.info, 'About SarkariSajha', AppConfig.aboutUrl),
-        _link(context, Glyph.shield, 'Privacy policy', AppConfig.privacyUrl),
-        _link(context, Glyph.doc, 'Terms of use', AppConfig.termsUrl),
-        _link(context, Glyph.mail, 'Contact', AppConfig.contactUrl),
+        _link(context, LucideIcons.globe, 'Open the website', AppConfig.siteUrl),
+        _link(context, LucideIcons.info, 'About SarkariSajha', AppConfig.aboutUrl),
+        _link(context, LucideIcons.shield, 'Privacy policy', AppConfig.privacyUrl),
+        _link(context, LucideIcons.gavel, 'Terms of use', AppConfig.termsUrl),
+        _link(context, LucideIcons.mail, 'Contact', AppConfig.contactUrl),
       ],
     );
     return padded ? Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), child: group) : group;
   }
 
-  Widget _link(BuildContext context, Glyph icon, String label, String url) => ListTile(
+  Widget _link(BuildContext context, IconData icon, String label, String url) => ListTile(
     shape: const RoundedRectangleBorder(),
-    leading: AppIcon(icon, color: Brand.inkSoft, size: 20),
+    leading: Icon(icon, color: Brand.inkSoft, size: 20),
     title: Text(label, style: const TextStyle(fontSize: 14, color: Brand.ink)),
-    trailing: const AppIcon(Glyph.external, size: 16, color: Brand.inkFaint),
+    trailing: const Icon(LucideIcons.externalLink, size: 16, color: Brand.inkFaint),
     onTap: () => openUrl(context, url),
   );
 }
