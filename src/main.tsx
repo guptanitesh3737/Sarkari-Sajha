@@ -6,6 +6,10 @@ import { registerServiceWorker } from './lib/pwa';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { installAuthFetch } from './lib/authFetch';
 
+// Non-critical font CSS is fetched as media="print" so it does not block the first paint; switch it on
+// now (an inline onload= handler would be blocked by the Content-Security-Policy).
+document.querySelectorAll<HTMLLinkElement>('link[data-async-css]').forEach((l) => { l.media = 'all'; });
+
 // Send the signed-in user's ID token with API calls so the server can verify identity.
 installAuthFetch();
 

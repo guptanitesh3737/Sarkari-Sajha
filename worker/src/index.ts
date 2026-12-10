@@ -3,8 +3,39 @@ import type { AppEnv, Env } from './env';
 import { registerRoutes } from './routes';
 import { runDaily } from './cron';
 
+/** Add a random per-response nonce to the page CSP's script-src (the policy itself is in public/_headers). */
+function withCspNonce(res: Response): Response {
+  const csp = res.headers.get('content-security-policy');
+  if (!csp || !csp.includes("script-src 'self'")) return res;
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const nonce = btoa(String.fromCharCode(...bytes));
+  const out = new Response(res.body, res);
+  out.headers.set('content-security-policy', csp.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`));
+  return out;
+}
+
 const app = new Hono<AppEnv>();
 const api = new Hono<AppEnv>();
+
+// Security headers on the Worker's own responses (API, sitemap, robots, downloads). Static files get
+// theirs from public/_headers. Not applied to /__/* so Firebase's own pages keep their headers.
+app.use('*', async (c, next) => {
+  await next();
+  if (c.req.path.startsWith('/__/')) return;
+  const h = c.res.headers;
+  const set = (k: string, v: string) => { if (!h.has(k)) h.set(k, v); };
+  try {
+    set('X-Content-Type-Options', 'nosniff');
+    set('Strict-Transport-Security', 'max-age=31536000');
+    set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    if (c.req.path.startsWith('/api/')) {
+      set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+      set('X-Frame-Options', 'DENY');
+    }
+  } catch {
+    /* immutable headers (e.g. a passed-through asset response): leave as they are */
+  }
+});
 
 registerRoutes(api, app);
 
@@ -19,10 +50,12 @@ app.all('/__/*', (c) => {
 });
 
 // Anything else that reaches the Worker: fall through to static assets (SPA) when bound.
+// HTML pages get a fresh CSP nonce, which Cloudflare copies onto the bot-detection script it injects.
 app.notFound(async (c) => {
   const assets = (c.env as Env).ASSETS;
-  if (assets && !c.req.path.startsWith('/api/')) return assets.fetch(c.req.raw);
-  return c.json({ error: 'Not found' }, 404);
+  if (!assets || c.req.path.startsWith('/api/')) return c.json({ error: 'Not found' }, 404);
+  const res = await assets.fetch(c.req.raw);
+  return (res.headers.get('content-type') || '').includes('text/html') ? withCspNonce(res) : res;
 });
 
 app.onError((err, c) => {

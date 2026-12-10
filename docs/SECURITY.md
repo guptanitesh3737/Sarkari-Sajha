@@ -50,11 +50,11 @@ Last reviewed against code: 2026-12-08. Describes what the code does now. Planne
 - `POST /api/user/subscription/upgrade` returns 403 "Payments are not enabled yet". It does not grant any plan.
 - Subscription fields are protected in rules, so clients cannot grant themselves premium.
 
-## 5. Rate limits (per instance, in memory)
+## 5. Rate limits, bot check and headers
 
-- All `/api` routes: 250 requests per minute per client IP.
-- AI routes (`/api/ai`, `/api/ai-assistant/chat`, `/api/match`, `/api/parse-resume`, `/api/quizzes/ai-explain`, subjective evaluation, vacancy ingest, admin PDF/quiz generation): 40 requests per minute per client IP.
-- Limits are per server instance and reset on restart. They are not shared across instances.
+- Rate limits (`worker/src/lib/ratelimit.ts`): counted in isolate memory and Cloudflare's Cache API, so they hold per data centre, not worldwide. Email sends are also limited per address in Firestore.
+- **Turnstile bot check:** signed-out requests that cost email credits (sign-in link, password-reset fallback, login code) need a Turnstile token (`src/lib/turnstile.ts` → `worker/src/lib/turnstile.ts`). Widget limited to `sarkari-sajha.com` and `www`; secret `TURNSTILE_SECRET`. Signed-in requests (verify email) don't need it, so the mobile app's verify fallback still works; its reset fallback is refused, and Firebase's own reset email is used instead.
+- **Security headers:** pages and files get CSP (no inline scripts; per-request nonce on HTML for Cloudflare's injected bot-detection script), HSTS, `X-Frame-Options: DENY`, nosniff, Referrer-Policy and Permissions-Policy (`public/_headers`, nonce in `worker/src/index.ts`). API responses get `default-src 'none'` CSP plus the same basics. `tests/unit/csp.test.ts` fails if `index.html` gains an inline script or handler.
 
 ## 6. AI (Gemini)
 
@@ -80,8 +80,7 @@ Last reviewed against code: 2026-12-08. Describes what the code does now. Planne
 
 - 2-step verification is not enforced (section 2).
 - The bootstrap super-admin email is hard-coded in three files (section 2).
-- Rate limits are in memory and per instance (section 5).
-- Hosting moves to Cloudflare **(planned)**. Until then the current deployment is Vercel, which is unchanged.
+- Rate limits hold per data centre, not worldwide (section 5).
 
 ## Testing
 

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 import { Language } from '../types';
 import { auth } from '../lib/firebase';
+import { getTurnstileToken } from '../lib/turnstile';
 
 export interface EmailCodeResult {
   customToken?: string;
@@ -28,10 +29,16 @@ export interface SendOtpResult {
 
 /** Calls the Worker to email a 6-digit code. Throws OtpApiError on failure. */
 export async function sendEmailOtp(purpose: 'login' | 'verify', email?: string): Promise<SendOtpResult> {
+  let turnstileToken: string | undefined;
+  if (purpose === 'login') {
+    try { turnstileToken = await getTurnstileToken(); } catch (err) {
+      throw new OtpApiError((err as Error).message, 0, 'turnstile_unavailable');
+    }
+  }
   const res = await fetch('/api/auth/email-otp/send', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(purpose === 'login' ? { purpose, email } : { purpose })
+    body: JSON.stringify(purpose === 'login' ? { purpose, email, turnstileToken } : { purpose })
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

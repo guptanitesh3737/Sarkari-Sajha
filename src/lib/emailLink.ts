@@ -7,6 +7,7 @@ import {
   User
 } from 'firebase/auth';
 import { auth } from './firebase';
+import { getTurnstileToken } from './turnstile';
 
 const STORAGE_KEY = 'emailForSignIn';
 
@@ -17,13 +18,18 @@ const STORAGE_KEY = 'emailForSignIn';
  */
 async function sendBranded(kind: 'reset' | 'verify' | 'signin', opts: { email?: string; user?: User; continueUrl?: string }): Promise<boolean> {
   let res: Response;
+  let turnstileToken: string | undefined;
+  if (!opts.user) {
+    // Signed-out requests need the bot check. If it cannot run (blocked script), let Firebase send instead.
+    try { turnstileToken = await getTurnstileToken(); } catch { return false; }
+  }
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (opts.user) headers.Authorization = `Bearer ${await opts.user.getIdToken()}`;
     res = await fetch('/api/auth/email-link', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ kind, email: opts.email, continueUrl: opts.continueUrl })
+      body: JSON.stringify({ kind, email: opts.email, continueUrl: opts.continueUrl, turnstileToken })
     });
   } catch {
     return false; // offline / API unreachable: Firebase may still work

@@ -18,7 +18,9 @@
     "not_found_handling": "single-page-application",
     // Only these paths hit the Worker first; everything else is served from assets.
     // /__/* proxies Firebase Auth handlers (worker/src/index.ts). /downloads/* is served from R2 with Range support (worker/src/routes/downloads.ts).
-    "run_worker_first": ["/api/*", "/sitemap.xml", "/robots.txt", "/downloads/*", "/__/*"]
+    // HTML pages also go through the Worker so each gets a fresh CSP nonce (Cloudflare adds it to the
+    // bot-detection script it injects). Static files (bundles, images, icons) skip the Worker: free, unlimited.
+    "run_worker_first": ["/*", "!/assets/*", "!/illustrations/*", "!/email/*", "!/qbank/*", "!/*.png", "!/*.svg", "!/*.js", "!/*.json", "!/manifest.webmanifest"]
   },
   // Profile photos (avatars/{uid}.webp) and app downloads (downloads/*.apk, `npm run upload:apk`).
   // Create once: npx wrangler r2 bucket create sarkari-sanjha-avatars

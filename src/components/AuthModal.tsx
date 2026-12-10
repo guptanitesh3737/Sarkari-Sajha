@@ -24,6 +24,7 @@ import { AuthMethodTabs, PhoneSignIn } from './auth/PhoneSignIn';
 import { EmailAuthForm, EmailMode } from './auth/EmailAuthForm';
 import { InboxSentPanel } from './auth/InboxSentPanel';
 import { GoogleSignInSection } from './auth/GoogleSignInSection';
+import { preloadTurnstile } from '../lib/turnstile';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -66,6 +67,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const { linkSent, setLinkSent, linkTarget, linkCooldown, handleSendLink } = useSignInLink(shared);
   // Phone Auth (state, reCAPTCHA and OTP handlers)
   const phone = usePhoneAuth({ lang, setLoading, setErrorMsg, setSuccessMsg, onAuthSuccess, onClose });
+
+  // Load the bot-check script while the visitor types, so sending a link or code is instant.
+  useEffect(() => { if (isOpen) preloadTurnstile(); }, [isOpen]);
 
   useEffect(() => {
     setErrorMsg(null);

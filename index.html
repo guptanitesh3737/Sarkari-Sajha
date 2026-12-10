@@ -26,13 +26,7 @@
     <meta name="author" content="SarkariSajha Editorial Board" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://sarkari-sajha.com/" />
-    <script>
-      // The site lives on sarkari-sajha.com: send visitors of old/alternate hosts there.
-      (function (l) {
-        if (/\.workers\.dev$/.test(l.hostname) || l.hostname === 'www.sarkari-sajha.com')
-          l.replace('https://sarkari-sajha.com' + l.pathname + l.search + l.hash);
-      })(location);
-    </script>
+    <script src="/redirect.js"></script>
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -66,7 +60,7 @@
       href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
       media="print"
-      onload="this.media='all'"
+      data-async-css
     />
     <noscript>
       <link
