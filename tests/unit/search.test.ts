@@ -33,3 +33,11 @@ test('Nepal deadline and status control job eligibility without invented facts',
   for(const extra of [{status:'expired'},{status:'draft'},{province:null},{published_at:''},{title:'Doctor, Nurse, Engineer'}])
     assert.equal(jobPosting({...job,...extra},end),null);
 });
+
+test('titles distinguish services and exam centres are not job locations', () => {
+  const v = { ...job, title:'Engineer (Civil, Sanitary / Local Civil)', position:'Engineer', district:'Exam centre: Hetauda' };
+  const meta = publicHead('/vacancies/engineer',[v])!;
+  assert.match(meta.title,/Civil, Sanitary/);
+  assert.equal(meta.schema?.jobLocation.address.addressLocality,undefined);
+  assert.equal(meta.schema?.jobLocation.address.addressRegion,'Gandaki');
+});

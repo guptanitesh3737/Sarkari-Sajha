@@ -4,7 +4,7 @@ export const site = 'https://sarkari-sajha.com';
 export const homeTitle = 'Nepal Government Jobs & Lok Sewa Vacancies – SarkariSajha';
 export const homeDescription = 'Find Nepal government vacancies by province, qualification and deadline. Explore Lok Sewa, teaching and banking notices, exam syllabuses and quizzes.';
 export function vacancyMeta(v: Notice) {
-  const title = String(v.position || v.title);
+  const title = String(v.title || v.position);
   const agency = v.shortOrg || v.organization || v.org;
   const deadline = v.application_deadline || v.deadline;
   const description = [v.title, v.organization || v.org, v.province,
@@ -25,11 +25,13 @@ export function jobPosting(v: Notice, now = Date.now()) {
   const validThrough = deadline + 'T23:59:59+05:45';
   const name = v.organization || v.org;
   const location = v.province === 'All Nepal' ? undefined : v.province;
-  const district = /^not specified/i.test(v.district || '') ? undefined : v.district;
+  const district = /not specified|exam cent(?:re|er)/i.test(v.district || '') ? undefined : v.district;
+  // Parenthetical disciplines can qualify one job. Exclude notices listing multiple roles.
+  const role = String(v.title || '').replace(/\([^)]*\)/g, '').trim();
   if (!['published','closing_soon'].includes(v.status) || v.isDemo || !name || !v.title ||
       !Number.isFinite(Date.parse(datePosted)) || Date.parse(datePosted) > now ||
       !(Date.parse(validThrough) >= now) || (!location && !district) ||
-      /\b(?:various|multiple) (?:posts|positions)|\d+ contract posts|\s\/\s|,.*,/i.test(v.title)) return null;
+      /\b(?:various|multiple) (?:posts|positions)|\d+ contract posts|\s\/\s|,|\bdoctors\b/i.test(role)) return null;
   return {
     '@context': 'https://schema.org', '@type': 'JobPosting',
     title: v.title, description: vacancyMeta(v).description, datePosted, validThrough,
