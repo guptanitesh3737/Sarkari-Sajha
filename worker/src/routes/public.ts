@@ -1,4 +1,6 @@
 import type { Context } from 'hono';
+import { robots } from '../lib/search';
+import { site } from '../../../src/utils/searchMeta';
 import type { App, AppEnv } from '../env';
 import { hasAdminAccess, optionalAuth, requireAdmin } from '../lib/auth';
 import { cached, edgeCache, invalidate } from '../lib/cache';
@@ -107,49 +109,31 @@ async function vacancyExists(c: Context<AppEnv>, id: string): Promise<boolean> {
 
 export function registerPublic(api: App, root: App) {
   // ------------------------------------------------------------ SEO
-  const baseUrl = (c: Context<AppEnv>) => {
-    const u = new URL(c.req.url);
-    const host = c.req.header('host') || u.host || 'sarkari-sajha.com';
-    return `${u.protocol}//${host}`;
-  };
-
-  root.get('/robots.txt', (c) => {
-    const body = `User-agent: *
-Allow: /
-Allow: /vacancies
-Allow: /vacancies/*
-Allow: /vacancy/*
-Allow: /quiz
-Allow: /quizzes
-Allow: /syllabus
-Disallow: /api/
-
-Sitemap: ${baseUrl(c)}/sitemap.xml
-`;
-    return c.body(body, 200, { 'Content-Type': 'text/plain; charset=UTF-8', 'Cache-Control': 'public, max-age=3600' });
+  root.get('/robots.txt', async (c) => {
+    const { all } = await getVacancies(c.env).catch(() => ({ all: [] }));
+    return c.body(robots(all), 200, { 'Content-Type': 'text/plain; charset=UTF-8', 'Cache-Control': 'public, max-age=300' });
   });
 
   root.get('/sitemap.xml', async (c) => {
-    const base = baseUrl(c);
-    const day = today();
+    const base = site;
     const { all } = await getVacancies(c.env);
     const staticRoutes = [
-      ['', '1.0', 'hourly'], ['/quiz', '0.8', 'daily'], ['/syllabus', '0.8', 'weekly'],
+      ['/', '1.0', 'hourly'], ['/quiz', '0.8', 'daily'], ['/syllabus', '0.8', 'weekly'],
       ['/about', '0.6', 'monthly'], ['/disclaimer', '0.6', 'monthly'],
       ['/privacy', '0.5', 'monthly'], ['/terms', '0.5', 'monthly'], ['/contact', '0.5', 'monthly'],
     ];
     let out = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
     for (const [p, pr, cf] of staticRoutes) {
-      out += `  <url>\n    <loc>${xml(base + p)}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>${cf}</changefreq>\n    <priority>${pr}</priority>\n  </url>\n`;
+      out += `  <url>\n    <loc>${xml(base + p)}</loc>\n    <changefreq>${cf}</changefreq>\n    <priority>${pr}</priority>\n  </url>\n`;
     }
     for (const v of all) {
       if (!isVacancyPubliclyVisible(v as any)) continue;
       const slug = v.slug || generateVacancySlug(v.title, v.id);
-      const lastMod = String(v.updatedAt || v.published_at || v.createdAt || day).substring(0, 10);
+      const lastMod = String(v.updatedAt || v.published_at || v.createdAt || today()).substring(0, 10);
       out += `  <url>\n    <loc>${xml(`${base}/vacancies/${encodeURIComponent(slug)}`)}</loc>\n    <lastmod>${lastMod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.85</priority>\n  </url>\n`;
     }
     for (const s of OFFICIAL_SYLLABI) {
-      out += `  <url>\n    <loc>${xml(`${base}/syllabus/${encodeURIComponent(s.slug)}`)}</loc>\n    <lastmod>${String(s.verifiedAt || day).substring(0, 10)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+      out += `  <url>\n    <loc>${xml(`${base}/syllabus/${encodeURIComponent(s.slug)}`)}</loc>\n    <lastmod>${String(s.verifiedAt || today()).substring(0, 10)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
     }
     out += `</urlset>`;
     return c.body(out, 200, { 'Content-Type': 'application/xml; charset=UTF-8', 'Cache-Control': 'public, max-age=900' });

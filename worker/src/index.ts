@@ -1,3 +1,5 @@
+import { getVacancies } from './lib/public-vacancies';
+import { searchHTML } from './lib/search';
 import { Hono } from 'hono';
 import type { AppEnv, Env } from './env';
 import { registerRoutes } from './routes';
@@ -37,6 +39,8 @@ app.use('*', async (c, next) => {
   }
 });
 
+app.get('/quizzes', c => c.redirect('/quiz' + new URL(c.req.url).search, 308));
+app.get('/quizzes/', c => c.redirect('/quiz' + new URL(c.req.url).search, 308));
 registerRoutes(api, app);
 
 api.notFound((c) => c.json({ error: 'Not found' }, 404));
@@ -55,7 +59,9 @@ app.notFound(async (c) => {
   const assets = (c.env as Env).ASSETS;
   if (!assets || c.req.path.startsWith('/api/')) return c.json({ error: 'Not found' }, 404);
   const res = await assets.fetch(c.req.raw);
-  return (res.headers.get('content-type') || '').includes('text/html') ? withCspNonce(res) : res;
+  if (!res.headers.get('content-type')?.includes('text/html')) return res;
+  if (res.status !== 200 || c.req.method !== 'GET') return withCspNonce(res);
+  return withCspNonce(await searchHTML(res, c.req.path, () => getVacancies(c.env)));
 });
 
 app.onError((err, c) => {

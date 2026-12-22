@@ -1,3 +1,4 @@
+import { jobPosting } from './searchMeta';
 import { Vacancy, SyllabusPost } from '../types';
 
 export interface SeoConfig {
@@ -42,6 +43,12 @@ export function setPageSEO(config: Partial<SeoConfig>) {
     ...DEFAULT_SEO,
     ...config
   };
+
+  if (!/^\/(vacancies|vacancy|jobs)\/[^/]+/.test(window.location.pathname)) removeSchemaElement('job-posting-schema');
+  if (!window.location.pathname.startsWith('/syllabus/')) {
+    removeSchemaElement('syllabus-course-schema');
+    removeSchemaElement('breadcrumb-schema');
+  }
 
   // 1. Page Title
   document.title = finalConfig.title;
@@ -96,54 +103,8 @@ export function setJobPostingSchema(vacancy: Vacancy) {
   if (typeof document === 'undefined') return;
   removeSchemaElement('job-posting-schema');
 
-  const origin = window.location.origin || 'https://sarkari-sajha.com';
-  const validThroughDate = vacancy.application_deadline ? `${vacancy.application_deadline}T23:59:59+05:45` : undefined;
-  const datePosted = vacancy.published_at || vacancy.createdAt || '2026-08-15T00:00:00+05:45';
-
-  const jobLocationDistrict = vacancy.district || 'Kathmandu';
-  const jobLocationProvince = vacancy.province || 'Bagmati';
-
-  const schemaData = {
-    '@context': 'https://schema.org',
-    '@type': 'JobPosting',
-    title: vacancy.title,
-    description: `Official Nepal Government Vacancy Notice for ${vacancy.position || vacancy.title} at ${vacancy.organization || vacancy.org}. Minimum qualification: ${vacancy.qualification || vacancy.qualifications?.minLevel || 'Bachelor Degree'}. Application deadline: ${vacancy.application_deadline || vacancy.deadline || 'Active'}. Verified source: ${vacancy.official_source_name || 'Official Nepal Gazette'}.`,
-    datePosted: datePosted,
-    validThrough: validThroughDate,
-    employmentType: vacancy.employment_type === 'Contract' ? 'CONTRACTOR' : 'FULL_TIME',
-    hiringOrganization: {
-      '@type': 'GovernmentOrganization',
-      name: vacancy.organization || vacancy.org || 'Government of Nepal',
-      sameAs: vacancy.official_source_url || origin,
-      logo: `${origin}/favicon.svg`
-    },
-    jobLocation: {
-      '@type': 'Place',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: jobLocationDistrict,
-        addressRegion: jobLocationProvince,
-        addressCountry: 'NP'
-      }
-    },
-    educationRequirements: vacancy.qualification || vacancy.qualifications?.minLevel || 'Bachelor Degree',
-    qualifications: vacancy.required_field ? `Field of study: ${vacancy.required_field}` : undefined,
-    baseSalary: vacancy.salary ? {
-      '@type': 'MonetaryAmount',
-      currency: 'NPR',
-      value: {
-        '@type': 'QuantitativeValue',
-        unitText: 'MONTH',
-        value: vacancy.salary
-      }
-    } : undefined,
-    totalJobOpenings: vacancy.number_of_posts || vacancy.posts || 1,
-    industry: vacancy.category || 'Government & Public Administration',
-    directApply: true,
-    url: `${origin}/vacancies/${vacancy.slug || vacancy.id}`
-  };
-
-  injectSchema('job-posting-schema', schemaData);
+  const schemaData = jobPosting(vacancy);
+  if (schemaData) injectSchema('job-posting-schema', schemaData);
 }
 
 /**

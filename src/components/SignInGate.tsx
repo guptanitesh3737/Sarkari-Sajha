@@ -5,7 +5,7 @@ import { L } from '../utils/ui';
 
 /** Shown in place of members-only content (full syllabus, quizzes) to signed-out visitors. */
 export function SignInGate({
-  lang, onOpenAuth, title, titleNp, art, authChecked = true,
+  lang, onOpenAuth, title, titleNp, art, authChecked = true, primaryHeading = false,
 }: {
   lang: Language;
   onOpenAuth?: () => void;
@@ -15,7 +15,9 @@ export function SignInGate({
   art?: string;
   /** While Firebase is still restoring the session, show a quiet placeholder instead of the gate. */
   authChecked?: boolean;
+  primaryHeading?: boolean;
 }) {
+  const Heading = primaryHeading ? 'h1' : 'h2';
   const tr = L(lang);
   if (!authChecked) return <div className="h-[340px] rounded-[28px] bg-white/60 dark:bg-slate-900/50 animate-pulse" />;
   return (
@@ -28,7 +30,7 @@ export function SignInGate({
       <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-sky-800 bg-sky-100 px-3 py-1 rounded-full">
         <Lock className="w-3.5 h-3.5" /> {tr('Members only · free', 'सदस्यका लागि · निःशुल्क')}
       </span>
-      <h2 className="font-display text-[24px] sm:text-[28px] font-semibold text-ink dark:text-white leading-tight max-w-[32rem]">{tr(title, titleNp)}</h2>
+      <Heading className="font-display text-[24px] sm:text-[28px] font-semibold text-ink dark:text-white leading-tight max-w-[32rem]">{tr(title, titleNp)}</Heading>
       <p className="text-[14.5px] text-ink-soft max-w-[30rem] leading-relaxed">
         {tr(
           'Create a free account or sign in to open the full syllabus, attempt mock tests and past questions, and track your progress.',

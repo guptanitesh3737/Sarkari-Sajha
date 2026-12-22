@@ -1,3 +1,4 @@
+import { vacancyMeta } from '../utils/searchMeta';
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -98,8 +99,7 @@ export const VacancyDetailPage: React.FC<VacancyDetailPageProps> = ({
   useEffect(() => {
     const slug = vacancy.slug || vacancy.id;
     setPageSEO({
-      title: `${vacancy.position || vacancy.title} Vacancy 2026 – SarkariSajha`,
-      description: `Official Nepal Government vacancy notice for ${vacancy.title} by ${vacancy.organization || vacancy.org}. Min qualification: ${vacancy.qualification || vacancy.qualifications?.minLevel}. Application deadline: ${vacancy.application_deadline || vacancy.deadline || 'Active'}.`,
+      ...vacancyMeta(vacancy),
       canonicalUrl: typeof window !== 'undefined' ? `${window.location.origin}/vacancies/${slug}` : undefined,
       ogType: 'article'
     });

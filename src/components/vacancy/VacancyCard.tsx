@@ -58,7 +58,16 @@ export const VacancyCard: React.FC<VacancyCardProps> = ({ vacancy, lang, isBookm
               closed ? 'text-slate-600 dark:text-slate-400' : 'text-slate-900 dark:text-slate-50'
             }`}
           >
-            {np && vacancy.titleNp ? vacancy.titleNp : vacancy.title}
+            <a
+              href={`/vacancies/${encodeURIComponent(vacancy.slug || vacancy.id)}`}
+              onClick={(event) => {
+                // Plain clicks bubble to the existing card handler. Preserve open-in-new-tab.
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) event.stopPropagation();
+                else event.preventDefault();
+              }}
+            >
+              {np && vacancy.titleNp ? vacancy.titleNp : vacancy.title}
+            </a>
           </h3>
           <p className="mt-1 flex items-center gap-1 min-w-0 text-[13px] text-slate-500 dark:text-slate-400">
             <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label={tr('Verified', 'प्रमाणित')} />

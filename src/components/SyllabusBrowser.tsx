@@ -1,3 +1,4 @@
+import { syllabusMeta } from '../utils/searchMeta';
 import React, { useState, useEffect } from 'react';
 import { Character } from './characters/Character';
 import { SignInGate } from './SignInGate';
@@ -122,10 +123,8 @@ export function SyllabusBrowser({
   useEffect(() => {
     if (activePost) {
       setPageSEO({
-        title: lang === 'np'
-          ? `${activePost.nameNp} (${activePost.name}) पाठ्यक्रम, परीक्षा योजना तथा संक्षिप्त नोटहरू – SarkariSajha`
-          : `${activePost.name} (${activePost.level}) Official PSC Syllabus & Study Guide – SarkariSajha`,
-        description: `Official Lok Sewa Aayog curriculum for ${activePost.name} (${activePost.level}). View syllabus papers, key constitutional articles, and revision digests.`,
+        ...syllabusMeta(activePost),
+        ...(lang === 'np' ? { title: `${activePost.nameNp} पाठ्यक्रम – SarkariSajha` } : {}),
         canonicalUrl: `${window.location.origin}/syllabus/${(activePost as any).slug || activePost.id}`
       });
       setSyllabusSchema(activePost);
@@ -309,6 +308,7 @@ Downloaded from SarkariSajha Exam Portal: ${new Date().toLocaleDateString()}
             onOpenAuth={onOpenAuth}
             authChecked={authChecked}
             art={`/illustrations/exams/${(activePost as any).slug || activePost.id}.svg`}
+            primaryHeading
             title={`Sign in to see the full ${nm} syllabus`}
             titleNp={`${nm} को पूरा पाठ्यक्रम हेर्न लगइन गर्नुहोस्`}
           />

@@ -232,7 +232,7 @@ export default function App() {
       });
       return;
     }
-    const newPath = tab === 'vacancies' ? '/' : `/${tab}`;
+    const newPath = tab === 'vacancies' ? '/' : tab === 'quizzes' ? '/quiz' : `/${tab}`;
     if (window.location.pathname !== newPath) {
       window.history.pushState({ tab }, '', newPath);
       // Pages with their own sub-routes (e.g. /syllabus/:exam) listen for this.
@@ -280,7 +280,7 @@ export default function App() {
       setPageSEO({
         title: lang === 'np'
           ? 'नेपाल सरकारी विज्ञापनहरू तथा लोक सेवा परीक्षा तयारी – SarkariSajha'
-          : 'Official Nepal Government Vacancies 2026 – Lok Sewa, Banking & Public Service | SarkariSajha',
+          : 'Nepal Government Jobs & Lok Sewa Vacancies – SarkariSajha',
         description: 'Search official Nepal Lok Sewa Aayog, TSC, banking, and provincial vacancy notices. Instant qualification filter, syllabus guides, and application alerts.',
         canonicalUrl: `${window.location.origin}/`,
         ogType: 'website'
@@ -331,7 +331,7 @@ export default function App() {
       setPageSEO({
         title: lang === 'np'
           ? 'लोक सेवा पाठ्यक्रम तथा अध्ययन सामग्रीहरू – SarkariSajha'
-          : 'Lok Sewa Aayog Syllabus, Exam Papers & Study Notes – SarkariSajha',
+          : 'Lok Sewa & Nepal Exam Syllabuses – SarkariSajha',
         description: 'Official PSC examination syllabus for Section Officer, Nayab Subba, Kharidar, Computer Officer, and Banking positions with chapter notes.',
         canonicalUrl: `${window.location.origin}/syllabus`,
         ogType: 'website'
@@ -340,7 +340,7 @@ export default function App() {
       setPageSEO({
         title: lang === 'np'
           ? 'दैनिक लोक सेवा नमुना प्रश्नहरू तथा अनलाइन क्विज – SarkariSajha'
-          : 'Daily Lok Sewa Mock Tests, GK Practice & PSC Quiz Lab – SarkariSajha',
+          : 'Lok Sewa Mock Tests & Practice Questions – SarkariSajha',
         description: 'Practice timed Lok Sewa model questions with negative marking, instant answer explanations, and national candidate rankings.',
         canonicalUrl: `${window.location.origin}/quiz`,
         ogType: 'website'
@@ -351,6 +351,7 @@ export default function App() {
         title: 'Candidate Dashboard & Exam Preparation Hub – SarkariSajha',
         description: 'Personal candidate portal with saved vacancies, quiz performance analytics, and recent study materials.',
         canonicalUrl: `${window.location.origin}/dashboard`,
+        noIndex: true,
         ogType: 'website'
       });
     } else if (activeTab === 'admin') {

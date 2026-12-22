@@ -211,7 +211,7 @@ export const VacancyList: React.FC<VacancyListProps> = ({
     setPageSEO({
       title: debouncedSearch
         ? `Search: "${debouncedSearch}" – Government Vacancies | SarkariSajha`
-        : 'Official Nepal Government Vacancies 2026 – SarkariSajha',
+        : 'Nepal Government Jobs & Lok Sewa Vacancies – SarkariSajha',
       description: 'Search official Nepal Lok Sewa, TSC, banking, and public service vacancy notices. Filter by qualification, subject, province, and application deadline.'
     });
   }, [debouncedSearch]);
